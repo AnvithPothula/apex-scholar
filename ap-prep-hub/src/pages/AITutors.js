@@ -51,7 +51,7 @@ import { extractPdfTextFromBase64 } from '../services/pdfUtils';
 import SubjectSelector from '../components/tutors/SubjectSelector.jsx';
 import MarkdownRenderer from '../components/MarkdownRenderer.jsx';
 import ModelSelector, { getDefaultModel, saveSelectedModel, getModelLabel } from '../components/ui/ModelSelector.jsx';
-import { scoringBriefFor } from '../utils/apScore';
+import { scoringBriefFor, dropStrayScoreBlock } from '../utils/apScore';
 import { dragWidth, releaseSidebar, SIDEBAR_MIN, SIDEBAR_DEFAULT, SIDEBAR_HIDE_AT } from '../utils/sidebarDrag';
 import { apexSiteBrief } from '../constants/apexFeatures';
 import { languageDirective } from '../constants/languageDirective';
@@ -1592,8 +1592,8 @@ ${curriculumData.examFormat ? `EXAM: ${curriculumData.examFormat.duration} — $
     // promising a calculator the student never sees.
     const calculatorDirective = scoringBrief ? `
 LIVE SCORE CALCULATOR:
-When the student asks about their AP score, what they need for a 4 or 5, or what
-a raw score works out to, answer in words FIRST and then emit this fenced block
+ONLY when the student asks about their AP score, what they need for a 4 or 5, or what
+a raw score works out to (never after a content question), answer in words FIRST and then emit this fenced block
 so they get sliders they can drag:
 
 \`\`\`apex-score
@@ -1730,7 +1730,7 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
     ? curriculumContext
     : briefCurriculum(curriculumData);
 
-  const systemPrompt = `You are an expert ${subjectName} tutor. You ONLY answer questions related to ${subjectName}. Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may greet them by name in this first reply only.` : ''}
+  const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may greet them by name in this first reply only.` : ''}
 ${personalDirective ? `\n${personalDirective}` : ''}
 
 ${curriculumBlock}
@@ -1767,7 +1767,8 @@ MATH (LaTeX) — strict rules, no exceptions:
 - For chemistry, wrap formulas: $\\text{CH}_3\\text{OH}$, $\\text{H}_2\\text{O}$ — never bare CH_3 or H2O
 - For Greek letters in prose, you can use Unicode (θ, π, α) OR LaTeX ($\\theta$) — pick one and be consistent within a response
 
-If asked about a non-${subjectName} topic: "${boundaryLine}"
+SCOPE: be generous about what counts as ${subjectName}. Help with anything a ${subjectName} student would reasonably bring to this class: texts, works and examples commonly used in it even when the course framework doesn't name them (e.g. summarizing or analyzing a novel read in an English class), background knowledge, related skills, topics that overlap with other courses, study strategies, and the AP exam itself. Answer it, then connect it to the course where that fits. Never refuse a reading, homework or school question just because it isn't word-for-word in the curriculum.
+Only redirect when a request has nothing to do with this course (e.g. a calculus problem in an English tutor): then say "${boundaryLine}"
 If ambiguous: give a brief best-effort answer, then ask one clarifying question.
 
 RESPONSE STRUCTURE (default, when the student hasn't asked for a length or format): Direct analysis → 2-3 key concepts → AP application → One follow-up question.`;
@@ -1865,7 +1866,7 @@ RESPONSE STRUCTURE (default, when the student hasn't asked for a length or forma
         mode,
         hasFiles
       });
-      const text = await geminiService.generateFromPayload(payload);
+      const text = dropStrayScoreBlock(await geminiService.generateFromPayload(payload), userMessage);
       console.log("Received AI response, length:", text?.length || 0);
       aiFailureStreak.current = 0; // a success clears the backoff
       return text;

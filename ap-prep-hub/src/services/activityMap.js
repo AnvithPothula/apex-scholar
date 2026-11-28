@@ -102,3 +102,13 @@ export function totalStudyMinutes({ studySessions = [], practiceTests = [] } = {
   }
   return Math.round(minutes);
 }
+
+/** Days with any activity in the last `days` days, today included. */
+export function daysActiveSince(map = {}, days = 30, now = new Date()) {
+  let n = 0;
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    if (map[dateKey(d)]) n += 1;
+  }
+  return n;
+}

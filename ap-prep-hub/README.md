@@ -5,10 +5,10 @@ A modern web app for AP exam preparation with AI tutoring, practice test generat
 ## Features
 
 ### AI Tutors
-Subject-specific AI tutors for every AP course. Real-time chat with context-aware responses, practice MCQ generation, and personalized learning. Supports multiple AI backends (Puter SDK for free access, Google Gemini as fallback).
+Subject-specific AI tutors for 37 AP courses. Real-time chat with context-aware responses, practice MCQ generation, and personalized learning. Supports multiple AI backends (Puter SDK for free access, Google Gemini as fallback).
 
 ### Practice Tests
-Full-length, AI-generated AP practice tests with MCQ and FRQ sections. Timed test-taking, automatic scoring, detailed explanations, and test history tracking. Supports all AP subjects with unit-level filtering.
+Full-length, AI-generated AP practice tests with MCQ and FRQ sections. Timed test-taking, automatic scoring, detailed explanations, and test history tracking. Supports 37 AP courses with unit-level filtering.
 
 ### Smart Scheduler
 Intelligent study planner with task management, calendar view, priority-based scheduling, and Schoology calendar integration. Uses cognitive science principles for optimal study session planning.
@@ -253,7 +253,7 @@ It is kept as a last resort because a 2-in-3 answer beats a hard failure, and
 
 ## Deployment
 
-Three independent targets. Pushing to `main` deploys only the first.
+Three independent targets. Pushing to `main` deploys only the first. The build uploads source maps to Sentry when Netlify has `SENTRY_AUTH_TOKEN`, then deletes them so the site never serves them.
 
 ```bash
 # 1. App + Netlify Functions — automatic on push, or:

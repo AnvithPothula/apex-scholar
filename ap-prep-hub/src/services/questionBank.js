@@ -211,23 +211,104 @@ async function readIndex(subject) {
  * serve — an empty bank, a missing index, offline, a rules change. Callers fall
  * back to live generation, so a bank failure must never surface as an error.
  */
+// Some networks never reach Firestore (China blocks Google). There the first
+// read hangs for Firestore's 10 s before failing, on every diagnostic. So: give
+// up after BANK_WAIT_MS, and once it has failed that way, skip the bank on this
+// device for a day and go straight to live generation (Sentry APEX-SCHOLAR-A).
+// Detected rather than guessed from country: plenty of students there use a VPN
+// and reach Firestore fine, and a timezone says nothing about which.
+export const BANK_WAIT_MS = 4000;
+const UNREACHABLE_KEY = 'apex.firestoreUnreachableAt';
+const UNREACHABLE_TTL = 24 * 60 * 60 * 1000;
+
+const storage = () => { try { return window.localStorage; } catch { return null; } };
+export function bankKnownUnreachable(now = Date.now()) {
+  const at = Number(storage()?.getItem(UNREACHABLE_KEY));
+  return Boolean(at) && now - at < UNREACHABLE_TTL;
+}
+const markUnreachable = (on) => {
+  try { if (on) storage()?.setItem(UNREACHABLE_KEY, String(Date.now())); else storage()?.removeItem(UNREACHABLE_KEY); } catch { /* private mode */ }
+};
+const withinWait = (p) => Promise.race([
+  p,
+  new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('bank read timed out'), { code: 'unavailable' })), BANK_WAIT_MS)),
+]);
+
 export async function getBankQuestions(subject, { unit = GENERAL_UNIT, count = 15 } = {}) {
+  if (bankKnownUnreachable()) return [];
   try {
-    const index = await readIndex(subject);
+    const index = await withinWait(readIndex(subject));
+    markUnreachable(false);
     const bundleCount = index?.units?.[slugify(unit) || GENERAL_UNIT];
     const picks = pickBundles(bundleCount, count);
     if (!picks.length) return [];
 
     const { db } = await import('../config/firestore');
     const { doc, getDoc } = await import('firebase/firestore');
-    const snaps = await Promise.all(
+    const snaps = await withinWait(Promise.all(
       picks.map((i) => getDoc(doc(db, 'questionBank', bundleId(subject, unit, i))))
-    );
+    ));
     const bundles = snaps.filter((s) => s.exists()).map((s) => ({ ...s.data(), id: s.id }));
     return sampleQuestions(bundles, count);
   } catch (err) {
+    // Offline also reports 'unavailable'; only a reachable-internet failure means
+    // Firestore itself is blocked.
+    if (err?.code === 'unavailable' && (typeof navigator === 'undefined' || navigator.onLine !== false)) { markUnreachable(true); return []; }
     const { default: errorLogger } = await import('../utils/errorLogger');
     errorLogger.warn('questionBank: falling back to live generation', err);
     return [];
   }
+}
+
+/**
+ * A banked question in the practice-test shape: options as {text, correct},
+ * shuffled, with correctAnswer as the index. `bankId` survives so the response
+ * log and the nightly rollup can tie every answer to this exact item.
+ */
+export function toPracticeMcq(q, id, { unit = null, rand = Math.random } = {}) {
+  const options = q.choices.map((text, i) => ({ text: String(text), correct: i === q.correctAnswer }));
+  for (let i = options.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  const right = Array.isArray(q.explanations) ? q.explanations[q.correctAnswer] : '';
+  return {
+    id,
+    bankId: q.id || null,
+    type: 'mcq',
+    question: q.question,
+    options,
+    correctAnswer: options.findIndex((o) => o.correct),
+    explanation: String(right || ''),
+    unit: q.unit && q.unit !== GENERAL_UNIT ? q.unit : unit,
+    concept: q.concept || null,
+    difficulty: q.difficulty || null,
+  };
+}
+
+// Subjects whose real MCQs are built on source excerpts. Bank items have none,
+// so they make up a smaller share of those tests.
+const STIMULUS_SUBJECTS = /history|government|english|psychology|geography|art|seminar|language|literature|latin|african|economics/i;
+
+/** How many of a test's `count` multiple-choice questions may come from the bank. */
+export function bankShare(subject, count) {
+  return Math.floor(count * (STIMULUS_SUBJECTS.test(subject) ? 0.3 : 0.5));
+}
+
+/**
+ * Up to `count` banked MCQs for a test, in practice-test shape. With units
+ * chosen, only bundles seeded for those units qualify (the general pool can't
+ * be filtered by unit). [] whenever the bank can't serve.
+ */
+export async function bankMcqsForTest(subject, units = [], count = 0, startId = 1) {
+  if (count <= 0) return [];
+  let picked = [];
+  if (units.length) {
+    const per = Math.ceil(count / units.length);
+    const lists = await Promise.all(units.map((u) => getBankQuestions(subject, { unit: u, count: per }).then((qs) => qs.map((q) => ({ ...q, unit: u })))));
+    picked = lists.flat();
+  } else {
+    picked = await getBankQuestions(subject, { count });
+  }
+  return picked.slice(0, count).map((q, i) => toPracticeMcq(q, startId + i));
 }

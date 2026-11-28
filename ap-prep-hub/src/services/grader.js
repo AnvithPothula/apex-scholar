@@ -61,6 +61,16 @@ export function partScope(rubric = {}) {
   };
 }
 
+/**
+ * The maximum a grade is out of. Grading some parts whose points couldn't be
+ * read leaves it to the graded criteria (null), never the whole question's total.
+ */
+export function frqMax(rubric = {}, scope = partScope(rubric)) {
+  if (scope.max != null) return scope.max;
+  if (scope.note) return null;
+  return ['official', 'teacher'].includes(rubric.source) ? rubric.points : null;
+}
+
 const letter = (v) => (String(v ?? '').trim().match(/^\(?([A-Ea-e])\)?(?![A-Za-z])/) || [])[1]?.toUpperCase() || '';
 
 /** Right/wrong comes from comparing letters, not from the model's own `correct` flag. */
@@ -155,7 +165,7 @@ Reply with JSON only:
 }`;
 
   const usage = photos.length ? 'gradeImage' : 'grade';
-  const result = normalizeFrqResult(await ask(prompt, photos, usage), scope.max ?? (['official', 'teacher'].includes(rubric.source) ? rubric.points : null));
+  const result = normalizeFrqResult(await ask(prompt, photos, usage), frqMax(rubric, scope));
   if (!result.criteria.length && !result.feedback) throw new Error("The grader didn't return a score. Try again.");
   return { ...result, rubricSource: rubric.source };
 }

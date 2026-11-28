@@ -23,7 +23,7 @@ const jumpTo = (page, selector, offset = 140) => page.locator(selector).first()
 
 // The start check's correct answer for the question on screen, read from the
 // Start component's state (the film needs a believable, mostly-right run).
-const startAnswer = (page) => page.evaluate(() => {
+export const startAnswer = (page) => page.evaluate(() => {
   const el = document.querySelector('[role=radiogroup]');
   let f = el[Object.keys(el).find((k) => k.startsWith('__reactFiber'))];
   while (f && f.type?.name !== 'Start') f = f.return;

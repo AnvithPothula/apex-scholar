@@ -133,3 +133,14 @@ export function clampRawsForModel(model, input = {}) {
   });
   return out;
 }
+
+/**
+ * The tutor's live score calculator belongs only in replies to a question about
+ * scores; smaller models emit it after unrelated answers. Drop the block unless
+ * the student's message is about scores, cut points or raw points.
+ */
+const SCORE_TALK = /\bscor|\bcurve|\bcut ?(point|score)|\braw\b|\bcomposite|\b(get|need|want|earn)( an?)? [1-5]\b|\bpass(ing)?\b|\bout of\b/i;
+export function dropStrayScoreBlock(reply, userMessage) {
+  if (typeof reply !== 'string' || SCORE_TALK.test(String(userMessage || ''))) return reply;
+  return reply.replace(/\n*```apex-score[\s\S]*?```\n*/g, '\n\n').trim();
+}

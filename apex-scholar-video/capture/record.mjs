@@ -14,7 +14,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOTS } from './shots.mjs';
+import { SHOTS as FILM_SHOTS } from './shots.mjs';
+import { PHONE_SHOTS } from './phone-shots.mjs';
+
+const SHOTS = { ...FILM_SHOTS, ...PHONE_SHOTS };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Playwright's bundled "Chrome for Testing" crashed on launch on macOS
@@ -24,12 +27,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // can fail to open in another.
 const BROWSER = process.env.CAPTURE_BROWSER || 'chrome';
 const PROFILE = path.join(here, '..', BROWSER === 'chromium' ? '.capture-profile' : `.capture-profile-${BROWSER}`);
-const OUT = path.join(here, '..', 'public', 'clips');
+// CAPTURE_OUT=phone records the 9:16 shots into public/phone at phone width.
+const PHONE = process.env.CAPTURE_OUT === 'phone';
+const OUT = path.join(here, '..', 'public', PHONE ? 'phone' : 'clips');
 const BASE = process.env.APP_URL || 'http://localhost:3000';
-const VIEWPORT = { width: 1440, height: 900 };
+// 432x768 CSS px at 2.5x is exactly 1080x1920.
+const VIEWPORT = PHONE ? { width: 432, height: 768 } : { width: 1440, height: 900 };
 const FPS = 60;
 // Device pixels per CSS pixel. 3 gives the 4K master footage it never has to upscale.
-const SCALE = Number(process.env.CAPTURE_SCALE || 3);
+const SCALE = Number(process.env.CAPTURE_SCALE || (PHONE ? 2.5 : 3));
 const W = VIEWPORT.width * SCALE, H = VIEWPORT.height * SCALE;
 
 const open = () => chromium.launchPersistentContext(PROFILE, {

@@ -115,7 +115,7 @@ export default function Practice() {
       key: 'progress',
       icon: TrendingUp,
       title: 'Progress',
-      body: 'Streaks, accuracy over time, and the topics your answers say are weakest.',
+      body: 'Accuracy over time, and the topics your answers say are weakest.',
       to: createPageUrl('Progress'),
       meta: null,
     },

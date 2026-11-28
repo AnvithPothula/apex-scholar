@@ -9,7 +9,7 @@ export default function FrqResult({ result, rubricLabel }) {
     <Card className="p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-h3 font-display font-semibold text-content-primary">
-          {result.score} / {result.maxPoints} points
+          {result.score} / {result.maxPoints} {result.maxPoints === 1 ? 'point' : 'points'}
         </h2>
         <span className="text-xs text-content-muted">Graded with {rubricLabel}</span>
       </div>

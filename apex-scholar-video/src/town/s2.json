@@ -1,0 +1,14 @@
+[
+  {"id": "l01", "scene": "allNight", "text": "In this town, everybody studies the night before the test."},
+  {"id": "l02", "scene": "townNight", "text": "Every light stays on until three in the morning.", "say": "Every light stays on... until three in the morning."},
+  {"id": "l03", "scene": "heroOff", "text": "Except one kid. His light goes off at ten."},
+  {"id": "l04", "scene": "laptop", "screen": "cards", "text": "Because every day after school, he does twenty minutes of flashcards. That's it.", "say": "Because every day after school, he does twenty minutes of flashcards. That's it."},
+  {"id": "l05", "scene": "huss", "screen": "cards", "text": "Huss. Huss. Huss.", "beats": ["Huss!", "Huss!", "Huss!"], "gap": 0.42, "from": 4},
+  {"id": "l06", "scene": "laptop", "screen": "cards", "text": "The app brings each card back right before he'd forget it.", "from": 7},
+  {"id": "l07", "scene": "score", "day": "MONDAY", "score": "20 min", "mood": "neutral", "text": "Monday: twenty minutes.", "say": "Monday. Twenty minutes."},
+  {"id": "l08", "scene": "score", "day": "TUESDAY", "score": "20 min", "mood": "neutral", "text": "Tuesday: twenty minutes.", "say": "Tuesday. Twenty minutes."},
+  {"id": "l09", "scene": "score", "day": "WEDNESDAY", "score": "20 min", "mood": "smug", "text": "Wednesday: you get it.", "say": "Wednesday. You get it."},
+  {"id": "l10", "scene": "tired", "text": "Test morning, the whole town is running on two hours of sleep.", "say": "Test morning... the whole town is running on two hours of sleep."},
+  {"id": "l11", "scene": "score", "day": "TEST DAY", "score": "100%", "mood": "happy", "text": "He remembers all of it."},
+  {"id": "l12", "scene": "heroOff", "text": "In this town, everybody studies the night before. He studied every night before.", "say": "In this town, everybody studies the night before... He studied every night before."}
+]

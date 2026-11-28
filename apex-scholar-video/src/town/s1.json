@@ -1,0 +1,14 @@
+[
+  {"id": "l01", "scene": "townDay", "text": "In this town, nobody finds out how their AP essays went until July.", "say": "In this town, nobody finds out how their AP essays went... until July."},
+  {"id": "l02", "scene": "crowd", "text": "So everyone makes the same mistakes all year... and hopes.", "say": "So everyone makes the same mistakes all year... and hopes."},
+  {"id": "l03", "scene": "townNight", "text": "Every night, the whole town practices DBQs. Nobody checks them.", "say": "Every night, the whole town practices DBQs. Nobody checks them."},
+  {"id": "l04", "scene": "lightsOut", "text": "Except one kid. His light stays on.", "say": "Except one kid. His light stays on."},
+  {"id": "l05", "scene": "laptop", "text": "He grades every essay against the published scoring guidelines. Point by point.", "say": "He grades every essay against the published scoring guidelines. Point by point."},
+  {"id": "l05h", "scene": "huss", "text": "Huss. Huss. Huss.", "beats": ["Huss!", "Huss!", "Huss!"], "gap": 0.42},
+  {"id": "l06", "scene": "score", "day": "MONDAY", "score": "2/7", "mood": "sad", "text": "Monday: two out of seven. No thesis.", "say": "Monday. Two out of seven. No thesis."},
+  {"id": "l07", "scene": "score", "day": "WEDNESDAY", "score": "4/7", "mood": "neutral", "text": "Wednesday: four. He finally used the documents.", "say": "Wednesday. Four. He finally used the documents."},
+  {"id": "l08", "scene": "score", "day": "FRIDAY", "score": "6/7", "mood": "happy", "text": "Friday: six out of seven.", "say": "Friday. Six out of seven!"},
+  {"id": "l09", "scene": "queue", "text": "By Sunday, there's a line outside his house.", "say": "By Sunday... there's a line outside his house."},
+  {"id": "l10", "scene": "door", "text": "He doesn't explain. He just sends them the link.", "say": "He doesn't explain. He just sends them the link."},
+  {"id": "l11", "scene": "july", "text": "And in July, for the first time, nobody in this town is surprised.", "say": "And in July... for the first time... nobody in this town is surprised."}
+]

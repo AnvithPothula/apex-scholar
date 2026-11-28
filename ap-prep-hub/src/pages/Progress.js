@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Star, TrendingUp, Award, Target, BookOpen, Zap, Clock, BarChart3, Medal, Crown, AlertCircle, ChevronRight, Download } from 'lucide-react';
-import { Card, Button, Badge, Progress } from '../components/ui/UIComponents';
+import { Star, TrendingUp, Target, BookOpen, Zap, Clock, BarChart3, AlertCircle, ChevronRight, Download } from 'lucide-react';
+import { Card, Button, Badge } from '../components/ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn, createPageUrl } from '../utils/helpers';
-import achievementsService from '../services/achievementsService';
 import dataService from '../services/dataService';
-import { buildActivityMap, totalStudyMinutes } from '../services/activityMap';
+import { buildActivityMap, totalStudyMinutes, daysActiveSince } from '../services/activityMap';
 import { currentWorkOnly } from '../services/academicYear';
 import geminiService from '../services/geminiService';
 import { masteryBySubject, weakestArea, topicsFromResponses } from '../services/mastery';
@@ -94,7 +93,6 @@ const processSubjectProgress = (progressData, studySessions, practiceTests = [],
       // Per-topic accuracy with its honest range, weakest first.
       topics: (topicsBySubject.get(subject.name) || []).slice(0, 4),
       lastStudied: allSessions.length > 0 || (m && m.attempts) ? 'Recently' : 'Never',
-      streak: Math.min(10, allSessions.length)
     };
   })
     // Show only the subjects the user actually picked in Settings. If they
@@ -106,53 +104,6 @@ const processSubjectProgress = (progressData, studySessions, practiceTests = [],
 
 // Module level (takes uid explicitly) so it is stable across renders and can sit
 // in loadUserProgress's dependency list without re-triggering the load.
-const processAchievements = (achievements, uid) => {
-  const allAchievements = achievementsService.getAllAchievements();
-  const unlockedAchievements = achievements.unlockedAchievements || [];
-
-  // Used to render only the first 4 of ~26, so most achievements were invisible
-  // and the section looked broken. Show them all, earned first, then the ones
-  // closest to completion, with locked mysteries last.
-  const displayList = Object.values(allAchievements).map(raw => {
-    const isUnlocked = unlockedAchievements.includes(raw.id);
-    const achievement = achievementsService.presentAchievement(raw, isUnlocked);
-    const progress = achievementsService.getAchievementProgress(
-      uid,
-      raw.id,
-      achievements.activityCounters || {},
-      achievements.studyStreaks || {}
-    );
-
-    const current = progress ? progress.current : 0;
-    const target = progress ? progress.target : 100;
-    return {
-      id: raw.id,
-      title: achievement.title,
-      description: achievement.description,
-      icon: achievement.icon,
-      category: raw.category,
-      points: raw.points,
-      secret: !!achievement.secret,
-      earned: isUnlocked,
-      // A secret achievement's progress is part of the surprise — hide it.
-      progress: achievement.secret ? 0 : current,
-      target: achievement.secret ? 1 : target,
-      // Goals you hit in one go (a perfect deck, a 90% test, a weekend) have no
-      // meaningful running count; they used to show "0/100".
-      oneShot: !['count', 'streak', 'unique_count'].includes(raw.requirement?.type),
-      _rank: isUnlocked ? 2 : achievement.secret ? 0 : 1,
-      _pct: target ? current / target : 0,
-    };
-  }).sort((a, b) => (b._rank - a._rank) || (b._pct - a._pct));
-
-  return {
-    unlocked: unlockedAchievements,
-    totalPoints: achievements.totalPoints || 0,
-    activityCounters: achievements.activityCounters || {},
-    studyStreaks: achievements.studyStreaks || {},
-    displayList
-  };
-};
 
 /**
  * Shown instead of a bare section heading when a list is empty. Every user's
@@ -207,12 +158,9 @@ const ProgressPage = () => {
   const [selectedMetric, setSelectedMetric] = useState('overall');
   const [progressData, setProgressData] = useState(null);
   // eslint-disable-next-line no-unused-vars
-  const [userAchievements, setUserAchievements] = useState(null);
-  const [achievementsByCategory, setAchievementsByCategory] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   // eslint-disable-next-line no-unused-vars
   const [userStats, setUserStats] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview');
   const [dueCount, setDueCount] = useState(0);
 
   // The single worst evidenced area across every subject.
@@ -222,14 +170,15 @@ const ProgressPage = () => {
   const focus = useMemo(() => {
     if (!progressData) return null;
     const measured = weakestArea(progressData.masteries || []);
-    if (measured) return measured;
+    // A measured unit wins; a measured question type only when no topic is weak.
+    if (measured && !String(measured.key || '').startsWith('type:')) return measured;
     const early = (progressData.subjects || [])
       .flatMap((sub) => (sub.topics || []).map((t) => ({ ...t, subject: sub.name })))
       .filter((t) => t.total && t.right / t.total < 0.6)
       .sort((x, y) => x.right / x.total - y.right / y.total || y.total - x.total)[0];
     return early ? {
       label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100), count: early.total, early: true,
-    } : null;
+    } : measured;
   }, [progressData]);
 
   // The review queue drives the primary CTA, so it loads alongside the page.
@@ -311,21 +260,6 @@ const ProgressPage = () => {
     try {
       setIsLoading(true);
 
-      // Achievements are a side panel, not the point of this page. They used to
-      // be awaited bare, so one failed read (e.g. permission-denied) threw and
-      // dropped the WHOLE page to getDefaultProgressData() — every stat 0,
-      // indistinguishable from a real empty account. Degrade instead.
-      const achievements = await achievementsService
-        .getUserAchievements(user.uid)
-        .catch((e) => {
-          console.error('[progress] achievements unavailable', e);
-          return { unlockedAchievements: [], totalPoints: 0, activityCounters: {}, studyStreaks: {} };
-        });
-      setUserAchievements(achievements);
-
-      const categorized = achievementsService.getAchievementsByCategory();
-      setAchievementsByCategory(categorized);
-
       // Load all user data
       const [
         overallProgress,
@@ -368,7 +302,7 @@ const ProgressPage = () => {
       const masteries = masteryBySubject(currentTests);
       const processedData = {
         overall: {
-          studyStreak: achievementsService.effectiveStreak(achievements.studyStreaks),
+          activeDays30: daysActiveSince(activityMap, 30),
           // stats.totalStudyTime sums `duration`, which only the practice-test
           // path ever wrote, so this read "0 minutes" for everyone else.
           totalStudyTime: formatStudyTime(
@@ -377,13 +311,10 @@ const ProgressPage = () => {
           questionsAnswered: calculateTotalQuestions(studySessions, flashcardDecks, masteries),
           accuracy: calculateOverallAccuracy(studySessions, flashcardDecks, masteries),
           improvement: calculateImprovement(studySessions),
-          rank: getRankInfo(achievements.totalPoints || 0).rank,
-          totalPoints: achievements.totalPoints || 0
         },
         subjects: processSubjectProgress(overallProgress, studySessions, practiceTests, mySubjects, topicsFromResponses(responses)),
         masteries,
         weeklyActivity: processWeeklyActivity(studySessions),
-        achievements: processAchievements(achievements, user.uid),
         // Filled in below: the AI call took 10-20 s and the whole page waited on it.
         recommendations: null,
         activityMap,
@@ -415,13 +346,7 @@ const ProgressPage = () => {
   }, [user, loadUserProgress]);
 
 
-  const getRankInfo = (totalPoints) => {
-    if (totalPoints >= 1000) return { rank: 'Master', icon: Crown, color: 'text-warning-400', bgColor: 'bg-warning-400/20' };
-    if (totalPoints >= 500) return { rank: 'Expert', icon: Medal, color: 'text-content-primary', bgColor: 'bg-base-750/20' };
-    if (totalPoints >= 200) return { rank: 'Advanced', icon: Trophy, color: 'text-content-primary', bgColor: 'bg-base-750/20' };
-    if (totalPoints >= 50) return { rank: 'Intermediate', icon: Award, color: 'text-success-400', bgColor: 'bg-success-400/20' };
-    return { rank: 'Beginner', icon: Star, color: 'text-content-muted', bgColor: 'bg-base-750/20' };
-  };
+
 
   // Practice-test questions must be counted here too, or "At a Glance" reports
   // 0 questions while the subject card right below it says 66.
@@ -479,12 +404,11 @@ const ProgressPage = () => {
 
   const getDefaultProgressData = () => ({
     overall: {
-      studyStreak: 0,
+      activeDays30: 0,
       totalStudyTime: '0 minutes',
       questionsAnswered: 0,
       accuracy: 0,
-      improvement: null,
-      rank: 'Beginner'
+      improvement: null
     },
     subjects: [],
     weeklyActivity: [
@@ -496,7 +420,6 @@ const ProgressPage = () => {
       { day: 'Sat', questions: 0, time: 0 },
       { day: 'Sun', questions: 0, time: 0 }
     ],
-    achievements: { unlocked: [], totalPoints: 0, activityCounters: {}, studyStreaks: {}, displayList: [] },
     recommendations: []
   });
 
@@ -720,7 +643,7 @@ const ProgressPage = () => {
               </h1>
             </div>
             <p className="text-sm sm:text-base md:text-lg text-content-secondary">
-              Your study analytics, achievements, and AI recommendations.
+              Your study analytics and AI recommendations.
             </p>
           </div>
           <div className="flex gap-3 print:hidden">
@@ -734,149 +657,11 @@ const ProgressPage = () => {
           </div>
         </motion.div>
 
-        {/* Tab Navigation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex space-x-1 bg-base-850 p-1 rounded-xl mb-8 w-fit mx-auto"
-        >
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`px-6 py-2 rounded-lg font-medium transition-all ${
-              activeTab === 'overview'
-                ? 'bg-base-750 text-content-primary shadow-sm'
-                : 'text-content-secondary hover:text-content-primary hover:bg-base-800'
-            }`}
-          >
-            Overview
-          </button>
-          <button
-            onClick={() => setActiveTab('achievements')}
-            className={`px-6 py-2 rounded-lg font-medium transition-all ${
-              activeTab === 'achievements'
-                ? 'bg-base-750 text-content-primary shadow-sm'
-                : 'text-content-secondary hover:text-content-primary hover:bg-base-800'
-            }`}
-          >
-            Achievements
-          </button>
-        </motion.div>
 
         {isLoading ? (
           <DashboardSkeleton />
         ) : user && progressData ? (
           <>
-            {activeTab === 'achievements' && (
-              <>
-                {/* User Rank & Points */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="mb-8"
-                >
-                  <Card className="p-6 bg-base-850 border-border">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className={`p-4 ${getRankInfo(progressData.overall.totalPoints).bgColor} rounded-2xl`}>
-                          {React.createElement(getRankInfo(progressData.overall.totalPoints).icon, {
-                            className: `w-8 h-8 ${getRankInfo(progressData.overall.totalPoints).color}`,
-                            strokeWidth: 1.5
-                          })}
-                        </div>
-                        <div>
-                          <h2 className="text-2xl font-bold text-content-primary">{getRankInfo(progressData.overall.totalPoints).rank}</h2>
-                          <p className="text-content-muted">Rank</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-3xl font-bold text-content-primary">{progressData.overall.totalPoints}</div>
-                        <p className="text-content-muted">Total Points</p>
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
-
-                {/* Achievement Categories */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="space-y-8"
-                >
-                  {Object.entries(achievementsByCategory).map(([category, achievements]) => (
-                    <div key={category}>
-                      <h2 className="text-2xl font-bold text-content-primary mb-6">{category}</h2>
-                      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {achievements.map((achievement) => {
-                          const isUnlocked = progressData.achievements.unlocked.includes(achievement.id);
-                          const progress = achievementsService.getAchievementProgress(
-                            user.uid,
-                            achievement.id,
-                            progressData.achievements.activityCounters,
-                            progressData.achievements.studyStreaks
-                          );
-
-                          return (
-                            <motion.div
-                              key={achievement.id}
-                              initial={{ opacity: 0, scale: 0.95 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.1 }}
-                            >
-                              <Card className={`p-6 transition-all hover:scale-105 ${
-                                isUnlocked
-                                  ? 'bg-success-500/10 border-success-500/30 shadow-raised'
-                                  : 'bg-base-850/50 border-border hover:border-border-strong'
-                              }`}>
-                                <div className="text-center">
-                                  <div className={`text-5xl mb-4 ${isUnlocked ? 'opacity-100' : 'opacity-50'}`}>
-                                    {achievement.icon}
-                                  </div>
-                                  <h3 className={`text-lg font-bold mb-2 ${isUnlocked ? 'text-success-300' : 'text-content-secondary'}`}>
-                                    {achievement.title}
-                                  </h3>
-                                  <p className="text-sm text-content-muted mb-4">{achievement.description}</p>
-
-                                  <div className="flex items-center justify-between mb-4">
-                                    <Badge variant={isUnlocked ? 'default' : 'secondary'} className="text-xs">
-                                      {achievement.points} pts
-                                    </Badge>
-                                    {isUnlocked && (
-                                      <div className="flex items-center gap-1">
-                                        <Trophy className="w-4 h-4 text-success-400" strokeWidth={1.5} />
-                                        <span className="text-xs text-success-400 font-medium">Unlocked</span>
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  {!isUnlocked && progress && (
-                                    <div>
-                                      <div className="flex justify-between text-xs text-content-muted mb-2">
-                                        <span>Progress</span>
-                                        <span>{progress.current} / {progress.target}</span>
-                                      </div>
-                                      <Progress
-                                        value={progress.percentage}
-                                        className="h-2"
-                                      />
-                                    </div>
-                                  )}
-                                </div>
-                              </Card>
-                            </motion.div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </motion.div>
-              </>
-            )}
-
-            {activeTab === 'overview' && (
-              <>
                 {/* ── Focus next: the one measured weak spot + the review queue ──
                     Leads the page because it is the only part that tells the
                     student what to actually DO next. */}
@@ -940,25 +725,23 @@ const ProgressPage = () => {
                   transition={{ delay: 0.1 }}
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
                 >
-                  {/* Hero: Study Streak (spans 2×2 on lg) */}
+                  {/* Hero: study activity (spans 2×2 on lg). No streak count: streaks and
+                      badges were removed (2026-11) as engagement pressure on minors. */}
                   <Card className="p-6 md:col-span-1 md:row-span-2 lg:col-span-2 lg:row-span-2 flex flex-col justify-between bg-base-900 border-border-strong/30">
                     <div>
                       <div className="flex items-center gap-2 mb-4">
                         <div className="p-2 bg-accent-900 rounded-sm">
                           <Zap className="w-5 h-5 text-accent-400" strokeWidth={1.5} />
                         </div>
-                        <span className="text-caption text-content-muted uppercase tracking-wider">Study Streak</span>
+                        <span className="text-caption text-content-muted uppercase tracking-wider">Last 30 days</span>
                       </div>
                       <p className="text-display font-display text-content-primary">
-                        {progressData.overall.studyStreak}
+                        {progressData.overall.activeDays30 ?? 0}
                       </p>
-                      <p className="text-h3 text-content-secondary font-body">{progressData.overall.studyStreak === 1 ? 'day in a row' : 'days in a row'}</p>
+                      <p className="text-h3 text-content-secondary font-body">{progressData.overall.activeDays30 === 1 ? 'day studied' : 'days studied'}</p>
                     </div>
                     <div className="mt-4 pt-4 border-t border-border-subtle">
-                      <StreakCalendar
-                        activityData={progressData.activityMap || {}}
-                        currentStreak={progressData.overall.studyStreak}
-                      />
+                      <StreakCalendar activityData={progressData.activityMap || {}} />
                     </div>
                   </Card>
 
@@ -1013,22 +796,12 @@ const ProgressPage = () => {
                       <h3 className="text-h4 font-display text-content-primary mb-4">At a Glance</h3>
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <span className="text-content-secondary">Current Rank</span>
-                          <Badge variant="default" className="bg-base-750">
-                            {progressData.overall.rank}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center justify-between">
                           <span className="text-content-secondary">Questions Answered</span>
                           <span className="text-content-primary">{progressData.overall.questionsAnswered}</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-content-secondary">Average Accuracy</span>
                           <span className="text-success-400">{progressData.overall.accuracy}%</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-content-secondary">Study Streak</span>
-                          <span className="text-accent-400">{progressData.overall.studyStreak} {progressData.overall.studyStreak === 1 ? 'day' : 'days'}</span>
                         </div>
                       </div>
                     </Card>
@@ -1156,57 +929,6 @@ const ProgressPage = () => {
                   </div>
                 </motion.div>
 
-                {/* ── Recent Achievements ── */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="mb-8"
-                >
-                  <h2 className="text-2xl font-bold text-content-primary mb-6">Achievements</h2>
-                  {progressData.achievements.displayList.length === 0 && (
-                    <EmptySection>
-                      No achievements unlocked yet. They start appearing once you study, practice, or
-                      build a streak.
-                    </EmptySection>
-                  )}
-                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {progressData.achievements.displayList.map((achievement) => (
-                      <Card key={achievement.id} className={`p-6 ${achievement.earned ? 'border-warning-500/50 bg-warning-500/10' : achievement.secret ? 'border-border border-dashed' : 'border-border'}`}>
-                        <div className="text-center">
-                          <div className={`text-4xl mb-3 ${achievement.secret ? 'opacity-50' : ''}`}>{achievement.icon}</div>
-                          <h3 className="font-semibold text-content-primary mb-2">{achievement.title}</h3>
-                          <p className="text-sm text-content-muted mb-3">{achievement.description}</p>
-                          {achievement.earned ? (
-                            <Badge variant="warning">
-                              {/* No earned date is stored; this used to print today's date for every achievement. */}
-                              Earned
-                            </Badge>
-                          ) : achievement.secret ? (
-                            // Progress on a mystery achievement would give the
-                            // trigger away, so show only that it exists.
-                            <Badge variant="secondary" className="text-xs">Hidden</Badge>
-                          ) : achievement.oneShot ? (
-                            <Badge variant="secondary" className="text-xs">Not yet</Badge>
-                          ) : (
-                            <div className="space-y-2">
-                              <div className="w-full bg-base-800 rounded-full h-2">
-                                <div
-                                  className="bg-content-primary h-2 rounded-full"
-                                  style={{ width: `${Math.min(100, (achievement.progress / achievement.target) * 100)}%` }}
-                                />
-                              </div>
-                              <p className="text-xs text-content-muted">
-                                {achievement.progress}/{achievement.target}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                </motion.div>
-
                 {/* ── Recommended Next ── */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -1275,8 +997,6 @@ const ProgressPage = () => {
                     ))}
                   </div>
                 </motion.div>
-              </>
-            )}
           </>
         ) : (
           /* ── Not Logged In: Blurred Mock Dashboard ── */
@@ -1338,7 +1058,7 @@ const ProgressPage = () => {
                     See your progress
                   </h2>
                   <p className="text-body text-content-secondary mb-6">
-                    Create a free account to unlock analytics, AI study recommendations, and achievement tracking.
+                    Create a free account to unlock analytics and AI study recommendations.
                   </p>
                   <Button
                     onClick={() => navigate('/login', { state: { from: location } })}

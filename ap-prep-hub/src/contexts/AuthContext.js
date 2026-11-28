@@ -8,6 +8,7 @@ import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
+    sendEmailVerification,
     updatePassword as firebaseUpdatePassword,
     updateEmail as firebaseUpdateEmail,
     EmailAuthProvider,
@@ -154,6 +155,7 @@ export const AuthProvider = ({ children }) => {
                     displayName: firebaseUser.displayName || undefined,
                     fullName: displayName,
                     email: firebaseUser.email,
+                    emailVerified: firebaseUser.emailVerified,
                     chatbotContext: 'I am a visual learner and prefer examples.',
                     theme: 'light'
                 });
@@ -371,6 +373,9 @@ export const AuthProvider = ({ children }) => {
                 ...creationStamps(serverTimestamp),
             });
             reportSignUp(userCredential.user.uid, 'email');
+            // Ask them to confirm the address. Not awaited: a mail hiccup must
+            // not fail the signup, and the banner offers a resend.
+            sendEmailVerification(userCredential.user).catch((e) => errorLogger.warn('verification email failed', e));
 
             return userCredential;
         } catch (error) {
@@ -389,6 +394,27 @@ export const AuthProvider = ({ children }) => {
             console.error("❌ Signin error:", error);
             throw new Error(getFirebaseErrorMessage(error));
         }
+    };
+
+    // Email/password accounts start unverified (Google ones arrive verified).
+    const sendVerificationEmail = async () => {
+        if (!auth.currentUser) return;
+        try {
+            await sendEmailVerification(auth.currentUser);
+        } catch (error) {
+            throw new Error(getFirebaseErrorMessage(error));
+        }
+    };
+
+    /** Re-read the account after they click the link; true once verified. */
+    const refreshEmailVerified = async () => {
+        if (!auth.currentUser) return false;
+        await auth.currentUser.reload();
+        const verified = auth.currentUser.emailVerified;
+        // Fresh token so server checks see email_verified too.
+        if (verified) await auth.currentUser.getIdToken(true);
+        setUser((prev) => (prev ? { ...prev, emailVerified: verified } : prev));
+        return verified;
     };
 
     const resetPassword = async (email) => {
@@ -459,6 +485,8 @@ export const AuthProvider = ({ children }) => {
         signUpWithEmail,
         signInWithEmail,
         resetPassword,
+        sendVerificationEmail,
+        refreshEmailVerified,
         changePassword,
         changeEmail
     };

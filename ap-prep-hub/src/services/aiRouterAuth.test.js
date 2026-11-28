@@ -125,3 +125,21 @@ describe('wrangler config', () => {
     expect(wranglerSrc).toMatch(/"FIREBASE_PROJECT_ID":\s*"[a-z0-9-]+"/);
   });
 });
+
+test('ai-proxy: a spoofed X-Forwarded-For does not reset the rate limit', async () => {
+  const { handler } = require('../../netlify/functions/ai-proxy');
+  let last;
+  for (let i = 0; i < 61; i++) {
+    last = await handler({
+      httpMethod: 'POST',
+      headers: {
+        origin: 'http://localhost:3000',
+        'x-app-token': process.env.AI_PROXY_APP_TOKEN || process.env.APP_PROXY_TOKEN || '',
+        'x-nf-client-connection-ip': '203.0.113.7',
+        'x-forwarded-for': `10.9.0.${i}`,
+      },
+      body: '{}',
+    });
+  }
+  expect(last.statusCode).toBe(429);
+});

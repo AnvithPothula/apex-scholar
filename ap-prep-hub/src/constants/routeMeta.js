@@ -510,7 +510,7 @@ export const ROUTE_META = {
       'Free AP Microeconomics Unit 2 review: demand, supply, elasticity, consumer and producer surplus, price controls, taxes, tariffs, with a market simulation.',
   },
   '/ai-tutors': {
-    title: 'AI Tutors for Every AP Subject — Apex Scholar',
+    title: 'AI Tutors for 37 AP Courses — Apex Scholar',
     description:
       'Chat with an AI tutor trained on the College Board curriculum for your AP subject. Ask questions, walk through problems, and check your reasoning — free.',
   },
@@ -564,7 +564,7 @@ export const ROUTE_META = {
   // A guest (and a crawler) sees only a sign-in prompt here, so not indexed.
   '/progress': {
     title: 'Your Progress — Apex Scholar',
-    description: 'Accuracy, streaks, weekly activity and measured weak spots across every AP subject you practise.',
+    description: 'Accuracy, weekly activity and measured weak spots across every AP subject you practise.',
     robots: 'noindex, follow',
   },
   '/review': {

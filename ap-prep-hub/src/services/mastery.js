@@ -208,11 +208,15 @@ export function masteryBySubject(tests = []) {
  * across every subject. Drives the "Fix my weakest topic" flow.
  */
 export function weakestArea(masteries = []) {
+  // A unit is something to study; a question type ("Multiple choice") isn't,
+  // so any weak unit outranks every weak question type.
+  const isType = (a) => String(a.key || '').startsWith('type:');
   let worst = null;
   for (const m of masteries) {
     for (const a of m.weakAreas) {
       const candidate = { ...a, subject: m.subject };
       if (!worst) { worst = candidate; continue; }
+      if (isType(candidate) !== isType(worst)) { if (isType(worst)) worst = candidate; continue; }
       if (candidate.accuracy < worst.accuracy) { worst = candidate; continue; }
       // Ties are common early on (several areas sitting at 0%). Break them by
       // evidence so "Focus next" is stable across reloads instead of flipping

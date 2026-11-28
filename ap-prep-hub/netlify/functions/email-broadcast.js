@@ -122,7 +122,7 @@ function buildHtml(bodyHtml, unsubUrl, subject, { heading = subject, preheader =
           </tr>
 
           <tr>
-            <td style="background:${C.card};border:1px solid ${C.border};border-radius:12px;padding:28px 28px 30px">
+            <td style="background:${C.card};border:1px solid ${C.border};border-top:4px solid ${C.teal};border-radius:12px;padding:24px 22px 26px">
               ${heading ? `<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:700;color:${C.text}">${escapeHtml(heading)}</h1>` : ''}
               ${bodyHtml}
               ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px"><tr><td style="background:${C.teal};border-radius:8px"><a href="${button.url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${escapeHtml(button.label)}</a></td></tr></table>` : ''}

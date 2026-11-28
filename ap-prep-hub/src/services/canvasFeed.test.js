@@ -74,3 +74,43 @@ describe('cors-proxy feed URL rules', () => {
     expect(await resolvesPublic('sneaky.example', lookup({ 'sneaky.example': [{ address: '93.184.216.34' }, { address: '10.0.0.1' }] }))).toBe(false);
   });
 });
+
+jest.mock('../../netlify/lib/firebaseAdmin', () => ({
+  getAdminApp: () => ({ app: { auth: () => ({ verifyIdToken: async (t) => {
+    if (t === 'student') return { uid: 's1', firebase: { sign_in_provider: 'password' } };
+    if (t === 'anon') return { uid: 'a1', firebase: { sign_in_provider: 'anonymous' } };
+    throw new Error('bad token');
+  } }) } }),
+}));
+
+describe('cors-proxy is not an open relay', () => {
+  const { handler } = require('../../netlify/functions/cors-proxy');
+  const call = (headers = {}) => handler({
+    httpMethod: 'GET',
+    headers: { origin: 'http://localhost:3000', authorization: 'Bearer student', ...headers },
+    queryStringParameters: { url: 'https://school.district196.org/admin/secret' },
+  });
+  afterEach(() => { delete global.fetch; });
+
+  test('guests, anonymous accounts and bad tokens get 401 before anything is fetched', async () => {
+    global.fetch = jest.fn();
+    for (const authorization of ['', 'Bearer anon', 'Bearer forged']) {
+      expect((await call({ authorization, 'x-nf-client-connection-ip': '203.0.113.5' })).statusCode).toBe(401);
+    }
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test("an upstream error page's body never comes back", async () => {
+    global.fetch = jest.fn(async () => ({ ok: false, status: 404, headers: new Map(), text: async () => 'SECRET-PAGE-BODY' }));
+    const res = await call({ 'x-nf-client-connection-ip': '203.0.113.1' });
+    expect(res.statusCode).toBe(502);
+    expect(res.body).not.toContain('SECRET');
+  });
+
+  test('a spoofed X-Forwarded-For does not reset the rate limit', async () => {
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200, headers: new Map(), text: async () => 'BEGIN:VCALENDAR' }));
+    const codes = [];
+    for (let i = 0; i < 31; i++) codes.push((await call({ 'x-nf-client-connection-ip': '203.0.113.9', 'x-forwarded-for': `10.0.0.${i}` })).statusCode);
+    expect(codes.at(-1)).toBe(429);
+  });
+});

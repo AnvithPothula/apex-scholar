@@ -4,6 +4,23 @@ import * as Sentry from '@sentry/react';
 import './index.css';
 import App from './App';
 
+// Browser page translation (Chrome/Edge "Translate this page") swaps React's
+// text nodes for its own <font> wrappers, and the next re-render crashes with
+// "removeChild: not a child of this node" (Sentry APEX-SCHOLAR-B, a zh-CN Edge
+// user). Ignore those two calls instead of white-screening. facebook/react#11538
+if (typeof Node === 'function' && Node.prototype) {
+  const removeChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function patchedRemoveChild(child) {
+    if (child.parentNode !== this) return child;
+    return removeChild.call(this, child);
+  };
+  const insertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function patchedInsertBefore(node, ref) {
+    if (ref && ref.parentNode !== this) return node;
+    return insertBefore.call(this, node, ref);
+  };
+}
+
 // Initialize Sentry error monitoring in production.
 // Project: apex-scholar (https://sentry.io)
 //

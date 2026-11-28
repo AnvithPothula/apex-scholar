@@ -31,10 +31,9 @@ const intensityClasses = [
  * StreakCalendar — GitHub/Duolingo-style heatmap of study activity.
  * @param {Object} props
  * @param {Record<string, number>} props.activityData — { 'YYYY-MM-DD': sessionCount }
- * @param {number} [props.currentStreak] — current consecutive-day streak
  * @param {string} [props.className]
  */
-export default function StreakCalendar({ activityData = {}, currentStreak = 0, className }) {
+export default function StreakCalendar({ activityData = {}, className }) {
   const { grid, months } = useMemo(() => {
     const today = new Date();
     const todayKey = formatLocalDateKey(today);
@@ -79,16 +78,6 @@ export default function StreakCalendar({ activityData = {}, currentStreak = 0, c
         <div className="flex items-center gap-2">
           <span className="text-body-sm text-content-secondary">Study Activity</span>
         </div>
-        {currentStreak > 0 && (
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-950 border border-primary-900"
-          >
-            <span className="text-primary-400 text-xs">🔥</span>
-            <span className="text-xs font-medium text-primary-400">{currentStreak} day streak</span>
-          </motion.div>
-        )}
       </div>
 
       {/* Grid */}

@@ -149,13 +149,13 @@ export function LoginPage() {
                         Study for your AP exams.
                     </h2>
                     <p className="text-lg text-content-secondary leading-relaxed mb-10">
-                        AI tutors, practice tests, flashcards, and a smart study scheduler — all in one place for every AP subject.
+                        AI tutors, practice tests, flashcards, and a smart study scheduler — all in one place for 37 AP courses.
                     </p>
 
                     <div className="space-y-4 text-sm text-content-muted">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-1 rounded-full bg-content-muted flex-shrink-0" />
-                            <span>AI-powered tutoring for every AP subject</span>
+                            <span>AI tutors for 37 AP courses</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-1 rounded-full bg-content-muted flex-shrink-0" />

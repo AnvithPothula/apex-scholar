@@ -160,12 +160,12 @@ function getHeader(event, name) {
   return match ? headers[match] : undefined;
 }
 
+// Netlify sets x-nf-client-connection-ip itself. The first X-Forwarded-For entry
+// is whatever the caller sent, so keying on it let a script dodge the limit.
 function getClientId(event) {
-  const forwardedFor = getHeader(event, 'x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
-  }
-  return getHeader(event, 'x-nf-client-connection-ip') || 'anonymous';
+  return getHeader(event, 'x-nf-client-connection-ip')
+    || (getHeader(event, 'x-forwarded-for') || '').split(',').pop().trim()
+    || 'anonymous';
 }
 
 function getAllowedOrigin(event) {

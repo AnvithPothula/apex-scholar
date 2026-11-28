@@ -21,6 +21,9 @@ export const examLabel = (e) => `${e.year}${e.label ? ` · ${e.label}` : ''}`;
 // lines are rubric rows, and so is anything with a second "points" in it.
 const HEADING = /^(?!row\b)(?!.*\bpoints?\b.*\b\d+\s+points\s*$)(.{3,160}?)\s+(\d+)\s+points$/i;
 const STARTS_TITLE = /^(question|frq|part|task)\b/i;
+// PDF kerning can split words in titles ("Part - W riting f rom F igured B ass").
+// A lone letter other than a/A/I glued to the lower-case run after it is one word.
+export const cleanTitle = (t) => t.replace(/\b([B-HJ-Zb-hj-z]) (?=[a-z]{2,}\b)/g, '$1').replace(/\s+-\s+/g, '-');
 
 /**
  * Split scoring-guideline lines into questions: [{ title, points, text }].
@@ -29,23 +32,57 @@ const STARTS_TITLE = /^(question|frq|part|task)\b/i;
  */
 export function splitGuidelines(lines) {
   const heads = [];
+  // Kerning can split "points" too ("Written Response 2  3  point s").
+  const norm = (l) => String(l || '').replace(/\s+/g, ' ').replace(/\bpoint s\b/gi, 'points').trim();
   lines.forEach((raw, i) => {
-    const line = String(raw).replace(/\s+/g, ' ').trim();
-    const m = line.match(HEADING);
+    const line = norm(raw);
+    let m = line.match(HEADING);
+    // A title that wraps with its points on a line of their own:
+    // "Question 2: Analyze ... Propose a" / "Solution" / "10 points".
+    const bare = !m && line.match(/^(\d+)\s+points$/i);
+    if (bare && Number(bare[1]) >= 2) {
+      for (let back = 1; back <= 2; back++) {
+        const first = norm(lines[i - back]);
+        if (/^(question|frq)\s*\d+\b/i.test(first) && !HEADING.test(first)) {
+          // A figure caught between the title and its points ("Total Wage Bill = $25 × 2") isn't title.
+          const title = lines.slice(i - back, i).map(norm).filter((l, j) => j === 0 || !/[=$×]/.test(l)).join(' ');
+          heads.push({ title: cleanTitle(title), points: Number(bare[1]), start: i - back });
+          return;
+        }
+      }
+    }
     // "Examples that earn 2 points" (Seminar) is a rubric note and "Total for
     // part (b) 3 points" / "Total for question 1 9 points" (2024+) is a subtotal,
     // not a question.
-    if (!m || Number(m[2]) < 2 || /\bearns?\b/i.test(m[1]) || /^total\b/i.test(m[1])) return;
-    let title = m[1].trim();
+    // Kerning can split "Total" ("Tota l for part ( c)  2 points").
+    if (!m || Number(m[2]) < 2 || /\bearns?\b/i.test(m[1]) || /^total/i.test(m[1].replace(/\s+/g, ''))) return;
+    // A stray layout marker can precede the title ("0B Question 1: Text-Based Source").
+    let title = m[1].trim().replace(/^\S{1,3}\s+(?=(?:question|frq)\s*\d)/i, '');
     let start = i;
     // A long title wraps: "Question 5: Analyze Model ... Biological" / "Concept or Process   4 points".
-    const prev = String(lines[i - 1] || '').trim();
+    const prev = norm(lines[i - 1]);
     if (!STARTS_TITLE.test(title) && STARTS_TITLE.test(prev) && !HEADING.test(prev)) {
       title = `${prev} ${title}`;
       start = i - 1;
-    }
-    heads.push({ title, points: Number(m[2]), start });
+    // Not questions: a wrapped rubric sentence ("two similarities ... 2 points"),
+    // Seminar's "A1: Argument ... 3 points" row, or a CSA part ("A public Account(...) 4 points").
+    } else if (/^[a-z]/.test(title) || /^[A-Z]\d+:/.test(title) || /^[A-H](?:\s+[a-z]|[.)]\s|(?:public|private|static)\b)/.test(title)
+      // A scoring table's row ("All high = 4 points").
+      || /=\s*$/.test(title)) return;
+    heads.push({ title: cleanTitle(title), points: Number(m[2]), start });
   });
+  // A container heading ("End-of-Course Exam: Part A  15 points") whose points are
+  // exactly the next few headings' (its questions 1-3: 3 + 6 + 6) is not a question.
+  const kept = heads.filter((h, k) => {
+    if (/^(?:question|frq)\s*\d/i.test(h.title)) return true; // "Question 1: Long 10 points" is 5 + 5 of nothing
+    let sum = 0;
+    for (let j = k + 1; j < heads.length && sum < h.points; j++) {
+      sum += heads[j].points;
+      if (sum === h.points && j > k + 1) return false;
+    }
+    return true;
+  });
+  heads.splice(0, heads.length, ...kept);
   let section = 1;
   let lastNum = 0;
   return heads.map((h, k) => {
@@ -75,12 +112,14 @@ function checkedParts(parts, total) {
 const PART = [
   [/^\(\s*([a-h])\s*\)/i, (m) => m[1].toLowerCase()],
   [/^part\s+([a-h])\b/i, (m) => m[1].toLowerCase()],
-  [/^([A-H])\s+(?:\(\s*i{1,3}v?\s*\)\s*)?(?=[A-Z][a-z]+\s+[a-z])/, (m) => m[1].toLowerCase()],
+  [/^([A-H])\s+(?:\(?\s*i{1,3}v?\s*[.)]\s*)?(?=[A-Z][a-z]+\s+[a-z])/, (m) => m[1].toLowerCase()],
   [/^row\s+([a-e])\b/i, (m) => `row ${m[1].toLowerCase()}`],
 ];
 // "… 1 point" / "… 2 points", or 2025-style labelled points ("… Point A1", "Point 03") worth 1 each.
 const POINTS = /\b(\d+)\s+point\s*s?$/i;
-const POINT_LABEL = /\bPoint\s+[A-H]?\d+$/i;
+const POINT_LABEL = /\bPoint\s+[A-H]?\d+(?:\s*\(\s*P\d+\s*\))?$/i;
+// "(0–2 points)" or "[0-2 points]" (2024): an essay row's (or sub-row's) range; a row's points are the sum of its ranges.
+const RANGE = /[([]\s*0\s*[–-]\s*(\d+)\s+points?\s*[)\]]/i;
 
 /**
  * The lettered parts of one question, with their points, or [] when they
@@ -94,11 +133,13 @@ export function partsOf(lines) {
   const totals = {};
   for (const raw of lines) {
     const line = String(raw).replace(/\s+/g, ' ').trim();
-    const t = line.match(/^total for part \(?\s*([a-h])\s*\)?\s+(\d+)\s+point/i);
+    // 2025+ guidelines set the part letter apart with two spaces ("A  Approximate  M '(7.5)").
+    const spaced = String(raw).trim().match(/^([A-H])\s{2,}(?:i{1,3}v?\.\s+)?[A-Z][a-z]/);
+    const t = line.replace(/\s+/g, '').match(/^totalforpart\(?([a-h])\)?(\d+)point/i);
     if (t) { totals[t[1].toLowerCase()] = Number(t[2]); continue; }
-    if (/^total\b/i.test(line)) continue;
-    let id = null;
-    for (const [re, key] of PART) {
+    if (/^total/i.test(line.replace(/\s+/g, ''))) continue;
+    let id = spaced ? spaced[1].toLowerCase() : null;
+    for (const [re, key] of id ? [] : PART) {
       const m = line.match(re);
       if (m) { id = key(m); break; }
     }
@@ -113,22 +154,44 @@ export function partsOf(lines) {
   if (parts.some((p, i) => p.id !== expected[i])) return [];
   return parts.map((p) => {
     const nums = p.lines.map((l) => Number((l.match(POINTS) || [])[1]) || (POINT_LABEL.test(l) ? 1 : 0)).filter((n) => n > 0);
-    const points = totals[p.id] ?? (rows ? (nums.length ? Math.max(...nums) : null) : (nums.length ? nums.reduce((a, b) => a + b, 0) : null));
-    return { id: p.id, label: rows ? `Row ${p.id.slice(4).toUpperCase()}` : `(${p.id})`, text: p.text, points };
+    const ranges = p.lines.map((l) => Number((l.match(RANGE) || [])[1]) || 0).filter((n) => n > 0);
+    const points = totals[p.id] ?? (rows
+      ? (ranges.length ? ranges.reduce((a, b) => a + b, 0) : nums.length ? Math.max(...nums) : null)
+      : (nums.length ? nums.reduce((a, b) => a + b, 0) : null));
+    // A bare "Row A" line: its category ("Evidence from" / "Documents") follows, up to its point range.
+    const after = p.lines.slice(1, 5);
+    const end = after.findIndex((l) => RANGE.test(l) || POINTS.test(l));
+    const cat = after.slice(0, end >= 0 ? Math.min(end, 3) : 1).join(' ');
+    const text = /^row\s+[a-e]$/i.test(p.text) && cat ? `${p.text} ${cat}` : p.text;
+    return { id: p.id, label: rows ? `Row ${p.id.slice(4).toUpperCase()}` : `(${p.id})`, text, points };
   });
 }
 
 const cache = new Map();
 
-async function pdfLines(url) {
-  const resp = await fetch(`/.netlify/functions/past-frq?url=${encodeURIComponent(url)}`);
+async function relay(url, part) {
+  const resp = await fetch(`/.netlify/functions/past-frq?url=${encodeURIComponent(url)}${part == null ? '' : `&part=${part}`}`);
+  const parts = Number(resp.headers.get('X-Pdf-Parts'));
+  if (resp.status === 413 && part == null && parts > 1) return { parts };
   if (!resp.ok) {
     const err = new Error(resp.status === 404 ? 'moved' : 'failed');
     err.status = resp.status;
     throw err;
   }
-  return extractPdfLines(await resp.arrayBuffer());
+  return { buf: new Uint8Array(await resp.arrayBuffer()) };
 }
+
+/** The PDF's bytes; one too big to relay at once comes in byte-range pieces. */
+export async function pdfBytes(url) {
+  const first = await relay(url);
+  if (first.buf) return first.buf;
+  const pieces = await Promise.all(Array.from({ length: first.parts }, (_, i) => relay(url, i).then((r) => r.buf)));
+  const out = new Uint8Array(pieces.reduce((n, p) => n + p.length, 0));
+  pieces.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
+  return out;
+}
+
+const pdfLines = async (url) => extractPdfLines(await pdfBytes(url));
 
 const bookletCache = new Map();
 const BOOKLET_MAX = 60000; // ~15k tokens; a DBQ booklet with all its documents fits

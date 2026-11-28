@@ -15,6 +15,8 @@
  *   node scripts/seed-question-bank.mjs --dry-run
  *   node scripts/seed-question-bank.mjs --subject "AP Biology" --bundles 10
  *   node scripts/seed-question-bank.mjs                     # every subject
+ *   node scripts/seed-question-bank.mjs --by-unit --bundles 1   # 20 questions per CED unit, every subject
+ *   node scripts/seed-question-bank.mjs --by-unit --subject "AP Biology" --unit "Unit 3"
  *
  * Env is read from ap-prep-hub/.env automatically:
  *   FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY
@@ -64,8 +66,9 @@ const QUESTION_SCHEMA = {
       correctAnswer: { type: 'INTEGER' },
       explanations: { type: 'ARRAY', items: { type: 'STRING' } },
       concept: { type: 'STRING' },
+      difficulty: { type: 'STRING', enum: ['easy', 'medium', 'hard'] },
     },
-    required: ['question', 'choices', 'correctAnswer', 'explanations', 'concept'],
+    required: ['question', 'choices', 'correctAnswer', 'explanations', 'concept', 'difficulty'],
   },
 };
 
@@ -83,8 +86,11 @@ function geminiKeys() {
 }
 
 /** Same data:-URL trick prerender.mjs uses — src/ is ESM in a CommonJS package. */
-async function loadEsm(rel) {
-  const src = await readFile(path.join(ROOT, rel), 'utf8');
+async function loadEsm(rel, stubs = {}) {
+  let src = await readFile(path.join(ROOT, rel), 'utf8');
+  // Replace a known import with a stand-in (e.g. requiredMaterials' subjectName
+  // lookup, which the seeder doesn't need: it already uses official names).
+  for (const [line, replacement] of Object.entries(stubs)) src = src.replace(line, replacement);
   if (/^\s*import\s/m.test(src)) {
     throw new Error(`${rel} has imports; data: URL loading cannot resolve them`);
   }
@@ -92,18 +98,34 @@ async function loadEsm(rel) {
 }
 
 function parseArgs(argv) {
-  const out = { bundles: 5, force: false, dryRun: false, subject: null };
+  const out = { bundles: 5, force: false, dryRun: false, subject: null, byUnit: false, unit: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--force') out.force = true;
     else if (a === '--dry-run') out.dryRun = true;
     else if (a === '--subject') out.subject = argv[++i];
     else if (a === '--bundles') out.bundles = Number(argv[++i]);
+    else if (a === '--by-unit') out.byUnit = true;
+    else if (a === '--unit') out.unit = argv[++i];
   }
   if (!Number.isInteger(out.bundles) || out.bundles < 1) {
     throw new Error('--bundles must be a positive integer');
   }
   return out;
+}
+
+function promptForUnit(subject, unit, size, avoid, materials) {
+  const avoidBlock = avoid.length
+    ? `\nDo not repeat any of these already-written questions:\n${avoid.map((s) => `- ${s}`).join('\n')}\n`
+    : '';
+  return `Generate ${size} exam-realistic multiple-choice questions for ${subject}, all testing ${unit.name}${unit.description ? ` (${unit.description})` : ''}, as defined in the current College Board course and exam description.
+
+Match the difficulty and phrasing of a real AP exam: no trivia, no "which of the following is NOT" filler. Mix difficulty: about 30% easy, 50% medium, 20% hard, and label each in "difficulty". Cover different topics and skills within the unit rather than one idea repeatedly.
+${materials ? `\n${materials}\nWhere the exam would use a required document, case, text or work, use one from this list.\n` : ''}${avoidBlock}
+Give each question exactly 4 choices and 4 explanations, in the same order, so
+explanations[i] says why choices[i] is right or wrong. correctAnswer is the
+0-based index of the correct choice. "concept" is the specific idea tested, so
+results can be grouped by it.`;
 }
 
 function promptFor(subject, size, avoid) {
@@ -200,15 +222,28 @@ async function main() {
   }
   const state = { pool: null };
 
+  // What to seed per subject: the general pool, or (--by-unit) one target per
+  // CED unit from the practice-test configs, named exactly as Practice Tests
+  // names units so the reader can look them up.
+  const { TEST_CONFIGURATIONS } = await loadEsm('src/constants/testConfigurations.js');
+  const { requiredMaterialsFor } = await loadEsm('src/constants/requiredMaterials.js', {
+    "import { subjectName } from './subjects';": 'const subjectName = (s) => s;',
+  });
+  const targetsFor = (subject) => {
+    if (!args.byUnit) return [{ key: bank.GENERAL_UNIT, unit: null }];
+    const units = (TEST_CONFIGURATIONS[subject]?.units || [])
+      .filter((u) => !args.unit || u.name.toLowerCase().startsWith(args.unit.toLowerCase()));
+    return units.map((u) => ({ key: u.name, unit: u }));
+  };
+  const plan = subjects.flatMap((subject) => targetsFor(subject).map((t) => ({ subject, ...t })));
+
   console.log(
-    `${args.dryRun ? '[dry run] ' : ''}${subjects.length} subject(s) x ${args.bundles} bundle(s) ` +
-      `x ${bank.BUNDLE_SIZE} questions = up to ${subjects.length * args.bundles} model calls` +
+    `${args.dryRun ? '[dry run] ' : ''}${plan.length} target(s) x ${args.bundles} bundle(s) ` +
+      `x ${bank.BUNDLE_SIZE} questions = up to ${plan.length * args.bundles} model calls` +
       (keys.length ? ` across ${keys.length} key(s)` : '')
   );
   if (args.dryRun) {
-    subjects.forEach((s) =>
-      console.log(`  ${s} -> ${bank.bundleId(s, bank.GENERAL_UNIT, 0)} .. ${args.bundles - 1}`)
-    );
+    plan.forEach((t) => console.log(`  ${t.subject} / ${t.key} -> ${bank.bundleId(t.subject, t.key, 0)} .. ${args.bundles - 1}`));
     return;
   }
 
@@ -222,7 +257,8 @@ async function main() {
   let skipped = 0;
   const failures = [];
 
-  for (const subject of subjects) {
+  for (const { subject, key: unitKey, unit } of plan) {
+    const materials = requiredMaterialsFor(subject);
     // Seen stems are collected across the whole subject so bundle 4 doesn't
     // re-ask bundle 1's questions — the reader dedupes, but a duplicate stored
     // question is a wasted model call and a thinner effective bank.
@@ -230,7 +266,7 @@ async function main() {
     const present = new Set();
 
     for (let i = 0; i < args.bundles; i++) {
-      const id = bank.bundleId(subject, bank.GENERAL_UNIT, i);
+      const id = bank.bundleId(subject, unitKey, i);
       const ref = db.collection('questionBank').doc(id);
 
       const snap = args.force ? null : await ref.get();
@@ -245,7 +281,9 @@ async function main() {
       }
 
       try {
-        const prompt = promptFor(subject, bank.BUNDLE_SIZE, [...seen].slice(-25));
+        const prompt = unit
+          ? promptForUnit(subject, unit, bank.BUNDLE_SIZE, [...seen].slice(-25), materials)
+          : promptFor(subject, bank.BUNDLE_SIZE, [...seen].slice(-25));
         const { text, model } = await generate(keys, SEED_CHAIN, prompt, state);
         const parsed = bank.extractQuestionArray(text);
         if (!Array.isArray(parsed)) {
@@ -279,8 +317,8 @@ async function main() {
 
         await ref.set({
           subject,
-          unit: bank.GENERAL_UNIT,
-          questions,
+          unit: unit ? unit.name : bank.GENERAL_UNIT,
+          questions: unit ? questions.map((q) => ({ ...q, unit: unit.name })) : questions,
           model,
           generatedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
@@ -311,12 +349,12 @@ async function main() {
         .set(
           {
             subject,
-            units: { [bank.GENERAL_UNIT]: stored },
+            units: { [unit ? bank.slugify(unit.name) : bank.GENERAL_UNIT]: stored },
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           },
           { merge: true }
         );
-      console.log(`  index  ${bank.indexId(subject)} -> ${stored} bundle(s)`);
+      console.log(`  index  ${bank.indexId(subject)} / ${unitKey} -> ${stored} bundle(s)`);
     }
   }
 

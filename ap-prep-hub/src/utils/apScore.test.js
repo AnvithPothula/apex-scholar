@@ -194,3 +194,15 @@ describe('clampRawsForModel', () => {
     expect(clampRawsForModel({}, { mcq: 5 })).toEqual({});
   });
 });
+
+describe('dropStrayScoreBlock', () => {
+  const { dropStrayScoreBlock } = require('./apScore');
+  const reply = 'Equal potentials, no net flow.\n\n```apex-score\n{"subject": "AP Biology"}\n```\n\nWant another?';
+  it('drops the calculator after a content question', () => {
+    expect(dropStrayScoreBlock(reply, 'Into the cell, since its water potential is higher?')).toBe('Equal potentials, no net flow.\n\nWant another?');
+  });
+  it('keeps it when the student asked about their score', () => {
+    expect(dropStrayScoreBlock(reply, 'what do I need to get a 5?')).toBe(reply);
+    expect(dropStrayScoreBlock(reply, 'How is the exam scored?')).toBe(reply);
+  });
+});

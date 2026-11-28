@@ -83,6 +83,14 @@ service cloud.firestore {
         allow read, write: if signedIn() && request.auth.uid == userId;
       }
 
+      // Adaptive model's ability estimates, written nightly by
+      // netlify/functions/adaptive-rollup (admin SDK). The student may read
+      // their own; nobody writes from a client.
+      match /mastery/{subjectId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow write: if false;
+      }
+
       // User's curriculum progress (completed topics + practice scores)
       match /curriculumProgress/{docId} {
         allow read, write: if signedIn() && request.auth.uid == userId;
@@ -414,6 +422,13 @@ service cloud.firestore {
           allow delete: if classOwner();
         }
       }
+    }
+
+    // Per-question statistics and difficulty from the adaptive rollup. Readable
+    // by signed-in users (an adaptive picker needs difficulty); server-written.
+    match /itemStats/{itemId} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     // Deny all other access by default

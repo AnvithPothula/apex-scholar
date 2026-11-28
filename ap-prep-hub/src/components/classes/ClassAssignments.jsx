@@ -15,6 +15,7 @@ import { getTestConfig } from '../../constants/testConfigurations';
 import { PACKS } from '../../data/packs';
 import { examLabel, loadGuidelines, loadQuestionBooklet } from '../../services/pastFrq';
 import { gradeFrq } from '../../services/grader';
+import { logResponses } from '../../services/responseLog';
 import * as svc from '../../services/classAssignments';
 import { ownerIdsOf } from '../../services/classes';
 
@@ -215,8 +216,9 @@ function Editor({ code, klass, initial, onDone }) {
               <div className="grid sm:grid-cols-2 gap-1">
                 {testCfg.units.map((u) => (
                   <label key={u.id} className="flex items-center gap-2 text-sm text-content-secondary">
-                    <input type="checkbox" className="accent-primary-500" checked={d.config.units.includes(u.id)}
-                      onChange={(e) => setCfg({ units: e.target.checked ? [...d.config.units, u.id] : d.config.units.filter((x) => x !== u.id) })} />
+                    {/* Unit NAMES, as Practice Tests stores and prompts with them. */}
+                    <input type="checkbox" className="accent-primary-500" checked={d.config.units.includes(u.name)}
+                      onChange={(e) => setCfg({ units: e.target.checked ? [...d.config.units, u.name] : d.config.units.filter((x) => x !== u.name) })} />
                     {u.name}
                   </label>
                 ))}
@@ -356,6 +358,15 @@ function Work({ code, a, onBack }) {
       await svc.saveMySubmission(code, a.id, user, { answers, status: 'submitting', itemIds: myIds });
       const res = await svc.submitQuestionSet(code, a.id);
       setKeys(res.keys);
+      logResponses(user.uid, Object.entries(res.mcqResults || {}).map(([itemId, r]) => ({
+        itemId: `asg_${code}_${a.id}_${itemId}`,
+        subject: a.subject,
+        concept: a.config?.topic,
+        source: 'assignment',
+        chosen: r.chosen,
+        correct: r.correct,
+        skipped: r.chosen == null,
+      })));
       const frqs = myItems.filter((it) => it.type === 'frq');
       if (frqs.length) {
         const grades = {};

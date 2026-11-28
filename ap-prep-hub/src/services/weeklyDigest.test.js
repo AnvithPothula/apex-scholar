@@ -75,7 +75,8 @@ describe('buildDigest', () => {
 
   it('points an inactive student at the 10-question check', () => {
     const d = buildDigest({ user: {}, now: SUNDAY });
-    expect(d.subject).toBe('Your AP week');
+    expect(d.subject).toBe('What would you score on your AP?');
+    expect(d.heading).toBe('Where do you stand?');
     expect(d.body).toContain('Take the 10-question check: https://apex-scholar.com/start');
   });
 
@@ -119,6 +120,8 @@ describe('personalised week', () => {
     expect(d.subject).toBe('Your week: 5 Qs, 40% right');
     expect(d.body).toContain('You answered 5 questions in AP Biology on 3 days, 40% correct, up from 0% the week before.');
     expect(d.body).toContain('Most missed: Cell respiration (2 of 5 right). Ask the tutor: https://apex-scholar.com/ai-tutors/biology');
+    expect(d.heading).toBe('Your week in AP Biology');
+    expect(d.html).toContain('▲ 40 pts'); // the accuracy tile carries the trend
   });
 
   it('nudges a student who went quiet, without the first-timer pitch', () => {

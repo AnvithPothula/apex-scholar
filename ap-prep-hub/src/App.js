@@ -145,7 +145,7 @@ const FEATURES = {
       'A review queue built from every question you got wrong, so each one comes back until you get it right.',
     ],
   },
-  progress:    { icon: TrendingUp,   title: 'Progress',          blurb: 'Sign in for free to track your accuracy, streaks, and measured weak spots across every AP subject.' },
+  progress:    { icon: TrendingUp,   title: 'Progress',          blurb: 'Sign in for free to track your accuracy and measured weak spots in each of your AP subjects.' },
   classes:     { icon: Users,        title: 'Classes',           blurb: 'Sign in for free to join your class or club with a link and compare progress on a shared leaderboard.' },
 };
 

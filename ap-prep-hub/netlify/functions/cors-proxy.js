@@ -9,6 +9,22 @@
  * are returned.
  */
 const { feedKind, resolvesPublic } = require('../lib/feedUrl');
+const { getAdminApp } = require('../lib/firebaseAdmin');
+
+// Calendar sync is for signed-in students only; guests and anonymous Firebase
+// accounts get 401. (Email verification isn't required: the app never sends
+// verification emails, so email/password students would all be locked out.)
+async function signedInUid(event) {
+  const m = (getHeader(event, 'authorization') || '').match(/^Bearer\s+(.+)$/i);
+  const { app } = getAdminApp();
+  if (!m || !app) return null;
+  try {
+    const t = await app.auth().verifyIdToken(m[1]);
+    return t.firebase?.sign_in_provider === 'anonymous' ? null : t.uid;
+  } catch {
+    return null;
+  }
+}
 
 const ALLOWED_HOSTS = [
   'school.district196.org',
@@ -50,12 +66,12 @@ function getHeader(event, name) {
   return match ? headers[match] : undefined;
 }
 
+// Netlify sets x-nf-client-connection-ip itself. The first X-Forwarded-For entry
+// is whatever the caller sent, so keying on it let a script dodge the limit.
 function getClientId(event) {
-  const forwardedFor = getHeader(event, 'x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
-  }
-  return getHeader(event, 'x-nf-client-connection-ip') || 'anonymous';
+  return getHeader(event, 'x-nf-client-connection-ip')
+    || (getHeader(event, 'x-forwarded-for') || '').split(',').pop().trim()
+    || 'anonymous';
 }
 
 function getAllowedOrigin(event) {
@@ -146,6 +162,14 @@ exports.handler = async (event) => {
     };
   }
 
+  if (!(await signedInUid(event))) {
+    return {
+      statusCode: 401,
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: 'Sign in to sync a calendar.' }),
+    };
+  }
+
   const clientId = getClientId(event);
   const rateLimit = isRateLimited(clientId);
   if (rateLimit.limited) {
@@ -226,7 +250,9 @@ exports.handler = async (event) => {
     const body = await resp.text();
 
     // If upstream returned a non-2xx status, relay it as an error so the
-    // client doesn't silently parse an HTML error page as iCal data.
+    // client doesn't silently parse an HTML error page as iCal data. No body
+    // preview: that echoed 300 chars of any page and bypassed the
+    // calendars-only rule below.
     if (!resp.ok) {
       console.error(
         `CORS proxy: upstream returned ${resp.status} for ${parsed.hostname}`
@@ -234,10 +260,7 @@ exports.handler = async (event) => {
       return {
         statusCode: 502,
         headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          error: `Upstream returned HTTP ${resp.status}`,
-          preview: body.substring(0, 300),
-        }),
+        body: JSON.stringify({ error: `Upstream returned HTTP ${resp.status}` }),
       };
     }
 
@@ -264,7 +287,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 502,
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ error: `Upstream fetch failed: ${err.message}` }),
+      body: JSON.stringify({ error: "Couldn't reach that calendar. Check the link and try again." }),
     };
   }
 };

@@ -1,4 +1,4 @@
-import { buildActivityMap, totalStudyMinutes, toDate, dateKey, MINUTES_PER_UNTIMED_TEST } from './activityMap';
+import { buildActivityMap, totalStudyMinutes, toDate, dateKey, daysActiveSince, MINUTES_PER_UNTIMED_TEST } from './activityMap';
 
 const ts = (d) => ({ toDate: () => d });
 const D = (y, m, day) => new Date(y, m - 1, day, 12, 0, 0);
@@ -80,4 +80,15 @@ describe('totalStudyMinutes', () => {
   it('is zero for a user with no history', () => {
     expect(totalStudyMinutes()).toBe(0);
   });
+});
+
+test('daysActiveSince counts distinct active days inside the window only', () => {
+  const now = new Date(2026, 10, 22);
+  const map = {
+    [dateKey(new Date(2026, 10, 22))]: 3, // today
+    [dateKey(new Date(2026, 10, 1))]: 1, // 21 days ago
+    [dateKey(new Date(2026, 9, 23))]: 1, // 30 days ago: outside
+  };
+  expect(daysActiveSince(map, 30, now)).toBe(2);
+  expect(daysActiveSince({}, 30, now)).toBe(0);
 });

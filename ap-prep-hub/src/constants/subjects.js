@@ -22,7 +22,7 @@ export const AP_SUBJECTS = {
     "AP Human Geography": { name: "AP Human Geography", short: "AP Human Geography", description: "Population, migration, culture, cities, farming and development, and the models behind them.", icon: "🗺️" },
     "AP Italian Language and Culture": { name: "AP Italian Language and Culture", short: "AP Italian", description: "Italian reading and listening, and the email, essay and presentation tasks.", icon: "🇮🇹" },
     "AP Japanese Language and Culture": { name: "AP Japanese Language and Culture", short: "AP Japanese", description: "Japanese in kana and kanji, conversation, and cultural presentations.", icon: "日本" },
-    "AP Latin": { name: "AP Latin", short: "AP Latin", description: "Translating and analyzing Vergil's Aeneid and Caesar's Gallic War.", icon: "🏛️" },
+    "AP Latin": { name: "AP Latin", short: "AP Latin", description: "Translating and analyzing Vergil's Aeneid and Pliny's letters.", icon: "🏛️" },
     "AP Macroeconomics": { name: "AP Macroeconomics", short: "AP Macroeconomics", description: "GDP, inflation, unemployment, and monetary and fiscal policy, with the graphs.", icon: "📈" },
     "AP Microeconomics": { name: "AP Microeconomics", short: "AP Microeconomics", description: "Supply and demand, firm costs, market structures and market failure, with the graphs.", icon: "📉" },
     "AP Music Theory": { name: "AP Music Theory", short: "AP Music Theory", description: "Scales, harmony, voice leading, sight-singing and dictation.", icon: "🎵" },

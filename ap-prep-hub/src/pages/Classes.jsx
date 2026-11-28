@@ -18,7 +18,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import { createPageUrl } from '../utils/helpers';
-import classesService, { MIN_RANKED_ANSWERS } from '../services/classes';
+import classesService, { MIN_RANKED_ANSWERS, visibleRows } from '../services/classes';
 import { normalizeClassCode } from '../utils/classCode';
 import ClassAssignments from '../components/classes/ClassAssignments';
 
@@ -285,6 +285,20 @@ function ClassDetail({ code }) {
     }
   };
 
+  const toggleLeaderboard = async () => {
+    setBusy(true);
+    try {
+      const hide = !klass?.leaderboardHidden;
+      const result = await classesService.setLeaderboardHidden(user.uid, normalized, hide);
+      if (result === 'notowner') return toast.error('Only an owner can change this.');
+      if (result !== 'ok') return toast.error("Couldn't update the class. Try again.");
+      setKlass((k) => ({ ...k, leaderboardHidden: hide }));
+      toast.success(hide ? 'Leaderboard hidden from students.' : 'Leaderboard visible to students.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const destroy = async () => {
     const ok = await confirm({
       title: `Delete ${klass?.name || 'this class'}?`,
@@ -322,6 +336,9 @@ function ClassDetail({ code }) {
 
   const isOwner = classesService.isOwnerOf(klass, user?.uid);
   const owners = classesService.ownerIdsOf(klass);
+  const hidden = !!klass?.leaderboardHidden;
+  // Students in a hidden class see only their own row, unranked.
+  const shownRows = visibleRows(rows, klass, user?.uid);
 
   return (
     <Shell back={createPageUrl('Classes')}>
@@ -346,7 +363,7 @@ function ClassDetail({ code }) {
 
       {!isMember ? (
         <Card className="p-5 mb-4">
-          <p className="text-body text-content-primary mb-3">Join this class to see the leaderboard.</p>
+          <p className="text-body text-content-primary mb-3">{klass.leaderboardHidden ? "Join this class to see assignments and your progress." : "Join this class to see the leaderboard."}</p>
           <Button variant="primary" onClick={join} disabled={busy}>
             {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />}
             Join {klass.name}
@@ -372,17 +389,29 @@ function ClassDetail({ code }) {
           <div className="mb-6">
             <ClassAssignments code={normalized} klass={klass} isOwner={isOwner} members={rows} />
           </div>
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             <Trophy className="w-5 h-5 text-content-primary" strokeWidth={1.5} />
-            <h3 className="text-h4 font-display">Leaderboard</h3>
+            <h3 className="text-h4 font-display">{hidden && !isOwner ? 'Your progress' : 'Leaderboard'}</h3>
+            {isOwner && (
+              <label className="ml-auto flex items-center gap-2 text-body-sm text-content-secondary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!hidden}
+                  disabled={busy}
+                  onChange={toggleLeaderboard}
+                  className="accent-primary-500"
+                />
+                Show leaderboard to students
+              </label>
+            )}
           </div>
           <Card className="divide-y divide-border-subtle">
-            {rows.map((r, i) => (
+            {shownRows.map((r, i) => (
               <div
                 key={r.uid}
                 className={`flex items-center gap-3 px-4 py-3 ${r.uid === user?.uid ? 'bg-base-800' : ''}`}
               >
-                <span className="text-caption text-content-muted w-6 shrink-0">{i + 1}</span>
+                {!(hidden && !isOwner) && <span className="text-caption text-content-muted w-6 shrink-0">{i + 1}</span>}
                 <span className="flex-1 text-body-sm text-content-primary truncate">
                   {r.displayName}
                   {r.uid === user?.uid && <span className="text-content-muted"> (you)</span>}
@@ -414,7 +443,9 @@ function ClassDetail({ code }) {
             ))}
           </Card>
           <p className="text-caption text-content-muted mt-3">
-            Accuracy across every practice test taken since joining, except assigned tests the teacher kept private. Ties break toward more questions answered.
+            {hidden && !isOwner
+              ? 'Your teacher has hidden the class leaderboard. This is your accuracy across practice tests taken since joining.'
+              : `Accuracy across every practice test taken since joining, except assigned tests the teacher kept private. Ties break toward more questions answered.${hidden ? ' Students currently see only their own row.' : ''}`}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">

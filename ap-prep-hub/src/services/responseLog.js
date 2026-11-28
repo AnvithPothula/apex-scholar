@@ -38,7 +38,25 @@
 import { collection, doc, writeBatch, serverTimestamp, query, where, limit, getDocs } from 'firebase/firestore';
 import { db } from '../config/firestore';
 
-export const SOURCES = ['practiceTest', 'diagnostic', 'flashcard', 'review', 'lesson'];
+export const SOURCES = ['practiceTest', 'diagnostic', 'flashcard', 'review', 'lesson', 'grader', 'assignment'];
+
+/**
+ * A stable id for a question, so the same question answered by different
+ * students (or the same student twice) lands on one item. Bank questions keep
+ * their bank id; generated ones are named by a hash of their text and choices.
+ * Before this, practice-test items were logged as "1", "2", "3"..., which
+ * collided across every test ever taken and made item statistics meaningless.
+ */
+export function stableItemId(q = {}) {
+  if (q.bankId) return String(q.bankId);
+  const text = [q.question, q.stimulus, ...(Array.isArray(q.options) ? q.options : []), ...(Array.isArray(q.choices) ? q.choices : [])]
+    .map((x) => (x && typeof x === 'object' ? x.text ?? '' : x ?? ''))
+    .join('|').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `gen_${h.toString(36)}`;
+}
 
 // Firestore caps a batch at 500 writes. Only the legacy one-document-per-row
 // path below comes near it.
@@ -78,6 +96,13 @@ export function normalizeRow(row, uid) {
     // exactly the signal an adaptive system wants.
     chosen: asInt(row.chosen),
     correct: row.correct,
+    // Adaptivity fields (2026-11): what the item tests, partial credit on
+    // written answers, and whether it was left blank (a skip is not a wrong
+    // answer, but which items get skipped is itself a signal).
+    concept: asStr(row.concept) ? asStr(row.concept).slice(0, 120) : null,
+    points: Number.isFinite(row.points) ? row.points : null,
+    maxPoints: Number.isFinite(row.maxPoints) && row.maxPoints > 0 ? row.maxPoints : null,
+    skipped: row.skipped === true,
     // Clamp rather than trust. A tab left open overnight produces a 40,000,000ms
     // "answer" that would wreck any mean; 10 minutes is past the point where the
     // number means anything about the student.

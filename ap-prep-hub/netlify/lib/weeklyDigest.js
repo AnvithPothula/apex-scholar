@@ -122,6 +122,14 @@ const section = (title) => `<h2 style="margin:28px 0 8px;font-size:12px;line-hei
 const button = (label, url) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px"><tr><td style="background:${TEAL};border-radius:8px"><a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>`;
 const rows = (pairs) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">${pairs.map(([left, right]) => `<tr><td style="padding:10px 12px 10px 0;border-top:1px solid ${LINE};font-size:15px;line-height:1.4;color:${INK}">${left}</td><td align="right" style="padding:10px 0;border-top:1px solid ${LINE};font-size:14px;line-height:1.4;color:${MUTED};white-space:nowrap">${right}</td></tr>`).join('')}</table>`;
 
+// Three number tiles for the week; spacer cells, not margins, because Outlook ignores margins on cells.
+const tile = (value, label, note = '') => `<td width="32%" valign="top" style="background:${PANEL};border:1px solid ${LINE};border-radius:10px;padding:14px 8px;text-align:center">`
+  + `<div style="font-size:24px;line-height:1.2;font-weight:700;color:${INK}">${value}</div>`
+  + `<div style="margin-top:2px;font-size:12px;line-height:1.4;color:${MUTED}">${label}</div>`
+  + (note ? `<div style="margin-top:4px;font-size:12px;line-height:1.4;font-weight:600;color:${note.color}">${note.text}</div>` : '')
+  + '</td>';
+const tiles = (cells) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr>${cells.join('<td width="2%" style="font-size:0;line-height:0">&nbsp;</td>')}</tr></table>`;
+
 // Questions that point at something the email can't show, or use LaTeX an
 // inbox can't render, make a confusing "try this one".
 const NEEDS_CONTEXT = /\b(described|shown|above|below|following|passage|excerpt|image|picture|graph|table|map|figure|chart|source|diagram|stimulus|quotation|cartoon|artwork|painting)\b/i;
@@ -214,14 +222,17 @@ function buildDigest({ user, cards = [], tests = [], responses = [], now = new D
   } else if (week.everActive) {
     intro = 'A quiet week. Ten minutes of review keeps what you already learned from fading.';
   } else {
-    intro = 'Not sure where you stand? Ten questions give you a predicted AP score and what to study first.';
+    intro = 'Ten questions, about ten minutes. You get a predicted AP score for your class and the topics to study first, so the rest of the year goes where it counts.';
   }
   const introText = intro.replace(/<[^>]+>/g, '');
 
   let heading = 'Your AP week';
   let subject = 'Your AP week';
-  if (week.answered >= 5) {
-    heading = `Your week: ${plural(week.answered, 'question')}, ${week.accuracy}% correct`;
+  if (!week.everActive && !due.length) {
+    heading = 'Where do you stand?';
+    subject = 'What would you score on your AP?';
+  } else if (week.answered >= 5) {
+    heading = week.subjects.length ? `Your week in ${week.subjects.slice(0, 2).map(plain).join(' and ')}` : 'Your AP week';
     subject = `Your week: ${week.answered} Qs, ${week.accuracy}% right`;
   } else if (due.length) {
     heading = `${plural(due.length, 'question')} ${due.length === 1 ? 'is' : 'are'} ready for review`;
@@ -236,14 +247,25 @@ function buildDigest({ user, cards = [], tests = [], responses = [], now = new D
 
   const news = announcement(nowMs);
   if (news) { html.push(news.html); text.push(...news.text); }
-  html.push(para(intro));
+  if (week.answered >= 5) {
+    const diff = week.lastWeekAccuracy == null ? 0 : week.accuracy - week.lastWeekAccuracy;
+    const note = diff ? { text: `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)} pts`, color: diff > 0 ? '#047857' : '#b91c1c' } : '';
+    html.push(tiles([
+      tile(week.answered, week.answered === 1 ? 'question' : 'questions'),
+      tile(`${week.accuracy}%`, 'correct', note),
+      tile(week.activeDays, `${week.activeDays === 1 ? 'day' : 'days'} active`),
+    ]));
+    if (week.testsTaken) html.push(para(`You also finished ${plural(week.testsTaken, 'practice test')}.`));
+  } else {
+    html.push(para(intro));
+  }
   text.push(introText);
   if (week.weakest) {
     const w = week.weakest;
     const key = Object.keys(SUBJECT_KEY_TO_EXAM_NAME).find((k) => SUBJECT_KEY_TO_EXAM_NAME[k] === w.subject);
     const tutor = `${SITE}/ai-tutors${key ? `/${key}` : ''}`;
     const unit = oneLine(w.unit, 60);
-    html.push(para(`Most missed: <strong>${esc(unit)}</strong> (${w.right} of ${w.total} right). ${link('Ask the tutor about it', tutor)}`));
+    html.push(para(`Most missed: <strong>${esc(unit)}</strong> (${w.right} of ${w.total} right). ${link('Go over it with the tutor', tutor)}`));
     text.push(`Most missed: ${unit} (${w.right} of ${w.total} right). Ask the tutor: ${tutor}`);
   }
   html.push(button(ctaLabel, `${SITE}${ctaPath}`));

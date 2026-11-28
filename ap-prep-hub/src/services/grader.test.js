@@ -1,4 +1,4 @@
-import { normalizeFrqResult, normalizeMcqResult, partScope } from './grader';
+import { frqMax, normalizeFrqResult, normalizeMcqResult, partScope } from './grader';
 
 jest.mock('./geminiService', () => ({}));
 
@@ -41,4 +41,13 @@ test('grading some parts of an official question names them and caps the maximum
   expect(s.note).toMatch(/GRADE ONLY THESE PARTS: \(a\), \(c\)/);
   expect(partScope({ parts: [{ id: 'a', label: '(a)', points: null }, { id: 'b', label: '(b)', points: 1 }], selected: ['a'] }).max).toBeNull();
   expect(partScope({}).note).toBe('');
+});
+
+test('a thesis-only grade of a 7-point DBQ is out of its criteria, not 7', () => {
+  const parts = ['A', 'B', 'C', 'D'].map((id) => ({ id, label: `Row ${id}`, points: null }));
+  expect(frqMax({ source: 'official', points: 7, parts, selected: ['A'] })).toBeNull();
+  expect(frqMax({ source: 'official', points: 7, parts, selected: ['A', 'B', 'C', 'D'] })).toBe(7);
+  expect(frqMax({ source: 'ai', points: 7 })).toBeNull();
+  const r = normalizeFrqResult({ criteria: [{ name: 'Row A: Thesis/Claim', possible: 1, earned: 1 }] }, frqMax({ source: 'official', points: 7, parts, selected: ['A'] }));
+  expect([r.score, r.maxPoints]).toEqual([1, 1]);
 });

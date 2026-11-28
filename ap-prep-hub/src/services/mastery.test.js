@@ -230,3 +230,17 @@ describe('topicsFromResponses', () => {
     expect(topicsFromResponses([{ unit: 'x', correct: true }, { subject: 's', correct: true }, { subject: 's', unit: 'u' }]).size).toBe(0);
   });
 });
+
+describe('weakestArea ranks units ahead of question types', () => {
+  it('picks a weak unit over a worse question type', () => {
+    const m = [{
+      subject: 'AP Biology',
+      weakAreas: [
+        { key: 'type:mcq', label: 'Multiple choice', accuracy: 10, count: 20 },
+        { key: 'unit:Unit 3', label: 'Unit 3', accuracy: 40, count: 8 },
+      ],
+    }];
+    expect(weakestArea(m).key).toBe('unit:Unit 3');
+    expect(weakestArea([{ subject: 'AP Biology', weakAreas: [m[0].weakAreas[0]] }]).key).toBe('type:mcq');
+  });
+});

@@ -9,6 +9,10 @@
  * through, and the CDN caches it for a week. Only that one URL shape is
  * fetched, redirects are not followed, and only PDFs come back, so this is not
  * an open relay.
+ *
+ * A PDF over MAX_BYTES (some question booklets are 15 MB) gets a 413 saying
+ * how many pieces it has (X-Pdf-Parts); the app then asks for &part=0..n-1,
+ * each a byte range of MAX_BYTES, and joins them.
  */
 
 const PDF_URL = /^https:\/\/apcentral\.collegeboard\.org\/media\/pdf\/ap\d\d-(?:frq|sg)-[a-z0-9-]+\.pdf$/;
@@ -23,7 +27,10 @@ const ALLOWED_ORIGINS = Array.from(new Set([
   'http://localhost:8888',
 ].filter(Boolean)));
 
-const isPastFrqUrl = (url) => PDF_URL.test(String(url || ''));
+// Only the PDFs the app lists. The URL shape alone let a script ask for endless
+// made-up names, each one a cache miss and a fresh fetch from AP Central.
+const KNOWN = new Set(JSON.stringify(require('../../src/data/pastFrqs.json')).match(/https:\/\/apcentral\.collegeboard\.org\/media\/pdf\/[^"]+\.pdf/g));
+const isPastFrqUrl = (url) => PDF_URL.test(String(url || '')) && KNOWN.has(url);
 
 exports.isPastFrqUrl = isPastFrqUrl;
 
@@ -38,19 +45,30 @@ exports.handler = async (event) => {
 
   const url = event.queryStringParameters?.url;
   if (!isPastFrqUrl(url)) return { statusCode: 400, headers: cors, body: 'Only AP Central free-response PDFs can be fetched' };
+  const partParam = event.queryStringParameters?.part;
+  const part = partParam == null ? null : Number(partParam);
+  if (part != null && !(Number.isInteger(part) && part >= 0 && part < 16)) return { statusCode: 400, headers: cors, body: 'Bad part' };
 
   let resp;
   try {
-    resp = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (Apex Scholar grader)' }, signal: AbortSignal.timeout(20000) });
+    const range = part == null ? {} : { Range: `bytes=${part * MAX_BYTES}-${(part + 1) * MAX_BYTES - 1}` };
+    resp = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (Apex Scholar grader)', ...range }, signal: AbortSignal.timeout(20000) });
   } catch (err) {
-    return { statusCode: 502, headers: cors, body: `AP Central didn't answer: ${err.message}` };
+    console.error('[past-frq] fetch failed:', err.message);
+    return { statusCode: 502, headers: cors, body: "AP Central didn't answer" };
   }
   if (resp.status === 404) return { statusCode: 404, headers: cors, body: 'College Board has moved or removed this PDF' };
   if (!resp.ok || !/pdf/i.test(resp.headers.get('content-type') || '')) {
     return { statusCode: 502, headers: cors, body: `AP Central returned ${resp.status}` };
   }
   const buf = Buffer.from(await resp.arrayBuffer());
-  if (buf.length > MAX_BYTES) return { statusCode: 413, headers: cors, body: 'That PDF is too large to relay' };
+  if (buf.length > MAX_BYTES) {
+    return {
+      statusCode: 413,
+      headers: { ...cors, 'X-Pdf-Parts': String(Math.ceil(buf.length / MAX_BYTES)), 'Access-Control-Expose-Headers': 'X-Pdf-Parts' },
+      body: 'That PDF is too large to relay in one piece',
+    };
+  }
 
   return {
     statusCode: 200,

@@ -8,5 +8,8 @@ dist
 .capture-profile
 capture/frames
 public/clips
+public/phone
 .capture-profile-*
 capture/backup
+.venv-tts
+tts-models

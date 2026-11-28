@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 // For signInWithRedirect to work, authDomain MUST be the current host, with
 // /__/* proxied to firebaseapp.com, so the auth handler is same-origin — that
@@ -77,6 +78,26 @@ try {
   }
 
   // Initialize Firebase services with error handling
+  // App Check: proves requests come from this site, not a script holding the
+  // public API key. Off until REACT_APP_APPCHECK_SITE_KEY (a reCAPTCHA
+  // Enterprise site key registered in Firebase > App Check) is set; skipped in
+  // dev unless a debug token is configured. Must run before any Auth/Firestore
+  // call so the first requests already carry a token.
+  const appCheckKey = process.env.REACT_APP_APPCHECK_SITE_KEY;
+  if (appCheckKey && typeof window !== 'undefined') {
+    if (process.env.REACT_APP_APPCHECK_DEBUG_TOKEN) {
+      // eslint-disable-next-line no-restricted-globals
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN = process.env.REACT_APP_APPCHECK_DEBUG_TOKEN;
+    }
+    if (process.env.NODE_ENV === 'production' || process.env.REACT_APP_APPCHECK_DEBUG_TOKEN) {
+      try {
+        initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckKey), isTokenAutoRefreshEnabled: true });
+      } catch (e) {
+        console.warn('App Check could not start (non-fatal):', e?.message);
+      }
+    }
+  }
+
   auth = getAuth(app);
 
   // Set persistence ONCE, here, and deliberately without awaiting.

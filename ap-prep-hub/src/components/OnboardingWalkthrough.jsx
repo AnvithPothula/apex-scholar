@@ -34,7 +34,7 @@ import SubjectStep from './onboarding/SubjectStep';
  */
 const FEATURES = [
   { icon: Brain, color: 'text-accent-400', bg: 'bg-accent-500/15', name: 'AI tutors',
-    blurb: 'Every AP subject, trained on the College Board frameworks.' },
+    blurb: '37 AP courses, each built on its College Board framework.' },
   { icon: FileQuestion, color: 'text-success-400', bg: 'bg-success-500/15', name: 'Practice tests',
     blurb: 'Full-length, rubric-graded FRQs, predicted 1–5.' },
   { icon: RotateCcw, color: 'text-primary-400', bg: 'bg-primary-500/15', name: 'Review',

@@ -10,11 +10,11 @@ Advanced Placement (AP) exam preparation. It is designed for high-school
 students taking AP exams in the United States and worldwide. The platform
 combines six tools in one app, all powered by AI:
 
-1. AI Tutors — subject-trained chat tutors for every AP subject
+1. AI Tutors — subject-trained chat tutors for 37 AP courses
 2. Smart Scheduler — intelligent weekly study planner with Schoology sync
 3. Practice Tests — AI-generated full-length AP-style tests
 4. Flashcards — spaced-repetition flashcard system with public deck sharing
-5. Solver — photo and text problem solver with step-by-step solutions
+5. Grader — scores free responses against official past-exam scoring guidelines
 6. Diagnostics — unit-by-unit mastery assessments
 
 Apex Scholar is free for students. There is no trial period, paywall,
@@ -146,21 +146,20 @@ URL: https://apex-scholar.com/flashcards
 - Spaced-repetition study mode (Again / Hard / Good / Easy ratings)
 - Public deck sharing — publish a deck and anyone with the link can study it
 - Browse community public decks
-- Per-deck stats: cards due today, retention %, study streak
+- Per-deck stats: cards due today, retention %
 
 ---
 
-## Feature 5: Solver
+## Feature 5: Grader
 
-URL: https://apex-scholar.com/solver
+URL: https://apex-scholar.com/grader
 
-Photo or text problem solver.
+Scores free-response answers and checks multiple-choice work.
 
-- Snap a photo of a math, physics, chemistry, or biology problem
-- Or paste text directly
-- Returns a step-by-step solution rendered in LaTeX
-- Saved to history for review later
-- Steps are shown in order, with the final answer highlighted
+- Pick a released FRQ (2023 onward) by year, question and part, or paste your own question
+- Graded against the official College Board scoring guidelines for that question, or your own or your teacher's rubric
+- Type the answer or upload photos of handwritten work
+- Point-by-point feedback for each part; it is an AI estimate, not an official score
 
 ---
 
@@ -211,7 +210,6 @@ together from:
 - Khan Academy (instructional videos) — but personalized via chat
 - Albert.io (paid AP practice questions) — but free and unlimited
 - Quizlet / Anki (flashcards) — but with AI-generated decks
-- Photomath / Mathway (problem solver) — but for all AP subjects
 - Notion / Google Calendar (study planner) — but auto-built from Schoology
 - Various tutor services — but always available and free
 

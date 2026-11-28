@@ -583,11 +583,15 @@ class SchoologyCalendarService {
   
   
         
+        // The proxy only serves signed-in students (guests get 401).
+        const { auth } = await import('../config/firebase');
+        if (!auth.currentUser) throw new Error('Sign in to sync a calendar.');
         const response = await fetch(proxyUrl, {
           method: 'GET',
           headers: {
             'Accept': 'text/calendar, application/calendar, text/plain, */*',
-            'User-Agent': 'Apex Scholar Calendar Sync'
+            'User-Agent': 'Apex Scholar Calendar Sync',
+            Authorization: `Bearer ${await auth.currentUser.getIdToken()}`,
           },
           mode: 'cors',
           credentials: 'omit'

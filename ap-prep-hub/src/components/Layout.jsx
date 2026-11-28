@@ -12,6 +12,7 @@ import CommandPalette, { CommandPaletteTrigger } from './ui/CommandPalette';
 import PuterAuthPrompt from './auth/PuterAuthPrompt';
 import { isAdmin } from '../constants/admins';
 import { useTheme } from '../contexts/ThemeContext';
+import VerifyEmailBanner from './VerifyEmailBanner';
 
 // Modals, not first paint. Each of these pulled firebase/firestore into the
 // eager bundle just by being imported at module scope.
@@ -170,7 +171,8 @@ export function Layout({ children }) {
                                                 className="text-content-primary font-semibold text-sm"
                                                 style={{ background: user?.avatarGradient || 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
                                             >
-                                                {(user?.displayName?.[0] || user?.fullName?.[0] || user?.email?.[0] || 'U').toUpperCase()}
+                                                {/* Blank until the profile loads, so it doesn't flash the email's initial first. */}
+                                                {(user?.displayName?.[0] || (user?.profileLoaded ? user?.fullName?.[0] || user?.email?.[0] || 'U' : '')).toUpperCase()}
                                             </AvatarFallback>
                                         </Avatar>
                                     </Button>
@@ -216,6 +218,7 @@ export function Layout({ children }) {
                     </div>
                 </div>
             </header>}
+            {!focusMode && <VerifyEmailBanner />}
             <main id="main-content" className={`relative ${focusMode ? '' : 'pb-16 md:pb-0'}`}>{children}</main>
 
             {/* Mobile Bottom Tab Bar */}

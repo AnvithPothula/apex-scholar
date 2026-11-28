@@ -12,6 +12,7 @@ import PastQuestionPicker from '../components/grader/PastQuestionPicker';
 import FrqResult from '../components/grader/FrqResult';
 import { gradeFrq, gradeMcq } from '../services/grader';
 import { recordGrade } from '../services/activityTracker';
+import { logResponses } from '../services/responseLog';
 import errorLogger from '../utils/errorLogger';
 import 'katex/dist/katex.min.css';
 
@@ -52,7 +53,7 @@ export default function Grader() {
   const { toast } = useToast();
   const [tab, setTab] = useState('frq');
   const [subject, setSubject] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState('');
 
   // FRQ
   const [source, setSource] = useState('past'); // 'past' | 'own'
@@ -88,8 +89,9 @@ export default function Grader() {
     && !(official && !ownRubric && official.parts?.length && !selectedParts.length);
   const canGradeMcq = subject && (mcqQuestions.trim() || mcqPhotos.length) && (mcqAnswers.trim() || mcqPhotos.length);
 
-  const run = async (fn) => {
-    setBusy(true);
+  // Which grader is running ('frq' | 'mcq'), so the other tab's button doesn't spin.
+  const run = async (which, fn) => {
+    setBusy(which);
     try {
       await fn();
       recordGrade(user?.uid).catch(() => {});
@@ -97,11 +99,11 @@ export default function Grader() {
       errorLogger.warn('Grader failed', { error: e?.message });
       toast.error(e?.message || 'Grading failed. Try again.');
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
-  const onGradeFrq = () => run(async () => {
+  const onGradeFrq = () => run('frq', async () => {
     setFrqResult(null);
     const r = await gradeFrq({
       subject,
@@ -118,9 +120,24 @@ export default function Grader() {
       answerPhotos,
     });
     setFrqResult({ ...r, rubricLabel });
+    // Official past questions have a stable identity, so their scores feed the
+    // adaptive data (which questions and parts students find hard). A grade of
+    // only some parts isn't a score on the question, so it isn't logged.
+    const partial = official?.parts?.length > 0 && selectedParts.length < official.parts.length;
+    if (official && !ownRubric && !partial && user?.uid) {
+      logResponses(user.uid, [{
+        itemId: `frq_${(exam.sg.match(/ap\d\d-sg-[a-z0-9-]+/) || ['past'])[0]}_${official.label.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 60)}`,
+        subject,
+        concept: official.title,
+        source: 'grader',
+        correct: r.score >= r.maxPoints,
+        points: r.score,
+        maxPoints: r.maxPoints,
+      }]);
+    }
   });
 
-  const onGradeMcq = () => run(async () => {
+  const onGradeMcq = () => run('mcq', async () => {
     setMcqResult(null);
     setMcqResult(await gradeMcq({ subject, questions: mcqQuestions, answers: mcqAnswers, key: mcqKey, photos: mcqPhotos }));
   });
@@ -181,8 +198,10 @@ export default function Grader() {
                 <FrqAnswerBox tone="app" value={answer} onChange={setAnswer} images={answerPhotos} onImagesChange={setAnswerPhotos} ariaLabel="Your answer" />
               </div>
 
-              <Button variant="primary" className="w-full" onClick={onGradeFrq} disabled={!canGradeFrq || busy}>
-                {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Grading…</> : `Grade with ${rubricLabel}`}
+              <Button variant="primary" className="w-full" onClick={onGradeFrq} disabled={!canGradeFrq || !!busy}>
+                {busy === 'frq' ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Grading…</>
+                  : source === 'past' && !official && !ownRubric ? 'Pick a past exam question to grade'
+                    : `Grade with ${rubricLabel}`}
               </Button>
             </>
           ) : (
@@ -200,8 +219,8 @@ export default function Grader() {
                 <Label hint="Optional. Without a key the grader solves each question itself.">Answer key</Label>
                 <Textarea value={mcqKey} onChange={(e) => setMcqKey(e.target.value)} rows={2} aria-label="Answer key" />
               </div>
-              <Button variant="primary" className="w-full" onClick={onGradeMcq} disabled={!canGradeMcq || busy}>
-                {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Checking…</> : 'Check my answers'}
+              <Button variant="primary" className="w-full" onClick={onGradeMcq} disabled={!canGradeMcq || !!busy}>
+                {busy === 'mcq' ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Checking…</> : 'Check my answers'}
               </Button>
             </>
           )}

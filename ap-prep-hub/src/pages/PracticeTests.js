@@ -12,11 +12,12 @@ import srs from '../services/srs';
 import { recordTestForClasses } from '../services/classes';
 import { getAssignment, saveMySubmission } from '../services/classAssignments';
 import { recordPracticeTest } from '../services/activityTracker';
-import { logResponses } from '../services/responseLog';
+import { logResponses, stableItemId } from '../services/responseLog';
+import { bankMcqsForTest, bankShare } from '../services/questionBank';
 import { wasSkipped, missFromResult, optionText, resultStatus, questionWithParts } from '../utils/whyWrong';
 import { getDefaultModel } from '../components/ui/ModelSelector';
 import { Button } from '../components/ui/UIComponents';
-import { TEST_CONFIGURATIONS, DEFAULT_CONFIG } from '../constants/testConfigurations';
+import { TEST_CONFIGURATIONS, DEFAULT_CONFIG, getTestConfig } from '../constants/testConfigurations';
 import { parseAIResponse, fixLaTeXInQuestions, isQuestionDuplicate, splitFrqParts, clampCount, clampMinutes, planFullTest, subsectionType, examFormatNote } from '../utils/testUtils';
 import { estimateFromTest } from '../utils/testToScore';
 import { trackEvent } from '../utils/analytics';
@@ -122,6 +123,19 @@ const PracticeTests = () => {
   const isMobile = forceMobile || autoMobile;
   const [showSettings, setShowSettings] = useState(false);
   const timerRef = useRef(null);
+  // Milliseconds each question was on screen, for the response log (adaptive
+  // models read fast-and-wrong differently from slow-and-wrong).
+  const timeOnQuestion = useRef({});
+  const questionShownAt = useRef({ id: null, at: 0 });
+  // Charge the time since the current question appeared to that question, then
+  // start the clock for the next one (or stop it when the test ends/pauses).
+  useEffect(() => {
+    const now = Date.now();
+    const prev = questionShownAt.current;
+    if (prev.id != null) timeOnQuestion.current[prev.id] = (timeOnQuestion.current[prev.id] || 0) + (now - prev.at);
+    const q = testStarted && !testPaused ? questions[currentQuestionIndex] : null;
+    questionShownAt.current = { id: q ? q.id : null, at: now };
+  }, [currentQuestionIndex, testStarted, testPaused, questions]);
   // Every question accepted so far in the test being generated, for
   // cross-batch de-duplication (see generateQuestionBatch).
   const generatedThisTestRef = useRef([]);
@@ -918,16 +932,22 @@ Format as JSON:
           // is no honest per-item duration to record. Only the whole-test
           // timeSpent is meaningful, and that is already stored on the test doc.
           logResponses(user.uid, (emergencyCleanedResults?.questionResults || [])
-            .filter((r) => (!wasSkipped(r.userAnswer) || r.photoCount > 0) && !r.ungraded)
+            .filter((r) => !r.ungraded)
             .map((r) => {
               const q = (questions || []).find((x) => x.id === r.questionId) || {};
+              const skipped = wasSkipped(r.userAnswer) && !r.photoCount;
               return {
-                itemId: String(r.questionId ?? q.id ?? ''),
+                itemId: stableItemId(q),
                 subject: selectedSubject,
-                unit: (selectedUnits || []).length === 1 ? selectedUnits[0] : (q.unit || null),
-                source: 'practiceTest',
+                unit: q.unit || ((selectedUnits || []).length === 1 ? selectedUnits[0] : null),
+                concept: q.concept,
+                source: assignment ? 'assignment' : 'practiceTest',
                 chosen: Number.isInteger(r.userAnswer) ? r.userAnswer : null,
                 correct: Boolean(r.correct),
+                skipped,
+                points: q.type === 'mcq' ? undefined : r.score,
+                maxPoints: q.type === 'mcq' ? undefined : r.maxPoints,
+                msToAnswer: timeOnQuestion.current[q.id],
               };
             }));
 
@@ -1491,6 +1511,7 @@ Format as JSON:
 
       setQuestions(generatedQuestions);
       setCurrentQuestionIndex(0);
+      timeOnQuestion.current = {};
       setUserAnswers({});
       setAnswerImages({});
       clearAnswerImages(photoKey);
@@ -1533,6 +1554,12 @@ Format as JSON:
     for (const part of plan) {
       let made = 0;
       let failedBatches = 0;
+      if (part.type === 'mcq') {
+        const banked = await bankMcqsForTest(subject, selectedUnits, bankShare(subject, part.count), all.length + 1);
+        all.push(...banked);
+        made += banked.length;
+        if (banked.length) setGenerationProgress({ generated: all.length, total });
+      }
       // A batch that fails three attempts is skipped; two skipped batches end
       // the part. handleStartTest tells the student if the test came out short.
       while (made < part.count && failedBatches < 2) {
@@ -1568,9 +1595,13 @@ Format as JSON:
     console.log(`Generating ${numQuestions} ${section} questions for ${subject}`);
     
     const batchSize = section === 'dbq' ? 1 : Math.min(6, numQuestions);
-    const allQuestions = [];
-    let currentId = startId;
-    let questionsGenerated = 0;
+    // Part of a multiple-choice section comes from the reviewed question bank:
+    // no AI call, and every banked item builds up real statistics.
+    const banked = section === 'mcq' ? await bankMcqsForTest(subject, selectedUnits, bankShare(subject, numQuestions), startId) : [];
+    const allQuestions = [...banked];
+    let currentId = startId + banked.length;
+    let questionsGenerated = banked.length;
+    if (banked.length) setGenerationProgress((prev) => ({ ...prev, generated: prev.generated + banked.length }));
     let batchNumber = 1;
     let consecutiveFailures = 0;
     const maxConsecutiveFailures = 3;
@@ -2614,6 +2645,7 @@ CRITICAL INSTRUCTIONS - FOLLOW EXACTLY:
 7. Use proper LaTeX formatting: \\frac{}{}, \\sin(), \\cos(), \\lim_{}, etc.
 8. Each MCQ MUST have exactly 4 options with exactly one marked "correct": true (boolean, not string). The other 3 must have "correct": false. Randomize which option is correct.
 9. Avoid invalid escape characters that break JSON parsing
+10. Give every question a "unit" field naming the course unit it tests${(getTestConfig(subject).units || []).length ? `, copied exactly from this list: ${(getTestConfig(subject).units || []).map((u) => `"${u.name}"`).join(', ')}` : ''}, and a "concept" field naming the specific idea or skill tested (a few words)
 
 VALIDATION CHECKLIST:
 ✓ Starts with [

@@ -6,7 +6,8 @@ import { pastExamsFor, examLabel, loadGuidelines } from '../../services/pastFrq'
 // The part's first line, without its marker; "…" when the sentence runs on.
 const partSummary = (text) => {
   const t = text.replace(/^(\(\s*[a-h]\s*\)|part\s+[a-h]|[A-H]|row\s+[a-e])\s*/i, '').replace(/\s+([,.;:])/g, '$1').trim();
-  return /[.?:)]$/.test(t) ? t : `${t}…`;
+  // A short label ("Thesis/Claim") is complete; a long line cut mid-sentence gets "…".
+  return /[.?:)]$/.test(t) || t.length < 40 ? t : `${t}…`;
 };
 
 /**

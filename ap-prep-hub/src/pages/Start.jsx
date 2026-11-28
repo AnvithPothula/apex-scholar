@@ -5,7 +5,7 @@ import { Button, Card } from '../components/ui/UIComponents';
 import ApexScholarLogo from '../components/ui/ApexScholarLogo';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import { useAuth } from '../contexts/AuthContext';
-import { getBankQuestions } from '../services/questionBank';
+import { getBankQuestions, bankKnownUnreachable } from '../services/questionBank';
 import { logResponses } from '../services/responseLog';
 import srs from '../services/srs';
 import { recordPracticeTest } from '../services/activityTracker';
@@ -155,7 +155,9 @@ export default function Start() {
     setStep('loading');
     const qs = await getBankQuestions(name, { count: FIRST_RUN_QUESTIONS });
     if (qs.length < FIRST_RUN_MIN_QUESTIONS) {
-      setError(`${name} doesn't have enough checked questions yet. Pick another subject, or ask the ${name} tutor instead.`);
+      setError(bankKnownUnreachable()
+        ? "Your network can't reach our question server (some countries and school networks block it). Try another network, or ask a tutor instead."
+        : `${name} doesn't have enough checked questions yet. Pick another subject, or ask the ${name} tutor instead.`);
       setStep('pick');
       return;
     }
@@ -400,7 +402,7 @@ export default function Start() {
 // one. With the navigation bars hidden, "Sign in" was its only link, so search
 // engines could not reach any lesson, calculator or timeline from "/".
 const EXPLORE = [
-  { to: '/study', label: 'Free unit lessons for every AP class' },
+  { to: '/study', label: 'Free AP unit lessons' },
   { to: '/ap-score-calculator', label: 'AP score calculators' },
   { to: '/study/timelines/ap-us-history', label: 'APUSH timeline' },
   { to: '/ai-tutors', label: 'AI tutors' },

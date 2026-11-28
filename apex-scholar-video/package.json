@@ -8,18 +8,27 @@
     "studio": "remotion studio",
     "render": "remotion render LaunchFilm out/launch-film-1080p.mp4",
     "render:4k": "remotion render LaunchFilm out/launch-film-2160p.mp4 --scale=2",
-    "upgrade": "remotion upgrade"
+    "upgrade": "remotion upgrade",
+    "render:reels": "remotion render PinnedReel out/pinned-reel.mp4 --muted --crf=16 && remotion render ComebackReel out/comeback-reel.mp4 --muted --crf=16 && remotion render ThesisReel out/thesis-reel.mp4 --muted --crf=16 && remotion render QuizCalcFactor out/quiz-calc-factor.mp4 --muted --crf=16 && remotion render QuizCalcInfinity out/quiz-calc-infinity.mp4 --muted --crf=16",
+    "voice:town": ".venv-tts/bin/python scripts/town-tts.py",
+    "voice:match": ".venv-tts/bin/python scripts/voice-match.py",
+    "render:town": "remotion render InThisTown out/in-this-town-raw.mp4 && ffmpeg -loglevel error -y -i out/in-this-town-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 out/in-this-town.mp4",
+    "render:town2": "remotion render InThisTownS2 out/in-this-town-s2-raw.mp4 && ffmpeg -loglevel error -y -i out/in-this-town-s2-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 out/in-this-town-s2.mp4"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.1.2",
     "@remotion/bundler": "4.0.402",
     "@remotion/cli": "4.0.402",
     "@remotion/google-fonts": "4.0.402",
+    "@remotion/three": "^4.0.402",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "remotion": "4.0.402"
+    "remotion": "4.0.402",
+    "three": "^0.178.0"
   },
   "devDependencies": {
     "@types/react": "19.0.0",
+    "@types/three": "^0.178.0",
     "@types/web": "0.0.166",
     "playwright": "^1.60.0",
     "typescript": "5.8.2"

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, Brain, Clock, Settings, Zap, Target, TrendingUp, Award, MessageSquare } from 'lucide-react';
+import { Play, Brain, Clock, Settings } from 'lucide-react';
 import { Button, Card, Input, cardA11yProps } from '../ui/UIComponents';
 import CustomDropdown from '../ui/CustomDropdown';
 import ModelSelector, { saveSelectedModel } from '../ui/ModelSelector';
@@ -69,8 +69,8 @@ const SetupPanel = ({
             </h1>
           </div>
           <p className="text-sm sm:text-base md:text-lg text-content-secondary max-w-3xl mx-auto px-2">
-            Generate personalized AP practice tests with AI-powered questions, real-time feedback,
-            and comprehensive score analysis. Prepare like never before!
+            A full exam or one section, with question types, counts and timing from the current
+            College Board format. You get a predicted AP score, and you can ask the tutor about any question in review.
           </p>
           <div className="mt-3 flex justify-center">
             <ModelSelector
@@ -81,7 +81,7 @@ const SetupPanel = ({
         </motion.div>
 
         {/* Test Configuration */}
-        <div className="grid md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 mb-6">
+        <div className={`grid gap-4 sm:gap-6 md:gap-8 mb-6 ${testHistory.length > 0 ? 'md:grid-cols-2' : 'max-w-2xl mx-auto'}`}>
           {/* Left Column - Configuration */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -485,51 +485,13 @@ const SetupPanel = ({
             </Card>
           </motion.div>
 
-          {/* Right Column - Recent Tests & Features */}
+          {/* Right Column - Recent Tests */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
             className="space-y-6"
           >
-            {/* Features */}
-            <Card className="p-6">
-              <h3 className="text-xl font-bold text-content-primary mb-4 flex items-center gap-2">
-                <Zap strokeWidth={1.5} className="w-5 h-5 text-warning-400" />
-                AI-Powered Features
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Target strokeWidth={1.5} className="w-5 h-5 text-content-secondary mt-0.5" />
-                  <div>
-                    <h4 className="font-medium text-content-primary mb-3">Real Exam Format</h4>
-                    <p className="text-sm text-content-muted">Question types, counts and timing follow the current College Board exam</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MessageSquare strokeWidth={1.5} className="w-5 h-5 text-success-400 mt-0.5" />
-                  <div>
-                    <h4 className="font-medium text-content-primary mb-3">Instant Tutor Help</h4>
-                    <p className="text-sm text-content-muted">Ask questions about any problem during review</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <TrendingUp strokeWidth={1.5} className="w-5 h-5 text-content-secondary mt-0.5" />
-                  <div>
-                    <h4 className="font-medium text-content-primary mb-3">Detailed Analytics</h4>
-                    <p className="text-sm text-content-muted">Comprehensive score breakdown and improvement insights</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Award strokeWidth={1.5} className="w-5 h-5 text-accent-400 mt-0.5" />
-                  <div>
-                    <h4 className="font-medium text-content-primary mb-3">AP Score Prediction</h4>
-                    <p className="text-sm text-content-muted">Get your predicted AP score based on performance</p>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
             {/* Recent Tests */}
             {testHistory.length > 0 && (
               <Card className="p-6">

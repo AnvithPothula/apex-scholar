@@ -448,6 +448,33 @@ export async function setOwner(uid, code, targetUid, action = 'promote') {
   }
 }
 
+/**
+ * Owner-only switch: hide the class leaderboard from students. Owners still see
+ * the roster (they manage it); students see only their own row. The rules
+ * already limit class-doc writes by non-owners to memberCount.
+ * @returns {'ok'|'notowner'|'error'}
+ */
+export async function setLeaderboardHidden(uid, code, hidden) {
+  const id = normalizeClassCode(code);
+  if (!uid || !id) return 'error';
+  try {
+    const { db, doc, getDoc, updateDoc } = await loadFirestore();
+    const ref = doc(db, 'classes', id);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return 'error';
+    if (!isOwnerOf(snap.data(), uid)) return 'notowner';
+    await updateDoc(ref, { leaderboardHidden: !!hidden });
+    return 'ok';
+  } catch (e) {
+    console.error('[classes] setLeaderboardHidden failed', e);
+    return 'error';
+  }
+}
+
+/** Rows a viewer may see: everyone, unless the class hides its leaderboard from students. */
+export const visibleRows = (rows, klass, uid) =>
+  klass?.leaderboardHidden && !isOwnerOf(klass, uid) ? rows.filter((r) => r.uid === uid) : rows;
+
 /** Absolute URL to hand to a teacher. */
 export function joinUrl(code) {
   const id = normalizeClassCode(code);
@@ -467,6 +494,7 @@ const classesService = {
   leaveClass,
   deleteClass,
   setOwner,
+  setLeaderboardHidden,
   isOwnerOf,
   ownerIdsOf,
   joinUrl,
