@@ -3,6 +3,22 @@
   command = "npm run build"
   publish = "build"
 
+# Public build-time config (all of it ships in the site's JS anyway). Kept here,
+# not in the Netlify UI, because on the Free plan every UI variable is also
+# copied into every function, and AWS caps that at 4 KB. Variables from this
+# file are build-only. Secrets (API keys, tokens) stay in the UI.
+[build.environment]
+  REACT_APP_AI_DEBUG = "false"
+  REACT_APP_AI_PROXY_URL = "https://ai.apex-scholar.com"
+  REACT_APP_FIREBASE_APP_ID = "1:634347733489:web:d00a26255a993c2e308450"
+  REACT_APP_FIREBASE_DATABASE_URL = "https://ai-study-helper-f2f24-default-rtdb.firebaseio.com"
+  REACT_APP_FIREBASE_MEASUREMENT_ID = "G-Q27DPEG7S5"
+  REACT_APP_FIREBASE_MESSAGING_SENDER_ID = "634347733489"
+  REACT_APP_FIREBASE_PROJECT_ID = "ai-study-helper-f2f24"
+  REACT_APP_FIREBASE_STORAGE_BUCKET = "ai-study-helper-f2f24.firebasestorage.app"
+  REACT_APP_GA_MEASUREMENT_ID = "G-KYVXPD9T9P"
+  REACT_APP_SENTRY_DSN = "https://40cfd9bf76138a107f324c4d48d74281@o4511289181667328.ingest.us.sentry.io/4511289183436800"
+
 [functions]
   directory = "netlify/functions"
 
