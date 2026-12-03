@@ -11,6 +11,9 @@ import RetryCountdown from './tutors/RetryCountdown';
 import GraphWidget from './tutors/GraphWidget';
 import StepReveal from './tutors/StepReveal';
 import SimWidget from './tutors/SimWidget';
+import ChartWidget from './tutors/ChartWidget';
+import DiagramWidget from './tutors/DiagramWidget';
+import SceneWidget from './tutors/SceneWidget';
 import CodeBlock from './markdown/CodeBlock';
 import {
   MarkdownTable, MarkdownThead, MarkdownTbody, MarkdownTr, MarkdownTh, MarkdownTd,
@@ -107,6 +110,11 @@ const mdComponents = {
     if (language === 'apex-retry') return <RetryCountdown spec={text} />;
     // ```apex-graph: a function plot with parameter sliders.
     if (language === 'apex-graph') return <GraphWidget spec={text} />;
+    // ```apex-chart / apex-diagram: still pictures (data charts, cycles and
+    // flows). ```apex-scene: shapes that move with time and sliders.
+    if (language === 'apex-chart') return <ChartWidget spec={text} />;
+    if (language === 'apex-diagram') return <DiagramWidget spec={text} />;
+    if (language === 'apex-scene') return <SceneWidget spec={text} />;
     // ```apex-steps: a worked solution revealed one step at a time. If the
     // JSON cannot be read, the raw block is still shown so nothing is lost.
     if (language === 'apex-steps') {

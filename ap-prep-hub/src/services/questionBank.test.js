@@ -6,8 +6,10 @@ import {
   isUsableQuestion,
   sampleQuestions,
   extractQuestionArray,
+  BANK_LATEX_ESCAPE_RE,
   BUNDLE_SIZE,
 } from './questionBank';
+import { LATEX_ESCAPE_COLLISION_RE } from './ai/jsonParser';
 
 const q = (over = {}) => ({
   question: 'What is the powerhouse of the cell?',
@@ -175,6 +177,32 @@ describe('extractQuestionArray', () => {
   it('is not fooled by an escaped quote inside a question', () => {
     const text = '[{"question":"he said \\"hi\\" loudly"},{"qu';
     expect(extractQuestionArray(text)).toEqual([{ question: 'he said "hi" loudly' }]);
+  });
+
+  it('keeps LaTeX whose backslash JSON.parse would eat', () => {
+    // What a model actually sends: single backslashes inside the JSON string.
+    // Plain JSON.parse reads \t, \n, \f, \b as tab, newline, form feed, backspace.
+    const text = String.raw`[{"question":"What is $50 \times 4$ if $a \neq b$, $\frac{1}{2}$, $\beta$, $\text{H}_2$, $\rho$?"}]`;
+    expect(extractQuestionArray(text)[0].question).toBe(
+      String.raw`What is $50 \times 4$ if $a \neq b$, $\frac{1}{2}$, $\beta$, $\text{H}_2$, $\rho$?`
+    );
+  });
+
+  it('keeps LaTeX in a truncated response too', () => {
+    const text = String.raw`[{"question":"$x \times y$"},{"question":"cut`;
+    expect(extractQuestionArray(text)).toEqual([{ question: String.raw`$x \times y$` }]);
+  });
+
+  it('leaves real newline and tab escapes and already-doubled backslashes alone', () => {
+    expect(extractQuestionArray('[{"question":"line1\\nline2"}]')[0].question).toBe('line1\nline2');
+    expect(extractQuestionArray('[{"question":"a\\tb"}]')[0].question).toBe('a\tb');
+    expect(extractQuestionArray('[{"question":"$\\\\times$"}]')[0].question).toBe('$\\times$');
+  });
+
+  it('uses the same escape pattern as the AI JSON parser', () => {
+    // questionBank.js has to stay import-free, so the pattern is a copy.
+    expect(BANK_LATEX_ESCAPE_RE.source).toBe(LATEX_ESCAPE_COLLISION_RE.source);
+    expect(BANK_LATEX_ESCAPE_RE.flags).toBe(LATEX_ESCAPE_COLLISION_RE.flags);
   });
 
   it('returns null when there is nothing to salvage', () => {

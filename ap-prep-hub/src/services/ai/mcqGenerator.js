@@ -6,7 +6,7 @@
  * the Curriculum (batch MCQs from a unit's question bank) rely on. Extracted
  * from AITutors.js so the recently-hardened logic lives in one place.
  *
- * MCQ shape: { question, choices: string[], correctIndex: number, explanations: string[] }
+ * MCQ shape: { question, choices: string[], correctIndex: number, explanations: string[], topic?: string }
  */
 
 import geminiService from '../geminiService';
@@ -35,11 +35,13 @@ export function coerceMcq(mcq) {
   const explanations = Array.isArray(mcq.explanations)
     ? mcq.explanations.map((e) => String(e ?? ''))
     : mcq.choices.map(() => '');
+  const topic = typeof mcq.topic === 'string' ? mcq.topic.trim().slice(0, 60) : '';
   return {
     question: String(mcq.question),
     choices: mcq.choices.map((c) => String(c)),
     correctIndex: ci,
     explanations,
+    ...(topic ? { topic } : {}),
   };
 }
 
@@ -75,6 +77,25 @@ export function parseMcqArray(raw) {
   }
   if (!Array.isArray(data)) return [];
   return data.map(coerceMcq).filter(Boolean);
+}
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+
+/**
+ * How many questions a Practice MCQ request asks for: the number the student
+ * typed ("give me 5 questions", "three MCQs"), else 10. Capped at 20 so the
+ * set fits in one response.
+ */
+export function mcqCount(text = '') {
+  // A number right before the noun, allowing a few words between ("5 hard
+  // unit 2 questions"); "unit 3 questions" is a unit, not a count.
+  const num = `\\d{1,3}|${NUMBER_WORDS.slice(1).join('|')}`;
+  const m = String(text).toLowerCase().match(new RegExp(
+    `(?<!(?:unit|topic|chapter|section|period|frq)\\s)\\b(${num})\\s+(?:[\\w-]+\\s+){0,3}?(?:mcqs?|questions?|problems?|qs)\\b`,
+  ));
+  const n = !m ? 0 : /^\d/.test(m[1]) ? parseInt(m[1], 10) : NUMBER_WORDS.indexOf(m[1]);
+  return n > 0 ? Math.min(n, 20) : 10;
 }
 
 /**
@@ -263,5 +284,5 @@ ${roster}`;
   }
 }
 
-const mcqGenerator = { coerceMcq, parseSingleMcq, parseMcqArray, buildBatchMcqPrompt, generateMcqs, verifyMcqs, verifyOptionMcqs, verifyFrqKeys };
+const mcqGenerator = { mcqCount, coerceMcq, parseSingleMcq, parseMcqArray, buildBatchMcqPrompt, generateMcqs, verifyMcqs, verifyOptionMcqs, verifyFrqKeys };
 export default mcqGenerator;

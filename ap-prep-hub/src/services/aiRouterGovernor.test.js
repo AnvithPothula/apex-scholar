@@ -426,4 +426,24 @@ describe('what gets cached', () => {
     expect(await run(reply({ content: { parts: [{ text: 'Osmosis is...' }] }, finishReason: 'STOP' }))).toBe(200);
     expect(puts).toHaveLength(1);
   });
+
+  test('a streamed answer passes straight through and still fills the cache', async () => {
+    const puts = [];
+    const env = { GEMINI_API_KEY: 'k1', ALLOWED_ORIGINS: 'https://apex-scholar.com', CACHE: { get: async () => null, put: async (k, v) => { puts.push(v); } } };
+    const sse = ['Osmosis ', 'is diffusion of water.'].map((text, i) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, ...(i ? { finishReason: 'STOP' } : {}) }] })}\r\n\r\n`).join('');
+    global.fetch = jest.fn(async (url) => {
+      expect(url).toContain(':streamGenerateContent?alt=sse');
+      return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    });
+    const waits = [];
+    const res = await worker.fetch(new Request('https://ai.apex-scholar.com/', {
+      method: 'POST',
+      headers: { origin: 'https://apex-scholar.com', 'cf-connecting-ip': '9.9.9.8', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'what is osmosis' }] }], task: 'tutorChat', guestId: 'g2', stream: true }),
+    }), env, { waitUntil: (p) => waits.push(p) });
+    expect(res.headers.get('Content-Type')).toBe('text/event-stream');
+    expect(await res.text()).toBe(sse);
+    await Promise.all(waits);
+    expect(JSON.parse(puts[0]).candidates[0].content.parts[0].text).toBe('Osmosis is diffusion of water.');
+  });
 });

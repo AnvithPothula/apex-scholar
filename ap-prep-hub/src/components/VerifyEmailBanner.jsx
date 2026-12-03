@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MailCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -15,6 +15,21 @@ export default function VerifyEmailBanner() {
   const [dismissed, setDismissed] = useState(wasDismissed);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const ref = useRef(null);
+  const shown = Boolean(user) && user.emailVerified === false && !dismissed;
+
+  // Full-height pages (the tutor) subtract --banner-h; without it the message
+  // box was pushed under the phone tab bar and off the bottom of the screen.
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = ref.current;
+    if (!shown || !el || typeof ResizeObserver === 'undefined') return undefined;
+    const publish = () => root.style.setProperty('--banner-h', `${el.offsetHeight}px`);
+    publish();
+    const ro = new ResizeObserver(publish); // it wraps to more lines on narrow screens
+    ro.observe(el);
+    return () => { ro.disconnect(); root.style.removeProperty('--banner-h'); };
+  }, [shown]);
 
   if (!user || user.emailVerified !== false || dismissed) return null;
 
@@ -30,7 +45,7 @@ export default function VerifyEmailBanner() {
   };
 
   return (
-    <div role="status" className="border-b border-warning-500/40 bg-warning-900/30 px-4 py-2 text-body-sm text-content-secondary">
+    <div ref={ref} role="status" className="border-b border-warning-500/40 bg-warning-900/30 px-4 py-2 text-body-sm text-content-secondary">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1">
         <MailCheck size={16} strokeWidth={1.5} className="shrink-0 text-warning-400" aria-hidden="true" />
         <span className="min-w-0 flex-1 basis-[calc(100%-2.5rem)] sm:basis-0">

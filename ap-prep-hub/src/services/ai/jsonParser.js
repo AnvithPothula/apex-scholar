@@ -12,7 +12,7 @@ import errorLogger from '../../utils/errorLogger';
 //   \u + non-hex      — always invalid JSON, so doubling is strictly a fix.
 //   \t \n \r          — real escapes, so only whole command names are matched;
 //                       "one.\nNext" or "\nnot" stay newlines.
-const LATEX_ESCAPE_COLLISION_RE =
+export const LATEX_ESCAPE_COLLISION_RE =
   /(?<!\\)\\(?=[bf][a-zA-Z]|u(?![0-9a-fA-F]{4})|(?:text[a-z]*|theta|times|triangle|therefore|tfrac|tanh|tan|tau|tilde|top|to|neq|nabla|nonumber|notin|not|nu|rightarrow|right|rangle|rho|rfloor|rceil)(?![a-zA-Z]))/g;
 
 /** Double the backslash of LaTeX commands that would otherwise parse as JSON escapes. */

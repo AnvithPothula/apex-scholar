@@ -36,7 +36,8 @@ for (const entry of readdirSync(DIR, { recursive: true })) {
     removed += 1;
   } else if (/\.(js|css)$/.test(file)) {
     const text = readFileSync(file, 'utf8');
-    const stripped = text.replace(/\n?\/[*/]# sourceMappingURL=\S+?(?: \*\/)?\s*$/, '\n');
+    // Any line, not just the last: sentry-cli appends a //# debugId line after it.
+    const stripped = text.replace(/^\/[*/]# sourceMappingURL=\S+(?: \*\/)?[ \t]*\r?\n?/gm, '');
     if (stripped !== text) writeFileSync(file, stripped);
   }
 }

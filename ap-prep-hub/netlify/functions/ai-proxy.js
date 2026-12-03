@@ -118,7 +118,7 @@ async function verifyUid(event, app) {
   if (!match) return null;
   try {
     const decoded = await app.auth().verifyIdToken(match[1]);
-    return decoded.uid || null;
+    return decoded.needsHumanCheck ? null : decoded.uid || null; // flagged = signed out (human-check.js)
   } catch {
     return null;
   }
@@ -283,6 +283,18 @@ function retryDelaySeconds(headerValue, bodyText) {
 }
 
 exports.handler = async (event) => {
+  // Off when deployed. The site's AI goes through the Cloudflare router
+  // (REACT_APP_AI_PROXY_URL in netlify.toml), so in production this function
+  // was only a second public door to the Gemini keys. It still runs locally:
+  // the dev server (src/setupProxy.js) and the tests call it in-process, where
+  // AWS_LAMBDA_FUNCTION_NAME is unset. AI_PROXY_ENABLED=true turns it back on.
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME && process.env.AI_PROXY_ENABLED !== 'true') {
+    return {
+      statusCode: 404,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      body: JSON.stringify({ error: 'Not found' }),
+    };
+  }
   const allowedOrigin = getAllowedOrigin(event);
   if (!allowedOrigin) {
     return {

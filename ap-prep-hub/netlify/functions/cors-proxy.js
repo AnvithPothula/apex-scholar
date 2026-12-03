@@ -11,16 +11,17 @@
 const { feedKind, resolvesPublic } = require('../lib/feedUrl');
 const { getAdminApp } = require('../lib/firebaseAdmin');
 
-// Calendar sync is for signed-in students only; guests and anonymous Firebase
-// accounts get 401. (Email verification isn't required: the app never sends
-// verification emails, so email/password students would all be locked out.)
+// Calendar sync is for signed-in students only; guests, anonymous Firebase
+// accounts and accounts flagged needsHumanCheck (human-check.js) get 401.
+// Email verification isn't required: the banner asks for it but doesn't
+// enforce it, so unverified students would be locked out.
 async function signedInUid(event) {
   const m = (getHeader(event, 'authorization') || '').match(/^Bearer\s+(.+)$/i);
   const { app } = getAdminApp();
   if (!m || !app) return null;
   try {
     const t = await app.auth().verifyIdToken(m[1]);
-    return t.firebase?.sign_in_provider === 'anonymous' ? null : t.uid;
+    return t.firebase?.sign_in_provider === 'anonymous' || t.needsHumanCheck ? null : t.uid;
   } catch {
     return null;
   }

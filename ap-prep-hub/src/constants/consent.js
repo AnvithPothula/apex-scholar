@@ -7,17 +7,18 @@
  * passed as arguments; they have to survive a full page load. localStorage is
  * the only store that does.
  *
- * Nothing sensitive lives here: two booleans and a timestamp.
+ * Nothing sensitive lives here: three booleans and a timestamp.
  */
 
 const KEY = 'apex.pendingConsent';
 
 /** Stash the login-screen choices before a sign-in that may navigate away. */
-export function stashPendingConsent({ acceptedTerms, emailOptIn }) {
+export function stashPendingConsent({ acceptedTerms, emailOptIn, humanOk }) {
   try {
     localStorage.setItem(KEY, JSON.stringify({
       acceptedTerms: acceptedTerms === true,
       emailOptIn: emailOptIn === true,
+      humanOk: humanOk === true,
       at: new Date().toISOString(),
     }));
   } catch {
@@ -35,6 +36,7 @@ export function readPendingConsent() {
     return {
       acceptedTerms: parsed.acceptedTerms === true,
       emailOptIn: parsed.emailOptIn === true,
+      humanOk: parsed.humanOk === true,
       at: typeof parsed.at === 'string' ? parsed.at : null,
     };
   } catch {

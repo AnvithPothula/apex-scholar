@@ -103,7 +103,7 @@ async function verifyUid(event, app) {
   if (!m) return null;
   try {
     const decoded = await app.auth().verifyIdToken(m[1]);
-    return decoded.uid || null;
+    return decoded.needsHumanCheck ? null : decoded.uid || null; // flagged = signed out (human-check.js)
   } catch {
     return null;
   }

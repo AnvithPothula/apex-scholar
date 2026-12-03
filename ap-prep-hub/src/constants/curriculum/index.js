@@ -47,6 +47,7 @@ const subjectImports = {
   studioArtDrawing: () => import('./studio-art-drawing'),
   businessPersonalFinance: () => import('./business-personal-finance'),
   cybersecurity: () => import('./cybersecurity'),
+  africanAmericanStudies: () => import('./african-american-studies'),
 };
 
 // Lightweight sync map of subject names (no need to load full data just for names)
@@ -54,6 +55,7 @@ const subjectNames = {
   artHistory: "AP Art History",
   businessPersonalFinance: "AP Business with Personal Finance",
   cybersecurity: "AP Cybersecurity",
+  africanAmericanStudies: "AP African American Studies",
   biology: "AP Biology",
   calculusAB: "AP Calculus AB",
   calculusBC: "AP Calculus BC",

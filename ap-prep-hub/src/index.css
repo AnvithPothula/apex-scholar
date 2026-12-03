@@ -390,8 +390,9 @@ body {
  * of the same property cannot be expressed in one utility class.
  */
 .h-below-header {
-  height: calc(100vh - 3.5rem);
-  height: calc(100dvh - 3.5rem);
+  /* --banner-h: the verify-email banner's height while it shows (VerifyEmailBanner). */
+  height: calc(100vh - 3.5rem - var(--banner-h, 0px));
+  height: calc(100dvh - 3.5rem - var(--banner-h, 0px));
   /*
    * Layout reserves 4rem of bottom padding for the mobile tab bar (pb-16
    * md:pb-0). A shell that already fills the viewport must hand it back, or
@@ -403,8 +404,8 @@ body {
 
 @media (min-width: 640px) {
   .h-below-header {
-    height: calc(100vh - 4rem);
-    height: calc(100dvh - 4rem);
+    height: calc(100vh - 4rem - var(--banner-h, 0px));
+    height: calc(100dvh - 4rem - var(--banner-h, 0px));
   }
 }
 
@@ -561,7 +562,16 @@ body {
   animation: apex-indeterminate 1.4s ease-in-out infinite;
 }
 
+/* Reduce Motion: no CSS slides, bounces or smooth scrolling (framer-motion
+   animations follow the same setting through MotionConfig in App.js). Spinners
+   keep turning so loading still reads as loading. */
 @media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .animate-indeterminate {
     animation: none;
     transform: none;
@@ -640,3 +650,7 @@ th .katex {
 ::highlight(apex-hl-blue) { background-color: rgb(96 165 250 / 0.40); }
 ::highlight(apex-hl-green) { background-color: rgb(74 222 128 / 0.38); }
 ::highlight(apex-hl-red) { background-color: rgb(248 113 113 / 0.40); }
+
+/* Horizontal chip rows that scroll on narrow screens without a visible bar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

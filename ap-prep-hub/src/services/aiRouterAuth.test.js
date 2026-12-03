@@ -59,6 +59,7 @@ describe('verifyClaims', () => {
     ['expired', header(), claims({ exp: NOW - 120 })],
     ['issued in the future', header(), claims({ iat: NOW + 600 })],
     ['no subject', header(), claims({ sub: '' })],
+    ['human check pending', header(), claims({ needsHumanCheck: true })],
     ['bad header', { alg: 'none' }, claims()],
     ['bad header', { alg: 'HS256', kid: 'k' }, claims()],
     ['bad header', { alg: 'RS256' }, claims()], // no kid -> no key to check against
@@ -142,4 +143,20 @@ test('ai-proxy: a spoofed X-Forwarded-For does not reset the rate limit', async 
     });
   }
   expect(last.statusCode).toBe(429);
+});
+
+test('ai-proxy is off when deployed unless AI_PROXY_ENABLED=true', async () => {
+  const { handler } = require('../../netlify/functions/ai-proxy');
+  const ask = () => handler({ httpMethod: 'POST', headers: { origin: 'http://localhost:3000' }, body: '{}' });
+  const before = { lambda: process.env.AWS_LAMBDA_FUNCTION_NAME, on: process.env.AI_PROXY_ENABLED };
+  try {
+    process.env.AWS_LAMBDA_FUNCTION_NAME = 'ai-proxy';
+    delete process.env.AI_PROXY_ENABLED;
+    expect((await ask()).statusCode).toBe(404);
+    process.env.AI_PROXY_ENABLED = 'true';
+    expect((await ask()).statusCode).not.toBe(404);
+  } finally {
+    if (before.lambda === undefined) delete process.env.AWS_LAMBDA_FUNCTION_NAME; else process.env.AWS_LAMBDA_FUNCTION_NAME = before.lambda;
+    if (before.on === undefined) delete process.env.AI_PROXY_ENABLED; else process.env.AI_PROXY_ENABLED = before.on;
+  }
 });

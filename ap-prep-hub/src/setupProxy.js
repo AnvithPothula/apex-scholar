@@ -42,6 +42,7 @@ const IN_PROCESS = {
   feedback: [],
   'past-frq': [],
   'class-assignment-submit': [],
+  'human-check': [],
 };
 
 function runInProcess(name) {

@@ -4,8 +4,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---- Shared helpers ------------------------------------------------
+    // An account with the needsHumanCheck claim counts as signed out until it
+    // passes HumanCheckGate (netlify/functions/human-check.js clears it).
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.get('needsHumanCheck', false) != true;
     }
     // Caller owns the EXISTING doc (read/update/delete).
     function ownsExisting() {

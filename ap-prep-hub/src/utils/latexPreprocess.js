@@ -400,3 +400,40 @@ export function preprocessContent(content) {
     .replace(/^([ \t]*)\$\$([^$\n]+)\$\$[ \t]*$/gm, (_m, ind, body) => `${ind}$$\n${ind}${body.trim()}\n${ind}$$`)
     .split(LITERAL_DOLLAR).join('\\$');
 }
+
+// \text{CO}_2, \text{H}_2\text{O}, \text{NADP}^+: a run of \text{} atoms with subscripts/superscripts.
+const TEXT_ATOM = /(?:\\text\{[^{}$]*\}(?:\s*[_^](?:\{[^{}$]*\}|[A-Za-z0-9+-]))*)+/g;
+const SYMBOLS = {
+  rightarrow: '→', leftarrow: '←', leftrightarrow: '↔', rightleftharpoons: '⇌', to: '→',
+  times: '×', cdot: '·', pm: '±', approx: '≈', Delta: 'Δ', ge: '≥', le: '≤', geq: '≥', leq: '≤',
+};
+
+/**
+ * Repair the inline math in one short string (an MCQ stem, choice or
+ * explanation) when the model got its $ delimiters wrong. Seen in Nov 2026:
+ * "$\text{CO}_2$$ concentration", "how $\text{C}_4$$ and \text{CAM}$ plants
+ * ...?$", "$\text{Glucose}$ is reduced to $\text{starch}". KaTeX then showed
+ * raw LaTeX in red or swallowed the sentence into maths.
+ *
+ * Well-formed strings come back untouched. A broken one (odd $ count, a $$
+ * mid-sentence, or a LaTeX command outside maths) loses every $; then each
+ * \text{} run with a subscript or superscript is wrapped in $...$ again, plain
+ * \text{ATP} becomes ATP, and arrows and operators become Unicode.
+ * ponytail: rebuilds chemistry-style LaTeX only; a broken \frac stays raw.
+ */
+export function repairInlineMath(input) {
+  if (typeof input !== 'string' || !input.includes('$')) return input;
+  const s = input;
+  const t = s.trim();
+  const n = (s.match(/\$/g) || []).length;
+  if (n === 4 && t.startsWith('$$') && t.endsWith('$$')) return s; // one display block
+  const outside = s.split('$').filter((_, i) => i % 2 === 0).join(' ');
+  if (n % 2 === 0 && !s.includes('$$') && !/\\[a-zA-Z]/.test(outside)) {
+    // $\text{ATP}$ is just a word set in the maths font; show it as text.
+    return s.replace(/\$\\text\{([^{}$\\]*)\}\$/g, '$1');
+  }
+  return s
+    .replace(/\$/g, '')
+    .replace(TEXT_ATOM, (m) => (/[_^]/.test(m) ? `$${m}$` : m.replace(/\\text\{([^{}]*)\}/g, '$1')))
+    .replace(/\\([a-zA-Z]+)/g, (m, name) => SYMBOLS[name] || m);
+}

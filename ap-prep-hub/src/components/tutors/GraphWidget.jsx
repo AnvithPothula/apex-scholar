@@ -21,14 +21,14 @@ const SAMPLES = 240;
 const CURVE_CLASSES = ['text-primary-400', 'text-info-400', 'text-warning-400', 'text-error-400'];
 
 /** "Nice" tick step for a span: 1, 2 or 5 times a power of ten. */
-function niceStep(span, target = 5) {
+export function niceStep(span, target = 5) {
   const raw = span / target;
   const pow = Math.pow(10, Math.floor(Math.log10(raw)));
   const m = raw / pow;
   return (m >= 5 ? 10 : m >= 2 ? 5 : m >= 1 ? 2 : 1) * pow;
 }
 
-function ticks(lo, hi) {
+export function ticks(lo, hi) {
   const step = niceStep(hi - lo);
   const out = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) {
@@ -37,7 +37,7 @@ function ticks(lo, hi) {
   return out;
 }
 
-const fmt = (v) => {
+export const fmt = (v) => {
   if (!Number.isFinite(v)) return '—';
   const a = Math.abs(v);
   if (a !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2);

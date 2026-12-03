@@ -31,7 +31,7 @@ const detectTimezone = () => {
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 const Settings = () => {
-  const { user, updateUserProfile, changePassword, changeEmail } = useAuth();
+  const { user, updateUserProfile, changePassword, changeEmail, sendVerificationEmail, refreshEmailVerified } = useAuth();
   const confirm = useConfirm();
 
   // Define default study preferences
@@ -964,6 +964,61 @@ const Settings = () => {
                   <p className="text-sm">{accountMessage.text}</p>
                 </div>
               )}
+
+              {/* Email and whether it's verified. Same actions as VerifyEmailBanner,
+                  here for anyone who dismissed the banner. */}
+              <div className="bg-base-800/30 p-4 rounded-lg mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="text-sm text-content-secondary min-w-0 break-all">
+                  Email: <span className="font-medium text-content-primary">{user?.email}</span>
+                </p>
+                {user?.emailVerified ? (
+                  <span className="text-xs font-medium text-success-400">Verified</span>
+                ) : (
+                  <>
+                    <span className="text-xs font-medium text-warning-400">Not verified</span>
+                    <div className="flex gap-3 text-sm">
+                      <button
+                        type="button"
+                        disabled={accountLoading}
+                        className="font-medium text-content-primary underline underline-offset-2 disabled:opacity-50"
+                        onClick={async () => {
+                          setAccountLoading(true);
+                          try {
+                            await sendVerificationEmail();
+                            setAccountMessage({ text: `Verification link sent to ${user?.email}. Check spam too.`, type: 'success' });
+                          } catch (err) {
+                            setAccountMessage({ text: err.message, type: 'error' });
+                          } finally {
+                            setAccountLoading(false);
+                          }
+                        }}
+                      >
+                        Send verification link
+                      </button>
+                      <button
+                        type="button"
+                        disabled={accountLoading}
+                        className="font-medium text-content-primary underline underline-offset-2 disabled:opacity-50"
+                        onClick={async () => {
+                          setAccountLoading(true);
+                          try {
+                            const ok = await refreshEmailVerified();
+                            setAccountMessage(ok
+                              ? { text: 'Email verified.', type: 'success' }
+                              : { text: 'Not verified yet. Open the link in the email first.', type: 'error' });
+                          } catch (err) {
+                            setAccountMessage({ text: err.message, type: 'error' });
+                          } finally {
+                            setAccountLoading(false);
+                          }
+                        }}
+                      >
+                        I've verified
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
 
               {isGoogleOnly ? (
                 <div className="bg-base-800/30 p-4 rounded-lg">

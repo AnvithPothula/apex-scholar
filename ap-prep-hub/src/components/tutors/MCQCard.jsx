@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
 import MarkdownRenderer from '../MarkdownRenderer.jsx';
+import { repairInlineMath } from '../../utils/latexPreprocess';
 
 const MCQCard = ({ mcq, onSelect, disabled }) => {
   const [selectedIdx, setSelectedIdx] = useState(null);
@@ -29,7 +30,7 @@ const MCQCard = ({ mcq, onSelect, disabled }) => {
           The previous version output {question} / {ch} as raw text,
           which meant every chemistry/math MCQ showed literal source. */}
       <div className="font-medium text-content-primary mb-3">
-        <MarkdownRenderer content={question} />
+        <MarkdownRenderer content={repairInlineMath(question)} />
       </div>
       <div className="space-y-2">
         {choices.map((ch, idx) => (
@@ -42,7 +43,7 @@ const MCQCard = ({ mcq, onSelect, disabled }) => {
           >
             <span className="font-semibold mr-1 mt-0.5">{String.fromCharCode(65 + idx)}.</span>
             <span className="flex-1 [&>div]:mb-0">
-              <MarkdownRenderer content={String(ch)} />
+              <MarkdownRenderer content={repairInlineMath(String(ch))} />
             </span>
             {revealed && idx === correctIndex && <CheckCircle strokeWidth={1.5} className="w-4 h-4 text-success-400 flex-shrink-0 mt-0.5" />}
             {revealed && idx === selectedIdx && idx !== correctIndex && <XCircle strokeWidth={1.5} className="w-4 h-4 text-error-400 flex-shrink-0 mt-0.5" />}
@@ -70,7 +71,7 @@ const MCQCard = ({ mcq, onSelect, disabled }) => {
               <li key={i} className={i === correctIndex ? 'text-success-300' : 'text-content-muted'}>
                 <span className="font-semibold mr-1">{String.fromCharCode(65 + i)}:</span>
                 <span className="[&>div]:inline [&>div]:mb-0">
-                  <MarkdownRenderer content={String(exp)} />
+                  <MarkdownRenderer content={repairInlineMath(String(exp))} />
                 </span>
               </li>
             ))}

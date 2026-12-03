@@ -195,3 +195,10 @@ describe('load-based costs', () => {
     expect(peekGeneral().fiveHourRemaining).toBe(GUEST_5H_LIMIT);
   });
 });
+
+test('a Practice MCQ set is charged per question, and a refund gives the whole set back', async () => {
+  await consume('mcqQuestion', 10);
+  expect(peekGeneral().fiveHourRemaining).toBe(GUEST_5H_LIMIT - 10 * TASK_COST.mcqQuestion);
+  await refund('mcqQuestion');
+  expect(peekGeneral().fiveHourRemaining).toBe(GUEST_5H_LIMIT);
+});

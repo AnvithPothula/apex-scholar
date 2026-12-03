@@ -86,7 +86,8 @@ exports.handler = async (event) => {
   let uid = null;
   if (bearer) {
     try {
-      uid = (await app.auth().verifyIdToken(bearer[1])).uid || null;
+      const d = await app.auth().verifyIdToken(bearer[1]);
+      uid = d.needsHumanCheck ? null : d.uid || null; // flagged = signed out (human-check.js)
     } catch {
       uid = null;
     }

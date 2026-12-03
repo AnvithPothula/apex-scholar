@@ -352,6 +352,9 @@ export function verifyClaims(header, payload, projectId, nowSec) {
   if (payload.iss !== `https://securetoken.google.com/${projectId}`) return 'wrong issuer';
   if (!(Number(payload.exp) > nowSec - SKEW)) return 'expired';
   if (!(Number(payload.iat) <= nowSec + SKEW)) return 'issued in the future';
+  // Flagged accounts count as guests until they pass the human check
+  // (netlify/functions/human-check.js clears the claim).
+  if (payload.needsHumanCheck) return 'human check pending';
   return null;
 }
 
@@ -865,6 +868,25 @@ export function isCompleteAnswer(body) {
   }
 }
 
+/**
+ * Turn a Gemini server-sent-event stream (streamGenerateContent?alt=sse) into
+ * the body generateContent would have returned, so a streamed answer can fill
+ * the same cache a whole one does. Thought parts are skipped.
+ */
+export function sseToAnswer(sse) {
+  let text = '';
+  let finishReason;
+  for (const line of String(sse).split('\n')) {
+    if (!line.startsWith('data:')) continue;
+    try {
+      const c = JSON.parse(line.slice(5))?.candidates?.[0];
+      for (const p of c?.content?.parts || []) if (p && !p.thought && p.text) text += p.text;
+      if (c?.finishReason) finishReason = c.finishReason;
+    } catch { /* a partial line; the next one completes the answer */ }
+  }
+  return JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] }, ...(finishReason ? { finishReason } : {}) }] });
+}
+
 export function isCacheable(task, contents) {
   if (CACHE_TASKS.has(task)) return true;
   return (task === 'tutorChat' || task === '') && Array.isArray(contents) && contents.length === 1;
@@ -921,6 +943,8 @@ export default {
     let payload;
     try { payload = await req.json(); } catch { return json({ error: 'Invalid JSON' }, 400, headers); }
     const { contents, generationConfig, safetySettings, task = '' } = payload;
+    // The tutor asks for the answer as it is written (server-sent events).
+    const wantStream = payload.stream === true;
     if (!Array.isArray(contents) || contents.length === 0) {
       return json({ error: '"contents" must be a non-empty array' }, 400, headers);
     }
@@ -1037,15 +1061,26 @@ export default {
         const left = deadline - Date.now();
         if (++attempts > MAX_UPSTREAM_ATTEMPTS || left < 2000) break walk;
         const key = API_KEYS[keyIdx];
-        const url = `https://generativelanguage.googleapis.com/${version}/models/${m}:generateContent?key=${key}`;
+        const url = wantStream
+          ? `https://generativelanguage.googleapis.com/${version}/models/${m}:streamGenerateContent?alt=sse&key=${key}`
+          : `https://generativelanguage.googleapis.com/${version}/models/${m}:generateContent?key=${key}`;
         let resp;
+        // The attempt cap is how long a pair gets to START answering. A stream
+        // keeps going after that, so its timer stops once the headers arrive;
+        // a whole answer has to finish inside the cap, as before.
+        const attemptAbort = new AbortController();
+        const capped = AbortSignal.timeout(Math.min(attemptCap, left));
+        const onCap = () => attemptAbort.abort(capped.reason);
+        capped.addEventListener('abort', onCap);
+        const releaseCap = () => capped.removeEventListener('abort', onCap);
         try {
           resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents, generationConfig, safetySettings }),
-            signal: AbortSignal.timeout(Math.min(attemptCap, left)),
+            signal: attemptAbort.signal,
           });
+          if (wantStream) releaseCap();
           if (!resp.ok) {
             if (resp.status === 400) {
               return finish(new Response(await resp.text(), { status: 400, headers: { ...headers, 'X-Apex-Model': m } }));
@@ -1078,7 +1113,24 @@ export default {
             }
             continue; // 401/403/404/429 are key-scoped -> next key
           }
+          if (wantStream) {
+            // Pass the stream straight through; a copy fills the cache once it ends.
+            const [toClient, toCache] = resp.body.tee();
+            if (cacheKey) {
+              later(new Response(toCache).text().then((sse) => {
+                const answer = sseToAnswer(sse);
+                return isCompleteAnswer(answer) ? env.CACHE.put(cacheKey, answer, { expirationTtl: 60 * 60 * 24 * 30 }) : null;
+              }));
+            } else {
+              toCache.cancel();
+            }
+            return finish(new Response(toClient, {
+              status: 200,
+              headers: { ...headers, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Apex-Model': m, 'X-Apex-Cache': cacheKey ? 'miss' : 'skip' },
+            }));
+          }
           const body = await resp.text();
+          releaseCap();
           // The write happens after the answer is on its way, and its failure is
           // swallowed. It used to sit inside this try: once the free plan's
           // 1,000 daily KV writes were gone, put() threw AFTER a good answer,
@@ -1087,6 +1139,7 @@ export default {
           if (cacheKey && isCompleteAnswer(body)) later(env.CACHE.put(cacheKey, body, { expirationTtl: 60 * 60 * 24 * 30 }));
           return finish(new Response(body, { status: 200, headers: { ...headers, 'X-Apex-Model': m, 'X-Apex-Cache': cacheKey ? 'miss' : 'skip' } }));
         } catch (err) {
+          releaseCap();
           if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
             // Slow is per project, not per model (one key took 61 s while nine
             // others answered in under 2 s), so rest this pair and try the next.

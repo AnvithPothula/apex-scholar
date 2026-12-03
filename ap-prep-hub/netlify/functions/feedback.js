@@ -78,7 +78,8 @@ exports.handler = async (event) => {
   let uid = null;
   const bearer = /^Bearer\s+(.+)$/i.exec(getHeader(event, 'authorization') || '');
   if (bearer) {
-    try { uid = (await app.auth().verifyIdToken(bearer[1])).uid || null; } catch { uid = null; }
+    // needsHumanCheck: flagged account, treated as signed out (human-check.js).
+    try { const d = await app.auth().verifyIdToken(bearer[1]); uid = d.needsHumanCheck ? null : d.uid || null; } catch { uid = null; }
   }
   const ip = (getHeader(event, 'x-nf-client-connection-ip') || getHeader(event, 'x-forwarded-for') || 'unknown').split(',')[0].trim();
   if (await tooMany(app.firestore(), uid || ip)) return reply(429, headers, { error: 'Too much feedback at once. Try again in a few minutes.' });

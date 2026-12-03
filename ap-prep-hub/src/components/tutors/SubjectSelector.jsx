@@ -43,6 +43,20 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [hoveredSubject, setHoveredSubject] = useState(null);
+  const searchRef = React.useRef(null);
+
+  // "/" focuses the search, unless the student is already typing somewhere.
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   // The profile AuthContext already loaded shows at once; a fresh read then
   // picks up subjects changed in Settings since sign-in.
   const [freshSubjects, setFreshSubjects] = useState(null);
@@ -109,45 +123,35 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
   return (
     <div className="min-h-screen bg-base-950">
       <div className="container mx-auto px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-12">
-        {/* Page Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mb-8 sm:mb-10"
-        >
+        {/* Page Header. No entrance fades here either (see the grid note
+            below): the page itself already fades in once. */}
+        <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-content-primary mb-2">
             AI Tutors
           </h1>
           <p className="text-sm sm:text-base text-content-muted">
             Choose a subject to start studying.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Search Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className="mb-8 sm:mb-10"
-        >
-          <div className="max-w-2xl">
-            <Input
-              icon={Search}
-              placeholder="Search subjects..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="text-base md:text-lg py-4 md:py-6"
-            />
-          </div>
-        </motion.div>
+        {/* Search: full width; "/" jumps here from anywhere on the page. */}
+        <div className="mb-8 sm:mb-10 relative">
+          <Input
+            ref={searchRef}
+            type="search"
+            icon={Search}
+            placeholder="Search subjects..."
+            aria-label="Search subjects"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') { setSearchTerm(''); e.currentTarget.blur(); } }}
+            className="text-base md:text-lg py-4 md:py-5 pr-12"
+          />
+          {!searchTerm && <kbd aria-hidden="true" className="hidden [@media(hover:hover)]:flex absolute right-4 top-1/2 -translate-y-1/2 items-center justify-center w-6 h-6 rounded-sm border border-border text-xs text-content-muted pointer-events-none">/</kbd>}
+        </div>
 
         {/* Subject Grid */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.15, duration: 0.3 }}
-        >
+        <div>
           {/* User's Selected Subjects Section */}
           {hasUserSubjects && (
             <div className="mb-10">
@@ -245,7 +249,7 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
               </motion.div>
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

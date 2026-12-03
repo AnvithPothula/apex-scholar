@@ -70,7 +70,8 @@ exports.handler = async (event) => {
   const bearer = /^Bearer\s+(.+)$/i.exec(h.authorization || h.Authorization || '');
   let uid = null;
   if (bearer) {
-    try { uid = (await app.auth().verifyIdToken(bearer[1])).uid || null; } catch { uid = null; }
+    // needsHumanCheck: flagged account, treated as signed out (human-check.js).
+    try { const d = await app.auth().verifyIdToken(bearer[1]); uid = d.needsHumanCheck ? null : d.uid || null; } catch { uid = null; }
   }
   if (!uid) return reply(401, headers, { error: 'Sign in required' });
 

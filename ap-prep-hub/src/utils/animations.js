@@ -7,10 +7,12 @@
 export const easeOutExpo = [0.22, 1, 0.36, 1];
 
 // ── Page transitions ──────────────────────────────────────────
+// A quick fade in, no fade out: the old page used to fade out first
+// (mode="wait"), so every tab switch sat on a blank screen for ~0.45s. Opacity
+// only: a transform on the page wrapper re-anchors its position:fixed children.
 export const pageVariants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: easeOutExpo } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.15, ease: 'easeIn' } },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.15, ease: easeOutExpo } },
 };
 
 // ── Staggered list containers ─────────────────────────────────

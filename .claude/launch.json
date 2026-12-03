@@ -23,6 +23,46 @@
       ],
       "port": 8888,
       "cwd": "/Users/anvit/Documents/Projects/Apex_Scholar/ap-prep-hub"
+    },
+    {
+      "name": "build",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5050",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build"
+      ],
+      "port": 5050,
+      "cwd": "/Users/anvit/Documents/Projects/Apex_Scholar/ap-prep-hub"
+    },
+    {
+      "name": "router",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--port",
+        "8787",
+        "--local"
+      ],
+      "port": 8787,
+      "cwd": "/Users/anvit/Documents/Projects/Apex_Scholar/ap-prep-hub/cloudflare/ai-router"
+    },
+    {
+      "name": "dev-router",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "REACT_APP_AI_PROXY_URL=http://localhost:8787",
+        "BROWSER=none",
+        "npm",
+        "start"
+      ],
+      "port": 3000,
+      "cwd": "/Users/anvit/Documents/Projects/Apex_Scholar/ap-prep-hub"
     }
   ]
 }

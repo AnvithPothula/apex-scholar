@@ -93,3 +93,36 @@ describe('textdollar in a sim spec', () => {
     expect(out).toContain('100');
   });
 });
+
+describe('still and moving visual specs', () => {
+  // eslint-disable-next-line global-require
+  const { parseChartSpec, parseDiagramSpec, parseSceneSpec } = require('./widgetSpec');
+
+  it('reads a chart and pads missing values with 0', () => {
+    const c = parseChartSpec('{"type": "bar", "labels": ["A", "B", "C"], "series": [{"label": "x", "values": [1, "2"]}]}');
+    expect(c.series[0].values).toEqual([1, 2, 0]);
+    expect(parseChartSpec('{"type": "pie", "labels": ["A", "B"], "series": [{"values": [1, -1]}]}')).toBeNull();
+    expect(parseChartSpec('{"labels": ["only one"], "series": [{"values": [1]}]}')).toBeNull();
+  });
+
+  it('reads a diagram from strings or objects', () => {
+    const d = parseDiagramSpec('{"layout": "cycle", "nodes": ["G1", {"label": "S", "note": "DNA copied"}]}');
+    expect(d.layout).toBe('cycle');
+    expect(d.nodes[1]).toEqual({ label: 'S', note: 'DNA copied' });
+    expect(parseDiagramSpec('{"nodes": ["alone"]}')).toBeNull();
+  });
+
+  it('compiles scene coordinates, live text and repeats', () => {
+    const s = parseSceneSpec('{"params": {"k": {"min": 1, "max": 5, "value": 2}}, "shapes": [{"type": "circle", "x": "10 + 5*i", "y": "30 + k*sin(t)", "r": 1, "repeat": 3}, {"type": "text", "x": 50, "y": 5, "text": "k = {k}"}]}');
+    expect(s.usesTime).toBe(true);
+    expect(s.shapes[0].repeat).toBe(3);
+    expect(s.shapes[0].x({ k: 2, t: 0, i: 2 })).toBe(20);
+    expect(s.shapes[1].text[1].fn({ k: 2, t: 0, i: 0 })).toBe(2);
+  });
+
+  it('rejects scenes with unsafe or unknown names', () => {
+    expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": "alert(1)", "y": 1, "r": 1}]}')).toBeNull();
+    expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": "q*2", "y": 1, "r": 1}]}')).toBeNull();
+    expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": 1, "y": 1}]}')).toBeNull();
+  });
+});

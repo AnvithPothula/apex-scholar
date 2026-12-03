@@ -179,3 +179,98 @@ export function parseSimSpec(raw) {
   if (Object.keys(scenes).length < 2 || !scenes[start] || !scenes[start].choices.length) return null;
   return { title: str(spec.title, 120), intro: str(spec.intro, 800), meters, start, scenes };
 }
+
+const COLORS = ['primary', 'info', 'warning', 'error', 'success', 'muted'];
+const color = (v, i = 0) => (COLORS.includes(v) ? v : COLORS[i % 4]);
+
+/**
+ * ```apex-chart: a still chart of data (bar, line or pie).
+ * {"title", "type": "bar", "labels": ["2019", "2020"], "series": [{"label": "GDP", "values": [21.4, 20.9]}],
+ *  "xLabel", "yLabel"}
+ * Pie charts use the first series. Missing values become 0.
+ */
+export function parseChartSpec(raw) {
+  const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
+  if (!spec || typeof spec !== 'object') return null;
+  const type = ['bar', 'line', 'pie'].includes(spec.type) ? spec.type : 'bar';
+  const labels = (Array.isArray(spec.labels) ? spec.labels : []).slice(0, 12).map((l) => str(String(l ?? ''), 24));
+  if (labels.length < 2) return null;
+  const series = (Array.isArray(spec.series) ? spec.series : []).slice(0, type === 'pie' ? 1 : 4)
+    .map((s, i) => ({
+      label: str(s && s.label, 30),
+      values: labels.map((_, j) => { const v = num(s && Array.isArray(s.values) ? s.values[j] : NaN); return finite(v) ? v : 0; }),
+      color: color(s && s.color, i),
+    }));
+  if (!series.length || (type === 'pie' && series[0].values.some((v) => v < 0))) return null;
+  return { title: str(spec.title, 80), type, labels, series, xLabel: str(spec.xLabel, 30), yLabel: str(spec.yLabel, 30) };
+}
+
+/**
+ * ```apex-diagram: a still process diagram the app lays out itself.
+ * {"title", "layout": "cycle" | "flow", "nodes": [{"label": "G1", "note": "Cell grows"}]}
+ * A cycle loops back to the first node; a flow runs top to bottom.
+ */
+export function parseDiagramSpec(raw) {
+  const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
+  if (!spec || typeof spec !== 'object' || !Array.isArray(spec.nodes)) return null;
+  const nodes = spec.nodes.slice(0, 8)
+    .map((n) => (typeof n === 'string' ? { label: str(n, 40), note: '' } : { label: str(n && n.label, 40), note: str(n && n.note, 160) }))
+    .filter((n) => n.label);
+  if (nodes.length < 2) return null;
+  return { title: str(spec.title, 80), layout: spec.layout === 'cycle' ? 'cycle' : 'flow', nodes };
+}
+
+const SHAPES = {
+  circle: ['x', 'y', 'r'],
+  rect: ['x', 'y', 'w', 'h'],
+  line: ['x1', 'y1', 'x2', 'y2'],
+  arrow: ['x1', 'y1', 'x2', 'y2'],
+  text: ['x', 'y'],
+};
+
+/**
+ * ```apex-scene: a moving picture on a 100 x 60 canvas (y grows downward).
+ * Every coordinate is a number or an expression in the slider names, t
+ * (seconds since play) and i (copy index when "repeat" is set). Text may embed
+ * live values as {expression}. Uses t: the scene animates with play/pause.
+ */
+export function parseSceneSpec(raw) {
+  const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
+  if (!spec || typeof spec !== 'object' || !Array.isArray(spec.shapes)) return null;
+  const graph = parseGraphSpec({ params: spec.params, curves: ['0'] }); // reuse slider validation
+  if (!graph) return null;
+  const names = [...graph.params.map((p) => p.name), 't', 'i'];
+  const compile = (v) => {
+    if (finite(num(v))) { const n = num(v); return () => n; }
+    return compileExpression(String(v), names); // throws on bad input
+  };
+  const template = (s) => String(s).slice(0, 120).split(/(\{[^{}]+\})/).filter(Boolean)
+    .map((part) => (/^\{.*\}$/.test(part) ? { fn: compileExpression(part.slice(1, -1), names) } : part));
+  let usesTime = false;
+  const shapes = [];
+  try {
+    for (const s of spec.shapes.slice(0, 40)) {
+      const keys = s && SHAPES[s.type];
+      if (!keys) continue;
+      // Circles and rects are filled unless "fill": false; lines and text never are.
+      const shape = { type: s.type, color: color(s.color, 0), fill: (s.type === 'circle' || s.type === 'rect') && s.fill !== false && s.fill !== 'false', repeat: Math.min(80, Math.max(1, Math.floor(num(s.repeat)) || 1)) };
+      for (const k of keys) {
+        if (s[k] === undefined) throw new Error(`missing ${k}`);
+        shape[k] = compile(s[k]);
+        if (/\bt\b/.test(String(s[k]))) usesTime = true;
+      }
+      if (s.type === 'text') {
+        shape.text = template(s.text ?? '');
+        if (/\{[^}]*\bt\b/.test(String(s.text))) usesTime = true;
+      }
+      shapes.push(shape);
+    }
+  } catch {
+    return null;
+  }
+  if (!shapes.length) return null;
+  const readouts = (Array.isArray(spec.readouts) ? spec.readouts : []).slice(0, 4).map((r) => {
+    try { return { label: str(r && r.label, 30), unit: str(r && r.unit, 12), fn: compileExpression(String(r.expr), names) }; } catch { return null; }
+  }).filter((r) => r && r.label);
+  return { title: str(spec.title, 80), params: graph.params, shapes, readouts, usesTime, caption: str(spec.caption, 300) };
+}

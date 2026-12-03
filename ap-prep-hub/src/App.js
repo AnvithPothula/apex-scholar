@@ -2,6 +2,7 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { retryingImport, clearChunkReloadFlag } from './utils/lazyWithRetry';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import AnimatedOutlet from './components/ui/AnimatedOutlet';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { homePath, FIRST_RUN_DONE_KEY } from './utils/firstRun';
@@ -165,6 +166,9 @@ function App() {
   }, []);
 
   return (
+    // reducedMotion="user": with the device's Reduce Motion setting on,
+    // framer-motion skips movement and keeps only opacity changes.
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
     <ToastProvider>
     <ConfirmProvider>
@@ -186,6 +190,7 @@ function App() {
     </ConfirmProvider>
     </ToastProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 }
 

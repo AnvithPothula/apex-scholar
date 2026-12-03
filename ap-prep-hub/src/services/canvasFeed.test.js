@@ -79,6 +79,7 @@ jest.mock('../../netlify/lib/firebaseAdmin', () => ({
   getAdminApp: () => ({ app: { auth: () => ({ verifyIdToken: async (t) => {
     if (t === 'student') return { uid: 's1', firebase: { sign_in_provider: 'password' } };
     if (t === 'anon') return { uid: 'a1', firebase: { sign_in_provider: 'anonymous' } };
+    if (t === 'flagged') return { uid: 'f1', needsHumanCheck: true, firebase: { sign_in_provider: 'password' } };
     throw new Error('bad token');
   } }) } }),
 }));
@@ -94,7 +95,7 @@ describe('cors-proxy is not an open relay', () => {
 
   test('guests, anonymous accounts and bad tokens get 401 before anything is fetched', async () => {
     global.fetch = jest.fn();
-    for (const authorization of ['', 'Bearer anon', 'Bearer forged']) {
+    for (const authorization of ['', 'Bearer anon', 'Bearer flagged', 'Bearer forged']) {
       expect((await call({ authorization, 'x-nf-client-connection-ip': '203.0.113.5' })).statusCode).toBe(401);
     }
     expect(global.fetch).not.toHaveBeenCalled();

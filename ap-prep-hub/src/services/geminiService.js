@@ -3,6 +3,7 @@ import { chainFor } from '../constants/modelChains';
 import errorLogger from '../utils/errorLogger';
 import JSONParser from './ai/jsonParser';
 import aiUsageLimiter from './aiUsageLimiter';
+import { readAnswerStream, anySignal, stoppedError } from './ai/answerStream';
 
 /** Puter model used when a connected student hasn't picked one (ids: developer.puter.com/ai/models). */
 export const DEFAULT_PUTER_MODEL = 'anthropic/claude-sonnet-5-5';
@@ -893,8 +894,8 @@ class GeminiService {
    * fails. A server error, rate limit or timeout used to cost the student the
    * same share of their 5-hour budget as a real answer.
    */
-  async _metered(category, run) {
-    const charged = await aiUsageLimiter.consume(category);
+  async _metered(category, run, units = 1) {
+    const charged = await aiUsageLimiter.consume(category, units);
     try {
       return await run();
     } catch (e) {
@@ -994,17 +995,18 @@ class GeminiService {
    * server-side key and forwards to Google. Returns Google's JSON response.
    * Throws on any proxy/transport failure so callers can dev-fallback.
    */
-  async _requestViaProxy(body, model, context = 'AI proxy', task = '', avoidModel = null, timeoutMs = 90000) {
+  async _requestViaProxy(body, model, context = 'AI proxy', task = '', avoidModel = null, timeoutMs = 90000, live = {}) {
     // Serialised through the shared queue. Generating one practice test is ~13
     // calls; firing those alongside the tutor and the solver is how a single
     // student exhausts a key's requests-per-minute without any help from
     // anyone else. The queue also remembers a 429, so the first refusal parks
     // the remaining twelve instead of collecting twelve more.
     const { enqueue } = await import('./aiQueue');
-    return enqueue(() => this._requestViaProxyNow(body, model, context, task, avoidModel, timeoutMs));
+    return enqueue(() => this._requestViaProxyNow(body, model, context, task, avoidModel, timeoutMs, live));
   }
 
-  async _requestViaProxyNow(body, model, context = 'AI proxy', task = '', avoidModel = null, timeoutMs = 90000) {
+  async _requestViaProxyNow(body, model, context = 'AI proxy', task = '', avoidModel = null, timeoutMs = 90000, live = {}) {
+    if (live.signal?.aborted) throw stoppedError();
     const url = this._aiProxyUrl();
     const headers = { 'Content-Type': 'application/json' };
     const appToken = (process.env.REACT_APP_AI_PROXY_APP_TOKEN || '').trim();
@@ -1053,6 +1055,9 @@ class GeminiService {
       // Guests behind one school IP each get their own fair share instead of
       // splitting one (the router still caps the IP as a whole).
       ...(!signedIn ? { guestId: guestDeviceId() } : {}),
+      // Ask the router to stream (it sends text/event-stream back). A proxy
+      // that can't stream ignores this and answers with JSON as usual.
+      ...(typeof live.onDelta === 'function' ? { stream: true } : {}),
       ...body,
     };
     let res;
@@ -1060,9 +1065,11 @@ class GeminiService {
       // A request that never answers left the UI on "Thinking..." forever.
       // 90 s covers most calls; grading photographed work passes more, because
       // the grader reads the photos and re-derives each value before scoring.
-      const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs || 90000) : undefined;
+      const timeout = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs || 90000) : undefined;
+      const signal = anySignal([timeout, live.signal]);
       res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
     } catch (e) {
+      if (live.signal?.aborted) throw stoppedError();
       throw new Error(`${context}: ${e.name === 'TimeoutError' ? 'the AI took too long to answer' : `proxy unreachable (${e.message})`}`);
     }
 
@@ -1083,9 +1090,16 @@ class GeminiService {
       this._handleRateLimit(new Error(`${context}: proxy rate limited`), context, retryAfter, rateLimitMessage(body && body.scope, retryAfter));
     }
 
+    const ctype = (res.headers.get('content-type') || '').toLowerCase();
+    if (res.ok && ctype.includes('text/event-stream') && res.body) {
+      const data = await readAnswerStream(res.body, live);
+      this._noteResolvedModel('Google', res.headers.get('X-Apex-Model'));
+      const { clearCooldown } = await import('./aiQueue');
+      clearCooldown();
+      return data;
+    }
     // A non-JSON body means the function isn't actually running (e.g. plain
     // `npm start` serves the SPA index.html) — treat as unavailable.
-    const ctype = (res.headers.get('content-type') || '').toLowerCase();
     if (!ctype.includes('application/json')) {
       throw new Error(`${context}: proxy returned non-JSON (status ${res.status})`);
     }
@@ -1106,14 +1120,14 @@ class GeminiService {
     return data;
   }
 
-  async _requestGoogleWithRotation(body, { context = 'Google API', maxAttempts = 4, model, task, avoidModel = null, timeoutMs } = {}) {
+  async _requestGoogleWithRotation(body, { context = 'Google API', maxAttempts = 4, model, task, avoidModel = null, timeoutMs, live = {} } = {}) {
     // Primary transport: server-side Netlify proxy. Keys live in Netlify env
     // (GEMINI_API_KEY*), never in the client bundle.
     if (this._useProxyFirst()) {
       try {
-        return await this._requestViaProxy(body, model, context, task, avoidModel, timeoutMs);
+        return await this._requestViaProxy(body, model, context, task, avoidModel, timeoutMs, live);
       } catch (e) {
-        if (e instanceof RateLimitError) throw e;
+        if (e instanceof RateLimitError || e?.name === 'AbortError') throw e;
         const canDevFallback = process.env.NODE_ENV !== 'production' && apiKeyManager.getTotalKeys() > 0;
         if (!canDevFallback) throw e;
         if (this.debug) console.warn(`[AI] ${context}: proxy unavailable, dev fallback to direct keys (${e.message})`);
@@ -1337,14 +1351,19 @@ class GeminiService {
    * Applies the same retry, key-rotation, and model discovery logic as other methods.
    * Returns the response text (first candidate part.text) on success.
    */
-  async generateFromPayload(payload) {
+  /**
+   * @param {object} [live] `onDelta(textSoFar)` streams the answer as it is
+   *   written (through the AI router; other routes answer all at once) and
+   *   `signal` stops it. A stopped stream resolves with what arrived so far.
+   */
+  async generateFromPayload(payload, live = {}) {
     console.log('[AI] generateFromPayload called');
     this._throwIfRateLimited();
     // Meter against the per-browser AI usage budget (no-op for admins / exempt).
-    return this._metered(payload?.usageCategory, () => this._generateFromPayloadNow(payload));
+    return this._metered(payload?.usageCategory, () => this._generateFromPayloadNow(payload, live), payload?.usageUnits);
   }
 
-  async _generateFromPayloadNow(payload) {
+  async _generateFromPayloadNow(payload, live = {}) {
     // Translate payload.contents into a single prompt string for Puter
     // Flatten all contents into a single prompt string for Puter
     const contents = Array.isArray(payload?.contents) ? payload.contents : [];
@@ -1399,7 +1418,8 @@ class GeminiService {
     const data = await this._requestGoogleWithRotation(normalized, {
       context: 'Google payload fallback',
       maxAttempts: 4,
-      task: payload.task || (payload.usageCategory === 'practiceTest' ? 'practiceTest' : 'tutorChat')
+      task: payload.task || (payload.usageCategory === 'practiceTest' ? 'practiceTest' : 'tutorChat'),
+      live,
     });
     console.log('[AI] Google.generateFromPayload success', { ms: Date.now() - t1 });
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';

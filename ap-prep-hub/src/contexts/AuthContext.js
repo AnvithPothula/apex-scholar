@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, lazy, Suspense } from 'react';
 import {
     onAuthStateChanged,
     GoogleAuthProvider,
@@ -25,6 +25,8 @@ import { hasUnlimitedUsage } from '../constants/unlimitedUsers';
 import aiUsageLimiter from '../services/aiUsageLimiter';
 import { readPendingConsent, clearPendingConsent } from '../constants/consent';
 import { trackEvent } from '../utils/analytics';
+
+const HumanCheckGate = lazy(() => import('../components/auth/HumanCheckGate'));
 
 // Two paths can create the same account's document (the email form and the
 // auth listener race), so sign_up is reported once per uid per page load.
@@ -167,6 +169,16 @@ export const AuthProvider = ({ children }) => {
                 // Fetch additional data asynchronously
                 const fetchUserData = async () => {
                     try {
+                        // Flagged accounts (the needsHumanCheck custom claim,
+                        // set by an admin) are signed out as far as Firestore
+                        // and every function is concerned until they pass
+                        // HumanCheckGate, so don't try to load their profile.
+                        // Offline with an expired token: carry on and let the server decide.
+                        const { claims } = await firebaseUser.getIdTokenResult().catch(() => ({ claims: {} }));
+                        if (claims.needsHumanCheck) {
+                            setUser(prev => (prev ? { ...prev, humanCheckRequired: true, profileLoaded: true } : prev));
+                            return;
+                        }
 
                         const { db, doc, getDoc, setDoc, updateDoc, serverTimestamp } = await loadFirestore();
                         const userDocRef = doc(db, "users", firebaseUser.uid);
@@ -204,6 +216,10 @@ export const AuthProvider = ({ children }) => {
                             // choices were made on the login screen before a redirect that
                             // reloaded the page, so they come back out of localStorage.
                             const consent = readPendingConsent();
+                            // A Google account can be created from the sign-in tab, which
+                            // has no human check. Flag it so HumanCheckGate asks first.
+                            const viaGoogle = firebaseUser.providerData?.[0]?.providerId !== 'password';
+                            const needsHumanCheck = viaGoogle && !consent?.humanOk;
                             // Create user document asynchronously
                             await setDoc(userDocRef, {
                                 fullName: displayName,
@@ -214,9 +230,16 @@ export const AuthProvider = ({ children }) => {
                                 emailOptIn: consent?.emailOptIn === true,
                                 ...(consent?.emailOptIn ? { emailOptInAt: consent.at || new Date().toISOString() } : {}),
                                 ...(consent?.acceptedTerms ? { termsAcceptedAt: consent.at || new Date().toISOString() } : {}),
+                                ...(needsHumanCheck ? { needsHumanCheck: true } : {}),
                                 ...creationStamps(serverTimestamp),
                             });
-                            setUser(prev => ({ ...prev, avatarGradient: gradient, profileLoaded: true }));
+                            setUser(prev => ({
+                                ...prev,
+                                avatarGradient: gradient,
+                                profileLoaded: true,
+                                ...(needsHumanCheck ? { needsHumanCheck: true } : {}),
+                                ...(consent?.acceptedTerms ? { termsAcceptedAt: consent.at || new Date().toISOString() } : {}),
+                            }));
                             reportSignUp(firebaseUser.uid, firebaseUser.providerData?.[0]?.providerId === 'password' ? 'email' : 'google');
 
                         }
@@ -491,7 +514,16 @@ export const AuthProvider = ({ children }) => {
         changeEmail
     };
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    const gated = user && (user.humanCheckRequired || user.needsHumanCheck === true);
+    return (
+        <AuthContext.Provider value={value}>
+            {gated ? (
+                <Suspense fallback={null}>
+                    <HumanCheckGate user={user} onSignOut={logout} />
+                </Suspense>
+            ) : children}
+        </AuthContext.Provider>
+    );
 };
 
 export const useAuth = () => {

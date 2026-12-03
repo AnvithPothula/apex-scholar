@@ -18,6 +18,10 @@
   REACT_APP_FIREBASE_STORAGE_BUCKET = "ai-study-helper-f2f24.firebasestorage.app"
   REACT_APP_GA_MEASUREMENT_ID = "G-KYVXPD9T9P"
   REACT_APP_SENTRY_DSN = "https://40cfd9bf76138a107f324c4d48d74281@o4511289181667328.ingest.us.sentry.io/4511289183436800"
+  # reCAPTCHA v3 site key for App Check (public; its secret is in Firebase > App Check).
+  REACT_APP_APPCHECK_SITE_KEY = "6LdEjzcuAAAAAOhhCje95DGGJQBL_PVYzqK0qJ9O"
+  # Cloudflare Turnstile site key for the sign-up human check (public; secret unused).
+  REACT_APP_TURNSTILE_SITE_KEY = "0x4AAAAAAGXla_Nt6iQL8VCW"
 
 [functions]
   directory = "netlify/functions"
@@ -129,7 +133,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com https://js.puter.com https://www.googletagmanager.com https://www.google-analytics.com https://unpkg.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://ai-study-helper-f2f24.firebaseapp.com; connect-src 'self' https://ai.apex-scholar.com https://apis.google.com https://www.googleapis.com https://ai-study-helper-f2f24.firebaseapp.com https://generativelanguage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://firebaseremoteconfig.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://*.analytics.google.com https://*.ingest.us.sentry.io https://api.emailjs.com https://api.puter.com wss://api.puter.com https://js.puter.com https://unpkg.com"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com https://js.puter.com https://www.googletagmanager.com https://www.google-analytics.com https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://ai-study-helper-f2f24.firebaseapp.com https://challenges.cloudflare.com; connect-src 'self' https://ai.apex-scholar.com https://apis.google.com https://www.googleapis.com https://ai-study-helper-f2f24.firebaseapp.com https://generativelanguage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://firebaseremoteconfig.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://*.analytics.google.com https://*.ingest.us.sentry.io https://api.emailjs.com https://api.puter.com wss://api.puter.com https://js.puter.com https://unpkg.com"
 
 # Nightly 08:30 UTC: fold the day's answers into item difficulty and student
 # mastery (netlify/functions/adaptive-rollup.js).

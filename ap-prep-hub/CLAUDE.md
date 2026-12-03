@@ -7,7 +7,7 @@ React 18 single-page app built with Create React App, Tailwind CSS, and Firebase
 ### Tech Stack
 - **Frontend:** React 18.3.1 (CRA), Tailwind CSS 3 with design tokens, Framer Motion
 - **Backend:** Firebase Auth + Firestore (no custom server)
-- **AI:** Gemini through the server-side proxy (`netlify/functions/ai-proxy`, 11 rotating keys, per-task model routing); optional Puter models for students who connect their own Puter account
+- **AI:** Gemini through the Cloudflare AI router (`cloudflare/ai-router`, at `REACT_APP_AI_PROXY_URL`; 11 rotating keys, per-task model routing, fair-share Governor). `netlify/functions/ai-proxy` is the fallback when that URL is unset (local dev); it returns 404 when deployed unless Netlify env sets `AI_PROXY_ENABLED=true`. Optional Puter models for students who connect their own Puter account
 - **Math:** KaTeX for LaTeX rendering, react-markdown for rich text
 - **Icons:** lucide-react
 
@@ -70,9 +70,11 @@ geminiService.js (orchestrator)
 │   and picked a Puter model (vendor-prefixed ids, e.g. anthropic/claude-sonnet-5-5);
 │   SDK loaded on demand (public/index.html window.__loadPuter);
 │   failures fall through to the proxy, never rate-limit it
-└─ AI proxy (default) ─── netlify/functions/ai-proxy, server-side keys
+└─ AI proxy (default) ─── Cloudflare AI router (REACT_APP_AI_PROXY_URL); netlify/functions/ai-proxy if unset (local dev only; off when deployed)
     task → free-tier Gemini model chain, key rotation on 429s
 ```
+
+**Streaming and Stop (tutor):** `generateFromPayload(payload, { onDelta, signal })` sends `stream: true`; the Cloudflare router answers with Gemini's SSE stream (`services/ai/answerStream.js` reads it) and still fills its cache. The Netlify proxy can't stream, so local dev answers all at once unless you run the `router` and `dev-router` launch configs (secrets in the gitignored `cloudflare/ai-router/.dev.vars`).
 
 **Key files:**
 - `services/geminiService.js` — Central AI class with prompt sanitization; `_askPuter()` for connected Puter accounts, otherwise the proxy
@@ -125,7 +127,7 @@ All pages are lazy-loaded via `React.lazy()` in `App.js`.
 
 - **State:** `useState` hooks (no Redux/Zustand). Large pages have many state variables.
 - **Routing:** React Router v6 with `createPageUrl()` helper for consistent URL generation
-- **Auth:** Firebase Auth with `AuthContext` provider, `ProtectedRoute` wrapper
+- **Auth:** Firebase Auth with `AuthContext` provider, `ProtectedRoute` wrapper. Bot checks: Turnstile on sign-up (`auth/HumanCheck.jsx`), App Check in `config/firebase.js`. `AuthContext` swaps the whole app for `auth/HumanCheckGate.jsx` when the account has the `needsHumanCheck` custom claim (cleared only by `netlify/functions/human-check.js`; rules, functions and the AI router treat it as signed out) or a `needsHumanCheck` profile field (new Google account made from the sign-in tab)
 - **Error handling:** `ErrorBoundary.jsx` with centralized `errorLogger`. Production builds suppress `console.log/debug/info` (see `index.js`).
 - **Performance:** Key list components wrapped in `React.memo` (MCQCard, TaskCard, SubjectSelector, APExamDashboard). Static data wrapped in `useMemo`.
 - **Animations:** Framer Motion `AnimatePresence` + `motion.*` components

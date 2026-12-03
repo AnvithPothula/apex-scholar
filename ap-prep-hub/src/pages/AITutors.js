@@ -41,10 +41,14 @@ import {
   Scroll,
   PenTool,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  RefreshCw,
+  Square,
 } from 'lucide-react';
 import { Card, CardContent, Button, Input } from '../components/ui/UIComponents';
-import MCQCard from '../components/tutors/MCQCard.jsx';
+import MCQSet from '../components/tutors/MCQSet.jsx';
+import TutorEmptyState from '../components/tutors/TutorEmptyState.jsx';
+import { stoppedError } from '../services/ai/answerStream';
 import CalculatorPad from '../components/tools/CalculatorPad.jsx';
 import { cedSearch } from '../services/cedSearch';
 import { extractPdfTextFromBase64 } from '../services/pdfUtils';
@@ -86,9 +90,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import geminiService, { RateLimitError } from '../services/geminiService';
-import { nextSessionNumber } from './conversationNaming';
 import { promptBudget, briefCurriculum } from '../services/promptBudget';
-import { parseSingleMcq } from '../services/ai/mcqGenerator';
+import { mcqCount, parseMcqArray } from '../services/ai/mcqGenerator';
 import errorLogger from '../utils/errorLogger';
 import { recordTutorMessage } from '../services/activityTracker';
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets';
@@ -97,6 +100,14 @@ import useAiUsage from '../hooks/useAiUsage';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { canonicalFor } from '../utils/pageMeta';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
+import { titleFromMessage, isDefaultName, previewText, streamingView } from '../utils/chatText';
+
+// A new chat that exists only on screen. It is saved (and named after the first
+// question) when the first message is sent, so opening the tutor or pressing
+// "New conversation" no longer leaves empty "Session N" threads behind.
+const DRAFT_CONVERSATION = 'draft';
+// Old threads were seeded with a canned greeting message; it is no longer shown.
+const isWelcome = (m) => /_welcome$/.test(String(m?.id || ''));
 
 /**
  * Tutor answer modes.
@@ -107,7 +118,7 @@ import { requiredMaterialsFor } from '../constants/requiredMaterials';
  */
 const TUTOR_MODES = [
   { id: 'Explain', label: 'Explain', short: 'Explain', hint: 'Teach the concept step by step' },
-  { id: 'Practice MCQ', label: 'Practice MCQ', short: 'MCQ', hint: 'Generate an exam-style multiple choice question' },
+  { id: 'Practice MCQ', label: 'Practice MCQ', short: 'MCQ', hint: 'Generate 10 exam-style multiple choice questions (or ask for a number)' },
   { id: 'Walkthrough', label: 'Walkthrough', short: 'Walkthrough', hint: 'Work through one problem line by line' },
   { id: 'Summarize Attachment', label: 'Summarize Attachment', short: 'Summarize', hint: 'Condense the file you attached', requiresAttachment: true },
 ];
@@ -154,6 +165,9 @@ const AITutors = () => {
   const [messagesOwner, setMessagesOwner] = useState(null);
   const [currentMessage, setCurrentMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  // The answer as it streams in: { mode, text }. null when nothing is streaming.
+  const [streaming, setStreaming] = useState(null);
+  const stopRef = useRef(null); // AbortController for the reply in progress
   const isTypingRef = useRef(false);
   isTypingRef.current = isTyping;
   const [editingConversationId, setEditingConversationId] = useState(null);
@@ -235,7 +249,9 @@ const AITutors = () => {
     try { localStorage.setItem('apex.tutorThinking', on ? '1' : '0'); } catch { /* private mode */ }
   };
   const [isSwitchingSubjects, setIsSwitchingSubjects] = useState(false);
-  const [subjectSuggestionsState, setSubjectSuggestionsState] = useState([]);
+  const [course, setCourse] = useState(null);
+  // The last question whose reply failed, for the inline "Try again".
+  const [failedTurn, setFailedTurn] = useState(null);
   // Live AI usage (% of the 5-hour and weekly limits), shared by every AI feature.
   const usage = useAiUsage();
   const usageGen = usage && !usage.bypassed ? usage.general : null;
@@ -252,7 +268,6 @@ const AITutors = () => {
   // instead of promising the same 60 seconds after the fifth 502 in a row.
   const aiFailureStreak = useRef(0);
   // Guards double-clicks on "New chat" — see handleNewConversation.
-  const newConversationInFlight = useRef(false);
   // Removed diagnostics UI and state
 
   // One-shot prefill from a "Why was I wrong?" handoff (Review or test results).
@@ -281,16 +296,14 @@ const AITutors = () => {
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [activeConversationId]);
 
-  // Load subject suggestions when selectedSubject changes
+  // The course's units feed the starter cards on a blank chat.
   useEffect(() => {
     let cancelled = false;
+    setCourse(null);
     if (selectedSubject) {
-      getSubjectSuggestions(selectedSubject).then(suggestions => {
-        if (!cancelled) setSubjectSuggestionsState(suggestions);
-      });
+      getCurriculumData(selectedSubject).then((data) => { if (!cancelled) setCourse(data); });
     }
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSubject]);
 
   // Load messages for a specific conversation
@@ -404,51 +417,6 @@ const AITutors = () => {
     }
   }, [isConversationEmpty]);
 
-  // Helper function to create the first conversation for a subject
-  const createFirstConversation = useCallback(async (subjectId) => {
-    if (!user) return;
-    
-    const curriculumData = await getCurriculumData(subjectId);
-    const subjectName = curriculumData?.name || subjectId;
-    const sessionNumber = 1;
-    
-    const newConversation = {
-      name: `${subjectName} - Session ${sessionNumber}`,
-      subject: subjectId,
-      lastMessage: '',
-      userId: user.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    };
-    
-    try {
-      // Save conversation to Firebase
-      const docRef = await addDoc(collection(db, 'conversations'), newConversation);
-      const conversationId = docRef.id;
-      
-      // Set this as the active conversation immediately
-      setActiveConversationId(conversationId);
-      
-      // Create welcome message
-      const welcomeMessage = {
-        id: `${conversationId}_welcome`,
-        type: 'ai',
-        content: `Hello! I'm your specialized AI tutor for ${subjectName}. I'm here to help you master this AP subject with personalized explanations, practice problems, and study strategies tailored to the College Board curriculum. What would you like to learn about today?`,
-        timestamp: new Date(),
-        createdAt: serverTimestamp(),
-        suggestions: await getSubjectSuggestions(subjectId)
-      };
-
-      // Save welcome message to Firebase
-      await addDoc(collection(db, 'conversations', conversationId, 'messages'), welcomeMessage);
-      
-      console.log('Created new conversation and set as active:', conversationId);
-      return conversationId;
-    } catch (error) {
-      console.error('Error creating first conversation:', error);
-      return null;
-    }
-  }, [user]);
 
   // Load conversations from Firebase
   const loadConversations = useCallback(async (userId, subject) => {
@@ -477,17 +445,11 @@ const AITutors = () => {
         // to force-select the newest one each time — so renaming or deleting a
         // chat you weren't in yanked you into it, and the empty-chat cleanup
         // then deleted the chat you had just been in.
-        if (conversationsList.length > 0) {
-          setActiveConversationId((current) =>
-            current && conversationsList.some((c) => c.id === current)
-              ? current
-              : conversationsList[0].id
-          );
-        } else {
-          // No conversations exist, create a new one
-          console.log('No conversations found, creating new one...');
-          await createFirstConversation(subject);
-        }
+        setActiveConversationId((current) =>
+          current && (current === DRAFT_CONVERSATION || conversationsList.some((c) => c.id === current))
+            ? current
+            : conversationsList[0]?.id || DRAFT_CONVERSATION
+        );
       }, (error) => {
         // Silently handle permission errors during auth transitions
         if (error.code === 'permission-denied') {
@@ -501,7 +463,7 @@ const AITutors = () => {
     } catch (error) {
       console.error('Error loading conversations:', error);
     }
-  }, [createFirstConversation]);
+  }, []);
 
   // Guest equivalent of createFirstConversation + loadConversations: a single
   // localStorage-backed conversation per subject, seeded with a welcome message.
@@ -509,16 +471,8 @@ const AITutors = () => {
     const curriculumData = await getCurriculumData(subjectId);
     const subjectName = curriculumData?.name || subjectId;
     const convId = guestConversationId(subjectId);
-    const welcomeMessage = {
-      id: `${convId}_welcome`,
-      type: 'ai',
-      content: `Hello! I'm your specialized AI tutor for ${subjectName}. I'm here to help you master this AP subject with personalized explanations, practice problems, and study strategies tailored to the College Board curriculum. What would you like to learn about today?`,
-      timestamp: new Date(),
-      suggestions: await getSubjectSuggestions(subjectId),
-    };
-    // ensureGuestConversation only applies the welcome message when creating
-    // the thread for the first time; an existing thread is returned untouched.
-    const conv = ensureGuestConversation(subjectId, `${subjectName} - Guest session`, welcomeMessage);
+    // No seeded greeting: an empty thread shows the starter cards instead.
+    const conv = ensureGuestConversation(subjectId, `${subjectName} - Guest session`, null);
     setConversations([{
       ...conv,
       createdAt: conv.createdAt ? new Date(conv.createdAt) : new Date(),
@@ -543,67 +497,15 @@ const AITutors = () => {
       return;
     }
 
-    // This function awaits four round trips before the new conversation
-    // exists. Two fast clicks therefore created TWO conversations, and the
-    // second one usually stayed empty forever. A ref, not state, because the
-    // guard has to hold within a single tick.
-    if (newConversationInFlight.current) {
-      console.log('New conversation already being created; ignoring click');
-      return;
-    }
-    newConversationInFlight.current = true;
-    try {
+    // Already on a blank chat: nothing to do.
+    if (activeConversationId === DRAFT_CONVERSATION) return;
 
-    // If the chat you are already looking at is empty, "New chat" has nothing
-    // to do. Creating another one here is what produced the trail of empty
-    // "Session N" threads: the old cleanup only ran when more than one
-    // conversation existed, so the first empty was never collected.
-    if (activeConversationId && await isConversationEmpty(activeConversationId)) {
-      console.log('Current conversation is already empty; not creating another');
-      return;
-    }
-
-    // Clean up current conversation if it's empty before creating a new one
+    // Older empty threads (saved before chats became drafts) still get tidied.
     if (activeConversationId && conversations.length > 1) {
-      console.log('Cleaning up current conversation before creating new one...');
-      await cleanupEmptyConversation(activeConversationId, conversations.length);
+      cleanupEmptyConversation(activeConversationId, conversations.length);
     }
-    
-    const curriculumData = await getCurriculumData(selectedSubject);
-    const subjectName = curriculumData?.name || selectedSubject;
-    // Number from the HIGHEST existing session, not the count. After deleting a
-    // conversation the count goes down and the next session reused a name that
-    // was already on screen.
-    const sessionNumber = nextSessionNumber(conversations);
-    
-    const newConversation = {
-      name: `${subjectName} - Session ${sessionNumber}`,
-      subject: selectedSubject,
-      lastMessage: ''
-    };
-    
-    // Save to Firebase (user is guaranteed to exist due to auth protection)
-    const conversationId = await saveConversation(newConversation);
-    if (!conversationId) {
-      console.error('Failed to save conversation');
-      return;
-    }
-    
-    setActiveConversationId(conversationId);
-    
-    const welcomeMessage = {
-      id: `${conversationId}_welcome`,
-      type: 'ai',
-      content: `Hello! I'm your specialized AI tutor for ${subjectName}. I'm here to help you master this AP subject with personalized explanations, practice problems, and study strategies tailored to the College Board curriculum. What would you like to learn about today?`,
-      timestamp: new Date(),
-      suggestions: await getSubjectSuggestions(selectedSubject)
-    };
-
-    // Save welcome message to Firebase
-    await saveMessage(conversationId, welcomeMessage);
-    } finally {
-      newConversationInFlight.current = false;
-    }
+    setActiveConversationId(DRAFT_CONVERSATION);
+    setFailedTurn(null);
   };
 
   // Initialize conversations when user or subject changes
@@ -639,7 +541,11 @@ const AITutors = () => {
     let unsubscribe = null;
     let cancelled = false;
 
-    if (activeConversationId) {
+    if (activeConversationId === DRAFT_CONVERSATION) {
+      // A draft has no saved messages yet.
+      setMessages([]);
+      setMessagesOwner(DRAFT_CONVERSATION);
+    } else if (activeConversationId) {
       const handleDetach = () => {
         // Bounded: an auth transition resolves in well under a second, so a
         // handful of tries is recovery. More than that is a real permission
@@ -680,6 +586,16 @@ const AITutors = () => {
   }, [activeConversationId]);
 
   const activeMessages = messagesOwner === activeConversationId ? messages : [];
+  const visibleMessages = activeMessages.filter((m) => !isWelcome(m));
+  const lastVisible = visibleMessages[visibleMessages.length - 1];
+  // The streaming answer, minus any half-written block (shown as a status instead).
+  const liveView = streaming?.text && streaming.mode !== 'Practice MCQ' ? streamingView(streaming.text) : null;
+  const liveQuestions = streaming?.mode === 'Practice MCQ' ? (streaming.text.match(/"question"\s*:/g) || []).length : 0;
+  const liveStatus = liveQuestions
+    ? `Writing question ${liveQuestions}…`
+    : liveView?.pendingBlock?.startsWith('apex-') ? 'Drawing a visual…'
+      : liveView?.pendingBlock !== undefined && liveView?.pendingBlock !== null ? 'Writing…'
+        : liveView?.text ? '' : 'Thinking…';
 
   // Keyboard-first shortcuts
   useEffect(() => {
@@ -1164,6 +1080,9 @@ const AITutors = () => {
       if (message.mcq) {
         messageData.mcq = message.mcq;
       }
+      if (message.mcqs) {
+        messageData.mcqs = message.mcqs;
+      }
       // Which model answered — persisted so the attribution survives a reload
       // rather than silently vanishing from older messages.
       if (message.model) {
@@ -1213,14 +1132,7 @@ const AITutors = () => {
   const handleDeleteConversation = async (conversationId) => {
     if (!user || !conversationId) return;
     
-    // Prevent deleting the last conversation
-    if (conversations.length <= 1) {
-      console.log('Cannot delete the last conversation');
-      toast.warning('You must have at least one conversation. This is the last conversation for this subject.');
-      setShowConversationMenu(null);
-      return;
-    }
-    
+    // Deleting the last conversation is fine now: you land on a blank draft.
     try {
       // Delete all messages in this conversation
       const messagesRef = collection(db, 'conversations', conversationId, 'messages');
@@ -1243,8 +1155,7 @@ const AITutors = () => {
           // listener that kept overwriting `messages` after later switches.
           setActiveConversationId(remainingConversations[0].id);
         } else {
-          setActiveConversationId(null);
-          setMessages([]);
+          setActiveConversationId(DRAFT_CONVERSATION);
         }
       }
       
@@ -1285,96 +1196,34 @@ const AITutors = () => {
     }
   };
 
-  const getSubjectSuggestions = async (subjectId) => {
-    console.log('Getting suggestions for subject:', subjectId);
 
-    // Get curriculum-based suggestions for more accurate tutoring
-    const curriculumData = await getCurriculumData(subjectId);
-    console.log('Curriculum data:', curriculumData);
-    
-    if (curriculumData && curriculumData.units) {
-      // Generate suggestions based on actual curriculum units
-      const unitBasedSuggestions = curriculumData.units.slice(0, 3).map(unit => 
-        `Explain ${unit.name.toLowerCase()}`
-      );
-      
-      const topicSuggestions = curriculumData.units.slice(0, 2).flatMap(unit =>
-        (Array.isArray(unit.topics) ? unit.topics : []).slice(0, 1).map(topic => `Help me understand ${String(topic).toLowerCase()}`)
-      );
-
-      // "Create a study schedule" used to be offered here, but a subject tutor
-      // is told to refuse anything outside its subject, so clicking it got a
-      // refusal. The scheduler lives on its own page.
-      return [
-        ...unitBasedSuggestions,
-        ...topicSuggestions,
-        `Show me the scoring rubric for the ${curriculumData.name} free-response questions`,
-        `Prepare for the ${curriculumData.name} exam`,
-      ].slice(0, 6);
-    }
-    
-    // Fallback suggestions by subject
-    const suggestions = {
-      'biology': [
-        'Explain cellular respiration',
-        'How does DNA replication work?', 
-        'What are the mechanisms of evolution?',
-        'Help me understand photosynthesis',
-        'Explain enzyme function and kinetics',
-        'What is gene expression regulation?'
-      ],
-      'chemistry': [
-        'Explain chemical bonding types',
-        'How do I balance equations?',
-        'What is thermodynamics in chemistry?',
-        'Help with stoichiometry calculations',
-        'Explain acids and bases',
-        'What are reaction mechanisms?'
-      ],
-      'physics1': [
-        'Explain Newton\'s laws clearly',
-        'How do I solve kinematics problems?',
-        'What is conservation of energy?',
-        'Help with circular motion',
-        'Explain momentum and collisions',
-        'What are simple harmonic motion basics?'
-      ],
-      'calculusAB': [
-        'Explain derivatives step-by-step',
-        'How do I find limits?',
-        'What is integration?',
-        'Help with optimization problems',
-        'Explain the Fundamental Theorem of Calculus',
-        'What are related rates problems?'
-      ],
-      'usHistory': [
-        'Explain the causes of the Civil War',
-        'What was the significance of the New Deal?',
-        'Help me understand the Progressive Era',
-        'Explain Cold War foreign policy',
-        'What were the effects of westward expansion?',
-        'How did industrialization change America?'
-      ]
-    };
-    
-    // Try to match by subject ID or return generic suggestions
-    const subjectKey = Object.keys(suggestions).find(key => 
-      subjectId.toLowerCase().includes(key.toLowerCase()) || 
-      key.toLowerCase().includes(subjectId.toLowerCase())
-    );
-    
-    return suggestions[subjectKey] || suggestions[subjectId] || [
-      'Explain key concepts',
-      'Help with practice problems',
-      'Create a study plan',
-      'Prepare for the AP exam',
-      'Review difficult topics',
-      'Practice essay writing'
-    ];
-  };
-
-  const generateAIResponse = async (userMessage, uploadedFiles = []) => {
+  // `turn` pins the conversation and mode the question was asked in: a draft
+  // becomes a saved conversation mid-send, and a starter card or a retry can
+  // ask in a mode other than the one currently selected.
+  const generateAIResponse = async (userMessage, uploadedFiles = [], turn = {}) => {
+    const convId = turn.conversationId || activeConversationId;
+    const turnMode = turn.mode || selectedMode;
     awaitingReplyRef.current = true;
+    const stop = new AbortController();
+    stopRef.current = stop;
+    // Stream the answer onto the screen at most ~16 times a second (each
+    // update re-renders Markdown and KaTeX). A timer, not requestAnimationFrame:
+    // frames stop in a background tab, which froze the answer on "Thinking…".
+    let pending = null;
+    let frame = 0;
+    let streamedAny = false;
+    const live = {
+      signal: stop.signal,
+      onDelta: (text) => {
+        // Text is arriving, so follow it rather than jumping to the answer's
+        // top once it ends (see the scroll observer).
+        awaitingReplyRef.current = false;
+        streamedAny = true;
+        pending = text;
+        if (!frame) frame = setTimeout(() => { frame = 0; setStreaming({ mode: turnMode, text: pending }); }, 60);
+      },
+    };
+    setStreaming({ mode: turnMode, text: '' });
     console.log('generateAIResponse called with:', userMessage, 'and files:', uploadedFiles);
     setIsTyping(true);
     
@@ -1385,10 +1234,24 @@ const AITutors = () => {
       console.log('Generating real AI response for subject:', subjectName);
       
       // Always use the real AI for intelligent, contextual responses
-  const response = await generateKnowledgeableResponse(selectedSubject, userMessage, curriculumData, uploadedFiles, { mode: selectedMode, checkMySteps, thinking: thinking && !isGuest });
+  let response = await generateKnowledgeableResponse(selectedSubject, userMessage, curriculumData, uploadedFiles, { mode: turnMode, checkMySteps, thinking: thinking && !isGuest, live });
+      if (stop.signal.aborted) {
+        // Stopped part way through a streamed answer: keep what was written.
+        // A route that can't stream (a connected Puter model) had nothing on
+        // screen yet, so its late answer is dropped like any other stop.
+        if (!streamedAny) throw stoppedError();
+        if (turnMode !== 'Practice MCQ') response = `${response}\n\n*Stopped early.*`;
+      }
       
       if (!response || response.trim().length === 0) {
         throw new Error('Empty response from AI');
+      }
+      // An outage or capacity notice (with its retry countdown) is the app
+      // talking, not the tutor: show it with "Try again" instead of saving it
+      // into the thread as if it were an answer.
+      if (/```apex-retry/.test(response)) {
+        setFailedTurn({ text: userMessage, files: uploadedFiles, conversationId: convId, mode: turnMode, notice: response });
+        return;
       }
       
       // Stamp what ACTUALLY answered, not what the dropdown says. Puter can
@@ -1411,22 +1274,23 @@ const AITutors = () => {
       // if it looks like an MCQ but doesn't yield a valid card, we replace it
       // with a clean retry message — never raw JSON.
       const looksLikeMcqJson = typeof response === 'string'
-        && /^\s*\{/.test(response)
+        && /^\s*[[{]/.test(response)
         && /"question"\s*:/.test(response)
         && /"choices"\s*:/.test(response);
-      if (selectedMode === 'Practice MCQ' || looksLikeMcqJson) {
+      if (turnMode === 'Practice MCQ' || looksLikeMcqJson) {
         try {
           // Shared parse + normalize (services/ai/mcqGenerator). Handles the
           // JSON repair pipeline (LaTeX backslash escapes, truncation) and
           // returns null for unrecoverable/partial JSON. Throw on null so the
           // plain-text "A. B. C. D." fallback in the catch fires instead of
           // rendering raw JSON.
-          const mcq = parseSingleMcq(response);
-          if (mcq) {
+          const mcqs = parseMcqArray(response);
+          if (mcqs.length) {
             aiMessage.responseType = 'mcq';
-            aiMessage.mcq = mcq;
+            aiMessage.mcqs = mcqs;
+            aiMessage.mcq = mcqs[0]; // older readers (and old messages) use the single field
             // Replace content with just the question text (hide raw JSON)
-            aiMessage.content = mcq.question;
+            aiMessage.content = mcqs[0].question;
           } else {
             throw new Error('Parsed MCQ missing question or choices');
           }
@@ -1460,7 +1324,7 @@ const AITutors = () => {
               // rendered as markdown. Detect any response that looks like
               // an attempted JSON MCQ and replace with a clean retry prompt.
               const trimmed = response.trim();
-              const looksLikeMcqJson = trimmed.startsWith('{') && /"question"\s*:/.test(trimmed);
+              const looksLikeMcqJson = /^[[{]/.test(trimmed) && /"question"\s*:/.test(trimmed);
               if (looksLikeMcqJson) {
                 aiMessage.content = 'I started generating a practice question but the response was cut off. Please try again!';
               } else {
@@ -1479,17 +1343,20 @@ const AITutors = () => {
       console.log('Adding AI response:', aiMessage);
       
       // Save AI message to Firebase (user is guaranteed to exist due to auth protection)
-  await saveMessage(activeConversationId, aiMessage);
+  await saveMessage(convId, aiMessage);
       
     } catch (error) {
       console.error('Error generating AI response:', error);
       // A usage-limit hit isn't a failure — show its (friendly) message as-is.
-      // Not saved to the thread: a saved apology reloads later as if the
-      // tutor had said it (an old "connectivity issues" fallback still shows
-      // in a March conversation). Your question stays, so you can resend it.
+      // Anything else gets a "Try again" under the question (failedTurn). Not
+      // saved to the thread: a saved apology reloads later as if the tutor had
+      // said it.
       if (error?.code === 'ai_usage_limit') toast.warning(error.message);
-      else toast.error("The tutor couldn't answer just now. Send your question again in a moment.");
+      else setFailedTurn({ text: userMessage, files: uploadedFiles, conversationId: convId, mode: turnMode, stopped: Boolean(error?.stopped) });
     } finally {
+      clearTimeout(frame);
+      if (stopRef.current === stop) stopRef.current = null;
+      setStreaming(null);
       setIsTyping(false);
     }
   };
@@ -1505,7 +1372,7 @@ const AITutors = () => {
   const generateKnowledgeableResponse = async (subject, userMessage, curriculumData, uploadedFiles = [], opts = {}) => {
     // geminiService is already imported at top of file
     const subjectName = curriculumData?.name || subject;
-    const { mode = 'Explain', checkMySteps = false, thinking: think = false } = opts;
+    const { mode = 'Explain', checkMySteps = false, thinking: think = false, live } = opts;
     
     // Build conversation history for context (last 6 messages for optimal performance)
     // IMPORTANT: Only include images from the LATEST message to save tokens.
@@ -1655,21 +1522,26 @@ other than an estimate.` : '';
   // so a vague follow-up ("continue") produces a NEW question instead of
   // reproducing the last one.
   const priorMcqQuestions = activeMessages
-    .filter(m => m && m.responseType === 'mcq' && m.mcq && m.mcq.question)
-    .map(m => String(m.mcq.question).replace(/\s+/g, ' ').trim().slice(0, 140))
+    .filter(m => m && m.responseType === 'mcq')
+    .flatMap(m => m.mcqs || [m.mcq])
+    .map(q => String(q?.question || '').replace(/\s+/g, ' ').trim().slice(0, 140))
     .filter(Boolean);
-  const seenMcq = Array.from(new Set(priorMcqQuestions)).slice(-12);
+  const seenMcq = Array.from(new Set(priorMcqQuestions)).slice(-30);
+  const mcqN = mcqCount(userMessage);
+  const mcqSet = mode === 'Practice MCQ' && !isGuest;
   const mcqAsked = seenMcq.length
     ? `\nALREADY ASKED THIS SESSION — do NOT repeat or merely reword any of these. Ask a clearly DIFFERENT question testing a DIFFERENT concept:\n${seenMcq.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
     : '';
 
   const modeDirective = mode === 'Practice MCQ'
     ? `MODE: Practice MCQ.
-RESPOND WITH ONLY A JSON OBJECT. Start your response with { and end with }. No greetings, no markdown, no code fences, no explanation.
-Example format:
-{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"]}
-Rules: "choices" must have exactly 4 strings. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
+Write exactly ${mcqN} question${mcqN === 1 ? '' : 's'}, each testing a different concept.
+RESPOND WITH ONLY A JSON ARRAY of ${mcqN} question object${mcqN === 1 ? '' : 's'}. Start your response with [ and end with ]. No greetings, no markdown, no code fences, no explanation.
+Example format (one object shown):
+[{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"], "topic": "Intermolecular forces"}]
+Rules: "choices" must have exactly 4 strings. "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
 Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions.${mcqAsked}
+NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, rubisco, CAM, 3-PGA), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
 LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab, \\n → newline), which corrupts LaTeX.
 YOUR ENTIRE RESPONSE MUST BE VALID JSON. NO OTHER TEXT.`
     : mode === 'Walkthrough'
@@ -1835,7 +1707,8 @@ RESPONSE STRUCTURE (default, when the student hasn't asked for a length or forma
           // too small and truncated mid-explanations (raw/cut-off JSON bug).
           // Explanations: room for an apex-sim block (6-10 scenes of JSON),
           // which cut off at 1600 and fell back to raw code.
-          maxOutputTokens: mode === 'Practice MCQ' ? 1500 : 3200,
+          // A set of up to 20 MCQs at ~500 tokens each.
+          maxOutputTokens: mode === 'Practice MCQ' ? 12000 : 3200,
           candidateCount: 1
         },
         safetySettings: [
@@ -1856,9 +1729,13 @@ RESPONSE STRUCTURE (default, when the student hasn't asked for a length or forma
             threshold: "BLOCK_MEDIUM_AND_ABOVE"
           }
         ],
-        timeoutMs: think ? 90000 : 45000,
-        task: think ? 'tutorThink' : 'tutorChat',
-        usageCategory: think ? (hasFiles ? 'tutorThinkFile' : 'tutorThink') : (hasFiles ? 'tutorFile' : 'tutor'),
+        timeoutMs: think || mcqSet ? 90000 : 45000,
+        // A 10-question set is a long JSON answer: the bulk chain's 60 s
+        // attempts fit it, the chat chain's 15 s don't. Guests may only chat.
+        task: think ? 'tutorThink' : mcqSet ? 'mcqGenerate' : 'tutorChat',
+        // A Practice MCQ set is charged per question, so 10 cost more than 1.
+        usageCategory: think ? (hasFiles ? 'tutorThinkFile' : 'tutorThink') : mode === 'Practice MCQ' ? 'mcqQuestion' : (hasFiles ? 'tutorFile' : 'tutor'),
+        usageUnits: !think && mode === 'Practice MCQ' ? mcqN : 1,
       };
       console.log("Calling enhanced Gemini API with curriculum focus and file analysis...", {
         messagePartsCount: messageParts.length,
@@ -1866,12 +1743,14 @@ RESPONSE STRUCTURE (default, when the student hasn't asked for a length or forma
         mode,
         hasFiles
       });
-      const text = dropStrayScoreBlock(await geminiService.generateFromPayload(payload), userMessage);
+      const text = dropStrayScoreBlock(await geminiService.generateFromPayload(payload, live), userMessage);
       console.log("Received AI response, length:", text?.length || 0);
       aiFailureStreak.current = 0; // a success clears the backoff
       return text;
       
     } catch (error) {
+      // Stop is the student's choice, not an outage: no notice, no backoff.
+      if (error?.stopped) throw error;
       console.error('Error calling enhanced Gemini API:', error);
       
       // Consecutive failures raise the wait. Reset on any success (see the
@@ -1928,9 +1807,12 @@ ${retrySpec}
     // Messages will be loaded automatically by useEffect when activeConversationId changes
   };
 
-  const handleSendMessage = async () => {
-    console.log('Send message clicked, current message:', currentMessage);
-    if ((!currentMessage.trim() && uploadedFiles.length === 0) || isTyping || !activeConversationId) {
+  // `ask` sends text other than the input box (a starter card) in a given mode.
+  const handleSendMessage = async (ask) => {
+    const askText = ask && typeof ask.text === 'string' ? ask.text : null;
+    const turnMode = (askText !== null && ask.mode) || selectedMode;
+    const draftText = askText ?? currentMessage;
+    if ((!draftText.trim() && uploadedFiles.length === 0) || isTyping || !activeConversationId) {
       console.log('Message empty, already typing, or no active conversation, returning');
       return;
     }
@@ -1954,7 +1836,8 @@ ${retrySpec}
       }
     }
 
-    const messageContent = currentMessage.trim();
+    const messageContent = draftText.trim();
+    if (askText !== null && ask.mode) setSelectedMode(ask.mode);
     const filesToSend = [...uploadedFiles]; // Copy files before clearing
     console.log('Processing message:', messageContent);
     console.log('Uploaded files:', filesToSend);
@@ -1973,19 +1856,38 @@ ${retrySpec}
     }
     
     // Clear input and files immediately for better UX
-    setCurrentMessage('');
+    if (askText === null) setCurrentMessage('');
     setUploadedFiles([]);
-    
+    setFailedTurn(null);
+
     try {
+      let convId = activeConversationId;
+      const title = titleFromMessage(
+        messageContent || (filesToSend[0] ? `Summary of ${filesToSend[0].name}` : ''),
+        `${getSubjectName(selectedSubject)} chat`,
+      );
+      if (convId === DRAFT_CONVERSATION) {
+        // First message of a new chat: save the chat now, named after it.
+        convId = await saveConversation({ name: title, subject: selectedSubject, lastMessage: '' });
+        if (!convId) throw new Error('Could not create the conversation');
+        setActiveConversationId(convId);
+      } else if (user && !activeMessages.some((m) => m.type === 'user')) {
+        // An older empty "AP Biology - Session 3" thread gets a real name too.
+        const conv = conversations.find((c) => c.id === convId);
+        if (conv && isDefaultName(conv.name)) {
+          updateDoc(doc(db, 'conversations', convId), { name: title }).catch(() => {});
+        }
+      }
+
       // Save user message to Firebase first
-      const savedMessageId = await saveMessage(activeConversationId, userMessage);
+      const savedMessageId = await saveMessage(convId, userMessage);
       
       if (savedMessageId) {
         // Feeds the tutor achievements, which nothing tracked before.
         if (user) recordTutorMessage(user.uid, selectedSubject || '');
         // Generate AI response with file data
         console.log('Generating AI response for:', messageContent, 'with files:', filesToSend);
-        await generateAIResponse(messageContent, filesToSend);
+        await generateAIResponse(messageContent, filesToSend, { conversationId: convId, mode: turnMode });
       } else {
         // Restore input if save failed
         setCurrentMessage(messageContent);
@@ -2238,7 +2140,6 @@ ${retrySpec}
   // Get computed values (these are simple lookups, no need for useMemo)
   const SubjectIcon = getSubjectIcon(selectedSubject);
   const subjectColor = getSubjectColor(selectedSubject);
-  const subjectSuggestions = subjectSuggestionsState;
 
   return (
     <div className="h-below-header flex bg-base-950 relative">
@@ -2320,6 +2221,12 @@ ${retrySpec}
 
           {/* Conversations List */}
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
+            {activeConversationId === DRAFT_CONVERSATION && (
+              <div className="p-3 rounded-lg bg-base-800 border border-border-strong" aria-current="true">
+                <p className="text-sm font-medium text-content-primary">New chat</p>
+                <p className="text-xs text-content-muted mt-1">Saved when you send your first message</p>
+              </div>
+            )}
             {conversations.map((conversation) => (
               <motion.div
                 key={conversation.id}
@@ -2399,7 +2306,7 @@ ${retrySpec}
                           {conversationLabel(conversation.name)}
                         </h4>
                         <p className="text-xs text-content-muted mt-1 line-clamp-2">
-                          {conversation.lastMessage || 'New conversation'}
+                          {previewText(conversation.lastMessage) || 'No messages yet'}
                         </p>
                         <p className="text-xs text-content-muted mt-1">
                           {conversation.createdAt.toLocaleDateString()}
@@ -2468,133 +2375,92 @@ ${retrySpec}
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Enhanced Header */}
-        <motion.div
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.3 }}
-          className="bg-base-850 border-b border-border shadow-raised"
-        >
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                {/* Mobile sidebar toggle */}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowMobileSidebar(true)}
-                  className="text-content-secondary hover:text-content-primary lg:hidden flex-shrink-0 p-2"
-                  aria-label="Show conversations"
-                >
-                  <BookOpen strokeWidth={1.5} className="w-5 h-5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={toggleSidebar}
-                  className="text-content-secondary hover:text-content-primary hidden lg:flex flex-shrink-0 p-2"
-                  aria-label={sidebarHidden ? 'Show conversations' : 'Hide conversations'}
-                  title={sidebarHidden ? 'Show conversations' : 'Hide conversations'}
-                >
-                  {sidebarHidden
-                    ? <PanelLeftOpen strokeWidth={1.5} className="w-5 h-5" />
-                    : <PanelLeftClose strokeWidth={1.5} className="w-5 h-5" />}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={async () => {
-                    // Clean up current conversation if empty before navigating
-                    if (activeConversationId && conversations.length > 1) {
-                      console.log('Back button clicked, cleaning up empty conversation if needed...');
-                      await cleanupEmptyConversation(activeConversationId, conversations.length);
-                    }
-                    navigate('/ai-tutors');
-                  }}
-                  className="text-content-secondary hover:text-content-primary hidden sm:flex"
-                >
-                  <ChevronLeft strokeWidth={1.5} className="w-4 h-4 mr-1 sm:mr-2" />
-                  <span className="hidden md:inline">Back to Subjects</span>
-                  <span className="md:hidden">Back</span>
-                </Button>
-                
-                <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                  <div className={`p-2 sm:p-3 bg-gradient-to-br ${subjectColor} rounded-lg sm:rounded-sm shadow-raised flex-shrink-0`}>
-                    <SubjectIcon className="w-4 h-4 sm:w-6 sm:h-6 text-content-primary" />
-                  </div>
-                  <div className="min-w-0">
-                    <h1 className="text-base sm:text-xl md:text-2xl font-bold font-display text-content-primary truncate">
-                      {/* Phones get the course's fixed short form; the official name was cut off. */}
-                      <span className="sm:hidden">{shortSubjectName(selectedSubject)}</span>
-                      <span className="hidden sm:inline">{getSubjectName(selectedSubject)}</span>
-                    </h1>
-                    <p className="text-xs sm:text-sm text-content-secondary flex items-center gap-1 sm:gap-2">
-                      <Bot strokeWidth={1.5} className="w-3 h-3 sm:w-4 sm:h-4 text-content-muted flex-shrink-0" />
-                      <span className="hidden sm:inline">AI Tutor • Ready to help</span>
-                      <span className="sm:hidden">AI Tutor</span>
-                    </p>
-                  </div>
-                </div>
+        {/* Header: one compact bar. Course and back link on the left, modes on
+            the right on wide screens and on their own row on phones and iPad
+            portrait. (It used to be a tall header plus a separate mode bar,
+            ~300px on a phone before any chat showed.) */}
+        <div className="bg-base-850 border-b border-border">
+          <div className="px-2 sm:px-4 py-1.5 sm:py-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 lg:flex-none">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowMobileSidebar(true)}
+                className="text-content-secondary hover:text-content-primary lg:hidden flex-shrink-0 p-2"
+                aria-label="Show conversations"
+              >
+                <PanelLeftOpen strokeWidth={1.5} className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleSidebar}
+                className="text-content-secondary hover:text-content-primary hidden lg:flex flex-shrink-0 p-2"
+                aria-label={sidebarHidden ? 'Show conversations' : 'Hide conversations'}
+                title={sidebarHidden ? 'Show conversations' : 'Hide conversations'}
+              >
+                {sidebarHidden
+                  ? <PanelLeftOpen strokeWidth={1.5} className="w-5 h-5" />
+                  : <PanelLeftClose strokeWidth={1.5} className="w-5 h-5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  // Tidy an older empty thread on the way out (drafts need nothing).
+                  if (activeConversationId && conversations.length > 1) {
+                    cleanupEmptyConversation(activeConversationId, conversations.length);
+                  }
+                  navigate('/ai-tutors');
+                }}
+                className="text-content-secondary hover:text-content-primary flex-shrink-0 px-2 gap-0.5"
+                aria-label="Back to subjects"
+                title="Back to subjects"
+              >
+                <ChevronLeft strokeWidth={1.5} className="w-5 h-5" aria-hidden="true" />
+                <span className="hidden md:inline text-sm">Subjects</span>
+              </Button>
+              <div className={`p-1.5 bg-gradient-to-br ${subjectColor} rounded-sm flex-shrink-0`} aria-hidden="true">
+                <SubjectIcon className="w-4 h-4 text-content-primary" />
               </div>
-              
-              <div className="flex items-center gap-2 sm:gap-6 flex-shrink-0">
-                {/* Mobile back button */}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/ai-tutors')}
-                  aria-label="Back to subjects"
-                  className="text-content-secondary hover:text-content-primary sm:hidden px-2 py-2 gap-0.5"
-                >
-                  <ChevronLeft strokeWidth={1.5} className="w-5 h-5" aria-hidden="true" />
-                  <span className="text-xs">Subjects</span>
-                </Button>
-              </div>
+              <h1 className="text-base sm:text-lg font-semibold font-display text-content-primary truncate">
+                {/* Phones get the course's fixed short form; the official name was cut off. */}
+                <span className="sm:hidden">{shortSubjectName(selectedSubject)}</span>
+                <span className="hidden sm:inline">{getSubjectName(selectedSubject)}</span>
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-1 sm:gap-1.5 w-full lg:w-auto lg:ml-auto overflow-x-auto no-scrollbar" role="group" aria-label="Tutor modes">
+              {TUTOR_MODES.map((mode, i) => {
+                // Summarize only works on an attached file, so it only shows
+                // once there is one (it used to sit greyed out all the time).
+                if (mode.requiresAttachment && uploadedFiles.length === 0) return null;
+                const on = selectedMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={on}
+                    title={`${mode.hint} (${metaKeyLabel}${i + 1})`}
+                    onClick={() => setSelectedMode(mode.id)}
+                    className={`shrink-0 rounded-sm px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm transition-colors ${on ? 'bg-base-800 text-content-primary border border-border-strong' : 'border border-transparent text-content-secondary hover:text-content-primary hover:bg-base-800/60'}`}
+                  >
+                    <span className="hidden sm:inline">{mode.label}</span>
+                    <span className="sm:hidden">{mode.short}</span>
+                  </button>
+                );
+              })}
+              <label
+                className="shrink-0 ml-1 inline-flex items-center gap-1.5 px-1 text-xs sm:text-sm text-content-secondary cursor-pointer"
+                title="Paste your own work and the tutor critiques your reasoning instead of just solving it"
+              >
+                <input type="checkbox" aria-label="Check my steps" checked={checkMySteps} onChange={(e) => setCheckMySteps(e.target.checked)} className="w-4 h-4" />
+                <span className="hidden sm:inline">Check my steps</span>
+                <span className="sm:hidden">Check steps</span>
+              </label>
             </div>
           </div>
-        </motion.div>
-
-        {/* Diagnostics output removed */}
-
-      {/* Mode Selector — sticky bar */}
-      <div className="bg-base-850 border-b border-border z-10">
-        <div className={`${chatWidth} mx-auto px-3 sm:px-4 md:px-6 py-2`}>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Tutor modes">
-            {TUTOR_MODES.map((mode, i) => {
-              // Summarize is the one mode that cannot work alone: with nothing
-              // attached it sent "summarize the attached files" and the tutor
-              // dutifully summarized nothing. Disabled until a file exists, and
-              // the tooltip says why instead of leaving a dead-looking button.
-              const needsFile = mode.requiresAttachment && uploadedFiles.length === 0;
-              return (
-                <Button
-                  key={mode.id}
-                  variant={selectedMode === mode.id ? 'primary' : 'ghost'}
-                  size="sm"
-                  aria-pressed={selectedMode === mode.id}
-                  aria-disabled={needsFile}
-                  title={needsFile ? 'Attach a file first to summarize it' : `${mode.hint} (${metaKeyLabel}${i + 1})`}
-                  // Not `disabled`: a disabled button swallows the tap, and
-                  // phones never show the title, so it just looked broken.
-                  onClick={() => (needsFile ? toast.info('Attach a file first, then Summarize condenses it.') : setSelectedMode(mode.id))}
-                  className={`text-xs sm:text-sm px-1.5 sm:px-3 py-1.5 ${selectedMode === mode.id ? 'bg-base-800 text-content-primary border border-border-strong border-b-2 border-b-content-muted' : 'text-content-secondary hover:text-content-primary'} ${needsFile ? 'opacity-40 cursor-not-allowed' : ''}`}
-                >
-                  <span className="hidden sm:inline">{mode.label}</span>
-                  <span className="sm:hidden">{mode.short}</span>
-                </Button>
-              );
-            })}
-            <label
-              className="sm:ml-2 inline-flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-content-secondary cursor-pointer"
-              title="Paste your own work and the tutor critiques your reasoning instead of just solving it"
-            >
-              <input type="checkbox" checked={checkMySteps} onChange={(e) => setCheckMySteps(e.target.checked)} className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Check my steps</span>
-              <span className="sm:hidden">Check steps</span>
-            </label>
-          </div>
         </div>
-      </div>
 
       {/* Chat Area */}
       {/* `relative` is load-bearing, not cosmetic. Rendered answers contain ~60
@@ -2605,40 +2471,21 @@ ${retrySpec}
           message scrolled the whole page instead of the message list. */}
       <div ref={chatContainerRef} className="relative flex-1 overflow-y-auto scroll-touch">
         <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6`}>
-          {/* Welcome Message */}
-          {activeMessages.length === 1 && activeMessages[0].suggestions && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-8"
-            >
-              <Card className="bg-base-850 border-border-strong">
-                <CardContent className="p-6">
-                  <div className="text-center mb-4">
-                    <h3 className="font-semibold text-content-primary">Quick Start Suggestions</h3>
-                  </div>
-                  <div className="space-y-2">
-                    {subjectSuggestions.map((suggestion, index) => (
-                      <Button
-                        key={index}
-                        variant="ghost"
-                        onClick={() => handleSuggestionClick(suggestion)}
-                        className="text-left justify-start h-auto p-3 text-sm text-content-secondary hover:bg-base-800 hover:text-content-primary w-full"
-                      >
-                        {suggestion}
-                      </Button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+          {/* A blank chat: starter cards built from the course's units. */}
+          {visibleMessages.length === 0 && !isTyping && activeConversationId && (
+            <TutorEmptyState
+              course={course}
+              subjectName={getSubjectName(selectedSubject)}
+              disabled={isTyping}
+              onStart={(ask) => handleSendMessage(ask)}
+            />
           )}
 
           {/* Messages. Keyed by conversation so switching chats swaps the list
               outright; otherwise the old thread's messages lingered on screen
               playing exit animations after the new chat was already active. */}
           <AnimatePresence key={activeConversationId || 'none'}>
-            {activeMessages.map((message, index) => (
+            {visibleMessages.map((message, index) => (
               <motion.div
                 key={message.id}
                 initial={{ opacity: 0, y: 12 }}
@@ -2703,18 +2550,19 @@ ${retrySpec}
                           </div>
                         ) : (
                           message.responseType === 'mcq' && message.mcq ? (
-                            <MCQCard
-                              mcq={message.mcq}
-                              onSelect={async (choiceIdx) => {
+                            <MCQSet
+                              mcqs={message.mcqs || [message.mcq]}
+                              onPractice={(topics) => { setSelectedMode('Practice MCQ'); handleSuggestionClick(`5 questions on ${topics.join(', ')}`); }}
+                              onSelect={async (mcq, choiceIdx) => {
                                 try {
-                                  const correct = typeof message.mcq.correctIndex === 'number' ? (choiceIdx === message.mcq.correctIndex) : null;
+                                  const correct = typeof mcq.correctIndex === 'number' ? (choiceIdx === mcq.correctIndex) : null;
                                   // Guests have no Firestore conversation to attach MCQ
                                   // analytics to — skip the write for them.
                                   if (user) {
                                     await addDoc(collection(db, 'conversations', activeConversationId, 'mcqResponses'), {
-                                      question: message.mcq.question,
+                                      question: mcq.question,
                                       choiceIndex: choiceIdx,
-                                      correctIndex: message.mcq.correctIndex,
+                                      correctIndex: mcq.correctIndex,
                                       correct,
                                       createdAt: serverTimestamp()
                                     });
@@ -2785,22 +2633,68 @@ ${retrySpec}
             ))}
           </AnimatePresence>
 
-          {/* Typing Indicator */}
-          <AnimatePresence>
+          {/* Follow-ups for the latest answer. They fill the box (and pick the
+              mode) without sending, so the student can edit first. */}
+          {!isTyping && !failedTurn && lastVisible?.type === 'ai' && !lastVisible.mcq && !/```apex-retry/.test(String(lastVisible.content || '')) && (
+            <div className="flex flex-wrap gap-2 sm:pl-[52px]" role="group" aria-label="Follow-up ideas">
+              {[
+                { label: 'Quiz me on this', text: '5 questions on what you just explained', mode: 'Practice MCQ' },
+                { label: 'Explain more simply', text: 'Explain that more simply, with an everyday example.', mode: 'Explain' },
+                { label: 'Show me a visual', text: 'Show me that as a visual: a diagram, chart or animation, whichever fits best.', mode: 'Explain' },
+              ].map((f) => (
+                <button
+                  key={f.label}
+                  type="button"
+                  onClick={() => { setSelectedMode(f.mode); handleSuggestionClick(f.text); }}
+                  className="rounded-full border border-border bg-base-850 hover:bg-base-800 hover:border-border-strong px-3 py-1.5 text-xs sm:text-sm text-content-secondary hover:text-content-primary transition-colors"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* A reply that failed: retry in place instead of retyping. */}
+          {!isTyping && failedTurn && failedTurn.conversationId === activeConversationId && (
+            <div role="alert" className={`flex flex-wrap items-center gap-3 rounded-md border px-3 py-2.5 sm:ml-[52px] ${failedTurn.stopped ? 'border-border bg-base-850' : 'border-error-500/40 bg-error-900/20'}`}>
+              <div className="text-sm text-content-secondary flex-1 min-w-[12rem]">
+                {failedTurn.notice
+                  ? <MarkdownRenderer content={failedTurn.notice} className="text-sm" />
+                  : failedTurn.stopped ? 'You stopped this answer.' : "The tutor couldn't answer that just now."}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const t = failedTurn;
+                  setFailedTurn(null);
+                  generateAIResponse(t.text, t.files, { conversationId: t.conversationId, mode: t.mode });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-base-800 hover:bg-base-750 px-3 py-1.5 text-sm text-content-primary"
+              >
+                <RefreshCw strokeWidth={1.5} className="w-4 h-4" aria-hidden="true" /> Try again
+              </button>
+            </div>
+          )}
+
+          {/* Typing indicator / the answer as it streams. No exit fade: the
+              saved answer appears in the same frame, and a fading copy showed
+              the answer twice for a moment. */}
             {isTyping && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
                 className="flex gap-3"
               >
                 <div className="w-10 h-10 rounded-sm bg-base-800 border border-border flex items-center justify-center">
                   <Bot strokeWidth={1.5} className="w-5 h-5 text-content-primary" />
                 </div>
-                <Card className="bg-base-850 border border-border-strong">
+                <Card className="bg-base-850 border border-border-strong min-w-0 flex-1 max-w-2xl">
                   <CardContent className="p-4">
-                    <div className="flex items-center gap-1">
-                      <span className="text-sm text-content-secondary">Thinking...</span>
+                    {liveView && (
+                      <MarkdownRenderer content={liveView.text} className="text-sm leading-relaxed text-content-primary" />
+                    )}
+                    <div className={`flex items-center gap-1 ${liveView?.text ? 'mt-2' : ''}`} aria-live="polite">
+                      <span className="text-sm text-content-secondary">{liveStatus}</span>
                       <div className="flex gap-1 ml-2">
                         <motion.div
                           className="w-1.5 h-1.5 bg-content-muted rounded-full"
@@ -2823,17 +2717,11 @@ ${retrySpec}
                 </Card>
               </motion.div>
             )}
-          </AnimatePresence>
         </div>
       </div>
 
       {/* Enhanced Input Area */}
-      <motion.div
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="bg-base-850 border-t border-border shadow-raised pb-16 md:pb-0"
-      >
+      <div className="bg-base-850 border-t border-border shadow-raised pb-16 md:pb-0">
         <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6`}>
           {/* Display uploaded files */}
           {/* Persistent, ref'd file input. Must stay mounted — see handleFileSelect. */}
@@ -2895,31 +2783,31 @@ ${retrySpec}
             </div>
           )}
           
-          <div className="flex gap-2 sm:gap-3 items-end">
-            <div className="flex-1">
-              <Input
-                ref={inputRef}
-                placeholder={`Ask about ${getSubjectName(selectedSubject)}...`}
-                value={currentMessage}
-                onChange={(e) => setCurrentMessage(e.target.value)}
-                onKeyDown={handleKeyPress}
-                className="text-sm sm:text-base py-2.5 sm:py-3 pr-12 sm:pr-20 min-h-[2.5rem] sm:min-h-[3rem] max-h-24 sm:max-h-32 [field-sizing:content]"
-                multiline={true}
-                rows={1}
-                aria-label={`Ask about ${getSubjectName(selectedSubject)}`}
-              />
-              {/* The composer is multiline, so Enter-sends vs Shift+Enter-newline
-                  is not guessable. Desktop only — there is no Shift key to
-                  mention on a phone keyboard. */}
-              <p className="hidden md:block text-xs text-content-muted mt-1.5">
-                <kbd className="px-1 py-0.5 rounded bg-base-800 border border-border-strong">Enter</kbd> to send ·{' '}
-                <kbd className="px-1 py-0.5 rounded bg-base-800 border border-border-strong">Shift</kbd>
-                {' + '}
-                <kbd className="px-1 py-0.5 rounded bg-base-800 border border-border-strong">Enter</kbd> for a new line
-              </p>
-            </div>
-            
-            <div className="flex gap-1.5 sm:gap-2 items-center flex-shrink-0">
+          {/* One box: the text on top, controls underneath. The text gets the
+              full width at every size (it was squeezed beside four controls,
+              171px on a phone and 318px on an iPad in portrait). */}
+          <div className="rounded-lg border border-border-strong bg-base-800 focus-within:border-content-muted transition-colors">
+            <textarea
+              ref={inputRef}
+              placeholder={`Ask about ${getSubjectName(selectedSubject)}...`}
+              value={currentMessage}
+              onChange={(e) => setCurrentMessage(e.target.value)}
+              onKeyDown={handleKeyPress}
+              rows={1}
+              aria-label={`Ask about ${getSubjectName(selectedSubject)}`}
+              // 16px text on touch screens: smaller makes iOS Safari zoom in on focus.
+              className="block w-full resize-none bg-transparent px-3 pt-3 pb-1 text-base md:text-sm lg:text-base text-content-primary placeholder:text-content-muted focus:outline-none min-h-[2.75rem] max-h-40 [field-sizing:content]"
+            />
+            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 pb-1.5">
+              <button
+                type="button"
+                onClick={handleFileSelect}
+                className="p-2 rounded-md text-content-secondary hover:text-content-primary hover:bg-base-750"
+                title="Attach file"
+                aria-label="Attach file"
+              >
+                <Paperclip strokeWidth={1.5} className="w-5 h-5" />
+              </button>
               {/* Puter models (vendor-prefixed ids) answer on the student's own
                   account, where Fast/Thinking means nothing. */}
               {!isGuest && !String(selectedModel || '').includes('/') && (
@@ -2930,12 +2818,12 @@ ${retrySpec}
                   aria-label="Thinking mode"
                   title={thinking ? 'Thinking: slower, reasons through harder problems, and uses twice as much of your AI limit. Click for Fast.' : 'Fast: answers in about 2 seconds. Click for Thinking (uses twice as much of your AI limit).'}
                   onClick={() => pickThinking(!thinking)}
-                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm transition-colors ${thinking ? 'border-primary-500/40 bg-primary-500/10 text-primary-400' : 'border-border bg-base-800 hover:bg-base-750 text-content-primary'}`}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs sm:text-sm transition-colors ${thinking ? 'border-primary-500/40 bg-primary-500/10 text-primary-400' : 'border-border bg-base-850 hover:bg-base-750 text-content-secondary'}`}
                 >
                   {thinking
                     ? <Brain className="w-3.5 h-3.5" strokeWidth={1.5} />
                     : <Zap className="w-3.5 h-3.5 text-content-muted" strokeWidth={1.5} />}
-                  <span className="hidden lg:inline">{thinking ? 'Thinking' : 'Fast'}</span>
+                  <span>{thinking ? 'Thinking' : 'Fast'}</span>
                 </button>
               )}
               <ModelSelector
@@ -2944,32 +2832,41 @@ ${retrySpec}
                 compact
                 dropUp
               />
-              <Button
-                variant="ghost" 
-                size="sm"
-                onClick={handleFileSelect}
-                className="text-content-secondary hover:text-content-primary p-2 sm:p-2.5"
-                title="Attach file"
-              >
-                <Paperclip strokeWidth={1.5} className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
-              
-              <Button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleSendMessage();
-                }}
-                disabled={(!currentMessage.trim() && uploadedFiles.length === 0) || isTyping || filesProcessing > 0 || !!usageBlock}
-                aria-label="Send message"
-                title="Send (Enter)"
-                className="px-3 sm:px-6 py-2 sm:py-2.5 bg-content-primary text-base-950 hover:opacity-90"
-              >
-                <Send strokeWidth={1.5} className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
+              <div className="ml-auto flex items-center gap-2">
+              <span className="hidden [@media(hover:hover)]:md:inline text-xs text-content-muted">
+                Enter to send · Shift + Enter for a new line
+              </span>
+              {isTyping ? (
+                <button
+                  type="button"
+                  onClick={() => stopRef.current?.abort()}
+                  aria-label="Stop the answer"
+                  title="Stop"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-base-850 hover:bg-base-750 px-3 py-2 text-sm text-content-primary"
+                >
+                  <Square strokeWidth={1.5} className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                  <span>Stop</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSendMessage();
+                  }}
+                  disabled={(!currentMessage.trim() && uploadedFiles.length === 0) || filesProcessing > 0 || !!usageBlock}
+                  aria-label="Send message"
+                  title="Send (Enter)"
+                  className="inline-flex items-center justify-center rounded-md bg-content-primary text-base-950 hover:opacity-90 disabled:opacity-40 px-3.5 py-2"
+                >
+                  <Send strokeWidth={1.5} className="w-4 h-4" />
+                </button>
+              )}
+              </div>
             </div>
           </div>
-          
+
           {usageGen && (
             usageBlock ? (
               <div className="mt-2.5 p-2.5 rounded-md bg-base-800 border border-border flex items-center justify-between gap-3">
@@ -3002,7 +2899,7 @@ ${retrySpec}
           )}
 
         </div>
-      </motion.div>
+      </div>
       {showCalculator && (
         <CalculatorPad onClose={() => setShowCalculator(false)} />
       )}

@@ -1,5 +1,5 @@
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from './tutorWidgets';
-import { parseGraphSpec, parseStepsSpec } from '../utils/widgetSpec';
+import { parseGraphSpec, parseStepsSpec, parseChartSpec, parseDiagramSpec, parseSceneSpec } from '../utils/widgetSpec';
 
 const fenced = (text, lang) => {
   const m = new RegExp('```' + lang + '\\n([\\s\\S]*?)\\n```').exec(text);
@@ -19,6 +19,11 @@ describe('widgetDirective', () => {
     const steps = parseStepsSpec(fenced(text, 'apex-steps'));
     expect(steps.steps).toHaveLength(2);
     expect(steps.answer).toBe("$y' = 6x\\cos(3x^2)$");
+    expect(parseChartSpec(fenced(text, 'apex-chart')).type).toBe('pie');
+    expect(parseDiagramSpec(fenced(text, 'apex-diagram')).nodes).toHaveLength(4);
+    const scene = parseSceneSpec(fenced(text, 'apex-scene'));
+    expect(scene.usesTime).toBe(true);
+    expect(scene.shapes).toHaveLength(3);
   });
 
   it('tells walkthroughs to use the step-reveal block', () => {

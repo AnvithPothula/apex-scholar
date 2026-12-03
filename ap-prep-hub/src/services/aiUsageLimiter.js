@@ -62,6 +62,7 @@ export const TASK_COST = {
   flashcards: 50,       // a generated deck
   diagnostic: 50,       // generated diagnostic questions
   progressInsights: 20, // the Progress page study analysis
+  mcqQuestion: 5,       // per question in a Practice MCQ set (10 = 50, like a deck)
 };
 export const DEFAULT_COST = 15;
 
@@ -81,6 +82,7 @@ export const TASK_COST_RANGE = {
   flashcards: { min: 30, max: 100 },
   diagnostic: { min: 30, max: 100 },
   progressInsights: { min: 12, max: 40 },
+  mcqQuestion: { min: 3, max: 10 },
 };
 const DEFAULT_RANGE = { min: 10, max: 30 };
 
@@ -133,6 +135,7 @@ export const TASK_LABELS = {
   flashcards: 'AI flashcard deck',
   diagnostic: 'Diagnostic questions',
   progressInsights: 'Progress analysis',
+  mcqQuestion: 'Practice MCQ, per question (a set of 10 is 10x)',
 };
 
 export const costOf = (category, load = currentLoad()) => costAt(category, load);
@@ -283,15 +286,16 @@ function assertGeneralUnderCap(state, now) {
 }
 
 /**
- * Meter one general AI call at its task's cost. Throws AiUsageLimitError when
+ * Meter one general AI call at its task's cost, times `units` for tasks priced
+ * per item (a Practice MCQ set of N questions). Throws AiUsageLimitError when
  * over the 5-hour or weekly cap. No-op for admins and exempt categories.
  * Async: signed-in users hit Firestore (transaction); guests use localStorage.
  * Resolves true when it actually charged, so a caller knows a refund is owed.
  */
-export async function consume(category) {
+export async function consume(category, units = 1) {
   if (bypass || isExempt(category)) return false;
   const now = Date.now();
-  const cost = costOf(category);
+  const cost = costOf(category) * Math.max(1, Math.floor(units) || 1);
 
   if (currentUid) {
     let seen = null; // what the transaction read, plus this call's cost

@@ -5,7 +5,16 @@ A modern web app for AP exam preparation with AI tutoring, practice test generat
 ## Features
 
 ### AI Tutors
-Subject-specific AI tutors for 37 AP courses. Real-time chat with context-aware responses, practice MCQ generation, and personalized learning. Supports multiple AI backends (Puter SDK for free access, Google Gemini as fallback).
+Subject-specific AI tutors for every AP course (43, counting the art portfolios, Research and Seminar). New chats open on starter cards built from the course's units and are named after the first question. Real-time chat (answers stream in, with a Stop button) with context-aware responses, scored practice MCQ sets (10 by default, one at a time), in-chat visuals (still charts and cycle/flow diagrams, slider graphs, animated scenes, decision sims), and personalized learning. Gemini through the Cloudflare AI router by default; students can connect their own Puter account for other models.
+
+### Score check, Study Packs, Review
+`/start` is a 10-question check that predicts an AP score (no account needed). Study packs are authored unit lessons with sims and checkpoints (`src/data/packs/`). Diagnostics read a shared question bank, and Review is a spaced-repetition queue.
+
+### Classes
+Teachers create classes with join codes and assign work; students submit and see scores.
+
+### AP Score Calculators
+Public calculators for every AP exam at `/ap-score-calculator/:subject`, prerendered for search.
 
 ### Practice Tests
 Full-length, AI-generated AP practice tests with MCQ and FRQ sections. Timed test-taking, automatic scoring, detailed explanations, and test history tracking. Supports 37 AP courses with unit-level filtering.
@@ -56,12 +65,14 @@ REACT_APP_FIREBASE_MEASUREMENT_ID=
 **AI (optional, for Gemini fallback):**
 
 In **production**, do NOT put Gemini keys in `REACT_APP_*` — those are inlined into
-the client bundle and exposed. Set the keys **server-side** in Netlify env so the
-`ai-proxy` function uses them and the browser never sees them:
+the client bundle and exposed. Set the keys **server-side** as Cloudflare secrets for
+the AI router (`GEMINI_API_KEY`, `GEMINI_API_KEY_2` … `_11`). The Netlify `ai-proxy`
+fallback is off when deployed (404) unless Netlify env sets `AI_PROXY_ENABLED=true`;
+only then does it need keys there, as one comma-separated variable to stay under
+AWS's 4 KB environment limit:
 ```
-# Netlify env (server-side, NO REACT_APP_ prefix)
-GEMINI_API_KEY=                     # Primary key
-GEMINI_API_KEY_2= … GEMINI_API_KEY_11=   # Keys 2-11 for rotation
+# Netlify env (server-side, NO REACT_APP_ prefix), only with AI_PROXY_ENABLED=true
+GEMINI_API_KEYS=key1,key2,…,key11   # separate GEMINI_API_KEY_N names still work
 ```
 For **local dev only**, you may set `REACT_APP_GEMINI_API_KEY*` so `npm start` can
 hit Gemini directly without running `netlify dev`. Never set them in a deployed env.
@@ -89,6 +100,11 @@ npm run build   # Production build, then prerenders the score-calculator pages
 npm test        # Run tests
 ```
 
+Locally the tutor talks to the Netlify `ai-proxy`, which can't stream, so answers
+arrive all at once. To test streaming, run the `router` and `dev-router` launch
+configs (`.claude/launch.json`): a local AI router on :8787 with keys from the
+gitignored `cloudflare/ai-router/.dev.vars`, and the app pointed at it.
+
 `npm run build` runs `scripts/prerender.mjs` after CRA. That writes a real HTML
 file per AP score calculator with its own title, description and canonical, so
 crawlers that don't execute JavaScript — and every link unfurler — see the
@@ -100,6 +116,8 @@ subject rather than one generic site title.
 ap-prep-hub/
   src/
     pages/              # Page components (lazy-loaded)
+      Start.jsx         # First-run 10-question score check
+      StudyIndex.jsx / StudyPack.jsx  # Study packs by course and unit
       AITutors.js       # AI chat tutors
       PracticeTests.js  # Practice test generation & taking
       SmartScheduler.js # Study scheduler
@@ -108,21 +126,25 @@ ap-prep-hub/
       Settings.js       # User settings
       Review.jsx        # Spaced-repetition review queue
       Diagnostics.js    # Unit-level diagnostic assessments
+      Practice.jsx / Progress.js / Classes.jsx / Timeline.jsx  # Practice hub, progress, classes, timelines
       ScoreCalculator.jsx  # Public AP score calculators (no account needed)
       NotFound.jsx      # 404 page
     components/
       ui/               # Shared UI primitives (Button, Card, Input, etc.)
-      tutors/           # AI tutor components (MCQCard, SimWidget, SubjectSelector)
+      tutors/           # Tutor UI: SubjectSelector, TutorEmptyState, MCQSet/MCQCard, and the in-chat
+                        # widgets (Graph, Chart, Diagram, Scene, Sim, StepReveal)
       scheduler/        # Scheduler components (CalendarGrid, TaskCard)
       settings/         # Settings components
-      auth/             # Login, OAuth callbacks
-      tools/            # Solver tools (CalculatorPad)
+      auth/             # Login, OAuth callbacks, human check (Turnstile + HumanCheckGate)
+      tools/            # Shared tools (CalculatorPad)
       Layout.jsx        # App shell with navigation
       ErrorBoundary.jsx # React error boundary
       MarkdownRenderer.jsx  # Markdown + math rendering
       LaTeXRenderer.jsx     # LaTeX math rendering
     services/
-      geminiService.js  # AI orchestrator (Puter + Gemini fallback)
+      geminiService.js  # AI orchestrator (Cloudflare AI router; Puter for connected accounts)
+      ai/               # MCQ generation, JSON repair, streamed-answer reader
+      aiUsageLimiter.js # Per-student AI budget (5-hour and weekly)
       APIKeyManager.js  # API key rotation for Gemini
       dataService.js    # Firestore CRUD operations
       backgroundSync.js # Background data sync
@@ -211,10 +233,11 @@ copy of the same rules rather than failing open or closed. KV (the 30-day
 response cache) is best-effort: a KV error never fails an AI request, which
 matters on the Workers Free plan's 1,000 writes/day.
 
-Each Gemini attempt has its own timeout (25 s interactive, longer for
-verify/bulk/vision/premium) inside the client's overall budget, so one hung
+Each Gemini attempt has its own timeout (15 s for tutor chat, longer for
+think/verify/bulk/vision/premium) inside the client's overall budget, so one hung
 project moves on to the next key instead of eating the whole request (a 61 s
-hang was measured on one key).
+hang was measured on one key). A streamed tutor answer only has to start within
+that time; the router passes Gemini's stream through and caches the finished text.
 
 What else absorbs load: diagnostics cost zero model calls (they read the
 pre-generated question bank), identical explain/review/lesson and single-turn
@@ -254,6 +277,8 @@ It is kept as a last resort because a 2-in-3 answer beats a hard failure, and
 ## Deployment
 
 Three independent targets. Pushing to `main` deploys only the first. The build uploads source maps to Sentry when Netlify has `SENTRY_AUTH_TOKEN`, then deletes them so the site never serves them.
+
+Bots: sign-up shows a Turnstile check and Firebase uses App Check (reCAPTCHA v3). An account with the `needsHumanCheck` custom claim is treated as signed out by the rules, the functions and the AI router until it passes `human-check` (needs `TURNSTILE_SECRET_KEY` in Netlify env, plus targets 2 and 3 deployed).
 
 ```bash
 # 1. App + Netlify Functions — automatic on push, or:

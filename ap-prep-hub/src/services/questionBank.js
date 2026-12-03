@@ -117,6 +117,18 @@ export function isUsableQuestion(q) {
 }
 
 /**
+ * Same pattern as LATEX_ESCAPE_COLLISION_RE in services/ai/jsonParser.js,
+ * copied because this file must stay import-free (see the note above).
+ * questionBank.test.js fails if the two drift apart.
+ *
+ * Without it JSON.parse turns "$50 \times 4$" into TAB + "imes", "\neq" into
+ * a newline + "eq", and the broken text is written to the shared bank that
+ * every student's diagnostic reads.
+ */
+export const BANK_LATEX_ESCAPE_RE =
+  /(?<!\\)\\(?=[bf][a-zA-Z]|u(?![0-9a-fA-F]{4})|(?:text[a-z]*|theta|times|triangle|therefore|tfrac|tanh|tan|tau|tilde|top|to|neq|nabla|nonumber|notin|not|nu|rightarrow|right|rangle|rho|rfloor|rceil)(?![a-zA-Z]))/g;
+
+/**
  * Models fence their JSON; take the outermost array.
  *
  * Twenty questions with four explanations each sits near the output-token
@@ -124,7 +136,10 @@ export function isUsableQuestion(q) {
  * closes. Rather than throw the whole call away, salvage back to the last
  * complete object. The seeder still rejects the bundle if too little survived.
  */
-export function extractQuestionArray(text) {
+export function extractQuestionArray(raw) {
+  if (typeof raw !== 'string') return null;
+  // Double the backslash of LaTeX commands before any JSON.parse can eat it.
+  const text = raw.replace(BANK_LATEX_ESCAPE_RE, '\\\\');
   const start = text.indexOf('[');
   if (start === -1) return null;
 

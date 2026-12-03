@@ -75,7 +75,8 @@ async function main() {
   const token = process.env.AI_PROXY_APP_TOKEN || '';
   console.log('');
   console.log(await probe('https://ai.apex-scholar.com', token, 'cloudflare worker'));
-  console.log(await probe('https://apex-scholar.com/.netlify/functions/ai-proxy', token, 'netlify ai-proxy '));
+  // Off in production unless Netlify has AI_PROXY_ENABLED=true; a 404 here is expected.
+  console.log(await probe('https://apex-scholar.com/.netlify/functions/ai-proxy', token, 'netlify ai-proxy (off: 404 expected)'));
 
   if (!apply) {
     console.log('\n--check only. Re-run with --apply to push these keys to both runtimes.');

@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import GoogleIcon from '../ui/GoogleIcon';
 import ApexScholarLogo from '../ui/ApexScholarLogo';
 import { stashPendingConsent } from '../../constants/consent';
+import HumanCheck from './HumanCheck';
 
 const RETURN_KEY = 'apex.auth.returnTo';
 
@@ -30,6 +31,8 @@ export function LoginPage() {
     // acceptance in particular has to be an affirmative act.
     const [emailOptIn, setEmailOptIn] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
+    // Sign-up only: the visible human check (HumanCheck) has been passed.
+    const [humanOk, setHumanOk] = useState(false);
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -85,6 +88,11 @@ export function LoginPage() {
                     setIsLoading(false);
                     return;
                 }
+                if (!humanOk) {
+                    setError("Please finish the human check first.");
+                    setIsLoading(false);
+                    return;
+                }
                 await signUpWithEmail(email, password, fullName, emailOptIn);
             } else {
                 await signInWithEmail(email, password);
@@ -121,10 +129,16 @@ export function LoginPage() {
             setError("Please accept the Terms of Service and Privacy Policy to continue.");
             return;
         }
+        if (isSignUp && !humanOk) {
+            setError("Please finish the human check first.");
+            return;
+        }
         // Production Google sign-in is a redirect: the page navigates away and
         // reloads, so these choices can't be passed as arguments. AuthContext
-        // reads them back when it creates the user document.
-        stashPendingConsent({ acceptedTerms: acceptedTerms || !isSignUp, emailOptIn });
+        // reads them back when it creates the user document. A brand-new
+        // Google account made from the sign-in tab has neither, so AuthContext
+        // flags it and HumanCheckGate asks for both before the app opens.
+        stashPendingConsent({ acceptedTerms: isSignUp && acceptedTerms, emailOptIn, humanOk: isSignUp && humanOk });
         stashReturnTo(from);
         setIsLoading(true);
         try {
@@ -288,6 +302,7 @@ export function LoginPage() {
                                         </span>
                                     </span>
                                 </label>
+                                <HumanCheck onChange={setHumanOk} />
                             </div>
                         )}
 
@@ -306,7 +321,7 @@ export function LoginPage() {
                         <Button
                             className="w-full h-10"
                             type="submit"
-                            disabled={isLoading}
+                            disabled={isLoading || (isSignUp && !humanOk)}
                         >
                             {isLoading ? (
                                 <div className="w-4 h-4 border-2 border-base-950 border-t-transparent rounded-full animate-spin" />
@@ -326,7 +341,7 @@ export function LoginPage() {
                         variant="outline"
                         className="w-full h-10"
                         onClick={handleGoogleSignIn}
-                        disabled={isLoading || (isSignUp && !acceptedTerms)}
+                        disabled={isLoading || (isSignUp && (!acceptedTerms || !humanOk))}
                     >
                         <GoogleIcon className="w-4 h-4 mr-2" />
                         Continue with Google
