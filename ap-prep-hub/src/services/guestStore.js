@@ -17,6 +17,8 @@
  */
 
 import errorLogger from '../utils/errorLogger';
+import { loadFirestore } from '../config/firestoreLazy';
+import { titleFromMessage } from '../utils/chatText';
 
 const KEY = 'apex.guest.aitutors.v1';
 
@@ -156,4 +158,56 @@ export function clearGuestConversation(subject) {
     delete all[subject];
     writeAll(all);
   }
+}
+
+/** Guest threads worth keeping: ones where the student actually asked something. */
+export function claimableGuestChats() {
+  return Object.values(readAll()).filter((c) => (c?.messages || []).some((m) => m.type === 'user'));
+}
+
+/**
+ * Move this browser's guest chats into the account that just signed in, then
+ * drop them from localStorage. Each becomes a normal Firestore conversation,
+ * named after its first question; the old welcome message is left behind.
+ * A chat that fails to save is put back, so the next sign-in tries again.
+ * Returns how many chats moved.
+ */
+export async function claimGuestChats(uid) {
+  const chats = claimableGuestChats();
+  if (!uid || !chats.length) return 0;
+  // Take them out first, so a second tab or a quick reload can't import twice.
+  writeAll({});
+  const { db, collection, addDoc, doc, writeBatch, serverTimestamp } = await loadFirestore();
+  let moved = 0;
+  for (const c of chats) {
+    try {
+      const msgs = c.messages.filter((m) => !/_welcome$/.test(String(m.id || '')));
+      const first = msgs.find((m) => m.type === 'user');
+      const ref = await addDoc(collection(db, 'conversations'), {
+        name: titleFromMessage(first?.content || '', c.name),
+        subject: c.subject,
+        userId: uid,
+        lastMessage: c.lastMessage || '',
+        createdAt: new Date(c.createdAt || Date.now()),
+        updatedAt: new Date(c.updatedAt || Date.now()),
+      });
+      // Separate from the addDoc: the messages rule reads the conversation's
+      // owner, which a write in the same batch can't see yet.
+      for (let i = 0; i < msgs.length; i += 400) {
+        const batch = writeBatch(db);
+        msgs.slice(i, i + 400).forEach((m) => batch.set(doc(collection(db, 'conversations', ref.id, 'messages')), {
+          ...m,
+          timestamp: new Date(m.timestamp || Date.now()),
+          createdAt: serverTimestamp(),
+        }));
+        await batch.commit();
+      }
+      moved += 1;
+    } catch (e) {
+      errorLogger.warn('Guest chat not moved to account', e);
+      const all = readAll();
+      if (!all[c.subject]) { all[c.subject] = c; writeAll(all); }
+    }
+  }
+  return moved;
 }

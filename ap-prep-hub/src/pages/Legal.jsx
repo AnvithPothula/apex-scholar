@@ -364,6 +364,9 @@ export default function Legal() {
           >
             {isTerms ? 'Read the Privacy Policy' : 'Read the Terms of Service'}
           </Link>
+          <Link to={createPageUrl('About')} className="text-content-secondary hover:text-content-primary underline underline-offset-4">
+            About Apex Scholar
+          </Link>
           <Link
             to={createPageUrl('AITutors')}
             className="text-content-muted hover:text-content-primary underline underline-offset-4"

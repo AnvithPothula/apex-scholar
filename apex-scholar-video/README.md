@@ -1,33 +1,46 @@
 # Apex Scholar launch film
+This is the launch video for Apex Scholar: 93 seconds, music only, 16:9 at 60 fps. It's made with [Remotion](https://www.remotion.dev/) (videos written in React) from real recordings of the app.
 
-A 93-second, music-only launch film (16:9, 60 fps) built with Remotion from real footage of the app.
+<p align="center">
+  <img src="docs/opening.jpeg" alt="The film's opening title" width="49%">
+  <img src="docs/end-card.jpeg" alt="The film's end card" width="49%">
+</p>
 
-## Commands
+Each beat puts one short line of text over a real clip of the app, timed to the music:
+
+<p align="center">
+  <img src="docs/score-beat.jpeg" alt="A beat showing the predicted score" width="49%">
+  <img src="docs/exam-beat.jpeg" alt="A beat showing the practice test screen" width="49%">
+</p>
+
+### How to run it
+
+You need Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev          # Remotion Studio
+npm run dev          # opens Remotion Studio to preview and edit
 npm run render       # out/launch-film-1080p.mp4
 npm run render:4k    # out/launch-film-2160p.mp4
 ```
 
-## Footage
+### Recording the footage
 
-`capture/` records the running app (`npm start` in `ap-prep-hub`) with Playwright:
+All the clips are real screen recordings of the app, made with [Playwright](https://playwright.dev/). Start the app first (`npm start` in `ap-prep-hub`), then:
 
 ```bash
-node capture/seed-demo.mjs          # seed the capture account with made-up demo data
+node capture/seed-demo.mjs          # fills the capture account with made-up demo data
 node capture/record.mjs --login     # sign in once
-node capture/record.mjs --all       # record every shot in shots.mjs
+node capture/record.mjs --all       # records every shot in shots.mjs
 ```
 
-Each shot lands in `public/clips/<shot>.mp4` with a `.json` click log that the film uses to draw the cursor.
+Each shot is saved to `public/clips/<shot>.mp4`, along with a `.json` log of the clicks, which the film uses to draw the cursor.
 
-## Structure
+### Where things are
 
 ```
-src/film/beats.ts       on-screen text and timing, one entry per beat
-src/film/LaunchFilm.tsx the composition
+src/film/beats.ts       the on-screen text and timing, one entry per beat
+src/film/LaunchFilm.tsx the video itself
 src/brand/              logo and fonts
 public/                 clips, music, sound effects, photos
 ```

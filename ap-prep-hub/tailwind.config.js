@@ -5,6 +5,17 @@
  * with transparent; without one, emit the plain variable exactly as before, so
  * browsers without color-mix() lose nothing they had.
  */
+/**
+ * Fluid font size: `min` px on a 375px-wide phone, rising linearly to `max` px
+ * at 1440px, and never past either. The rem part keeps browser zoom and the
+ * user's default font size working.
+ */
+const fluid = (min, max, from = 375, to = 1440) => {
+  const slope = (max - min) / (to - from);
+  const rem = (px) => `${+(px / 16).toFixed(4)}rem`;
+  return `clamp(${rem(min)}, ${rem(min - slope * from)} + ${+(slope * 100).toFixed(4)}vw, ${rem(max)})`;
+};
+
 const tok = (cssVar) => ({ opacityValue }) => {
   if (opacityValue === undefined || String(opacityValue).startsWith('var(')) return `var(${cssVar})`;
   // Gradients ask for the 0% stop; plain `transparent` works in every browser.
@@ -48,17 +59,27 @@ module.exports = {
         display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         body: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
       },
+      // Fluid type: each size is its min on a 375px phone and grows linearly to
+      // its max at 1440px, clamped outside that range (see fluid() above).
       fontSize: {
-        'display': ['2.25rem', { lineHeight: '1.2', letterSpacing: '-0.025em', fontWeight: '800' }],
-        'h1': ['1.875rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '700' }],
-        'h2': ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.015em', fontWeight: '700' }],
-        'h3': ['1.25rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
-        'h4': ['1.125rem', { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '600' }],
-        'body': ['0.9375rem', { lineHeight: '1.6', letterSpacing: '0em', fontWeight: '400' }],
-        'body-sm': ['0.875rem', { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
-        'caption': ['0.8125rem', { lineHeight: '1.45', letterSpacing: '0.01em', fontWeight: '500' }],
-        'label': ['0.8125rem', { lineHeight: '1.3', letterSpacing: '0.025em', fontWeight: '600' }],
-        'overline': ['0.6875rem', { lineHeight: '1.3', letterSpacing: '0.08em', fontWeight: '600' }],
+        'xs':   [fluid(13, 14), { lineHeight: '1.4' }],
+        'sm':   [fluid(15, 16), { lineHeight: '1.45' }],
+        'base': [fluid(16, 17), { lineHeight: '1.5' }],
+        'lg':   [fluid(18, 19), { lineHeight: '1.55' }],
+        'xl':   [fluid(19, 21), { lineHeight: '1.4' }],
+        '2xl':  [fluid(22, 25), { lineHeight: '1.3' }],
+        '3xl':  [fluid(26, 30), { lineHeight: '1.25' }],
+        '4xl':  [fluid(30, 36), { lineHeight: '1.15' }],
+        'display': [fluid(30, 38), { lineHeight: '1.2', letterSpacing: '-0.025em', fontWeight: '800' }],
+        'h1': [fluid(26, 32), { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'h2': [fluid(22, 26), { lineHeight: '1.3', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'h3': [fluid(19, 21), { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'h4': [fluid(18, 19), { lineHeight: '1.4', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body': [fluid(16, 17), { lineHeight: '1.6', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': [fluid(15, 16), { lineHeight: '1.5', letterSpacing: '0em', fontWeight: '400' }],
+        'caption': [fluid(14, 15), { lineHeight: '1.45', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label': [fluid(14, 15), { lineHeight: '1.3', letterSpacing: '0.025em', fontWeight: '600' }],
+        'overline': [fluid(12, 13), { lineHeight: '1.3', letterSpacing: '0.08em', fontWeight: '600' }],
       },
       colors: {
         base: {

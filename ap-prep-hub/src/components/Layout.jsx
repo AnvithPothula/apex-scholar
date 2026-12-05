@@ -2,7 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { overlayVariants, modalVariants } from '../utils/animations';
-import { Brain, Calendar, Settings, LogOut, Award, Shield, X, MessageSquare, Bug, FileQuestion, ClipboardCheck, Star, Code2, Sun, Moon, Lock, LogIn, FileText } from 'lucide-react';
+import { Brain, Calendar, Settings, LogOut, Award, Shield, X, MessageSquare, Bug, FileQuestion, ClipboardCheck, Star, Code2, Sun, Moon, Lock, LogIn, FileText, Info } from 'lucide-react';
 import { Button, Avatar, AvatarFallback, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from './ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
 import { createPageUrl, cn } from '../utils/helpers';
@@ -65,13 +65,15 @@ export function Layout({ children }) {
                                                             navigate('/');
                                                         }}
                                                         className="flex items-center space-x-2 group"
+                                                        aria-label="Apex Scholar home"
                                                 >
                             <div className="p-1 rounded-md group-hover:opacity-80 transition-opacity duration-150">
                                 <ApexScholarLogo
                                     className="w-7 h-7 sm:w-8 sm:h-8"
                                 />
                             </div>
-                            <span className="text-base sm:text-lg font-display font-semibold text-content-primary truncate max-w-[120px] sm:max-w-none">Apex Scholar</span>
+                            {/* Logo only from md to lg: the four tabs need the room on a tablet. */}
+                            <span className="text-base sm:text-lg font-display font-semibold text-content-primary truncate max-w-[120px] sm:max-w-none md:hidden lg:inline">Apex Scholar</span>
                         </Link>
                         
                         {/* Mobile-optimized navigation */}
@@ -81,7 +83,7 @@ export function Layout({ children }) {
                                 aria-label="AI Tutors"
                                 aria-current={isActiveTab("AITutors") ? "page" : undefined}
                                 className={cn(
-                                    "px-2 sm:px-2.5 md:px-3 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
+                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
                                     isActiveTab("AITutors") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
                                 )}
                             >
@@ -96,7 +98,7 @@ export function Layout({ children }) {
                                 aria-label="Practice"
                                 aria-current={isPracticeTab ? "page" : undefined}
                                 className={cn(
-                                    "px-2 sm:px-2.5 md:px-3 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
+                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
                                     isPracticeTab ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
                                 )}
                             >
@@ -109,7 +111,7 @@ export function Layout({ children }) {
                                 aria-label="Grader"
                                 aria-current={isActiveTab("Grader") ? "page" : undefined}
                                 className={cn(
-                                    "px-2 sm:px-2.5 md:px-3 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
+                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
                                     isActiveTab("Grader") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
                                 )}
                             >
@@ -122,7 +124,7 @@ export function Layout({ children }) {
                                 aria-label="Smart Scheduler"
                                 aria-current={isActiveTab("SmartScheduler") ? "page" : undefined}
                                 className={cn(
-                                    "px-2 sm:px-2.5 md:px-3 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
+                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
                                     isActiveTab("SmartScheduler") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
                                 )}
                             >
@@ -156,7 +158,7 @@ export function Layout({ children }) {
                                 </button>
                                 <Button
                                     onClick={() => navigate('/login', { state: { from: location } })}
-                                    className="h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm"
+                                    className="h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm whitespace-nowrap shrink-0"
                                 >
                                     <LogIn strokeWidth={1.5} size={14} className="mr-1.5" />
                                     Sign in
@@ -193,6 +195,9 @@ export function Layout({ children }) {
                                     {/* Real pages in new tabs, so each has its own
                                         shareable link and the user doesn't lose
                                         their place in the app. */}
+                                    <DropdownMenuItem onSelect={() => window.open(createPageUrl('About'), '_blank', 'noopener,noreferrer')} className="flex items-center text-content-primary hover:bg-base-800 hover:text-content-primary">
+                                        <Info strokeWidth={1.5} size={14} className="mr-2"/>About
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem onSelect={() => window.open(createPageUrl('Privacy'), '_blank', 'noopener,noreferrer')} className="flex items-center text-content-primary hover:bg-base-800 hover:text-content-primary">
                                         <Shield strokeWidth={1.5} size={14} className="mr-2"/>Privacy Policy
                                     </DropdownMenuItem>
@@ -250,7 +255,7 @@ export function Layout({ children }) {
                                     <Lock strokeWidth={2} size={9} className="absolute -top-1 -right-1.5 text-content-muted" />
                                 )}
                             </span>
-                            <span className="text-[10px] leading-tight">{label}</span>
+                            <span className="text-[11px] leading-tight">{label}</span>
                         </Link>
                     ))}
                 </div>
@@ -296,7 +301,6 @@ export function Layout({ children }) {
                                 <h3 className="text-sm font-semibold text-content-primary mb-2">Creators & Developers:</h3>
                                 <ul className="space-y-1 text-content-secondary">
                                     <li>• Anvith Pothula</li>
-                                    <li>• Prateek Roy</li>
                                 </ul>
                             </div>
                         </div>

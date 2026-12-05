@@ -60,7 +60,7 @@ import { dragWidth, releaseSidebar, SIDEBAR_MIN, SIDEBAR_DEFAULT, SIDEBAR_HIDE_A
 import { apexSiteBrief } from '../constants/apexFeatures';
 import { languageDirective } from '../constants/languageDirective';
 import { getScoreModel } from '../constants/apScoreModels';
-import { subjects, subjectSlug, shortSubjectName } from '../constants/subjects';
+import { subjects, subjectSlug, shortSubjectName, subjectName as officialName, subjectBlurb } from '../constants/subjects';
 import { getCurriculumData, getSubjectName, resolveSubjectKey } from '../constants/comprehensiveCurriculum';
 import {
   collection,
@@ -98,7 +98,7 @@ import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets
 import aiUsageLimiter from '../services/aiUsageLimiter';
 import useAiUsage from '../hooks/useAiUsage';
 import useDocumentMeta from '../hooks/useDocumentMeta';
-import { canonicalFor } from '../utils/pageMeta';
+import { canonicalFor, tutorTitle, tutorDescription, INDEX_ROBOTS } from '../utils/pageMeta';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
 import { titleFromMessage, isDefaultName, previewText, streamingView } from '../utils/chatText';
 
@@ -152,8 +152,11 @@ const AITutors = () => {
   );
   // Each subject's tutor page is titled with the course's official name.
   useDocumentMeta({
-    title: selectedSubject ? `${getSubjectName(selectedSubject)} AI Tutor — Apex Scholar` : undefined,
+    // Same builders as the prerendered head, so the two never disagree.
+    title: selectedSubject ? tutorTitle(officialName(getSubjectName(selectedSubject)), shortSubjectName(getSubjectName(selectedSubject))) : undefined,
+    description: selectedSubject ? tutorDescription(officialName(getSubjectName(selectedSubject)), subjectBlurb(selectedSubject)) : undefined,
     canonical: selectedSubject ? canonicalFor(`/ai-tutors/${subjectSlug(selectedSubject) || selectedSubject}`) : undefined,
+    robots: selectedSubject ? INDEX_ROBOTS : undefined,
   });
   const [conversations, setConversations] = useState([]);
   const [activeConversationId, setActiveConversationId] = useState(null);
@@ -1613,7 +1616,7 @@ ${langDirective ? `\n${langDirective}\n` : ''}
 ${calculatorDirective}
 
 ${modeDirective}
-${widgetDirective({ mode })}
+${widgetDirective({ mode, subject: subjectName })}
 ${critiqueDirective}
 ${citationsBlock}
 

@@ -151,7 +151,7 @@
   </head>
   <body>
     <div class="help">
-      <strong>How to export this as og-image.png:</strong><br>
+      <strong>How to export this as og-image.png:</strong> (public/og/*.png are this file with a different h1, subtitle and chips)<br>
       1. Open this file in Chrome.<br>
       2. DevTools (Cmd+Opt+I) → Cmd+Shift+P → type "Capture node screenshot".<br>
       3. Click the <code>.canvas</code> element in Elements panel, then run the command.<br>
@@ -165,35 +165,16 @@
 
       <div class="content">
         <div class="top">
-          <div class="logo">
-            <svg viewBox="0 0 120 120" fill="none">
-              <path d="M30 90 L60 24 L90 90"
-                    stroke="#5eead4" stroke-width="9"
-                    stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <path d="M44 68 L76 68"
-                    stroke="#5eead4" stroke-width="7" stroke-linecap="round"/>
-              <circle cx="60" cy="22" r="4.5" fill="#5eead4"/>
-            </svg>
-          </div>
+          <div class="logo" style="background:none;border:none;box-shadow:none"><img src="../public/Apex_Scholar_Logo_NoText.png" alt="" style="width:120px;height:120px;border-radius:28px"></div>
           <div class="wordmark">Apex <span class="accent">Scholar</span></div>
         </div>
 
         <div class="middle">
           <h1>AI-powered <span class="hi">AP exam prep.</span></h1>
-          <p class="subtitle">
-            AI tutors for every subject, full-length practice tests with rubric grading,
-            smart scheduling, flashcards, and a photo solver. Free.
-          </p>
+          <p class="subtitle">An AI tutor for each of 43 AP courses, practice tests in the exam format, an FRQ grader that uses official scoring guidelines, unit lessons and flashcards. Free.</p>
         </div>
 
-        <div class="features">
-          <span class="chip">AI Tutors</span>
-          <span class="chip alt">Smart Scheduler</span>
-          <span class="chip">Practice Tests</span>
-          <span class="chip alt">Flashcards</span>
-          <span class="chip">Grader</span>
-          <span class="chip alt">Diagnostics</span>
-        </div>
+        <div class="features"><span class="chip">AI Tutors</span><span class="chip alt">Practice Tests</span><span class="chip">Grader</span><span class="chip alt">Study Packs</span><span class="chip">Flashcards</span><span class="chip alt">Scheduler</span></div>
       </div>
 
       <div class="url-strip"></div>

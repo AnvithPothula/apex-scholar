@@ -20,14 +20,12 @@
  */
 export const ROUTE_META = {
   '/': {
-    // Deliberately identical to the <title> in public/index.html. The homepage
-    // is one of only two pages Google currently has indexed; changing its title
-    // while fixing an indexing bug would confound the two changes and make the
-    // recovery unreadable. It is 71 characters, past the 65-char truncation
-    // point, and worth shortening — but as its own change, measured on its own.
-    title: 'Apex Scholar — AI Tutors, Practice Tests & Smart Scheduler for AP Exams',
+    // Must match the <title> and description in public/index.html (the
+    // homepage is served from that file, not a prerendered one). Shortened from
+    // 71 characters, past where Google cuts a title off, in December 2026.
+    title: 'Free AP Exam Prep: AI Tutors & Practice Tests | Apex Scholar',
     description:
-      'Free AP exam prep: subject-specific AI tutors, generated practice tests, flashcards with spaced repetition, and a study scheduler. No cost, no ads.',
+      'Free AP prep for 43 courses: an AI tutor per subject, practice tests in the exam format, and an FRQ grader that uses official scoring guidelines.',
   },
   '/start': {
     title: 'Free AP Score Check: 10 Questions — Apex Scholar',
@@ -42,7 +40,7 @@ export const ROUTE_META = {
   '/study': {
     title: 'Learn: Free AP Unit Lessons and Timelines — Apex Scholar',
     description:
-      'Free AP unit lessons for all 39 courses: flashcards, worked steps, simulations and a checkpoint after every topic, plus an interactive APUSH timeline.',
+      'Free AP unit lessons for 39 courses: flashcards, worked steps, simulations and a checkpoint after every topic, plus an interactive APUSH timeline.',
   },
   '/study/ap-biology': {
     title: 'AP Biology Lessons by Unit — Apex Scholar',
@@ -510,9 +508,11 @@ export const ROUTE_META = {
       'Free AP Microeconomics Unit 2 review: demand, supply, elasticity, consumer and producer surplus, price controls, taxes, tariffs, with a market simulation.',
   },
   '/ai-tutors': {
-    title: 'AI Tutors for 37 AP Courses — Apex Scholar',
+    // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js
+    // fails if the two drift.
+    title: 'Free AI Tutors for 43 AP Courses — Apex Scholar',
     description:
-      'Chat with an AI tutor trained on the College Board curriculum for your AP subject. Ask questions, walk through problems, and check your reasoning — free.',
+      'Free AI tutors for 43 AP courses, built around each College Board course framework. Ask anything, walk through FRQs step by step. No sign-up needed.',
   },
   '/practice-tests': {
     title: 'AP Practice Tests, Generated and Scored — Apex Scholar',
@@ -522,7 +522,7 @@ export const ROUTE_META = {
   '/smart-scheduler': {
     title: 'AP Study Scheduler with Schoology Sync — Apex Scholar',
     description:
-      'Build a study plan around your real assignments and AP exam dates. Syncs with Schoology so your schedule reflects what is actually due.',
+      'Build a study plan around your AP exam dates and assignments. Syncs with Schoology so your schedule reflects what is actually due.',
   },
   '/flashcards': {
     title: 'AP Flashcards with Spaced Repetition — Apex Scholar',
@@ -547,6 +547,11 @@ export const ROUTE_META = {
     title: 'Sign in — Apex Scholar',
     description: 'Sign in to Apex Scholar to save your progress, decks and study schedule across devices.',
     robots: 'noindex, follow',
+  },
+  '/about': {
+    title: 'About Apex Scholar — Who Makes It and Where Content Comes From',
+    description:
+      'Apex Scholar is a free AP study site built by a student. Who makes it, why, and where the tutors, grader, study packs and score calculators get their content.',
   },
   '/privacy': {
     title: 'Privacy Policy — Apex Scholar',

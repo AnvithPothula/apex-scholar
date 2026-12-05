@@ -6,8 +6,12 @@ import FrqAnswerBox from '../components/practice/FrqAnswerBox';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { AP_SUBJECTS } from '../constants/subjects';
-import { examLabel, loadQuestionBooklet } from '../services/pastFrq';
+import { Navigate, useParams } from 'react-router-dom';
+import { AP_SUBJECTS, courseFor } from '../constants/subjects';
+import { examLabel, loadQuestionBooklet, pastExamsFor } from '../services/pastFrq';
+import GuestGate from '../components/GuestGate';
+import useDocumentMeta from '../hooks/useDocumentMeta';
+import { graderTitle, graderDescription, canonicalFor, INDEX_ROBOTS } from '../utils/pageMeta';
 import PastQuestionPicker from '../components/grader/PastQuestionPicker';
 import FrqResult from '../components/grader/FrqResult';
 import { gradeFrq, gradeMcq } from '../services/grader';
@@ -48,11 +52,11 @@ function McqResult({ result }) {
   );
 }
 
-export default function Grader() {
+export default function Grader({ initialSubject = '' }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [tab, setTab] = useState('frq');
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(initialSubject);
   const [busy, setBusy] = useState('');
 
   // FRQ
@@ -231,4 +235,29 @@ export default function Grader() {
       </div>
     </div>
   );
+}
+
+/**
+ * /grader/ap-us-history: the Grader opened on one course, with its own title,
+ * so "APUSH FRQ grader" has a page to land on. Only courses the Grader lists
+ * that have past exams; anything else goes to /grader.
+ */
+export function GraderForSubject({ feature }) {
+  const { subject: slug } = useParams();
+  const course = courseFor(slug);
+  const exams = course && AP_SUBJECTS[course.name] ? pastExamsFor(course.name) : [];
+  const years = [...new Set(exams.map((e) => e.year))];
+  useDocumentMeta(exams.length ? {
+    title: graderTitle(course.name, course.short),
+    description: graderDescription(course.name, [Math.max(...years), Math.min(...years)]),
+    canonical: canonicalFor(`/grader/${course.slug}`),
+    robots: INDEX_ROBOTS,
+  } : {});
+  if (!exams.length) return <Navigate to="/grader" replace />;
+  const gate = {
+    ...feature,
+    heading: `${course.name} FRQ grader`,
+    about: [`Past ${course.name} exams with official scoring guidelines: ${years.join(', ')}.`, ...feature.about],
+  };
+  return <GuestGate feature={gate}><Grader key={course.slug} initialSubject={course.name} /></GuestGate>;
 }

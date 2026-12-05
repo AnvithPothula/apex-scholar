@@ -1,269 +1,143 @@
 # Item-quality dataset for AI-generated AP questions
+This folder is for measuring how many of the AI-written questions in the Apex Scholar question bank are actually wrong, and whether that can be caught automatically.
 
-## Why this exists
+### Why I'm doing this
 
-`scripts/seed-question-bank.mjs` wrote 3,560 questions into Firestore. Every one
-of them passed `isUsableQuestion`, which checks **shape only**: four choices,
-four explanations, an answer index between 0 and 3. Nothing has ever checked
-whether the marked answer is correct.
+`scripts/seed-question-bank.mjs` wrote 3,560 questions into Firestore. Every one of them passed `isUsableQuestion`, but that only checks the shape: four choices, four explanations, and an answer index from 0 to 3. When the bank was seeded, nothing checked whether the marked answer was actually correct.
 
-`verifyMcqs()` exists in `src/services/ai/mcqGenerator.js` and the seeder never
-calls it. It also fails open by design, so even on the paths that do call it a
-failed check ships the question anyway.
+Two things told me this matters:
+- A question in production had the wrong key (AP Art History: B was stored as correct, but A was). That one came from the tutor, not the bank, but the same model and the same kind of prompt made both.
+- When I measured Gemma-4-31b against the app's own prompts, it gave unusable output 1 out of 3 times on JSON and 3 out of 3 times on prose.
 
-Two measurements from earlier rounds say this matters:
+Since then, `scripts/audit-bank-keys.mjs` re-solves banked questions with two different models without showing them the stored key. One run over 1,082 questions in 11 subjects found 1 wrong key and 30 where the two models disagreed (`bank.keys.jsonl`). That's useful for finding suspects, but it's still AI checking AI, so the human labels below are the real ground truth.
 
-- A question in production had the wrong key — AP Art History, B stored as
-  correct, A actually correct. (That one came from the tutor path, not the bank,
-  but the same model and the same prompt shape produced both.)
-- Gemma-4-31b produced unusable output 1/3 of the time on JSON and 0/3 on prose
-  when measured against this app's own prompts.
+### The dataset
 
-So: how many of the 3,560 are wrong, and can that be detected automatically?
+`sample.jsonl` has 200 questions across 9 subjects, 22 or 23 each. `scripts/export-label-sample.mjs` draws them evenly by subject, with a fixed seed so the same draw can be repeated:
 
-## The dataset
+AP Calculus AB, AP Calculus BC, AP Chemistry, AP Computer Science A, AP Computer Science Principles, AP Precalculus, AP Statistics, AP U.S. History, AP World History: Modern
 
-`sample.jsonl` — **200 items across 9 subjects**, 22–23 each, drawn stratified by
-`scripts/export-label-sample.mjs` (seeded, so the draw is reproducible):
+I didn't include all 36 subjects on purpose. The sample only covers subjects one person can actually judge (see "Subject coverage" below).
 
-> AP Calculus AB · AP Calculus BC · AP Chemistry · AP Computer Science A ·
-> AP Computer Science Principles · AP Precalculus · AP Statistics ·
-> AP U.S. History · AP World History: Modern
+Each row has the question, the choices, the stored answer, the explanation for each choice, the model that made it, and which bundle it came from. The exported labels add `human_answer`, `confidence` (`sure` or `unsure`), `key_agrees`, `needs_adjudication`, `skipped` and `flags`. If I agree with the key but marked myself unsure, it still gets `needs_adjudication: true`, because agreeing by luck isn't evidence.
 
-Deliberately not all 36. The sample is scoped to subjects one annotator can
-actually adjudicate — see **Subject coverage** below. Restratify if that changes.
+### Why disagreeing with the key isn't the label
 
-Each row carries the question, choices, stored answer index, the per-choice
-explanations, the generating model, and its bundle provenance.
+If I answer a question wrong, I'm recording a disagreement with a key that was actually right. That's a false positive, and it doesn't cancel out. It makes the error rate look higher than it is.
 
-The exported labels add `human_answer`, `confidence` (`sure`/`unsure`),
-`key_agrees`, `needs_adjudication`, `skipped`, and `flags`. Note that
-`key_agrees: true` with `confidence: 'unsure'` still sets
-`needs_adjudication: true` — agreeing by luck is not evidence.
-
-## Why raw disagreement is not the label
-
-If you answer an item wrong, you record a disagreement with a key that was
-actually right. That is a false positive, and it does not average out — it
-inflates the measured error rate.
-
-Let the true key-error rate be 5%, and your accuracy on a subject be *a*. The
-disagreement rate you would observe is:
+Say the real wrong-key rate is 5%, and my accuracy on a subject is *a*. The disagreement rate I'd see is:
 
 ```
 P(disagree) = 0.05·a  +  0.95·(1 − a)
 ```
 
-| your accuracy | measured disagreement | true rate |
+| my accuracy | disagreement I'd see | real rate |
 |---|---|---|
 | 100% | 5% | 5% |
 | 95% | 9.5% | 5% |
 | 80% | 23% | 5% |
 | 50% (guessing) | 50% | 5% |
 
-At 95% accuracy you would publish nearly double the truth. On a subject you are
-guessing at, the number is pure noise that looks exactly like a finding.
+At 95% accuracy I'd report almost double the real number. On a subject I'm guessing at, the number is just noise that looks like a finding.
 
-**So disagreement is a screening signal, not a label.** It tells you which items
-to look at. The label is made afterwards, by checking.
+So disagreement only tells me which questions to look at. The actual label comes after, from checking a real source.
 
-## Doing it, step by step
+### How to label
 
-**1. Open the tool.** Double-click `ap-prep-hub/docs/research/labeler.html`, or:
+It takes roughly 2 to 4 hours for 200 questions, and it doesn't have to be done in one sitting.
 
-```bash
-open ap-prep-hub/docs/research/labeler.html
-```
+1. **Open the tool.** Double-click `docs/research/labeler.html`, or run `open ap-prep-hub/docs/research/labeler.html`. It runs entirely in the browser and nothing gets uploaded.
+2. **Use a normal window, not a private one.** It autosaves to browser storage after every key press, and private windows block that. If saving fails, it says `AUTOSAVE FAILED` instead of letting me work for an hour thinking it's saved, so I check that the line under the counter says `autosaved <time>` before starting.
+3. **Load the sample.** Put `docs/research/sample.jsonl` in the first file box. It should show `1 / 200` and an AP Statistics question. The second box is only for resuming.
+4. **Answer without seeing the key.** The stored answer is hidden until I answer, because seeing it first makes it easy to talk myself into whatever is marked. Press `A` to `D` to answer, or `S` to skip if I can't judge it. I should skip freely: a skipped question is left out of the rate, but a guessed one throws it off.
+5. **Look at the key.** Now it shows the stored answer, whether it matches mine, and all four explanations. Press `1` to `9` for any flaws (table below), and press `U` if I wasn't sure, even when I agreed.
+6. **Press `Enter` for the next one.** The `←` Back button reopens an earlier question, and the label can still be changed.
+7. **Save whenever I stop.** Click **Save progress** to download `apex-label-progress.json`. Browser storage disappears if site data gets cleared or I switch browsers, but the file doesn't.
+8. **Resume later.** Reopen `labeler.html`, put `apex-label-progress.json` in the second file box and `sample.jsonl` in the first (either order works). It reopens at the first unlabeled question. If browser storage survived, it resumes by itself when the sample loads. A progress file from a different sample gets a warning instead of being merged by mistake.
+9. **When all 200 are done,** click **Export labels**, put `labeled.jsonl` in `docs/research/`, and see "After labeling".
 
-It runs entirely in the browser. Nothing is uploaded anywhere.
+The counter line (`handled · scorable · to adjudicate · unsure · skipped`) shows where I am at a glance.
 
-**2. Use a normal window, not a private one.** Autosave writes to browser
-storage, and private windows block it. The tool says `AUTOSAVE FAILED` in that
-case rather than letting you work for an hour believing it is being kept — check
-that line under the counter says `autosaved <time>` before you settle in.
-
-**3. Load the sample.** First file box → `docs/research/sample.jsonl`. You should
-see `1 / 200` and an AP Statistics question. Leave the second box alone on a
-first run; it is for resuming.
-
-**4. Answer, blind.** The stored key is hidden. Press `A`–`D` for your answer, or
-`S` if you cannot judge this one.
-
-> Use `S` freely. A skipped item is excluded from the base rate; a guessed one
-> corrupts it. See the arithmetic under **Why raw disagreement is not the label**
-> — at 95% accuracy you publish nearly double the true error rate.
-
-**5. The key is revealed.** Now you see the stored answer, whether it matches
-yours, and all four explanations. Two things to do here:
-
-- Press `1`–`9` for any flaws you see (table below). Optional but valuable.
-- Press `U` if you were **not sure** — including when you agreed. Getting one
-  right by luck is not evidence about the item.
-
-**6. Press `Enter` for the next item.** `←` Back re-opens a previous one; your
-label is still there and can be changed.
-
-**7. Stop whenever you want.** Click **Save progress** → `apex-label-progress.json`
-lands in Downloads. Do this before closing the tab, and any time you would be
-annoyed to redo the last stretch.
-
-**8. Resume later.** Reopen `labeler.html`, then:
-
-- Second file box → the `apex-label-progress.json` you saved.
-- First file box → `sample.jsonl`.
-
-Either order works. It reopens at the first item you have not labelled and the
-counter shows your earlier totals. If browser storage survived, it resumes on its
-own when you load the sample — the file is the belt-and-braces copy for a cleared
-browser, a different machine, or a different browser.
-
-**9. When all 200 are done**, click **Export labels** → `labeled.jsonl`. Put it in
-`docs/research/`, then see **After labelling**.
-
-### Reference
+<p align="center">
+  <img src="../../../docs/screenshots/labeler-blind.jpeg" alt="The labeler before answering: the stored key is hidden" width="49%">
+  <img src="../../../docs/screenshots/labeler-reveal.jpeg" alt="The labeler after answering: the key, explanations and flaw codes" width="49%">
+</p>
+<p align="center"><em>Left: answering without seeing the key. Right: after answering, with the key, the stored explanations and the flaw codes.</em></p>
 
 | key | does |
 |---|---|
-| `A` `B` `C` `D` | your answer (before the key is shown) |
-| `S` | can't judge this one — skip |
-| `1`–`9` | flaw codes, after the reveal, toggle on/off |
-| `U` | you weren't sure |
-| `Enter` | next item |
+| `A` `B` `C` `D` | my answer (before the key is shown) |
+| `S` | can't judge this one, skip |
+| `1` to `9` | flaw codes after the key is shown (press again to undo) |
+| `U` | I wasn't sure |
+| `Enter` | next question |
 
-Roughly 2–4 hours for 200 items. It does not have to be one sitting, and the
-counter line (`handled · scorable · to adjudicate · unsure · skipped`) tells you
-where you are at a glance.
+#### Checking the disagreements
 
-## Labelling protocol
+Everything I disagreed on, and everything I marked unsure, needs a verdict from a real source instead of from memory:
+1. The subject's CED (already in `public/ced/`)
+2. A released College Board exam and its scoring guidelines
+3. A textbook
 
-Open `labeler.html` in a browser and load your sample.
+I shouldn't settle them by asking an AI. The questions were written by one, so asking another to confirm them is circular, and they tend to make the same mistakes. I record the verdict and the source. Those verdicts are the real answers in the dataset, and my first-pass answers are only how I found which ones to check.
 
-**Pass 1 — blind screen.** Answer each item yourself before the stored key is
-shown. Seeing the key first makes agreement meaningless; you will talk yourself
-into whatever is marked. The tool enforces the order.
+### Subject coverage
 
-Three keys matter:
+I should only label what I can actually check. 150 questions in 12 subjects I know is better than 300 across 36 where a third are coin flips, and the smaller one can be published because its limit is stated instead of hidden.
 
-- `A`–`D` — your answer.
-- `S` — **you cannot judge this one.** Use it freely. A skipped item is excluded
-  from the base rate; a guessed one corrupts it.
-- `U` — after the reveal, **you were not sure.** An item you got right by luck
-  is not evidence about the item.
-
-**Pass 2 — adjudication.** Everything you disagreed on, plus everything you
-marked unsure, needs a verdict from a source rather than from memory:
-
-1. The CED for that subject — they are already in `public/ced/`.
-2. A College Board released exam and its published scoring guidelines.
-3. A textbook.
-
-Do **not** adjudicate by asking an LLM. The items were generated by one; asking
-another to confirm them is circular, and the failure modes correlate.
-
-Record the verdict and the source. Those verdicts are the dataset's ground
-truth; the pass-1 answers are only how you found the candidates.
-
-## Saving and resuming
-
-It is a few hours of work; nothing here assumes you do it in one sitting.
-
-- **Autosave** writes to browser storage after every keystroke. The line under
-  the counter shows the last write, and says so loudly if the write *failed*
-  (private windows and blocked site data both do this) rather than letting you
-  label for three hours believing it is being kept.
-- **Save progress** downloads `apex-label-progress.json`. Use it before closing,
-  and any time you would be upset to redo the last stretch. Browser storage
-  disappears if you clear site data or switch browsers; the file does not.
-- **Resuming**: load `apex-label-progress.json` in the second file box, then
-  your sample. Either order works. It reopens at the first unlabelled item.
-- A progress file saved against a **different sample** is caught and warned
-  about rather than silently merged by matching ids.
-
-## Subject coverage
-
-Label only what you can adjudicate. A 150-item dataset across 12 subjects you
-know beats 300 across 36 where a third are coin flips — and the narrow one is
-publishable, because its limitation is stated rather than hidden.
-
-Restratify with:
-
+To pick different subjects:
 ```bash
 node scripts/export-label-sample.mjs --n 180 \
   --subjects "AP Biology,AP Calculus BC,AP U.S. History,AP English Language and Composition"
 ```
 
-Unknown subject names fail loudly with the full list rather than silently
-producing a smaller sample.
+A subject name it doesn't know fails with the full list, instead of quietly making a smaller sample.
 
-Report coverage in the release: which subjects, how many per subject, and the
-skip rate. A reader needs to know the dataset covers the subjects one annotator
-could actually judge. That is a normal limitation, honestly stated; a hidden
-one is what makes a dataset worthless.
+The release has to say which subjects are covered, how many questions each, and the skip rate.
 
-## Flaw codes
+### Flaw codes
 
-Press `1`–`9` after the reveal. Multiple codes per item are fine; press again to
-toggle off. The vocabulary is the Item-Writing Flaws taxonomy from the published
-literature, so the released dataset lines up against prior work.
+Press `1` to `9` after the key is shown. A question can have more than one, and pressing a key again turns it off. These come from the Item-Writing Flaws taxonomy used in published research, so the dataset lines up with earlier work.
 
 | key | code | means |
 |---|---|---|
-| 1 | `ok` | the item is fine |
-| 2 | `key_wrong` | the stored answer is not correct |
-| 3 | `multiple_correct` | more than one choice can be argued |
+| 1 | `ok` | the question is fine |
+| 2 | `key_wrong` | the stored answer isn't correct |
+| 3 | `multiple_correct` | more than one choice could be argued |
 | 4 | `none_correct` | no choice is right |
-| 5 | `implausible_distractors` | wrong options are obviously wrong |
-| 6 | `unclear_stem` | ambiguous or unanswerable as written |
-| 7 | `giveaway` | length or grammar reveals the answer |
+| 5 | `implausible_distractors` | the wrong choices are obviously wrong |
+| 6 | `unclear_stem` | the question is ambiguous or can't be answered as written |
+| 7 | `giveaway` | length or grammar gives the answer away |
 | 8 | `off_syllabus` | not AP-level content for this subject |
-| 9 | `explanation_wrong` | rationale contradicts the key or is false |
+| 9 | `explanation_wrong` | the explanation contradicts the key or is false |
 
-`7 giveaway` is the one the deterministic sweep already measures at 28.1% of the
-bank (`docs/research/iwf-deterministic-sweep.md`), so your labels on it are what
-tell us whether that detector's precision is real.
+`7 giveaway` is the one the automatic sweep already measures at 28.1% of the bank (`iwf-deterministic-sweep.md`), so my labels on it show whether that detector is actually right.
 
-## After labelling
+### After labeling
 
-Export from the tool (`labeled.jsonl`), then:
+1. **Report the rate**, using only questions that were checked against a source, with the skip rate next to it: what fraction of the bank has a wrong key, and what fraction has any flaw. That number is the finding, and it's worth publishing whether it's 2% or 30%, as long as it's honest about what it's out of.
+2. **Build a detector** and measure its precision and recall against these labels.
+3. **Compare it to an AI judge.** Published research says that baseline is weak (a dental-education study found GPT-4 was only good at spotting duplicate questions), so beating it means something.
+4. **Use the detector to filter the bank,** then label a new sample to show the rate went down.
 
-1. **Report the base rate**, computed over *adjudicated* items only, with the
-   skip rate alongside it. What fraction of banked questions have a wrong key,
-   and what fraction have any flaw. That number alone is the finding, and it is
-   publishable whether it is 2% or 30% — as long as the denominator is honest.
-2. **Build the detector** and measure precision/recall against these labels.
-3. **Ablate** against an LLM-judge baseline. The literature says that baseline
-   is weak — a dental-education study found GPT-4's ability to detect defective
-   items "proved limited, excelling only in identifying duplicates" — so beating
-   it is a result rather than a reimplementation.
-4. **Gate the bank** on the detector, and re-run the sample to show the base
-   rate moved.
-
-## Publishing
+### Publishing
 
 ```bash
 node scripts/build-dataset-release.mjs
 ```
 
-Reads `labeled.jsonl` and writes `docs/research/release/`:
+This reads `labeled.jsonl` and writes `docs/research/release/`:
 
 | file | for |
 |---|---|
-| `README.md` | Hugging Face dataset card, YAML frontmatter included |
-| `ap-item-quality.jsonl` | Hugging Face + GitHub canonical |
-| `ap-item-quality.csv` | Kaggle (arrays flattened to `choice_a..d`, flags pipe-joined) |
+| `README.md` | Hugging Face dataset card |
+| `ap-item-quality.jsonl` | Hugging Face and GitHub (the main copy) |
+| `ap-item-quality.csv` | Kaggle (choices split into `choice_a..d`, flags joined with `\|`) |
 | `dataset-metadata.json` | Kaggle CLI |
-| `kaggle-description.md` | Kaggle description body |
+| `kaggle-description.md` | Kaggle description |
 
-**Every number in the cards is computed from the data**, including the base
-rate, the per-subject breakdown and the flaw distribution. A card with a
-hand-typed rate is a card that will eventually disagree with its own file. It
-also refuses to fold unadjudicated items into the rate and reports them
-separately.
+Every number in the dataset cards is computed from the data, including the rate, the per-subject breakdown and the flaw counts, so a card can never disagree with its own file. Questions that weren't checked against a source are reported separately instead of being counted in the rate.
 
-All three venues cross-link, with GitHub as canonical because it carries the
-labelling tool and the sampler alongside the data.
+All three sites link to each other, with GitHub as the main copy, since it also has the labeling tool and the sampler.
 
-The questions are model-generated, so there is no copyright issue and **no
-student data of any kind** — this dataset is about the items, not about anyone
-who answered them. That is exactly why it can ship now while the
-student-behaviour dataset cannot.
+The questions are AI-written, so there's no copyright problem, and there's no student data in it at all. The dataset is about the questions, not anyone who answered them, which is why it can be released now while a student-behavior dataset can't.

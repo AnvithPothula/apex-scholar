@@ -81,6 +81,8 @@ const ROWS = [...COURSES, ...ART].map((c) => ({
   name: c.subject,
   short: AP_SUBJECTS[c.subject]?.short || c.subject,
 }));
+/** Every course with a tutor (exam courses, portfolios, Seminar and Research). */
+export const ALL_COURSES = ROWS;
 const BY_NAME = new Map(ROWS.map((r) => [r.name, r]));
 const INDEX = new Map();
 ROWS.forEach((r) => [r.name, r.short, r.key, r.slug, r.slug.replace(/^ap-/, '')].forEach((n) => INDEX.set(norm(n), r)));

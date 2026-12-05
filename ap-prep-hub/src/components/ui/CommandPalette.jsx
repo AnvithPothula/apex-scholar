@@ -139,7 +139,7 @@ export default function CommandPalette() {
                 placeholder="Search pages, subjects..."
                 className="flex-1 bg-transparent text-sm text-content-primary placeholder:text-content-muted focus:outline-none"
               />
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-content-muted bg-base-800 border border-border rounded">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono text-content-muted bg-base-800 border border-border rounded">
                 ESC
               </kbd>
             </div>
@@ -151,7 +151,7 @@ export default function CommandPalette() {
               ) : (
                 Object.entries(grouped).map(([category, items]) => (
                   <div key={category}>
-                    <p className="px-4 py-1 text-[10px] uppercase tracking-wider text-content-muted font-semibold">{category}</p>
+                    <p className="px-4 py-1 text-[11px] uppercase tracking-wider text-content-muted font-semibold">{category}</p>
                     {items.map((item) => {
                       const globalIdx = filtered.indexOf(item);
                       const Icon = item.icon;
@@ -179,7 +179,7 @@ export default function CommandPalette() {
             </div>
 
             {/* Footer hint */}
-            <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[10px] text-content-muted">
+            <div className="px-4 py-2 border-t border-border flex items-center gap-4 text-[11px] text-content-muted">
               <span className="flex items-center gap-1"><kbd className="px-1 py-0.5 bg-base-800 border border-border rounded font-mono">↑↓</kbd> Navigate</span>
               <span className="flex items-center gap-1"><kbd className="px-1 py-0.5 bg-base-800 border border-border rounded font-mono">↵</kbd> Open</span>
               <span className="flex items-center gap-1"><kbd className="px-1 py-0.5 bg-base-800 border border-border rounded font-mono">esc</kbd> Close</span>
@@ -200,8 +200,9 @@ export function CommandPaletteTrigger() {
       aria-label="Search (Cmd+K)"
     >
       <Search strokeWidth={1.5} className="w-3.5 h-3.5" />
-      <span>Search</span>
-      <kbd className="flex items-center gap-0.5 text-[10px] font-mono">
+      {/* Icon-only on iPad widths: with the labels there the header overflowed. */}
+      <span className="hidden xl:inline">Search</span>
+      <kbd className="hidden xl:flex items-center gap-0.5 text-[11px] font-mono">
         <Command strokeWidth={1.5} className="w-2.5 h-2.5" />K
       </kbd>
     </button>

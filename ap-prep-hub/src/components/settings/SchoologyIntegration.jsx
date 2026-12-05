@@ -24,10 +24,9 @@ import schoologyAPI from '../../services/schoologyAPI';
 import assignmentSync from '../../services/assignmentSync';
 
 // Schoology answers every read with 401 "not published" until it approves the
-// app, so sign-in stays hidden until then: set this to true once approved.
-// Reviewers get it from ?schoology=1 (the app's App URL), and accounts already
-// connected keep it so they can sign out.
-const SCHOOLOGY_APPROVED = false;
+// app. Approved and listed in the App Center by 2026-12-05, so sign-in shows
+// for everyone; set this back to false if Schoology ever unpublishes it.
+const SCHOOLOGY_APPROVED = true;
 
 export function SchoologyIntegration() {
   const { user } = useAuth();

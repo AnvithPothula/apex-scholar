@@ -25,6 +25,8 @@ import { hasUnlimitedUsage } from '../constants/unlimitedUsers';
 import aiUsageLimiter from '../services/aiUsageLimiter';
 import { readPendingConsent, clearPendingConsent } from '../constants/consent';
 import { trackEvent } from '../utils/analytics';
+import { claimGuestChats } from '../services/guestStore';
+import { FIRST_RUN_DONE_KEY, FIRST_RUN_PENDING_KEY } from '../utils/firstRun';
 
 const HumanCheckGate = lazy(() => import('../components/auth/HumanCheckGate'));
 
@@ -491,6 +493,24 @@ export const AuthProvider = ({ children }) => {
         // testers who should never hit a cap but must not gain admin rights.
         aiUsageLimiter.setBypass(hasUnlimitedUsage(user?.uid));
     }, [user]);
+
+    // Carry what someone did as a guest into the account they signed in to:
+    // their tutor chats, and a skipped (or finished) first-run check, so the
+    // check doesn't come back on their other devices. A finished check that's
+    // still pending is saved by Start.jsx instead, with its score.
+    useEffect(() => {
+        if (!user?.uid || !user.profileLoaded || user.humanCheckRequired || user.needsHumanCheck === true) return;
+        claimGuestChats(user.uid)
+            .then((n) => { if (n) trackEvent('guest_chats_claimed', { count: n }); })
+            .catch((e) => errorLogger.warn('Guest chats not claimed', e));
+        let localDone = false;
+        try {
+            localDone = localStorage.getItem(FIRST_RUN_DONE_KEY) === 'true' && !localStorage.getItem(FIRST_RUN_PENDING_KEY);
+        } catch { /* private window */ }
+        if (localDone && !user.firstRunAt && !user.firstRunSkippedAt) {
+            updateUserProfile({ firstRunSkippedAt: new Date().toISOString() }).catch(() => {});
+        }
+    }, [user?.uid, user?.profileLoaded, user?.humanCheckRequired, user?.needsHumanCheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // A "guest" is someone who finished auth init with no signed-in user and
     // no connection error. Guests get read-only/AI-Tutors-only access; the

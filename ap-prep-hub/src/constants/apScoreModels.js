@@ -49,6 +49,9 @@
  * @property {string} [note]
  */
 
+/** When the section structure above was last checked; shown on every calculator. */
+export const MODELS_CHECKED = 'September 2026';
+
 export const AP_SCORE_MODELS = {
   'AP Biology': {
     label: 'AP Biology',

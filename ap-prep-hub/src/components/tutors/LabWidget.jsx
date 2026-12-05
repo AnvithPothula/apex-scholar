@@ -1,0 +1,62 @@
+import React, { Suspense, lazy, useMemo } from 'react';
+import { parseModelJson } from '../../utils/widgetSpec';
+import { LABS, labName } from './labs';
+
+/**
+ * A study-pack simulation opened in the chat (```apex-lab {"lab": "tonicity"}).
+ * Each lab loads on demand, so the chat bundle does not carry 28 simulations.
+ */
+const COMPONENTS = {
+  'polymer-builder': lazy(() => import('../study/PolymerBuilder')),
+  'saturation-slider': lazy(() => import('../study/SaturationSlider')),
+  'sa-volume': lazy(() => import('../study/SAVolume')),
+  tonicity: lazy(() => import('../study/Tonicity')),
+  'neuron-firing': lazy(() => import('../study/NeuronFiring')),
+  'serial-position': lazy(() => import('../study/SerialPosition')),
+  'energy-pyramid': lazy(() => import('../study/EnergyPyramid')),
+  'projectile-launcher': lazy(() => import('../study/ProjectileLauncher')),
+  'incline-lab': lazy(() => import('../study/InclineLab')),
+  'pv-process': lazy(() => import('../study/PVProcess')),
+  'field-map': lazy(() => import('../study/FieldMap')),
+  'pes-builder': lazy(() => import('../study/PESBuilder')),
+  'vsepr-explorer': lazy(() => import('../study/VSEPRExplorer')),
+  'mercator-distortion': lazy(() => import('../study/MercatorDistortion')),
+  'population-pyramid': lazy(() => import('../study/PopulationPyramidLab')),
+  'ppc-explorer': lazy(() => import('../study/PPCExplorer')),
+  'labor-market': lazy(() => import('../study/LaborMarketLab')),
+  'market-lab': lazy(() => import('../study/MarketLab')),
+  'law-large-numbers': lazy(() => import('../study/LargeNumbersLab')),
+  'clt-lab': lazy(() => import('../study/CLTLab')),
+  'outlier-pull': lazy(() => import('../study/OutlierPull')),
+  'java-arithmetic': lazy(() => import('../study/JavaArithmetic')),
+  'string-lab': lazy(() => import('../study/StringLab')),
+  'password-space': lazy(() => import('../study/PasswordSpace')),
+  'scale-builder': lazy(() => import('../study/ScaleBuilder')),
+  'meter-lab': lazy(() => import('../study/MeterLab')),
+  'case-lab': lazy(() => import('../study/CaseLab')),
+  'boolean-search': lazy(() => import('../study/BooleanSearch')),
+};
+
+/** The lab id in a block body: {"lab": "tonicity"} or just tonicity. */
+export function parseLabSpec(raw) {
+  const text = String(raw ?? '').trim();
+  const spec = text.startsWith('{') ? parseModelJson(text) : { lab: text };
+  return labName(spec && (spec.lab || spec.use || spec.name));
+}
+
+export default function LabWidget({ spec: raw }) {
+  const id = useMemo(() => parseLabSpec(raw), [raw]);
+  const Lab = id && COMPONENTS[id];
+  if (!Lab) {
+    return <p className="not-prose my-2 text-xs text-content-muted italic">(The tutor tried to open a lab here, but there is no lab by that name.)</p>;
+  }
+  return (
+    <div className="not-prose w-[40rem] max-w-full">
+      <Suspense fallback={<p className="my-5 p-4 rounded-lg border border-border-strong bg-base-850 text-sm text-content-muted">Loading {LABS[id].title}…</p>}>
+        <Lab />
+      </Suspense>
+    </div>
+  );
+}
+
+export { COMPONENTS as LAB_COMPONENTS };

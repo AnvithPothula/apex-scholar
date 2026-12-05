@@ -41,6 +41,8 @@ success/warning/error/info-400/500/900  # Semantic colors
 
 **Typography tokens:** `text-display`, `text-h1`..`text-h4`, `text-body`, `text-body-sm`, `text-caption`, `text-label`, `text-overline`
 
+**Fluid type:** every font size (tokens and Tailwind `xs`..`4xl`) is a `clamp()` from `fluid(min, max)` in `tailwind.config.js`: its min on a 375px phone, growing to its max at 1440px. Small text is 13/15px (`xs`/`sm`) on phones, a step above Tailwind's defaults. Avoid hard-coded `text-[10px]`-style sizes.
+
 **Fonts:** Plus Jakarta Sans (display), Source Sans 3 (body)
 
 **Dark/light theming:** CSS variables swap via `[data-theme]` attribute, managed by `ThemeContext.js`.
@@ -81,6 +83,8 @@ geminiService.js (orchestrator)
 - `services/ai/jsonParser.js` — JSON extraction/repair pipeline for AI responses (extracted from geminiService)
 - `services/APIKeyManager.js` — Manages 11 Google API keys with rotation and rate limit tracking
 
+**Tutor widgets:** the tutor writes fenced `apex-*` blocks that `MarkdownRenderer` turns into widgets; `services/tutorWidgets.js` teaches the formats in the prompt, filtered by subject. `apex-figure` (`components/tutors/FigureWidget.jsx`, lazy-loaded) draws textbook figures from JSON: hand-built library figures in `tutors/figure/figures.js` (`{"use": "photosynthesis"}`), labelled drawings in `figure/art.jsx`, and parsing, layout and the `chem()` formula formatter in `figure/spec.js`. Library figures and the tutor's own share one format. `apex-lab` (`tutors/LabWidget.jsx`, list in `tutors/labs.js`) opens a study-pack sim in the chat. `figure/figure.test.js` checks every library figure fits its canvas.
+
 **JSON repair pipeline:** AI responses often have issues (LaTeX escape sequences, truncation, malformed structure). `services/ai/jsonParser.js` implements a multi-strategy repair pipeline: clean artifacts → direct parse → brace-matching → incremental repairs → truncation repair.
 
 ## Firebase Data Model
@@ -96,6 +100,8 @@ All user data is scoped under `users/{userId}/`:
 - `userAchievements/` — Gamification achievements
 - `solverHistory/` — Old Solver history (Solver replaced by the Grader, 2026-11)
 - `schoologyTokens/` — Schoology OAuth tokens (sensitive)
+
+Guest tutor chats live in localStorage (`services/guestStore.js`); `AuthContext` moves them into `conversations/` on sign-in (`claimGuestChats`) and copies a guest's skipped first-run check to the profile (`firstRunSkippedAt`).
 
 **Security rules:** `firestore.rules` — user-scoped access, default deny-all.
 

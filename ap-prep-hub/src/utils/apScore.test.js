@@ -8,11 +8,11 @@ describe('computeComposite', () => {
     expect(composite).toBe(120);
   });
 
-  it('applies the Calculus AB 1.2x MCQ multiplier via weighting', () => {
+  it('scales Calculus AB MCQ to 54 composite points via weighting', () => {
     const model = getScoreModel('AP Calculus AB');
-    // 45/45 MCQ -> 54 composite (i.e. 45 x 1.2), plus 54 FRQ = 108.
-    expect(computeComposite(model, { mcq: 45, frq: 54 }).composite).toBe(108);
-    expect(computeComposite(model, { mcq: 45, frq: 0 }).composite).toBe(54);
+    // 42/42 MCQ scales to 54 composite (42 x 9/7), plus 54 FRQ = 108.
+    expect(computeComposite(model, { mcq: 42, frq: 54 }).composite).toBe(108);
+    expect(computeComposite(model, { mcq: 42, frq: 0 }).composite).toBe(54);
   });
 
   it('handles APUSH four-section weighting', () => {

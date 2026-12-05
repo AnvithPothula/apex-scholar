@@ -55,6 +55,10 @@ const Practice = lazy(retryingImport(() => import('./pages/Practice')));
 // eslint-disable-next-line import/first
 const Legal = lazy(retryingImport(() => import('./pages/Legal')));
 // eslint-disable-next-line import/first
+const About = lazy(retryingImport(() => import('./pages/About')));
+// eslint-disable-next-line import/first
+const GraderForSubject = lazy(retryingImport(() => import('./pages/Grader').then((m) => ({ default: m.GraderForSubject }))));
+// eslint-disable-next-line import/first
 const ScoreCalculator = lazy(retryingImport(() => import('./pages/ScoreCalculator')));
 // eslint-disable-next-line import/first
 const ProgressPage = lazy(retryingImport(() => import('./pages/Progress')));
@@ -96,7 +100,7 @@ const FEATURES = {
   scheduler: {
     icon: Calendar, title: 'Smart Scheduler', preview: '/guest-previews/scheduler.jpg',
     heading: 'AP study scheduler with Schoology sync',
-    blurb: 'Sign in for free to build an AI study schedule that adapts to your subjects, deadlines, and Schoology assignments.',
+    blurb: 'Sign in for free to build an AI study schedule that adapts to your subjects, deadlines, AP exam dates and Schoology assignments.',
     about: [
       'Add your assignments, tests and AP exam dates, or pull them in from Schoology.',
       'The scheduler spreads study sessions across the days before each deadline, inside the hours you choose to study, and skips the times you block off.',
@@ -277,6 +281,7 @@ function MainApp() {
           <Route path={createPageUrl("PracticeTests")} element={<GuestGate feature={FEATURES.practice}><PracticeTests /></GuestGate>} />
           <Route path={createPageUrl("Flashcards")} element={<GuestGate feature={FEATURES.flashcards}><Flashcards /></GuestGate>} />
           <Route path={createPageUrl("Grader")} element={<GuestGate feature={FEATURES.grader}><Grader /></GuestGate>} />
+          <Route path={createPageUrl("Grader", ":subject")} element={<GraderForSubject feature={FEATURES.grader} />} />
           {/* The Solver was replaced by the Grader (2026-11). */}
           <Route path="/solver/*" element={<Navigate to="/grader" replace />} />
           <Route path={createPageUrl("Settings")} element={<GuestGate feature={FEATURES.settings}><Settings /></GuestGate>} />
@@ -293,6 +298,7 @@ function MainApp() {
           <Route path={createPageUrl("ApScoreCalculator", ":slug")} element={<ScoreCalculator />} />
           <Route path={createPageUrl("Privacy")} element={<Legal />} />
           <Route path={createPageUrl("Terms")} element={<Legal />} />
+          <Route path={createPageUrl("About")} element={<About />} />
           <Route path={createPageUrl("Practice")} element={<GuestGate feature={FEATURES.practiceHub}><Practice /></GuestGate>} />
           <Route path={createPageUrl("Review")} element={<GuestGate feature={FEATURES.review}><Review /></GuestGate>} />
           <Route path={createPageUrl("Progress")} element={<GuestGate feature={FEATURES.progress}><ProgressPage /></GuestGate>} />

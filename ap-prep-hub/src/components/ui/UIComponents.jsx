@@ -199,7 +199,7 @@ export const FloatingInput = forwardRef(({
             "absolute left-3 transition-all duration-200 pointer-events-none",
             Icon && "left-12",
             floated
-              ? "top-1.5 text-[10px] text-content-muted"
+              ? "top-1.5 text-[11px] text-content-muted"
               : "top-1/2 -translate-y-1/2 text-sm text-content-muted"
           )}
         >

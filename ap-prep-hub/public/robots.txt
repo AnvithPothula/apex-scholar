@@ -1,5 +1,6 @@
 # https://www.robotstxt.org/robotstxt.html
-# All bots welcome — index everything except internal/auth pages.
+# All bots welcome. Sign-in and account pages are kept out of search with a
+# noindex meta tag instead of Disallow, so crawlers can still read that tag.
 
 User-agent: *
 Allow: /

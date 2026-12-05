@@ -508,10 +508,10 @@ export default function Review() {
                     className={`flex-col gap-0 h-auto py-1.5 leading-tight ${implied ? 'ring-2 ring-content-primary ring-offset-2 ring-offset-base-950' : ''}`}
                   >
                     <span className="flex items-center gap-1.5">
-                      <span className="text-[10px] opacity-60 tabular-nums">{i + 1}</span>
+                      <span className="text-[11px] opacity-60 tabular-nums">{i + 1}</span>
                       {g.label}
                     </span>
-                    <span className="text-[10px] opacity-70 tabular-nums">{intervalLabel(card, g.key)}</span>
+                    <span className="text-[11px] opacity-70 tabular-nums">{intervalLabel(card, g.key)}</span>
                   </Button>
                 );
               })}

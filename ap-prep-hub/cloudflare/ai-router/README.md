@@ -1,67 +1,81 @@
-# apex-ai-router (Cloudflare Worker)
+# Apex AI router
+This is the Cloudflare Worker that every AI request on Apex Scholar goes through. It is live at [ai.apex-scholar.com](https://ai.apex-scholar.com).
 
-Drop-in replacement for `netlify/functions/ai-proxy` with a shared KV exact
-cache and a global `Governor` Durable Object that shares the free Gemini pool
-fairly under load (see "AI capacity" in the app README). The React client
-already points here when `REACT_APP_AI_PROXY_URL` is set.
+### What it does
 
-## Manual steps (one-time)
+It sits between the app and Gemini and does four things:
+- Sends each kind of request to the model that handles it best, and moves on to the next key when one is rate-limited or hangs.
+- Shares the free Gemini pool fairly between students using one global counter, the `Governor` Durable Object ("AI capacity" in the [app README](../../README.md) explains how).
+- Caches answers in Workers KV, so a repeated question costs nothing.
+- Streams tutor answers straight through from Gemini, and still caches the finished text.
 
-You need a free Cloudflare account. Everything else is CLI:
+Here's what happens to one request:
+
+```mermaid
+flowchart TD
+    A[Request from the app] --> T{Signed in?}
+    T -->|Firebase token checks out| U[Counted as that student]
+    T -->|no token| GU[Counted as a guest,<br/>by IP and browser]
+    U --> C{In the KV cache?}
+    GU --> C
+    C -->|yes| HIT[Answer right away<br/>X-Apex-Cache: hit]
+    C -->|no| GOV{Governor:<br/>site busy? student over<br/>their share?}
+    GOV -->|over| R[429 + Retry-After]
+    GOV -->|ok| CH[Try the task's model chain<br/>across the 11 keys]
+    CH -->|rate-limited or too slow| CH
+    CH -->|answer| OUT[Stream it back to the app]
+    OUT -.-> SAVE[Save the finished answer to KV]
+    OUT -.-> REP[Report the call to the Governor]
+```
+
+It replaced `netlify/functions/ai-proxy`, which is now only used for local development. The app points at the router whenever `REACT_APP_AI_PROXY_URL` is set.
+
+### How to set it up
+
+You need a free Cloudflare account and [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/). Everything else happens in the terminal, and you only have to do it once:
 
 ```bash
 npm i -g wrangler
 cd cloudflare/ai-router
-wrangler login                                   # opens browser once
+wrangler login                                   # opens the browser once
 
-# 1. KV namespace, then paste the printed id into wrangler.jsonc (id field)
+# 1. Make the KV namespace, then paste the id it prints into wrangler.jsonc (the id field)
 wrangler kv namespace create CACHE
 
-# 2. Gemini keys as secrets (paste each when prompted) — the 10-project set
+# 2. Add the Gemini keys as secrets (paste each one when it asks)
 wrangler secret put GEMINI_API_KEY
 wrangler secret put GEMINI_API_KEY_2
-# ... through GEMINI_API_KEY_11
+# ... up to GEMINI_API_KEY_11
 
-# 3. optional: turns on GET /stats?token=... (any long random string)
+# 3. Optional: turns on GET /stats?token=... (any long random string)
 wrangler secret put STATS_TOKEN
 
-# 4. deploy (the first deploy also creates the Governor Durable Object from
-#    the v1-governor migration in wrangler.jsonc)
+# 4. Deploy (the first deploy also creates the Governor from the v1-governor migration in wrangler.jsonc)
 wrangler deploy
 ```
 
-Then in **Netlify** set `REACT_APP_AI_PROXY_URL` to `https://ai.apex-scholar.com`
-and redeploy. Done — the client switches to the Worker with cache; no app code
-change.
+Then in Netlify, set `REACT_APP_AI_PROXY_URL` to `https://ai.apex-scholar.com` and redeploy. The app switches over without any code changes.
 
-Verify: DevTools Network on a repeated tutor question — second identical call
-returns header `X-Apex-Cache: hit`. Every response also carries `X-Apex-Load`
-(0 = quiet, 1 = the hour's budget is fully claimed).
+To check that it works, open the Network tab in DevTools and ask the tutor the same question twice. The second answer should have the header `X-Apex-Cache: hit`. Every response also has `X-Apex-Load`, which goes from 0 (quiet) to 1 (the hour's budget is all used).
 
-## Tuning
+To run it locally, put the keys in a gitignored `.dev.vars` file next to `wrangler.jsonc` and run `wrangler dev` (port 8787).
 
-All limits are plain vars in `wrangler.jsonc`, so a change is a redeploy, not a
-code edit. `DAILY_CAPACITY` is the one to move: raise it if keys are added or
-billing is turned on. The rest (`RPM_CAPACITY`, `HOURLY_MAX`/`HOURLY_MIN`,
-`GUEST_HOURLY_MAX`/`GUEST_HOURLY_MIN`, `BURST_PER_MINUTE`, `GROUP_HOURLY_MAX`)
-are described in the app README table.
+### Tuning
 
-`GET /load` returns only `{ "load": 0..1 }`, how busy the site is. Open tabs poll it every 5 minutes, which is also how the Governor counts who's online, and the app's per-task AI costs follow it (`TASK_COST_RANGE` in `src/services/aiUsageLimiter.js`).
+All the limits are plain variables in `wrangler.jsonc`, so changing one is a redeploy, not a code change. `DAILY_CAPACITY` is the main one: raise it if keys are added or billing is turned on. The rest (`RPM_CAPACITY`, `HOURLY_MAX`/`HOURLY_MIN`, `GUEST_HOURLY_MAX`/`GUEST_HOURLY_MIN`, `BURST_PER_MINUTE`, `GROUP_HOURLY_MAX`) are explained in the table in the app README.
 
-`/stats` returns the Governor's view: calls today, the current hourly cap for
-students and guests, load, and how many key/model pairs are cooling down.
+There are two read-only endpoints:
+- `GET /load` returns just `{ "load": 0..1 }`, which is how busy the site is. Open tabs check it every 5 minutes, which is also how the Governor counts who's online, and the app's AI costs per task follow it (`TASK_COST_RANGE` in `src/services/aiUsageLimiter.js`).
+- `GET /stats` shows the Governor's numbers: calls today, the current hourly cap for students and guests, the load, and how many key and model pairs are cooling down.
 
-## Free-plan limits that matter
+### Free plan limits
 
-- Workers: 100k requests/day, 50 subrequests per request (the walk stops at 12
-  Gemini attempts).
-- KV: 100k reads and 1k writes/day. Cache writes are best-effort; past the
-  limit the Worker still answers, it just stops caching new answers.
-- Durable Objects: 100k requests/day. Each uncached call is one admit plus at
-  most one report.
+- Workers: 100,000 requests a day, and 50 outgoing requests per request (the router stops after 12 Gemini attempts).
+- KV: 100,000 reads and 1,000 writes a day. Caching is best-effort, so past the limit the router still answers, it just stops caching new answers.
+- Durable Objects: 100,000 requests a day. Each call that isn't cached uses one check plus at most one report.
 
-The $5 Workers Paid plan lifts all three if launch traffic gets near them.
+The $5 Workers Paid plan raises all three if traffic ever gets close.
 
-## What's skipped (ponytail), add when needed
-- Semantic cache — exact only; add embeddings (Workers AI `bge-small`) when the
-  exact hit-rate is measurably low.
+### What I left out
+
+The cache only matches exact questions. A "semantic" cache that also matches reworded questions (with Workers AI embeddings) is worth adding only if the exact hit rate turns out to be low.

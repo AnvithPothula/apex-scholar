@@ -1,5 +1,7 @@
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from './tutorWidgets';
 import { parseGraphSpec, parseStepsSpec, parseChartSpec, parseDiagramSpec, parseSceneSpec } from '../utils/widgetSpec';
+import { parseFigureSpec } from '../components/tutors/figure/spec';
+import { parseLabSpec } from '../components/tutors/LabWidget';
 
 const fenced = (text, lang) => {
   const m = new RegExp('```' + lang + '\\n([\\s\\S]*?)\\n```').exec(text);
@@ -24,6 +26,28 @@ describe('widgetDirective', () => {
     const scene = parseSceneSpec(fenced(text, 'apex-scene'));
     expect(scene.usesTime).toBe(true);
     expect(scene.shapes).toHaveLength(3);
+  });
+
+  it('teaches figure and lab examples that parse, filtered to the course', () => {
+    const bio = widgetDirective({ mode: 'Explain', subject: 'AP Biology' });
+    const figures = [...bio.matchAll(/```apex-figure\n([\s\S]*?)\n```/g)].map((m) => parseFigureSpec(m[1]));
+    expect(figures).toHaveLength(2);
+    expect(figures[0].library).toBeTruthy();
+    expect(figures[1].items).toHaveLength(6);
+    expect(figures[1].steps).toHaveLength(2);
+    expect(parseLabSpec(fenced(bio, 'apex-lab'))).toBe('polymer-builder');
+    expect(bio).toMatch(/mitochondrion \(outer membrane/);
+
+    const calc = widgetDirective({ mode: 'Explain', subject: 'AP Calculus AB' });
+    expect(calc).not.toMatch(/apex-lab/);
+    expect(calc).not.toMatch(/READY-MADE FIGURES/);
+    expect(calc).toMatch(/DRAW YOUR OWN/);
+  });
+
+  it('lets a scene place a drawing', () => {
+    const scene = parseSceneSpec('{"shapes": [{"type": "art", "art": "Mitochondria", "x": 50, "y": 50, "w": 30}, {"type": "art", "art": "spaceship", "x": 1, "y": 1, "w": 5}]}');
+    expect(scene.shapes).toHaveLength(1);
+    expect(scene.shapes[0].art).toBe('mitochondrion');
   });
 
   it('tells walkthroughs to use the step-reveal block', () => {

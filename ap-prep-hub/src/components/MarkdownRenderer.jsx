@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { Suspense, lazy, memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -14,10 +14,14 @@ import SimWidget from './tutors/SimWidget';
 import ChartWidget from './tutors/ChartWidget';
 import DiagramWidget from './tutors/DiagramWidget';
 import SceneWidget from './tutors/SceneWidget';
+import LabWidget from './tutors/LabWidget';
 import CodeBlock from './markdown/CodeBlock';
 import {
   MarkdownTable, MarkdownThead, MarkdownTbody, MarkdownTr, MarkdownTh, MarkdownTd,
 } from './markdown/MarkdownTable';
+
+// Figures carry a library of drawings; load them only when a reply has one.
+const FigureWidget = lazy(() => import('./tutors/FigureWidget'));
 
 // Re-export so existing imports keep working without churn.
 export { preprocessContent };
@@ -115,6 +119,17 @@ const mdComponents = {
     if (language === 'apex-chart') return <ChartWidget spec={text} />;
     if (language === 'apex-diagram') return <DiagramWidget spec={text} />;
     if (language === 'apex-scene') return <SceneWidget spec={text} />;
+    // ```apex-figure: an illustrated figure (organelles, compartments,
+    // molecules, arrows), from the library by name or written by the tutor.
+    // ```apex-lab: a study-pack simulation opened in the chat.
+    if (language === 'apex-figure') {
+      return (
+        <Suspense fallback={<div className="not-prose my-4 h-40 w-[44rem] max-w-full rounded-lg border border-border bg-base-900" aria-busy="true" />}>
+          <FigureWidget spec={text} />
+        </Suspense>
+      );
+    }
+    if (language === 'apex-lab') return <LabWidget spec={text} />;
     // ```apex-steps: a worked solution revealed one step at a time. If the
     // JSON cannot be read, the raw block is still shown so nothing is lost.
     if (language === 'apex-steps') {

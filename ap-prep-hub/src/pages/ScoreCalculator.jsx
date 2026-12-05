@@ -14,12 +14,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import useDocumentMeta from '../hooks/useDocumentMeta';
-import { scoreCalculatorTitle, scoreCalculatorDescription, canonicalFor, INDEX_ROBOTS } from '../utils/pageMeta';
+import { scoreCalculatorTitle, scoreCalculatorDescription, canonicalFor, INDEX_ROBOTS, scoreFaq } from '../utils/pageMeta';
 import { Calculator, Info, ChevronDown, Share2 } from 'lucide-react';
 import ScoreCard from '../components/ui/ScoreCard';
 import { Card, Button } from '../components/ui/UIComponents';
 import { createPageUrl } from '../utils/helpers';
-import { MODELLED_SUBJECTS, getScoreModel, SUBJECT_BY_SLUG, LEGACY_SLUGS, slugFor } from '../constants/apScoreModels';
+import { MODELLED_SUBJECTS, getScoreModel, SUBJECT_BY_SLUG, LEGACY_SLUGS, slugFor, MODELS_CHECKED } from '../constants/apScoreModels';
 import { scoreFor, curveRows, clampRawsForModel } from '../utils/apScore';
 
 const SCORE_COLOR = {
@@ -271,6 +271,21 @@ export default function ScoreCalculator() {
             </span>
           </p>
         </Card>
+
+        {/* The same questions the prerender marks up as FAQPage. */}
+        {!onPicker && !result.isGeneric && (
+          <section aria-labelledby="sc-faq" className="mb-6">
+            <h2 id="sc-faq" className="text-body font-semibold text-content-primary mb-2">{subject} score questions</h2>
+            <dl className="space-y-3">
+              {scoreFaq(subject, model, MODELS_CHECKED).map(({ q, a }) => (
+                <div key={q}>
+                  <dt className="text-body-sm font-semibold text-content-primary">{q}</dt>
+                  <dd className="text-body-sm text-content-secondary">{a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <Link to={createPageUrl('PracticeTests')}>

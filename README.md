@@ -7,11 +7,11 @@ You can try it at [apex-scholar.com](https://apex-scholar.com)
 
 ### What it is
 
-Apex Scholar is a free AP study site. For each AP course, there is its own AI tutor that knows that course's College Board curriculum. Around the tutors are the other things that you need when you're studying for an AP exam on your own: practice tests, a grader, unit lessons, flashcards, and a scheduler.
+Apex Scholar is a free platform for students to self-study for their AP classes. For each AP course, there is its own AI tutor that knows that course's College Board curriculum. Around the tutors are the other things that you need when you're studying for an AP exam on your own: practice tests, a grader, unit lessons, flashcards, and a scheduler. 
 
-### Why I made it
+### Why I made it 
 
-When I was self-studying for some of my AP exams, I found that the free resources were scattered (one site for notes, another for practice questions, videos somewhere else, and I couldn't find anything that checks your FRQs against the actual scoring guidelines). There were some paid prep websites that filled those gaps, but it costs money that I didn't want to pay, and a lot of students didn't have. I wanted to make one free place that does all of it.
+When I was self-studying for some of my AP exams, I found that the free resources were scattered (one site for notes, another for practice questions, videos somewhere else, and I couldn't find anything that checks your FRQs against the actual scoring guidelines). There were some paid prep websites that filled those gaps, but it costs money that I didn't want to pay, and a lot of students didn't have. I wanted to make one free place that does all of it. I am proud of the progress I've made so far, and I hope it helps students self-study for their AP exams. Currently, I have gotten it whitelisted by my school district on the school wifi, and it is being used by students in my school and other schools.
 
 ### Features
 
@@ -71,7 +71,7 @@ Some of the difficult problems that I ran into:
 
 - One problem was with running a free AI site on free AI quotas. The biggest problem with this is that many AI services are paid, and all the free AI's are not smart enough. I eventually decided to use Gemini's free tier, which has limits (gives about 12,000 good answers a day across 11 API keys). A Cloudflare Worker sends each kind of request to the model that handles it best, and also moves on when a key is rate-limited or hangs (one key once took 61 seconds to answer), gives every student a 
 "fair share" that adjusts with how busy the site is, and also stores any repeated answers so that they cost nothing.
-- Another problem I faced was getting the AI to properly generate math using LaTeX. Gemini writes LaTeX inside of a JSON, and a single backslash can get eaten as a JSON escape (for example, \theta turns into a tab plus "heta", since \t means tab). The app has a repair pipeline for this, plus a check that rebuilds math when the model leaves its $ signs are unpaired, but occassionally there is math that still isn't formatted well. However, this will probably be improved as the Gemini models improve.
+- Another problem I faced was getting the AI to properly generate math using LaTeX. Gemini writes LaTeX inside of a JSON, and so with this a single backslash can get "eaten" as a JSON escape (for example, \theta turns into a tab plus "heta", since \t means tab). The app has a repair pipeline for this, and also a check that rebuilds math when the model leaves its $ signs unpaired, but occassionally there is math that still isn't formatted well. However, this will probably be improved as the Gemini models improve.
 - Another problem I faced was with the AI generating wrong answer keys. AI-written multiple choice questions sometimes mark the wrong answer correct, so now I have it so that practice test questions are checked by a second model before they are given to the students.
 - Another problem was with bots. Recently, there were a few scripted sign-ups that showed up, so now there is a Turnstile check at the sign up page, and Firebase uses App Check, so that suspicious accounts are locked out of everything until they pass a human check.
 - Finally, a big problem I faced was with the layout of phones and iPads. I wanted it to work, especially on iPads, since in my school district, we get iPads, so many students would use them on Apex Scholar.
@@ -84,7 +84,7 @@ Some of the difficult problems that I ran into:
 - For the AI features: a free Gemini API key
 - Optional: the Netlify CLI (to run the email functions) and Wrangler (to run or deploy the AI router)
 
-**Steps (do these in the terminal)**
+**Steps (do the "" parts in the terminal)**
 1. "git clone https://github.com/AnvithPothula/apex-scholar.git"
 2. "cd apex-scholar/ap-prep-hub"
 3. "npm ci" (needs npm 11)
@@ -106,3 +106,6 @@ Locally, tutor answers arrive all at once, because the Netlify fallback can't st
 - Inside the app, Apex Scholar uses AI. Google Gemini writes the tutor answers, practice questions, explanations and grading feedback. Because that content can be wrong, the answers cite the official course framework, and answer keys are double-checked by a second model.
 - The study packs and curriculum data were written with AI from each course's official College Board framework. Also, the scoring guidelines the grader uses come from the College Board itself, not the AI.
 - This README was completely written by me.
+
+### Note:
+There is another README at ap-prep-hub/README.md that has more technical details about the code and how to run it.

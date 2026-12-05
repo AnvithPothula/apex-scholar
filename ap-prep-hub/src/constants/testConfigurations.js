@@ -30,8 +30,8 @@ export const TEST_CONFIGURATIONS = {
   'AP Cybersecurity': {
     sections: [
       { id: 'mcq', name: 'Multiple Choice', time: 80, questions: 60, description: 'Scenario-based threat analysis' },
-      { id: 'frq', name: 'Free Response', time: 40, questions: 1, description: 'Device Security Analysis' },
-      { id: 'full', name: 'Full Practice Test', time: 120, questions: 61, description: 'Complete exam simulation' }
+      { id: 'frq', name: 'Free Response', time: 50, questions: 1, description: 'Device Security Analysis' },
+      { id: 'full', name: 'Full Practice Test', time: 130, questions: 61, description: 'Complete exam simulation' }
     ],
     units: [
       { id: 'unit1', name: 'Unit 1: Introduction to Security', description: 'Social engineering, public networks, AI in attack and defense' },
@@ -103,7 +103,7 @@ export const TEST_CONFIGURATIONS = {
   },
   'AP Calculus AB': {
     sections: [
-      { id: 'mcq', name: 'Multiple Choice', time: 105, questions: 45, description: 'Part A: 30Q (60min, no calc) + Part B: 15Q (45min, calc)' },
+      { id: 'mcq', name: 'Multiple Choice', time: 100, questions: 42, description: 'Part A: 29Q (62min, no calc) + Part B: 13Q (38min, calc)' },
       {
         id: 'frq',
         name: 'Free Response',
@@ -116,7 +116,7 @@ export const TEST_CONFIGURATIONS = {
           { id: 'all-frq', name: 'All FRQs', time: 90, questions: 6, description: 'Complete FRQ section' }
         ]
       },
-      { id: 'full', name: 'Full Practice Test', time: 195, questions: 51, description: 'Complete exam simulation' }
+      { id: 'full', name: 'Full Practice Test', time: 190, questions: 48, description: 'Complete exam simulation' }
     ],
     units: [
       { id: 'unit1', name: 'Unit 1: Limits and Continuity', topics: ['Limits', 'Continuity', 'Intermediate Value Theorem', 'Asymptotes'] },
@@ -132,7 +132,7 @@ export const TEST_CONFIGURATIONS = {
   },
   'AP Calculus BC': {
     sections: [
-      { id: 'mcq', name: 'Multiple Choice', time: 105, questions: 45, description: 'Part A: 30Q (60min, no calc) + Part B: 15Q (45min, calc)' },
+      { id: 'mcq', name: 'Multiple Choice', time: 100, questions: 42, description: 'Part A: 29Q (62min, no calc) + Part B: 13Q (38min, calc)' },
       {
         id: 'frq',
         name: 'Free Response',
@@ -145,7 +145,7 @@ export const TEST_CONFIGURATIONS = {
           { id: 'all-frq', name: 'All FRQs', time: 90, questions: 6, description: 'Complete FRQ section' }
         ]
       },
-      { id: 'full', name: 'Full Practice Test', time: 195, questions: 51, description: 'Complete exam simulation' }
+      { id: 'full', name: 'Full Practice Test', time: 190, questions: 48, description: 'Complete exam simulation' }
     ],
     units: [
       { id: 'unit1', name: 'Unit 1: Limits and Continuity', topics: ['Limits', 'Continuity', 'Intermediate Value Theorem', 'Asymptotes'] },

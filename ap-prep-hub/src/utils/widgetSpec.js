@@ -9,6 +9,7 @@
 
 import JSONParser from '../services/ai/jsonParser';
 import { compileExpression } from './mathExpr';
+import { artName } from '../components/tutors/figure/art';
 
 const repairParser = new JSONParser();
 
@@ -226,6 +227,7 @@ const SHAPES = {
   line: ['x1', 'y1', 'x2', 'y2'],
   arrow: ['x1', 'y1', 'x2', 'y2'],
   text: ['x', 'y'],
+  art: ['x', 'y', 'w'], // a drawing from the figure library, centred on (x, y)
 };
 
 /**
@@ -258,6 +260,10 @@ export function parseSceneSpec(raw) {
         if (s[k] === undefined) throw new Error(`missing ${k}`);
         shape[k] = compile(s[k]);
         if (/\bt\b/.test(String(s[k]))) usesTime = true;
+      }
+      if (s.type === 'art') {
+        shape.art = artName(s.art);
+        if (!shape.art) continue;
       }
       if (s.type === 'text') {
         shape.text = template(s.text ?? '');

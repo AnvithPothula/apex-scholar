@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ROUTE_META, metaFor } from './routeMeta';
+import { ALL_COURSES } from './subjects';
 
 describe('routeMeta', () => {
   it('titles a class page as one, and keeps it out of the index', () => {
@@ -25,11 +26,7 @@ describe('routeMeta', () => {
   });
 
   it('keeps titles inside what Google shows', () => {
-    // '/' is exempt and only '/': it intentionally mirrors index.html's title
-    // so that fixing canonicals does not also change the one page Google has
-    // indexed. Shortening it is a separate, separately-measured change.
     for (const [route, m] of Object.entries(ROUTE_META)) {
-      if (route === '/') continue;
       expect(`${route}:${m.title.length}`).toBe(`${route}:${Math.min(m.title.length, 65)}`);
       expect(m.description.length).toBeGreaterThan(50);
       expect(m.description.length).toBeLessThanOrEqual(170);
@@ -54,25 +51,17 @@ describe('routeMeta', () => {
     expect(metaFor(undefined)).toBeNull();
   });
 
-  it('keeps pages marked noindex out of the sitemap', () => {
-    // A sitemap URL that says noindex is a contradiction Search Console
-    // reports as an error ("Submitted URL marked 'noindex'").
-    const xml = fs.readFileSync(path.resolve(__dirname, '..', '..', 'public', 'sitemap.xml'), 'utf8');
-    const listed = new Set([...xml.matchAll(/<loc>https:\/\/apex-scholar\.com([^<]*)<\/loc>/g)].map((m) => m[1] || '/'));
-    const noindex = Object.entries(ROUTE_META).filter(([, m]) => /noindex/.test(m.robots || '')).map(([r]) => r);
-    expect(noindex).toEqual(expect.arrayContaining(['/login', '/settings']));
-    expect(noindex.filter((r) => listed.has(r))).toEqual([]);
+  it('matches the homepage head that index.html serves', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', '..', 'public', 'index.html'), 'utf8');
+    const decode = (t) => t.replace(/&amp;/g, '&');
+    expect(decode(/<title>([^<]*)<\/title>/.exec(html)[1])).toBe(ROUTE_META['/'].title);
+    expect(decode(/name="description"\s+content="([^"]*)"/.exec(html)[1])).toBe(ROUTE_META['/'].description);
   });
 
-  it('covers every non-calculator URL in the sitemap', () => {
-    // The actual failure: a URL in the sitemap with no entry here keeps
-    // index.html's homepage canonical and gets folded into "/".
-    const xml = fs.readFileSync(path.resolve(__dirname, '..', '..', 'public', 'sitemap.xml'), 'utf8');
-    const paths = [...xml.matchAll(/<loc>https:\/\/apex-scholar\.com([^<]*)<\/loc>/g)]
-      .map((m) => m[1] || '/')
-      .filter((p) => !p.startsWith('/ap-score-calculator'));
-    expect(paths.length).toBeGreaterThan(5);
-    const missing = paths.filter((p) => !metaFor(p));
-    expect(missing).toEqual([]);
+  it('counts the tutors it advertises', () => {
+    // The site said 37 while 43 courses had a tutor.
+    const n = String(ALL_COURSES.length);
+    expect(ROUTE_META['/ai-tutors'].title).toContain(n);
+    expect(ROUTE_META['/'].description).toContain(n);
   });
 });

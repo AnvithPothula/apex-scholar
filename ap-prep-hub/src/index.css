@@ -562,6 +562,11 @@ body {
   animation: apex-indeterminate 1.4s ease-in-out infinite;
 }
 
+/* Tutor figures (FigureWidget): the arrowheads on a cycle turn slowly. */
+@keyframes figure-spin { to { transform: rotate(360deg); } }
+.figure-spin { animation: figure-spin 16s linear infinite; transform-box: view-box; }
+.figure-still .figure-spin { animation: none; }
+
 /* Reduce Motion: no CSS slides, bounces or smooth scrolling (framer-motion
    animations follow the same setting through MotionConfig in App.js). Spinners
    keep turning so loading still reads as loading. */

@@ -29,7 +29,7 @@ function UsageMeter({ label, pct, atLimit, resetAt, detail }) {
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mt-1 text-[11px] text-content-muted">
+      <div className="mt-1 text-xs text-content-muted">
         {atLimit && resetAt
           ? `Limit reached. Resets in ${aiUsageLimiter.humanizeUntil(resetAt)}`
           : resetAt

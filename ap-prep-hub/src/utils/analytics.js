@@ -60,6 +60,10 @@ export function initAnalytics() {
 
 /** Report a client-side route change. No-op when analytics never loaded. */
 export function trackPageView(path) {
+  // The route tracker is a child of App, and React runs child effects first,
+  // so the landing page_view arrives before App's initAnalytics(). Starting
+  // here keeps it; it was being dropped (GA showed "(not set)" landings).
+  initAnalytics();
   if (!loaded || typeof window === 'undefined' || !window.gtag) return;
   window.gtag('event', 'page_view', {
     page_path: path,
@@ -75,6 +79,7 @@ export function trackPageView(path) {
  * data: no names, emails or free text.
  */
 export function trackEvent(name, params = {}) {
+  initAnalytics();
   if (!loaded || typeof window === 'undefined' || !window.gtag) return;
   window.gtag('event', name, params);
 }

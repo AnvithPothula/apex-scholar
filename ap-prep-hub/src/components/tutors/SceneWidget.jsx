@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw, Shapes } from 'lucide-react';
 import { parseSceneSpec } from '../../utils/widgetSpec';
 import { fmt } from './GraphWidget';
 import { COLOR_CLASS } from './ChartWidget';
+import { ART } from './figure/art';
 
 /**
  * A moving picture the tutor writes (```apex-scene): a pendulum swinging, a
@@ -39,6 +40,17 @@ function Shape({ s, v, scope }) {
   if (s.type === 'rect') {
     return <rect x={Math.min(v.x, v.x + v.w)} y={Math.min(v.y, v.y + v.h)} width={Math.abs(v.w)} height={Math.abs(v.h)} rx="0.6"
       className={cls} fill={s.fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="0.5" />;
+  }
+  if (s.type === 'art') {
+    const art = ART[s.art];
+    const w = Math.max(0, v.w);
+    const h = art.stretch ? w / 5 : (w * art.vb[1]) / art.vb[0];
+    const vb = art.stretch ? [w * 4, h * 4] : art.vb;
+    return (
+      <svg x={v.x - w / 2} y={v.y - h / 2} width={w} height={h} viewBox={`0 0 ${vb[0]} ${vb[1]}`} overflow="visible" aria-hidden="true">
+        {art.draw(vb[0], vb[1])}
+      </svg>
+    );
   }
   if (s.type === 'text') return <text x={v.x} y={v.y} fontSize="3.4" textAnchor="middle" fill="currentColor" className={cls}>{textOf(s.text, scope)}</text>;
   const line = <line x1={v.x1} y1={v.y1} x2={v.x2} y2={v.y2} stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" />;
