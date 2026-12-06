@@ -169,3 +169,25 @@ describe('Puter routing', () => {
     await expect(geminiService._askPuter('hi', null, {})).resolves.toBeNull();
   });
 });
+
+describe('proxy connection drops', () => {
+  const realFetch = global.fetch;
+  afterEach(() => { global.fetch = realFetch; });
+
+  test('a dropped connection is tried once more, a timeout is not', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new TypeError('Load failed'));
+    await expect(geminiService._requestViaProxyNow({ contents: [] }, null, 'Grader')).rejects.toThrow('proxy unreachable (Load failed)');
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    global.fetch = jest.fn().mockRejectedValue(timeout);
+    await expect(geminiService._requestViaProxyNow({ contents: [] }, null, 'Grader')).rejects.toThrow('took too long');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+test('answerText joins every text part and skips thoughts', () => {
+  const { answerText } = require('./geminiService');
+  expect(answerText({ candidates: [{ content: { parts: [{ text: '[{"a":' }, { thought: true, text: 'hmm' }, { text: '1}]' }] } }] })).toBe('[{"a":1}]');
+  expect(answerText(null)).toBe('');
+});

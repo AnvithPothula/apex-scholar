@@ -130,7 +130,7 @@ All the colors are CSS variables in src/index.css, and are mapped to Tailwind cl
 
 ### Question bank 
 
-Diagnostics used to generate 15 new questions for every student on every attempt, even though the questions are the same for everyone. Now src/services/questionBank.js gives them from a shared bank in Firestore, and only generates live for things that the bank can't cover.
+Diagnostics used to generate 15 new questions for every student on every attempt, even though the questions are the same for everyone, so now src/services/questionBank.js gives them from a shared bank which is stored in Firestore, and only generates live for things that the bank doesn't cover.
 
 ### AI capacity
 
@@ -154,16 +154,16 @@ flowchart LR
 ```
 **Note:** I used AI to generate the chart above
 
-The Cloudflare Worker (cloudflare/ai-router) shares that pool between students with one global counter, the Governor Durable Object. Every call that isn't cached gets let through or refused by these checks:
+The Cloudflare Worker (cloudflare/ai-router) shares that pool between students with one global counter (the Governor Durable Object). Every call that isn't cached gets let through or refused by these checks:
 
 - Site-wide calls per minute: 400 (RPM_CAPACITY), refusal scope: busy
 - Guests behind one IP, per hour: 400 (GROUP_HOURLY_MAX), refusal scope: group
 - One student, per minute: 12 (BURST_PER_MINUTE), refusal scope: burst
 - One student, per hour (changes with load): 6 to 60 (HOURLY_MIN/HOURLY_MAX); guests 3 to 20, refusal scope: share
 
-The hourly share is the part that adjusts to how busy the site is. Each hour gets "(DAILY_CAPACITY - used today) / hours left until Pacific midnight". If the last hour's demand fits in that, everyone gets HOURLY_MAX. If it doesn't, the cap drops to a fair level where light users keep everything and heavy users are cut back equally, but never below HOURLY_MIN. A refusal is a 429 with Retry-After, and the app tells the student that everyone gets an equal share and theirs refills in about N minutes.
+The hourly share is the part that adjusts to how busy the site is. Each hour gets "(DAILY_CAPACITY - used today) / hours left until Pacific midnight". If the last hour's demand fits in that, everyone gets HOURLY_MAX. If it doesn't, the cap drops to a level where light users keep everything and heavy users are cut back equally, but never below HOURLY_MIN. A refusal is a 429 with Retry-After, and the app tells the student that everyone gets an equal share and theirs refills in about N minutes.
 
-If the Durable Object can't be reached, the Worker uses its own copy of the same rules instead of letting everything through or blocking everything. The answer cache (Workers KV, kept for 30 days) is best-effort: a KV error never fails an AI request, which matters because the free plan only allows 1,000 writes a day.
+If the Durable Object can't be reached, the Worker uses its own copy of the same rules instead of letting everything through or blocking everything. The answer cache (Workers KV) is best-effort: a KV error never fails an AI request, which matters because the free plan only allows 1,000 writes a day.
 
 Each Gemini attempt has its own timeout (15 seconds for tutor chat, longer for the slower tasks), so one hung key moves on to the next instead of using up the whole request. I once measured a key that took 61 seconds to answer. A streamed tutor answer only has to start within that time, and the router caches the finished text.
 

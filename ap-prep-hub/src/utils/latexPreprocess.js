@@ -327,6 +327,18 @@ function protectDollarSigns(input) {
   return out + text.slice(last).replace(/\\\$/g, LITERAL_DOLLAR);
 }
 
+/**
+ * Some answers arrive with their line breaks double-escaped, so the page shows
+ * a literal backslash-n and a ```java fence that never opens. Only text with no
+ * real line break and a sign of structure (a fence or a blank line) is touched;
+ * LaTeX that starts with \n (\neq, \nu, \not...) is left alone, and so is a
+ * one-line question about the "\n" escape itself.
+ */
+export function unescapeLineBreaks(text) {
+  if (text.includes('\n') || !/```|\\n\\n/.test(text)) return text;
+  return text.replace(/\\n(?!(?:eq|e|u|abla|ot|otin|onumber|ewline|eg|i|leq|geq|mid|parallel|subseteq|supseteq|exists|less|gtr|vdash|rightarrow|leftarrow|Rightarrow|Leftarrow)(?![a-zA-Z]))/g, '\n');
+}
+
 export function preprocessContent(content) {
   // Always return a string — downstream renderers assume that.
   if (typeof content !== 'string') return '';
@@ -336,7 +348,7 @@ export function preprocessContent(content) {
   // the word "imes" and would turn the opening $ into a literal dollar.
   // \textdollar is text-mode only in KaTeX (red error inside $...$); as \$ it
   // takes the money path below.
-  let processed = protectDollarSigns(restoreEatenLatexEscapes(repairInlineTables(content)).replace(/\\textdollar(?![a-zA-Z])\s*/g, '\\$'));
+  let processed = protectDollarSigns(restoreEatenLatexEscapes(repairInlineTables(unescapeLineBreaks(content))).replace(/\\textdollar(?![a-zA-Z])\s*/g, '\\$'));
 
   // 0. Strip control chars + normalize alternate delimiters BEFORE wrapping.
   // We deliberately do NOT strip nested $ here — doing it before the wrap

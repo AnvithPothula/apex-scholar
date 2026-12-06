@@ -59,6 +59,21 @@ function normalizeDomain(input) {
   return host;
 }
 
+/**
+ * Schoology's login-page school search (/register/ajax/school?jq=…), trimmed to
+ * what the picker shows. Not a documented API: if it changes, the student can
+ * still type their address. Rows without a domain sign in on app.schoology.com;
+ * sandbox copies are test sites, and schools with their own host come first.
+ */
+function parseSchools(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter((r) => r && r.id && r.title)
+    .map((r) => ({ id: String(r.id), title: String(r.title), location: String(r.location || '').replace(/^[\s,]+$/, ''), domain: normalizeDomain(r.domain || '') || 'app.schoology.com' }))
+    .filter((r) => !/sandbox/.test(r.domain))
+    .sort((a, b) => (a.domain === 'app.schoology.com') - (b.domain === 'app.schoology.com'));
+}
+
 // RFC 3986 percent-encode (encodeURIComponent leaves !*'() unescaped).
 const pe = (s) => encodeURIComponent(String(s)).replace(/[!*'()]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
@@ -105,4 +120,4 @@ async function signedFetch({ method, url, oauthParams, consumerSecret, tokenSecr
   throw new Error('Schoology redirected too many times');
 }
 
-module.exports = { READ_PATHS, checkApiCall, resolveMe, normalizeDomain, signature, signedFetch };
+module.exports = { READ_PATHS, checkApiCall, resolveMe, normalizeDomain, parseSchools, signature, signedFetch };

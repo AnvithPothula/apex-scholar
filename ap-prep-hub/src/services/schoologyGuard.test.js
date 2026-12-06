@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { checkApiCall, resolveMe, normalizeDomain, signature, signedFetch } = require('../../netlify/lib/schoologyGuard');
+const { checkApiCall, resolveMe, normalizeDomain, parseSchools, signature, signedFetch } = require('../../netlify/lib/schoologyGuard');
 
 describe('Schoology proxy is read-only', () => {
   test('only GET to allow-listed read paths', () => {
@@ -60,5 +60,23 @@ describe('OAuth 1.0a signing', () => {
     expect(calls[1].url).toBe('https://api.schoology.com/v1/users/777');
     expect(calls[1].auth).toContain('oauth_nonce="n2"');
     expect(calls[1].auth).not.toBe(calls[0].auth);
+  });
+});
+
+describe('school search results', () => {
+  test('keeps real hosts first, defaults to app.schoology.com, drops sandboxes', () => {
+    const rows = [
+      { id: 2573996462, title: 'Henry M. Gunn High School', location: 'palo alto, CA 94306', login_type: 'schoology' },
+      { id: 208315110, title: 'Henry M. Gunn High School', location: 'Palo Alto, CA 94306', domain: 'pausd-sandbox2.schoology.com' },
+      { id: 967827650, title: 'Eagan High School', location: 'Eagan, MN 55123', domain: 'school.district196.org', login_url: 'x' },
+      { id: 1, title: 'Bad host', location: ',  ', domain: 'evil.com/path' },
+      { title: 'No Schools Found' },
+    ];
+    expect(parseSchools(rows)).toEqual([
+      { id: '967827650', title: 'Eagan High School', location: 'Eagan, MN 55123', domain: 'school.district196.org' },
+      { id: '2573996462', title: 'Henry M. Gunn High School', location: 'palo alto, CA 94306', domain: 'app.schoology.com' },
+      { id: '1', title: 'Bad host', location: '', domain: 'app.schoology.com' },
+    ]);
+    expect(parseSchools(null)).toEqual([]);
   });
 });

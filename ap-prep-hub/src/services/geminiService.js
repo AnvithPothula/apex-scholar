@@ -1067,7 +1067,14 @@ class GeminiService {
       // the grader reads the photos and re-derives each value before scoring.
       const timeout = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs || 90000) : undefined;
       const signal = anySignal([timeout, live.signal]);
-      res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
+      const send = () => fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
+      // A dropped connection ("Load failed" on iPad, "Failed to fetch" on
+      // Chrome) usually clears in a second or two: try once more before failing.
+      res = await send().catch(async (e) => {
+        if (e.name === 'TimeoutError' || e.name === 'AbortError' || signal?.aborted) throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        return send();
+      });
     } catch (e) {
       if (live.signal?.aborted) throw stoppedError();
       throw new Error(`${context}: ${e.name === 'TimeoutError' ? 'the AI took too long to answer' : `proxy unreachable (${e.message})`}`);
@@ -1273,7 +1280,7 @@ class GeminiService {
     if (finishReason && finishReason !== 'STOP' && finishReason !== 'END_TURN') {
       console.warn(`[AI] Google response finishReason: ${finishReason} — response may be truncated or blocked`);
     }
-    const text = candidate?.content?.parts?.[0]?.text || '';
+    const text = answerText(data);
     if (!text) throw new Error('Empty response from Google fallback');
     return text;
   }
@@ -1341,7 +1348,7 @@ class GeminiService {
       timeoutMs: options.timeoutMs,
     });
     if (this.debug) console.debug('[AI] Google.generateWithImages success', { ms: Date.now() - t1 });
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const text = answerText(data);
     if (!text) throw new Error('Empty response from Google image fallback');
     return text;
   }
@@ -1422,7 +1429,7 @@ class GeminiService {
       live,
     });
     console.log('[AI] Google.generateFromPayload success', { ms: Date.now() - t1 });
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const text = answerText(data);
     if (!text) {
       console.error('[AI] Empty response from Google', data);
       throw new Error('Empty response from Google payload fallback');
@@ -1554,5 +1561,15 @@ Output ONLY JSON:
 const geminiServiceInstance = new GeminiService();
 
 // Export the instance as default and utility functions/classes as named exports
+/**
+ * The answer's whole text. Google can split one answer across several parts;
+ * reading only the first cut a practice-test batch off at 875 characters
+ * (Sentry APEX-SCHOLAR-C). Thought parts are skipped, as the stream reader does.
+ */
+export const answerText = (data) => (data?.candidates?.[0]?.content?.parts || [])
+  .filter((p) => p && !p.thought && typeof p.text === 'string')
+  .map((p) => p.text)
+  .join('');
+
 export default geminiServiceInstance;
 export { RateLimitError, sanitizeForPrompt, isRateLimitError };

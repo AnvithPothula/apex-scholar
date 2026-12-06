@@ -445,6 +445,14 @@ class AssignmentSyncService {
       const daysBack = options.daysBack || 1; // Only sync recent assignments by default
   const assignments = await schoologyAPI.getCombinedAssignments(userId, daysBack);
 
+      // Tasks already made for an assignment (e.g. from the calendar feed before
+      // the student signed in) aren't imported a second time.
+      const haveAids = new Set();
+      if (assignments.some((a) => String(a.id).startsWith('sgy_'))) {
+        const mine = await getDocs(query(collection(db, 'users', userId, 'tasks'), where('source', '==', 'schoology')));
+        mine.forEach((d) => { const aid = assignmentIdOf(d.data()); if (aid) haveAids.add(aid); });
+      }
+
       let syncedCount = 0;
       let skippedCount = 0;
       let pastDueCount = 0;
@@ -462,6 +470,10 @@ class AssignmentSyncService {
           }
 
           const assignmentId = assignment.id || `temp_${Date.now()}`;
+          if (haveAids.has(String(assignmentId).replace(/^sgy_/, ''))) {
+            skippedCount++;
+            continue;
+          }
 
           // FIXED: Check if this assignment has been synced before (even if deleted)
           const hasBeenSynced = await this.hasBeenSyncedBefore(userId, assignmentId);
@@ -676,8 +688,9 @@ class AssignmentSyncService {
     try {
       // Only the calendar feed syncs. isConnected() is also truthy for an old
       // Schoology sign-in with no feed, which showed "Calendar Feed Connected".
+      // A Schoology sign-in brings assignments in by itself; otherwise the feed does.
       const conn = await schoologyAPI.isConnected(userId);
-      const isConnected = !!(conn && conn.calendar);
+      const isConnected = !!(conn && (conn.calendar || (conn.oauth && !conn.needsReconnect)));
 
       // Check both in-memory state and Firebase state for auto-sync
       const hasAutoSyncInMemory = this.syncIntervals.has(userId);

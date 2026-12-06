@@ -1,4 +1,4 @@
-import { assignmentIdOf, isSubmitted, findSubmitted } from './schoologySubmissions';
+import { assignmentIdOf, isSubmitted, findSubmitted, gradedIds } from './schoologySubmissions';
 
 const noPause = { pause: async () => {} };
 
@@ -47,4 +47,16 @@ test('one failing section is skipped; an expired sign-in stops the check', async
   const expired = async () => { const e = new Error('expired'); e.reconnect = true; throw e; };
   await expect(findSubmitted(['5'], expired, noPause)).rejects.toThrow('expired');
   expect((await findSubmitted([], expired, noPause)).size).toBe(0);
+});
+
+test('graded or excused work counts as done without a submission; missing does not', async () => {
+  const grades = { section: [{ period: [{ assignment: [
+    { assignment_id: 7, grade: 9 }, { assignment_id: 8, grade: 0, exception: 3 },
+    { assignment_id: 9, grade: null, exception: 1 }, { assignment_id: 6, grade: '' },
+  ] }] }] };
+  expect([...gradedIds(grades)].sort()).toEqual(['7', '9']);
+  const calls = [];
+  const get = async (p) => { calls.push(p); return p === '/users/me/grades' ? grades : null; };
+  expect([...(await findSubmitted(['7', '9'], get, noPause))].sort()).toEqual(['7', '9']);
+  expect(calls).toEqual(['/users/me/grades']); // all graded: no section reads
 });

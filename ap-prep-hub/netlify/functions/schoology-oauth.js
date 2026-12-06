@@ -12,6 +12,8 @@
  *   POST ?action=api_call        { method: 'GET', path }
  *     -> { status, ok, data }   // signed GET to api.schoology.com/v1{path}
  *   POST ?action=disconnect
+ *   POST ?action=school_search   { query }
+ *     -> { schools: [{ id, title, location, domain }] }   // Schoology's login-page search
  *
  * api_call is READ-ONLY and allow-listed (netlify/lib/schoologyGuard.js):
  * OAuth 1.0a tokens have no scopes, so a forwarded POST/PUT/DELETE could change
@@ -20,7 +22,7 @@
  */
 
 const crypto = require('crypto');
-const { checkApiCall, resolveMe, normalizeDomain, signedFetch } = require('../lib/schoologyGuard');
+const { checkApiCall, resolveMe, normalizeDomain, parseSchools, signedFetch } = require('../lib/schoologyGuard');
 
 const SCHOOLOGY_BASE = 'https://api.schoology.com/v1';
 
@@ -176,6 +178,15 @@ exports.handler = async (event) => {
   const oauthTempRef = db.doc(`users/${uid}/private/schoologyOAuth`);
 
   try {
+    if (action === 'school_search') {
+      const query = String(body.query || '').trim().slice(0, 30); // Schoology caps the term at 30
+      if (query.length < 3) return { statusCode: 200, headers, body: JSON.stringify({ schools: [] }) };
+      const res = await fetch(`https://app.schoology.com/register/ajax/school?jq=${encodeURIComponent(query)}&limit=40`, { redirect: 'manual' });
+      if (!res.ok) return { statusCode: 502, headers, body: JSON.stringify({ error: 'School search is unavailable' }) };
+      const schools = parseSchools(await res.json().catch(() => null));
+      return { statusCode: 200, headers, body: JSON.stringify({ schools }) };
+    }
+
     if (action === 'request_token') {
       const { callback } = body;
       if (!callback || !callbackAllowed(callback)) {

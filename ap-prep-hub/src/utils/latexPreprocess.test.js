@@ -271,3 +271,17 @@ describe('textdollar', () => {
     expect(out).toMatch(/\\\$100/);
   });
 });
+
+describe('unescapeLineBreaks', () => {
+  const { unescapeLineBreaks } = require('./latexPreprocess');
+  test('double-escaped code question gets real line breaks and an open fence', () => {
+    const raw = 'What is printed?\\n\\n```java\\nint a = 5;\\ndouble c = a / 2;\\n```';
+    expect(unescapeLineBreaks(raw)).toBe('What is printed?\n\n```java\nint a = 5;\ndouble c = a / 2;\n```');
+    expect(preprocessContent(raw)).toContain('```java\nint a = 5;');
+  });
+  test('leaves LaTeX, real newlines and one-line escape questions alone', () => {
+    expect(unescapeLineBreaks('$a \\neq b$\\n\\n$\\nu$ and $\\not= 1$')).toBe('$a \\neq b$\n\n$\\nu$ and $\\not= 1$');
+    expect(unescapeLineBreaks('Line one\nSystem.out.print("A\\nB");')).toBe('Line one\nSystem.out.print("A\\nB");');
+    expect(unescapeLineBreaks('What does System.out.print("A\\nB") print?')).toBe('What does System.out.print("A\\nB") print?');
+  });
+});

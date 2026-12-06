@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import { Plus, Calendar, Brain } from "lucide-react";
 import { format } from "date-fns";
 import { addDoc, collection, query, orderBy, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
@@ -19,6 +19,8 @@ import { Button, ScrollArea, Badge } from "../components/ui/UIComponents.jsx";
 import IntelligentScheduler from "../utils/intelligentScheduler";
 import useScheduleGeneration from "../hooks/useScheduleGeneration";
 import { syncAssignmentsToTasks } from '../services/classAssignments';
+// Renders nothing unless the student signed in with Schoology.
+const GradeCalculator = lazy(() => import("../components/scheduler/GradeCalculator.jsx"));
 
 // Gate debug logging behind development mode
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -665,7 +667,8 @@ export default function SmartScheduler() {
         </div>
 
         {/* AP Exam Dashboard */}
-        <div className="px-3 sm:px-4 pb-4">
+        <div className="px-3 sm:px-4 pb-4 space-y-3">
+          <Suspense fallback={null}><GradeCalculator /></Suspense>
           <APExamDashboard />
         </div>
         

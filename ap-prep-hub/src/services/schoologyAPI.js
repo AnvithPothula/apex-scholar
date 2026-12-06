@@ -62,6 +62,11 @@ async function callProxy(action, body = {}) {
 class SchoologyAPIService {
   // ---- OAuth flow -------------------------------------------------------
 
+  // Schools matching a name or ZIP, each with the host its students sign in on.
+  async searchSchools(query) {
+    return (await callProxy('school_search', { query })).schools || [];
+  }
+
   /**
    * Kick off OAuth: the proxy gets a request token (keeping its secret
    * server-side), then the browser goes to the student's own Schoology host
@@ -260,13 +265,45 @@ class SchoologyAPIService {
     }
   }
 
-  async getAllAssignments(userId /* , daysBack = 7 */) {
+  // Signed in: read assignments straight from Schoology. Otherwise the calendar feed.
+  async getAllAssignments(userId) {
     try {
+      const conn = await this.isConnected(userId);
+      if (conn?.oauth && !conn.needsReconnect) return await this.getAssignmentsFromSchoology(userId);
       return await this.getAssignmentsFromCalendar(userId);
     } catch (e) {
       console.error('Error fetching Schoology assignments:', e);
       return [];
     }
+  }
+
+  /** Every class's assignments that have a due date, shaped like feed assignments. */
+  async getAssignmentsFromSchoology(userId) {
+    const sections = (await this.makeAPIRequest(userId, '/users/me/sections'))?.section || [];
+    const out = [];
+    for (const s of sections) {
+      await new Promise((r) => setTimeout(r, 350)); // Schoology allows ~15 requests / 5 s
+      // ponytail: first 200 assignments per class; page with ?start= if one ever has more.
+      const list = (await this.makeAPIRequest(userId, `/sections/${s.id}/assignments?limit=200`).catch((e) => {
+        if (e.reconnect) throw e;
+        return null;
+      }))?.assignment || [];
+      for (const a of list) {
+        if (!a.due || !a.title) continue; // nothing to schedule without a due date
+        out.push({
+          id: `sgy_${a.id}`,
+          title: a.title,
+          due: String(a.due).replace(' ', 'T'), // "2026-12-10 23:59:00", the student's local time
+          // The link carries the assignment id the submission check reads.
+          description: [a.description, `- Link: ${a.web_url || `https://app.schoology.com/assignment/${a.id}`}`].filter(Boolean).join('\n'),
+          // Not `a.completed`: Schoology sets it on every assignment, future ones too. Done = submitted or graded.
+          courseName: s.course_title || '',
+          courseId: String(s.id),
+          provider: 'schoology',
+        });
+      }
+    }
+    return out;
   }
 
   async getAssignmentsFromCalendar(userId) {

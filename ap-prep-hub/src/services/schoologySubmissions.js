@@ -8,8 +8,9 @@
  * (`get` is schoologyAPI.makeAPIRequest), paced under Schoology's limit of
  * about 15 requests per 5 seconds per user.
  *
- * Only dropbox-style assignments have submissions; tests, discussions and
- * paper work never show as submitted, so those stay for the student to tick.
+ * Only dropbox-style assignments have submissions. Tests and paper work count
+ * once the teacher posts a grade (or excuses them). Schoology's own
+ * `completed` flag is no help: it is 1 on every assignment, future ones too.
  */
 
 /** The Schoology assignment id behind a synced task, or null. */
@@ -27,8 +28,23 @@ export function isSubmitted(data) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Ids with a posted grade or an excuse; "missing" (exception 3) is not done. */
+export function gradedIds(grades) {
+  const ids = new Set();
+  for (const s of grades?.section || []) {
+    for (const p of s.period || []) {
+      for (const a of p.assignment || []) {
+        const ex = Number(a.exception) || 0;
+        if (ex === 1 || (ex !== 3 && a.grade != null && a.grade !== '')) ids.add(String(a.assignment_id));
+      }
+    }
+  }
+  return ids;
+}
+
 /**
- * Of the given assignment ids, the ones the student has submitted (a Set).
+ * Of the given assignment ids, the ones the student has submitted or that
+ * have been graded (a Set).
  * A sign-in that has expired (err.reconnect) is rethrown; other failures on a
  * single section or assignment only skip that one.
  */
@@ -45,6 +61,11 @@ export async function findSubmitted(ids, get, { pause = () => sleep(350) } = {})
       return null;
     }
   };
+
+  for (const id of gradedIds(await call('/users/me/grades'))) {
+    if (wanted.delete(id)) submitted.add(id);
+  }
+  if (!wanted.size) return submitted;
 
   const sectionOf = new Map();
   const sections = (await call('/users/me/sections'))?.section || [];

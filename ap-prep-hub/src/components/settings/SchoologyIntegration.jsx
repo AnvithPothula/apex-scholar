@@ -7,14 +7,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   RefreshCw,
   CheckCircle,
-  XCircle,
   Settings,
   Clock,
   BookOpen,
   AlertCircle,
   Loader,
   LogOut,
-  LogIn
+  LogIn,
+  Search
 } from 'lucide-react';
 import { Button, Card, CardHeader, CardTitle, CardContent } from '../ui/UIComponents';
 import { useAuth } from '../../contexts/AuthContext';
@@ -49,8 +49,17 @@ export function SchoologyIntegration() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [schoologyDomain, setSchoologyDomain] = useState('');
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [hasFeed, setHasFeed] = useState(false);
+  const [schoolQuery, setSchoolQuery] = useState('');
+  const [schools, setSchools] = useState(null); // null: not searched yet
+  const [isSearching, setIsSearching] = useState(false);
+  const [typeAddress, setTypeAddress] = useState(false);
   const reviewLink = new URLSearchParams(window.location.search).has('schoology');
   const showSignIn = SCHOOLOGY_APPROVED || reviewLink || oauthConnected;
+  // One way in or the other: a sign-in brings assignments in by itself, so the
+  // feed only shows without one; a feed hides the sign-in until it's removed.
+  const showFeed = !oauthConnected;
+  const showSignInBlock = showSignIn && !(hasFeed && !oauthConnected);
 
   // Load integration status on component mount
   const loadIntegrationStatus = useCallback(async () => {
@@ -72,11 +81,13 @@ export function SchoologyIntegration() {
         setOauthConnected(!!conn.oauth);
         setSchoologyName(conn.schoologyName || null);
         setNeedsReconnect(!!conn.needsReconnect);
+        setHasFeed(!!conn.calendar);
         if (conn.domain) setSchoologyDomain(conn.domain);
       } else {
         setOauthConnected(false);
         setSchoologyName(null);
         setNeedsReconnect(false);
+        setHasFeed(false);
       }
 
       console.log('📊 Schoology integration status:', status);
@@ -94,13 +105,28 @@ export function SchoologyIntegration() {
     }
   }, [user, loadIntegrationStatus]);
 
+  // Search as they type (Schoology needs 3+ characters); the newest query wins.
+  useEffect(() => {
+    const q = schoolQuery.trim();
+    if (q.length < 3) { setSchools(null); setIsSearching(false); return undefined; }
+    let stale = false;
+    setIsSearching(true);
+    const t = setTimeout(() => {
+      schoologyAPI.searchSchools(q)
+        .then((list) => { if (!stale) setSchools(list); })
+        .catch(() => { if (!stale) { setSchools(null); setTypeAddress(true); } })
+        .finally(() => { if (!stale) setIsSearching(false); });
+    }, 400);
+    return () => { stale = true; clearTimeout(t); };
+  }, [schoolQuery]);
+
   // Leaves for the student's own Schoology host; /schoology-callback brings them back.
-  const handleSchoologySignIn = async (e) => {
+  const handleSchoologySignIn = async (e, domain = schoologyDomain) => {
     e?.preventDefault();
     try {
       setIsSigningIn(true);
       setError(null);
-      await schoologyAPI.initiateOAuth(user.uid, schoologyDomain);
+      await schoologyAPI.initiateOAuth(user.uid, domain);
     } catch (err) {
       console.error('Error starting Schoology sign-in:', err);
       setError(err?.message || 'Could not start Schoology sign-in.');
@@ -295,6 +321,7 @@ export function SchoologyIntegration() {
       setSyncResults(syncResult);
       setLastSync(new Date());
       setIsConnected(true); // Update connection status
+      setHasFeed(true);
 
       toast.success(`Calendar configured! Found ${syncResult.totalAssignments} assignments, synced ${syncResult.syncedCount} new, skipped ${syncResult.skippedCount}.`);
 
@@ -335,16 +362,17 @@ export function SchoologyIntegration() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Schoology sign-in: optional, on top of the calendar feed. Read-only; it
-            lets sync tick off tasks once the assignment is submitted. */}
-        {showSignIn && (
+        {/* Schoology sign-in or the calendar feed. Sign-in is read-only; it brings
+            assignments in, ticks them off once submitted, and feeds the grade calculator. */}
+        {showSignInBlock && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-content-primary">Schoology sign-in (optional)</h3>
+            <h3 className="font-medium text-content-primary">{oauthConnected ? 'Schoology' : 'Sign in with Schoology'}</h3>
+            {!oauthConnected && <span className="text-xs text-content-muted">recommended</span>}
           </div>
           {oauthConnected ? (
-            <div className="flex items-center justify-between gap-3 p-3 rounded-md bg-base-800 border border-border">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md bg-base-800 border border-border">
+              <div className="flex items-start gap-2 min-w-0">
                 {needsReconnect
                   ? <AlertCircle className="w-5 h-5 text-warning-400 flex-shrink-0" strokeWidth={1.5} />
                   : <CheckCircle className="w-5 h-5 text-success-400 flex-shrink-0" strokeWidth={1.5} />}
@@ -354,8 +382,8 @@ export function SchoologyIntegration() {
                   </div>
                   <div className="text-xs text-content-muted">
                     {needsReconnect
-                      ? 'This sign-in expired (Schoology ends them after 90 days). Sign in again to keep ticking off submitted work.'
-                      : 'Schoology tasks are marked done when you submit them. Read-only: Apex never changes anything in Schoology.'}
+                      ? 'This sign-in expired (Schoology ends them after 90 days). Sign in again to keep syncing.'
+                      : 'Assignments come in on their own and are marked done once you submit them. Your grades and a what-if calculator are in the Scheduler. Read-only: Apex never changes anything in Schoology.'}
                   </div>
                 </div>
               </div>
@@ -383,61 +411,118 @@ export function SchoologyIntegration() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSchoologySignIn} className="space-y-2">
+            <div className="space-y-2">
               <p className="text-sm text-content-muted">
-                Sign in with Schoology and Apex marks a Schoology task done once you've submitted the assignment.
-                It only reads your own classes and submissions, and never posts or changes anything. Works with the calendar feed below, which brings the assignments in.
+                Brings in your assignments, marks them done once you've submitted them, and shows your grades with a what-if calculator in the Scheduler.
+                It only reads your own classes, submissions and grades, and never posts or changes anything.
               </p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={schoologyDomain}
-                  onChange={(e) => setSchoologyDomain(e.target.value)}
-                  placeholder="yourschool.schoology.com"
-                  aria-label="Your school's Schoology address"
-                  className="flex-1 min-w-0 px-3 py-2 bg-base-800 border border-border rounded-md text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-content-muted"
-                />
-                <Button type="submit" disabled={!schoologyDomain.trim() || isSigningIn} className="flex-shrink-0">
-                  {isSigningIn ? (
-                    <Loader className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+              {typeAddress ? (
+              <form onSubmit={handleSchoologySignIn} className="space-y-2">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={schoologyDomain}
+                    onChange={(e) => setSchoologyDomain(e.target.value)}
+                    placeholder="yourschool.schoology.com"
+                    aria-label="Your school's Schoology address"
+                    className="flex-1 min-w-0 px-3 py-2 bg-base-800 border border-border rounded-md text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-content-muted"
+                  />
+                  <Button type="submit" disabled={!schoologyDomain.trim() || isSigningIn} className="flex-shrink-0">
+                    {isSigningIn ? (
+                      <Loader className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                    ) : (
+                      <>
+                        <LogIn className="w-4 h-4 mr-1.5" strokeWidth={1.5} />
+                        Sign in with Schoology
+                      </>
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-content-muted">
+                  The address you use to open Schoology at school, without anything after it.
+                </p>
+                <button type="button" onClick={() => setTypeAddress(false)} className="text-xs text-primary-400 hover:underline">
+                  Search for your school instead
+                </button>
+              </form>
+              ) : (
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-content-muted" strokeWidth={1.5} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={schoolQuery}
+                    onChange={(e) => setSchoolQuery(e.target.value)}
+                    placeholder="School name or ZIP code"
+                    aria-label="Search for your school"
+                    maxLength={30}
+                    className="w-full pl-9 pr-3 py-2 bg-base-800 border border-border rounded-md text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-content-muted"
+                  />
+                </div>
+                {isSearching || isSigningIn ? (
+                  <div className="flex justify-center py-3"><Loader className="w-5 h-5 animate-spin text-content-muted" strokeWidth={1.5} /></div>
+                ) : schools && (
+                  schools.length ? (
+                    <ul className="max-h-72 overflow-y-auto rounded-md border border-border divide-y divide-border-subtle" aria-label="Schools">
+                      {schools.map((s) => (
+                        <li key={s.id + s.domain}>
+                          <button
+                            type="button"
+                            onClick={() => handleSchoologySignIn(null, s.domain)}
+                            className="w-full text-left px-3 py-2 bg-base-800 hover:bg-base-750 focus:bg-base-750 focus:outline-none"
+                          >
+                            <div className="text-sm text-content-primary truncate">{s.title}</div>
+                            <div className="text-xs text-content-muted truncate">
+                              {[s.location, s.domain].filter(Boolean).join(' · ')}
+                            </div>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
-                    <>
-                      <LogIn className="w-4 h-4 mr-1.5" strokeWidth={1.5} />
-                      Sign in with Schoology
-                    </>
-                  )}
-                </Button>
+                    <p className="text-sm text-content-muted">No schools found. Try a shorter name or your ZIP code.</p>
+                  )
+                )}
+                <button type="button" onClick={() => setTypeAddress(true)} className="text-xs text-primary-400 hover:underline">
+                  Can't find it? Type your school's Schoology address
+                </button>
               </div>
-              <p className="text-xs text-content-muted">
-                The address you use to open Schoology at school, without anything after it.
-              </p>
-            </form>
+              )}
+            </div>
           )}
         </div>
         )}
 
+        {showFeed && showSignInBlock && (
+          <div className="flex items-center gap-3 text-xs text-content-muted" aria-hidden="true">
+            <div className="flex-1 border-t border-border-strong" />or<div className="flex-1 border-t border-border-strong" />
+          </div>
+        )}
+
+        {error && !showFeed && (
+          <div className="p-3 bg-error-900/30 border border-error-600 rounded-lg">
+            <span className="text-error-300" role="alert">{error}</span>
+          </div>
+        )}
+
+        {showFeed && (<>
         {/* Connection Status (calendar feed) */}
-        <div className="space-y-4 border-t border-border-strong pt-4">
+        <div className={`space-y-4 ${showSignInBlock ? '' : 'border-t border-border-strong pt-4'}`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {isConnected ? (
+              {hasFeed ? (
                 <>
                   <CheckCircle className="w-5 h-5 text-success-400" strokeWidth={1.5} />
                   <span className="text-content-primary">Calendar Feed Connected</span>
                 </>
-              ) : (
-                <>
-                  <XCircle className="w-5 h-5 text-error-400" strokeWidth={1.5} />
-                  <span className="text-content-primary">No calendar feed configured</span>
-                </>
-              )}
+              ) : null /* no feed yet: the setup below says what to do */}
             </div>
 
-            {isConnected && (
+            {hasFeed && (
               <Button
                 variant="outline"
                 onClick={handleDisconnect}
@@ -517,10 +602,11 @@ export function SchoologyIntegration() {
               <p className="text-xs text-warning-200 mt-2 break-all">Looks like: https://yourschool.instructure.com/feeds/calendars/user_….ics</p>
             </div>
             <p className="text-xs text-warning-200 sm:col-span-2">
-              The link is private to you, like a password: Apex only uses it to read your due dates. Calendar feeds don't say whether you've turned work in, so {showSignIn ? 'sign in with Schoology above to have submitted work ticked off, or mark tasks done yourself.' : 'mark tasks done yourself.'}
+              The link is private to you, like a password: Apex only uses it to read your due dates. Calendar feeds don't say whether you've turned work in, so mark tasks done yourself{showSignIn ? ', or use Schoology sign-in instead (remove this feed first)' : ''}.
             </p>
           </div>
         </div>
+        </>)}
 
         {/* Sync Settings */}
         {isConnected && (
@@ -540,7 +626,7 @@ export function SchoologyIntegration() {
                 onClick={handleManualSync}
                 disabled={isSyncing}
                 variant="outline"
-                className="min-w-24"
+                className="min-w-24 whitespace-nowrap flex-shrink-0"
               >
                 {isSyncing ? (
                   <Loader className="w-4 h-4 animate-spin" strokeWidth={1.5} />
