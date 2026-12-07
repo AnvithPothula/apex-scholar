@@ -15,6 +15,11 @@ import React, { useEffect, useState } from 'react';
  *     generation takes ~5), and a silent spinner is indistinguishable from a
  *     hang. The clock appears after a few seconds so quick work stays quiet.
  */
+/** Hidden for the first few seconds so quick work stays quiet; m/s past a minute. */
+export const formatElapsed = (elapsed) => (elapsed >= 5
+  ? (elapsed < 60 ? `${elapsed}s` : `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`)
+  : null);
+
 export default function ProgressIndicator({
   label,
   done = 0,
@@ -34,9 +39,7 @@ export default function ProgressIndicator({
     return () => clearInterval(id);
   }, []);
 
-  const clock = elapsed >= 5
-    ? (elapsed < 60 ? `${elapsed}s` : `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`)
-    : null;
+  const clock = formatElapsed(elapsed);
 
   return (
     <div className={`w-full ${className}`}>

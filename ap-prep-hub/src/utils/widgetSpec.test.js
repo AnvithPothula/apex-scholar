@@ -1,4 +1,4 @@
-import { parseModelJson, parseGraphSpec, parseStepsSpec } from './widgetSpec';
+import { parseModelJson, parseGraphSpec, parseStepsSpec, riemannPieces, integrate } from './widgetSpec';
 
 describe('parseModelJson', () => {
   it('keeps single-backslash LaTeX that JSON would otherwise eat', () => {
@@ -124,5 +124,40 @@ describe('still and moving visual specs', () => {
     expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": "alert(1)", "y": 1, "r": 1}]}')).toBeNull();
     expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": "q*2", "y": 1, "r": 1}]}')).toBeNull();
     expect(parseSceneSpec('{"shapes": [{"type": "circle", "x": 1, "y": 1}]}')).toBeNull();
+  });
+});
+
+describe('apex-graph sliders that move something', () => {
+  const tutorRiemann = '{"title": "Riemann Sum Approximation", "x": [0, 4], "y": [0, 10], "curves": [{"expr": "x^2 + 1", "label": "f(x)"}], "params": {"n": {"min": 1, "max": 20, "value": 4, "step": 1, "label": "Number of rectangles n"}}}';
+
+  it('turns an unwired "rectangles" slider into a Riemann sum (the spec a tutor actually sent)', () => {
+    const g = parseGraphSpec(tutorRiemann);
+    expect(g.params.map((p) => p.name)).toEqual(['n']);
+    expect(g.riemann.n({ n: 7 })).toBe(7);
+    expect(g.riemann.a({})).toBe(0);
+    expect(g.riemann.b({})).toBe(4);
+  });
+
+  it('drops a slider no expression reads', () => {
+    const g = parseGraphSpec({ curves: ['x^2'], params: { k: { min: 0, max: 1 } } });
+    expect(g.params).toEqual([]);
+    expect(g.riemann).toBeNull();
+  });
+
+  it('moves a point toward a limit', () => {
+    const g = parseGraphSpec({ curves: ['(x^2-4)/(x-2)'], points: [{ x: '2 + h', y: '(x^2-4)/(x-2)' }], params: { h: { min: -1, max: 1, value: 0.5 } } });
+    expect(g.params.map((p) => p.name)).toEqual(['h']);
+    const x = g.points[0].x({ h: 0.1 });
+    expect(x).toBeCloseTo(2.1);
+    expect(g.points[0].y({ h: 0.1, x })).toBeCloseTo(4.1);
+  });
+
+  it('computes left, right, midpoint and trapezoid sums', () => {
+    const f = (x) => x * x;
+    expect(riemannPieces(f, 0, 2, 2, 'left').sum).toBeCloseTo(1);
+    expect(riemannPieces(f, 0, 2, 2, 'right').sum).toBeCloseTo(5);
+    expect(riemannPieces(f, 0, 2, 2, 'midpoint').sum).toBeCloseTo(2.5);
+    expect(riemannPieces(f, 0, 2, 2, 'trapezoid').sum).toBeCloseTo(3);
+    expect(integrate(f, 0, 2)).toBeCloseTo(8 / 3);
   });
 });

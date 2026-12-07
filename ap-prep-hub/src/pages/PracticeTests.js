@@ -994,22 +994,18 @@ Format as JSON:
             console.error('Error updating class leaderboards:', error);
           }
 
-          // Streak, weekly chart and achievements all read from these. Nothing
-          // recorded a practice test before, which is why the streak sat at 0
-          // no matter how much work the student actually did.
+          // The Progress heatmap, weekly chart and study time read from these.
           try {
-            const attemptedForStreak = (emergencyCleanedResults?.questionResults || [])
+            const attempted = (emergencyCleanedResults?.questionResults || [])
               .filter((r) => (!wasSkipped(r.userAnswer) || r.photoCount > 0) && !r.ungraded);
             await recordPracticeTest(user.uid, {
               subject: selectedSubject,
-              questionsAnswered: attemptedForStreak.length,
-              correctAnswers: attemptedForStreak.filter((r) => r.correct).length,
+              questionsAnswered: attempted.length,
+              correctAnswers: attempted.filter((r) => r.correct).length,
               // getTimeSpent() is already minutes (ResultsPanel labels it
               // "Minutes Used"); dividing by 60 again logged a 45-minute test
               // as 1 minute of study time.
               durationMinutes: Math.round(getTimeSpent() || 0),
-              scorePercent: emergencyCleanedResults?.percentage ?? null,
-              fullLength: selectedSection === 'full',
             });
             trackEvent('test_completed', { subject: selectedSubject, full_length: selectedSection === 'full' });
           } catch (error) {

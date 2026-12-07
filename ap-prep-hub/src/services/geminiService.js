@@ -80,6 +80,12 @@ class RateLimitError extends Error {
  * the whole site at its per-minute ceiling, this student's share of the hour
  * while many people are on, or too much in one minute.
  */
+/** How a diagnostic of `count` questions splits into concepts: about 3 each, at least 2 concepts. */
+export function conceptSpread(count) {
+  const conceptCount = Math.max(2, Math.round(count / 3));
+  return { conceptCount, perConcept: Math.round(count / conceptCount) };
+}
+
 export function rateLimitMessage(scope, retryAfter) {
   const s = Math.max(1, Math.round(Number(retryAfter) || 60));
   const wait = s < 60 ? `${s} seconds` : `${Math.ceil(s / 60)} minute${Math.ceil(s / 60) === 1 ? '' : 's'}`;
@@ -1488,9 +1494,9 @@ Output ONLY a JSON array. Each object: {"question":"...","answer":"..."}. Use $L
     // gives every question its own concept, so a 15-question diagnostic produces
     // fifteen 1-of-1 topics — never enough evidence to call anything a strength
     // or a weakness, which is exactly what made the results panel say nothing.
-    const conceptCount = Math.max(2, Math.round(count / 3));
+    const { conceptCount, perConcept } = conceptSpread(count);
     const prompt = `Generate ${count} ${difficulty} MCQs for ${subject} — ${topic}.
-Cover exactly ${conceptCount} distinct concepts, with ${Math.round(count / conceptCount)} questions per concept, spread across the major units of the course.
+Cover exactly ${conceptCount} distinct concepts, with ${perConcept} questions per concept, spread across the major units of the course.
 Every question for the same concept must use the IDENTICAL "concept" string.
 Output ONLY a JSON array. Each object: {"question":"...","choices":["A","B","C","D"],"correctAnswer":0,"explanations":["...","...","...","..."],"concept":"..."}
 correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 explanations per question.`;

@@ -1,4 +1,4 @@
-import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, percentToApScore, scoringBriefFor, clampRawsForModel } from './apScore';
+import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, scoringBriefFor, clampRawsForModel } from './apScore';
 import { getScoreModel, AP_SCORE_MODELS } from '../constants/apScoreModels';
 
 describe('computeComposite', () => {
@@ -104,18 +104,6 @@ describe('curveRows', () => {
         expect(rows[i].min).toBe(rows[i + 1].max + 1);
       }
     });
-  });
-});
-
-describe('percentToApScore (A6 back-compat shim)', () => {
-  it('uses the subject model rather than one universal curve', () => {
-    expect(percentToApScore(52, 'AP Calculus BC')).toBe(4);
-    expect(percentToApScore(52, 'AP Biology')).toBe(3);
-  });
-
-  it('clamps out-of-range percentages', () => {
-    expect(percentToApScore(150, 'AP Biology')).toBe(5);
-    expect(percentToApScore(-20, 'AP Biology')).toBe(1);
   });
 });
 

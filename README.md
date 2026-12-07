@@ -51,7 +51,7 @@ There is also a 10 question score check that can predict your AP score, and AP s
 - Diagnostics
 - Progress tracking
 - Classes, where teachers can assign work and students can join with a code
-- A scheduler for your homework and tests, which can import due dates from your Schoology or Canvas calendar
+- A scheduler for your homework and tests, which can import due dates from your Schoology or Canvas calendar, or sign in to Schoology to show a grade calculator
 
 ### Tech stack
 

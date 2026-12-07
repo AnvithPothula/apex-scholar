@@ -10,20 +10,9 @@
  * with the keys — and fired four more doomed requests into an overloaded model.
  */
 
-// Mirrors geminiService._classifyGoogleError. Kept standalone because importing
-// geminiService pulls in firebase, which jsdom cannot load (TextEncoder).
-const classify = (status, responseText = '') => {
-  const text = String(responseText || '').toLowerCase();
-  const isRateLimit =
-    status === 429 ||
-    text.includes('quota') ||
-    text.includes('rate limit') ||
-    text.includes('resource exhausted');
-  const isModelOutage = status >= 500;
-  const shouldRetry =
-    isRateLimit || isModelOutage || status === 403 || status === 408 || status === 409;
-  return { isRateLimit, isModelOutage, shouldRetry };
-};
+import geminiService from './geminiService';
+
+const classify = (status, text) => geminiService._classifyGoogleError(status, text);
 
 describe('Google error classification', () => {
   it('treats 503 as a model outage, not a key fault', () => {

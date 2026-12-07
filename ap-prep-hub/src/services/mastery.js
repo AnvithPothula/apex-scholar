@@ -74,6 +74,19 @@ const pct = (correct, total) => (total ? Math.round((correct / total) * 100) : 0
  * Areas are keyed by question type (always present) and by unit when the test
  * recorded which units it covered.
  */
+/**
+ * Topics with nothing right, most questions first, at most 5, as
+ * "Topic (0 of 3)". A short diagnostic rarely clears MIN_SAMPLES on any one
+ * topic, so weaknesses come back empty; 0 of 3 is still worth naming.
+ */
+export function missedTopics(topicScores = {}) {
+  return Object.entries(topicScores)
+    .filter(([, sc]) => sc.correct === 0 && sc.total > 0)
+    .sort((a, b) => b[1].total - a[1].total)
+    .map(([concept, sc]) => `${concept} (0 of ${sc.total})`)
+    .slice(0, 5);
+}
+
 export function subjectMastery(subject, tests = []) {
   // An area tracks TWO different things and they must not be conflated:
   //   correct/total — POINTS, so an FRQ scoring 4/6 counts as partial credit

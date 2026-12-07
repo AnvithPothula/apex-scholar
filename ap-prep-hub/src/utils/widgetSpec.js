@@ -73,22 +73,10 @@ export function parseGraphSpec(raw) {
   const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
   if (!spec || typeof spec !== 'object') return null;
 
-  const params = [];
-  const rawParams = spec.params && typeof spec.params === 'object' && !Array.isArray(spec.params) ? spec.params : {};
-  for (const [name, p] of Object.entries(rawParams).slice(0, 4)) {
-    if (!PARAM_NAME.test(name) || RESERVED.has(name) || !p || typeof p !== 'object') return null;
-    const min = num(p.min);
-    const max = num(p.max);
-    if (!finite(min) || !finite(max) || !(max > min)) return null;
-    let value = num(p.value);
-    if (!finite(value)) value = (min + max) / 2;
-    value = Math.min(max, Math.max(min, value));
-    let step = num(p.step);
-    if (!finite(step) || step <= 0 || step > max - min) step = (max - min) / 100;
-    params.push({ name, min, max, value, step, label: str(p.label, 40) || name });
-  }
-
-  const names = ['x', ...params.map((p) => p.name)];
+  let params = parseParams(spec.params);
+  if (!params) return null;
+  const pnames = params.map((p) => p.name);
+  const names = ['x', ...pnames];
   const rawCurves = Array.isArray(spec.curves)
     ? spec.curves
     : typeof spec.expr === 'string' ? [{ expr: spec.expr, label: spec.label }] : [];
@@ -105,18 +93,118 @@ export function parseGraphSpec(raw) {
     curves.push({ expr: expr.trim(), label: str(c && c.label, 40) || expr.trim(), fn });
   }
   if (!curves.length) return null;
-
   const xRange = range(spec.x, [-10, 10]);
-  const yRange = range(spec.y, null); // null = fit to the curves
+
+  // Moving points: x from the sliders, y from x (a point sliding toward a limit).
+  const points = [];
+  for (const pt of (Array.isArray(spec.points) ? spec.points : []).slice(0, 4)) {
+    try {
+      points.push({ label: str(pt.label, 30), x: compileValue(pt.x, pnames), y: compileValue(pt.y, names), src: `${pt.x} ${pt.y}` });
+    } catch { /* a bad point is dropped, not the graph */ }
+  }
+
+  // Rectangles under a curve. A slider the model labelled "rectangles" but never
+  // wired up (it happens) becomes the rectangle count.
+  let rs = spec.riemann && typeof spec.riemann === 'object' ? spec.riemann : null;
+  const textOf = () => [...curves.map((c) => c.expr), ...points.map((p) => p.src), rs ? `${rs.a} ${rs.b} ${rs.n}` : ''].join(' ');
+  if (!rs) {
+    const orphan = params.find((p) => !usesName(textOf(), p.name) && /rectangle|riemann|subinterval/i.test(`${p.label} ${spec.title}`));
+    if (orphan) rs = { n: orphan.name };
+  }
+  let riemann = null;
+  if (rs) {
+    try {
+      riemann = {
+        curve: Math.min(curves.length - 1, Math.max(0, Math.floor(num(rs.curve)) || 0)),
+        a: compileValue(rs.a ?? xRange[0], pnames),
+        b: compileValue(rs.b ?? xRange[1], pnames),
+        n: compileValue(rs.n ?? 4, pnames),
+        method: ['left', 'right', 'midpoint', 'trapezoid'].includes(rs.method) ? rs.method : 'left',
+      };
+    } catch { riemann = null; }
+  }
+
+  // A slider nothing reads would move nothing: drop it rather than show a dead control.
+  const used = textOf();
+  params = params.filter((p) => usesName(used, p.name));
+
   return {
     title: str(spec.title, 80),
     xRange,
-    yRange,
+    yRange: range(spec.y, null), // null = fit to the curves
     xLabel: str(spec.xLabel, 30),
     yLabel: str(spec.yLabel, 30),
     curves,
     params,
+    points,
+    riemann,
   };
+}
+
+const usesName = (text, name) => new RegExp(`(^|[^A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(text);
+
+function compileValue(v, names) {
+  if (finite(num(v))) { const n = num(v); return () => n; }
+  if (typeof v !== 'string') throw new Error('missing value');
+  return compileExpression(v, names);
+}
+
+/** Validated sliders, or null if any is malformed. */
+function parseParams(raw) {
+  const params = [];
+  const rawParams = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  for (const [name, p] of Object.entries(rawParams).slice(0, 4)) {
+    if (!PARAM_NAME.test(name) || RESERVED.has(name) || !p || typeof p !== 'object') return null;
+    const min = num(p.min);
+    const max = num(p.max);
+    if (!finite(min) || !finite(max) || !(max > min)) return null;
+    let value = num(p.value);
+    if (!finite(value)) value = (min + max) / 2;
+    value = Math.min(max, Math.max(min, value));
+    let step = num(p.step);
+    if (!finite(step) || step <= 0 || step > max - min) step = (max - min) / 100;
+    params.push({ name, min, max, value, step, label: str(p.label, 40) || name });
+  }
+  return params;
+}
+
+/**
+ * Rectangles (or trapezoids) for a Riemann sum of fn on [a, b] with n pieces,
+ * and their total. Each piece is {x0, x1, y0, y1}: y0/y1 are the heights at the
+ * left and right edge (equal except for trapezoids).
+ */
+export function riemannPieces(fn, a, b, n, method = 'left') {
+  const count = Math.min(100, Math.max(1, Math.round(n) || 1));
+  if (!(Number.isFinite(a) && Number.isFinite(b)) || a === b) return { pieces: [], sum: NaN };
+  const dx = (b - a) / count;
+  const at = (x) => { try { return fn(x); } catch { return NaN; } };
+  const pieces = [];
+  let sum = 0;
+  for (let k = 0; k < count; k++) {
+    const x0 = a + k * dx;
+    const x1 = x0 + dx;
+    let y0;
+    let y1;
+    if (method === 'trapezoid') { y0 = at(x0); y1 = at(x1); } else {
+      y0 = at(method === 'right' ? x1 : method === 'midpoint' ? (x0 + x1) / 2 : x0);
+      y1 = y0;
+    }
+    sum += ((y0 + y1) / 2) * dx;
+    pieces.push({ x0, x1, y0, y1 });
+  }
+  return { pieces, sum };
+}
+
+/** The definite integral, by Simpson's rule (for comparing against a Riemann sum). */
+export function integrate(fn, a, b, steps = 1000) {
+  const h = (b - a) / steps;
+  let s = 0;
+  for (let k = 0; k <= steps; k++) {
+    let y;
+    try { y = fn(a + k * h); } catch { return NaN; }
+    s += y * (k === 0 || k === steps ? 1 : k % 2 ? 4 : 2);
+  }
+  return (s * h) / 3;
 }
 
 /**
@@ -239,9 +327,9 @@ const SHAPES = {
 export function parseSceneSpec(raw) {
   const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
   if (!spec || typeof spec !== 'object' || !Array.isArray(spec.shapes)) return null;
-  const graph = parseGraphSpec({ params: spec.params, curves: ['0'] }); // reuse slider validation
-  if (!graph) return null;
-  const names = [...graph.params.map((p) => p.name), 't', 'i'];
+  const allParams = parseParams(spec.params);
+  if (!allParams) return null;
+  const names = [...allParams.map((p) => p.name), 't', 'i'];
   const compile = (v) => {
     if (finite(num(v))) { const n = num(v); return () => n; }
     return compileExpression(String(v), names); // throws on bad input
@@ -278,5 +366,8 @@ export function parseSceneSpec(raw) {
   const readouts = (Array.isArray(spec.readouts) ? spec.readouts : []).slice(0, 4).map((r) => {
     try { return { label: str(r && r.label, 30), unit: str(r && r.unit, 12), fn: compileExpression(String(r.expr), names) }; } catch { return null; }
   }).filter((r) => r && r.label);
-  return { title: str(spec.title, 80), params: graph.params, shapes, readouts, usesTime, caption: str(spec.caption, 300) };
+  // A slider no shape, text or readout reads would move nothing: drop it.
+  const used = JSON.stringify([spec.shapes, spec.readouts]);
+  const params = allParams.filter((p) => usesName(used, p.name));
+  return { title: str(spec.title, 80), params, shapes, readouts, usesTime, caption: str(spec.caption, 300) };
 }

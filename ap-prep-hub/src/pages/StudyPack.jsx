@@ -109,7 +109,6 @@ function StudyPackView({ slug, uid }) {
   const [answers, setAnswers] = useState({});    // question key -> the choice text picked
   const [expanded, setExpanded] = useState({});
   const pending = useRef(null);
-  const learnLogged = useRef(false); // once per visit: this counts as a study session
 
   useEffect(() => {
     if (!entry) return undefined;
@@ -230,10 +229,6 @@ function StudyPackView({ slug, uid }) {
   const record = (s, kind, i, q, { correct, chosen, ms }) => {
     setAnswers((a) => ({ ...a, [`${s.id}:${kind}${i ?? ''}`]: q.choices[chosen] }));
     if (!uid) return;
-    if (!learnLogged.current) {
-      learnLogged.current = true;
-      import('../services/activityTracker').then((m) => m.recordLearnSession(uid, pack.subject));
-    }
     const original = kind === 'pre' || kind === 'more' ? s.precheck : s.checkpoints[i];
     const row = {
       itemId: `${pack.slug}#${s.id}#${kind}${i ?? ''}`,

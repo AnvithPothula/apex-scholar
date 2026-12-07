@@ -27,7 +27,7 @@ import { formatDue, intervalLabel, suggestedGrade, keyAction, buildSession, ease
 import { retryAfterFrom, formatWait } from '../services/aiRetry';
 import { buildWhyWrongPrompt, buildExplainAllPrompt, looksLikeReasoningLeak } from '../utils/whyWrong';
 import geminiService from '../services/geminiService';
-import { recordReviewSession, recordReviewEvent } from '../services/activityTracker';
+import { recordReviewSession } from '../services/activityTracker';
 import { sameAnswer, shownAnswer } from '../utils/reviewAnswer';
 import { logResponse } from '../services/responseLog';
 import { subjectName, shortSubjectName } from '../constants/subjects';
@@ -46,10 +46,13 @@ const letter = (i) => String.fromCharCode(65 + i);
 const isInteractive = (card) =>
   Array.isArray(card?.options) && card.options.length > 0 && Number.isInteger(card?.correctIndex);
 
+// Older cards carry older subject names; one name per course in the picker.
+const named = (queue) => queue.map((c) => (c.subject ? { ...c, subject: subjectName(c.subject) } : c));
+
 export default function Review() {
   const { user } = useAuth();
-  const [cards, setCards] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [cards, setCards] = useState(() => named(srs.peekQueue(user?.uid) || []));
+  const [isLoading, setIsLoading] = useState(() => !srs.peekQueue(user?.uid));
   // The session is now explicitly started, so the queue can be configured
   // before the first card appears instead of mid-review.
   const [started, setStarted] = useState(false);
@@ -70,8 +73,7 @@ export default function Review() {
     (async () => {
       const queue = await srs.getQueue(user.uid);
       if (cancelled) return;
-      // Older cards carry older subject names; one name per course in the picker.
-      setCards(queue.map((c) => (c.subject ? { ...c, subject: subjectName(c.subject) } : c)));
+      setCards(named(queue));
       setIsLoading(false);
     })();
     return () => { cancelled = true; };
@@ -144,26 +146,14 @@ export default function Review() {
       correct,
       msToAnswer: Date.now() - shownAtRef.current,
     });
-    // "Comeback Kid": right at last, after missing this card 3+ times.
-    if (correct && (Number(card.lapses) || 0) >= 3) recordReviewEvent(user.uid, 'comeback');
-    // Reviewing is studying — it has to count toward the streak. Fire-and-forget
-    // so a logging hiccup never blocks the next card.
+    // Reviewing is studying: log it for Progress. Fire-and-forget so a logging
+    // hiccup never blocks the next card.
     recordReviewSession(user.uid, { cardsReviewed: 1, subject: card.subject || '' });
     if (!correct) setReordered(easeAfterMiss(session, index + 1));
     setCompleted((n) => n + 1);
     setIndex((i) => i + 1);
     resetCardState();
   }, [card, user, picked, resetCardState, session, index]);
-
-  // "Inbox Zero": this session worked through every card that was due.
-  const clearedRef = useRef(false);
-  useEffect(() => {
-    if (!user || !started || card || clearedRef.current) return;
-    if (completed > 0 && completed >= totalDue) {
-      clearedRef.current = true;
-      recordReviewEvent(user.uid, 'queue_cleared');
-    }
-  }, [user, started, card, completed, totalDue]);
 
   const choose = (i) => {
     if (revealed) return;

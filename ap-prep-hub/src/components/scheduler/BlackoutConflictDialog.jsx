@@ -16,8 +16,8 @@ export default function BlackoutConflictDialog({
           Schedule Conflicts Detected
         </h3>
         <p className="text-content-secondary mb-4">
-          The following tasks have urgent deadlines that conflict with your blackout periods.
-          Would you like to override these blackouts just this once to fit in these urgent tasks?
+          The following tasks have urgent deadlines that conflict with your blocked times.
+          Would you like to study during these blocked times just this once to fit in these urgent tasks?
         </p>
 
         <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
@@ -32,11 +32,11 @@ export default function BlackoutConflictDialog({
                 </p>
 
                 <div className="mb-3">
-                  <p className="text-sm text-warning-400 font-medium mb-1">Conflicting blackout periods:</p>
+                  <p className="text-sm text-warning-400 font-medium mb-1">Conflicting blocked times:</p>
                   {conflict.conflictingBlackouts && conflict.conflictingBlackouts.length > 0 ? (
                     conflict.conflictingBlackouts.map((blackout, bIndex) => (
                       <div key={bIndex} className="text-sm text-warning-400 ml-2 mb-1 p-2 bg-warning-900 rounded">
-                        <span className="font-medium">{blackout.blackoutName || blackout.name || 'Unknown Blackout'}</span>
+                        <span className="font-medium">{blackout.blackoutName || blackout.name || 'Blocked time'}</span>
                         <br />
                         <span className="text-xs text-warning-400">
                           {blackout.timeRange || blackout.range || 'No time range'} on {blackout.day || 'unknown day'}
@@ -45,7 +45,7 @@ export default function BlackoutConflictDialog({
                     ))
                   ) : (
                     <div className="text-sm text-warning-400 ml-2 p-2 bg-warning-900 rounded">
-                      <span className="font-medium">{conflict.conflictingBlackout?.name || conflict.conflictingBlackout?.blackoutName || 'Unknown Blackout'}</span>
+                      <span className="font-medium">{conflict.conflictingBlackout?.name || conflict.conflictingBlackout?.blackoutName || 'Blocked time'}</span>
                       <br />
                       <span className="text-xs text-warning-400">
                         {conflict.conflictingBlackout?.timeRange || 'No time range'}
@@ -88,7 +88,7 @@ export default function BlackoutConflictDialog({
             onClick={onKeepBlackouts}
             className="flex-1"
           >
-            Keep Blackouts
+            Keep blocked times
           </Button>
         </div>
       </div>

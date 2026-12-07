@@ -15,7 +15,7 @@ import { getBankQuestions } from '../services/questionBank';
 import errorLogger from '../utils/errorLogger';
 import dataService from '../services/dataService';
 import { recordPracticeTest } from '../services/activityTracker';
-import { levelFor } from '../services/mastery';
+import { levelFor, missedTopics as findMissedTopics } from '../services/mastery';
 import srs from '../services/srs';
 import { logResponses } from '../services/responseLog';
 
@@ -237,11 +237,7 @@ const DiagnosticTypes = () => {
       // gives any single topic enough questions to clear MIN_SAMPLES, so
       // `weaknesses` is usually empty — but 0/3 is still worth telling someone
       // about, as long as it is framed as a pointer and not a verdict.
-      const missedTopics = Object.entries(topicScores)
-        .filter(([, sc]) => sc.correct === 0 && sc.total > 0)
-        .sort((a, b) => b[1].total - a[1].total)
-        .map(([concept, sc]) => `${concept} (0 of ${sc.total})`)
-        .slice(0, 5);
+      const missedTopics = findMissedTopics(topicScores);
 
       const result = {
         subject: takingDiagnostic.name,
@@ -264,21 +260,7 @@ const DiagnosticTypes = () => {
       // built; diagnostics simply never did, so the single assessment whose
       // whole purpose is finding weak spots was the one that dropped them.
       try {
-        const misses = questions
-          .map((q, i) => ({ q, i }))
-          .filter(({ q, i }) => answers[i] !== q.correctAnswer)
-          .map(({ q, i }) => ({
-            question: q.question,
-            subject: takingDiagnostic.name,
-            unit: q.concept || null,
-            options: Array.isArray(q.choices) ? q.choices : null,
-            correctIndex: Number.isInteger(q.correctAnswer) ? q.correctAnswer : null,
-            userAnswer: answers[i] != null ? q.choices?.[answers[i]] : '',
-            correctAnswer: q.choices?.[q.correctAnswer] ?? '',
-            // The per-choice explanation for the answer they actually picked is
-            // more useful on a review card than the generic correct-answer one.
-            explanation: q.explanations?.[answers[i]] || q.explanations?.[q.correctAnswer] || '',
-          }));
+        const misses = srs.diagnosticMisses(questions, answers, takingDiagnostic.name);
         if (misses.length) await srs.addMisses(user.uid, misses);
       } catch (e) {
         console.error('Error queueing missed diagnostic questions:', e);
@@ -297,14 +279,12 @@ const DiagnosticTypes = () => {
         completedAt: new Date()
       });
 
-      // A diagnostic is a real study session — it should advance the streak and
-      // the weekly chart like any other graded work. It recorded neither before.
+      // A diagnostic is a real study session: it counts on Progress like any
+      // other graded work.
       await recordPracticeTest(user.uid, {
         subject: takingDiagnostic.name || takingDiagnostic.key || '',
         questionsAnswered: questions.length,
         correctAnswers: result.correctAnswers,
-        scorePercent: result.accuracy,
-        kind: 'diagnostic',
       });
 
       // (No local history state — diagnostic results are persisted to

@@ -14,7 +14,7 @@ import { Shield, FileText } from 'lucide-react';
 import { createPageUrl } from '../utils/helpers';
 import { CONTACT_EMAIL } from '../constants/contact';
 
-const LAST_UPDATED = 'November 7, 2026';
+const LAST_UPDATED = 'December 6, 2026';
 
 const Section = ({ title, children }) => (
   <section className="space-y-2">
@@ -39,7 +39,7 @@ function PrivacyPolicy() {
         <Bullets
           items={[
             <><strong>Account information:</strong> your name and email address, from Google Sign-In or the sign-up form. Passwords are handled by Firebase Authentication; we never see them.</>,
-            <><strong>Study data:</strong> subject selections, study preferences, blackout schedules, tasks, answers to practice questions, and academic progress</>,
+            <><strong>Study data:</strong> subject selections, study preferences, blocked study times, tasks, answers to practice questions, and academic progress</>,
             <><strong>Conversation history:</strong> messages exchanged with AI tutors to maintain session context</>,
             <><strong>Test results:</strong> practice test answers, scores, and performance analytics</>,
             <><strong>Your content:</strong> flashcards, highlights, and feedback or bug reports. Bug reports include your browser, screen size, app version, and recent errors.</>,
@@ -113,8 +113,13 @@ function PrivacyPolicy() {
           items={[
             <><strong>Calendar feed:</strong> we store the feed link you paste and read assignment titles, due dates, course names and links from it to build your study plan.</>,
             <><strong>Schoology sign-in:</strong> we store your Schoology name, user ID, school domain and an access token. The token is kept server-side and is never sent to your browser.</>,
+            <><strong>What sign-in reads:</strong> your classes, assignments and due dates, whether you have submitted an assignment, and your grades with each class's grading categories, weights and letter scale.</>,
+            'Finding your school sends what you type to Schoology through our server. We do not keep it.',
+            'Grades are fetched each time you open the Scheduler and shown only to you. They are not stored on our servers or in your browser, and what-if scores you enter never leave the page.',
+            'An imported task is marked done automatically once you submit it in Schoology, a grade or excuse is posted, or its class is no longer one of your current classes. This can be wrong, so check your list.',
+            'Use either sign-in or a calendar feed, not both.',
             'Access is read-only: Apex Scholar never posts, submits, edits or deletes anything in Schoology or Canvas.',
-            'We read only your own data, use it only to plan your studying, and never sell it or use it for advertising. It is shared only with the hosting and database providers listed above.',
+            'We read only your own data, use it only for your study plan and grade calculator, and never sell it or use it for advertising. It is shared only with the hosting and database providers listed above.',
             'Disconnecting in Settings stops access and deletes the stored token. Tasks already imported stay until you delete them.',
           ]}
         />
@@ -240,7 +245,8 @@ function TermsOfService() {
         <p>
           Apex Scholar is a free study tool for AP exam preparation. It provides AI tutoring, practice questions,
           practice tests with AI scoring, study packs, score calculators, flashcards, spaced-repetition review, a grader
-          for free-response and multiple-choice answers, classes, and study scheduling. The grader links to College
+          for free-response and multiple-choice answers, classes, study scheduling, and a grade calculator for students
+          who connect Schoology. The grader links to College
           Board's past exam questions on AP Central and reads their scoring guidelines from there when you grade; it
           does not copy or republish them.
           The service is provided free of charge and we may change or discontinue features at any time.
@@ -255,6 +261,16 @@ function TermsOfService() {
           </strong>{' '}
           All practice material on this site is independently produced. Referring to AP courses and exams is
           descriptive only and does not imply any partnership, sponsorship, or approval.
+        </p>
+      </Section>
+
+      <Section title="Connected School Accounts">
+        <p>
+          Apex Scholar is not affiliated with or endorsed by PowerSchool (Schoology) or Instructure (Canvas). When you
+          connect one, you remain bound by your school's and that service's own terms. Grades in the grade calculator
+          are our own calculation from what Schoology reports and can differ from your teacher's gradebook; your
+          teacher's grade is the official one. Tasks marked done automatically may be wrong, and due dates come from
+          your school's calendar as-is. Check anything important in Schoology or Canvas itself.
         </p>
       </Section>
 

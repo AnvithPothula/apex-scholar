@@ -34,6 +34,18 @@ async function loadPdfJs() {
   }
 }
 
+// PDFs set maths in the Symbol font, whose glyphs pdf.js returns as Private
+// Use characters (U+F020-F0FF) that render as boxes: map them to real ones.
+const SYMBOL = new Map([
+  ...[...' !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_‾αβχδεφγηιϕκλμνοπθρστυϖωξψζ{|}∼'].map((c, i) => [0x20 + i, c]),
+  ...[...'ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…'].map((c, i) => [0xA1 + i, c]),
+  ...[...'∠∇®©™∏√⋅¬∧∨'].map((c, i) => [0xD0 + i, c]),
+  [0xB8, '÷'], [0xE5, '∑'], [0xE6, '('], [0xE9, '['], [0xEC, '{'], [0xF2, '∫'], [0xF3, '∫'], [0xF6, ')'], [0xF9, ']'], [0xFC, '}'],
+]);
+
+/** Symbol-font characters as real ones; pieces of tall brackets and unknowns dropped. */
+export const symbolChars = (s) => s.replace(/[\uF020-\uF0FF]/g, (c) => SYMBOL.get(c.charCodeAt(0) - 0xF000) || '');
+
 /** Every text line of a PDF (Uint8Array or ArrayBuffer), in reading order. */
 export async function extractPdfLines(data) {
   const pdfjs = await loadPdfJs();
@@ -44,7 +56,7 @@ export async function extractPdfLines(data) {
     let cur = '';
     for (const it of items) {
       if (!('str' in it)) continue;
-      cur += it.str;
+      cur += symbolChars(it.str);
       if (it.hasEOL) {
         if (cur.trim()) lines.push(cur.trim());
         cur = '';

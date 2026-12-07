@@ -2,12 +2,45 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import CustomDropdown from '../ui/CustomDropdown';
 import { pastExamsFor, examLabel, loadGuidelines } from '../../services/pastFrq';
+import PART_TITLES from '../../data/pastFrqParts.json';
+
+// Words the PDFs' kerning splits ("c alculate", "correc t"). A general rule would also
+// glue maths ("each x", "g attains"), so these are listed as found.
+const SPLITS = ['char ac teristic', 'd escribe s', 'De scrib e', 'P redict', 'i dentify', 'P ropose', 'D escribe',
+  'c alculate', 'correctl y', 'labele d', 'St ate', 'w ould', 'explai n', 'maximize s', 'correc t', 'poin t']
+  .map((w) => [new RegExp(`(^|[\\s(])${w}\\b`, 'g'), `$1${w.replace(/ /g, '')}`]);
+// Rubric verbs ("Accurately describes ONE …") read as the task ("Describe ONE …").
+const RUBRIC = /^(?:accurately |correctly )?(describes|uses|explains|identifies|attributes|justifies|compares|provides|supports|develops)\b/i;
+
+/** PDF text repairs: kerning splits, spaced apostrophes and hyphens, rubric verbs. */
+export const tidy = (s) => SPLITS.reduce((t, [re, w]) => t.replace(re, w), s)
+  .replace(/(\w) ’ (?=s\b)/g, '$1’').replace(/(\w) ’ /g, '$1’ ')
+  .replace(/(\w) - (?=\w)/g, '$1-').replace(/(\w) -(?=[a-z])/g, '$1-')
+  .replace(RUBRIC, (m, v) => v[0].toUpperCase() + v.slice(1).toLowerCase().replace(/ies$/, 'y').replace(/s$/, ''))
+  .trim();
 
 // The part's first line, without its marker; "…" when the sentence runs on.
-const partSummary = (text) => {
-  const t = text.replace(/^(\(\s*[a-h]\s*\)|part\s+[a-h]|[A-H]|row\s+[a-e])\s*/i, '').replace(/\s+([,.;:])/g, '$1').trim();
-  // A short label ("Thesis/Claim") is complete; a long line cut mid-sentence gets "…".
-  return /[.?:)]$/.test(t) || t.length < 40 ? t : `${t}…`;
+export const partSummary = (text) => {
+  const t = tidy(text.replace(/^(\(\s*[a-hA-H]\s*\)|[Pp]art\s+[a-hA-H]|[A-H](?=[\s:.)]|$)|[Rr]ow\s+[a-eA-E])\s*[:.]?\s*/, '')
+    .replace(/^(\(\s*i{1,3}v?\s*\)|i{1,3}v?\.)\s+/, '') // "(i) State …"
+    .replace(/\s*[([]\s*0\s*[–-]*\s*\d+\s+points?\s*[)\]]/gi, '') // "Thesis (0–1 points)", "(01 points)"
+    .replace(/\s+([,.;:])/g, '$1'))
+    .replace(/\s+Point\s+[A-H]?\s?\d+\b.*$/, '').replace(/\s+\d+\s+points?\.?$/i, ''); // "… cells. Point A 1", "… 1 point."
+  // Maths in the PDF comes out as stray symbols and single characters ("g x ′ ( ) = 1 +"):
+  // keep the prose before the first of them, if enough of it is left to say something.
+  const words = t.split(/\s+/);
+  const cut = words.findIndex((w, i) => /^[()′≤≥<>−+]+[,.;:]?$/.test(w)
+    || (w === '=' && !/^-?\d+(\.\d+)?[.,]?$/.test(words[i + 1] || '')) // "t = 0." is fine; "dx = 4sin" is not
+    || [0, 1, 2].every((k) => words[i + k]?.replace(/:$/, '').length === 1));
+  const kept = cut >= 0 ? words.slice(0, cut) : words;
+  while (cut >= 0 && kept.length && kept[kept.length - 1].length <= 2) kept.pop(); // "that dt ( )": dt is maths too
+  const s = kept.join(' ').replace(/[,;:]$/, '');
+  if (!/\p{L}{3}/u.test(s)) return '';
+  if (cut < 0 && /[.?:)]$/.test(s)) return s;
+  // A short label ("Thesis/Claim") is complete; a line whose maths vanished ("It can be shown that") is not.
+  const dangling = /\b(that|of|by|for|the|on|at|to|from|over|in|is|and|with|let|interval)$/i.test(s);
+  if (cut < 0 && s.length < 40 && !dangling) return s;
+  return kept.length >= 6 ? `${s}…` : '';
 };
 
 /**
@@ -30,6 +63,10 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
   }, [exam, setQuestions, setPicked]);
+
+  // Hand-written subtitles where the guideline's first line is rubric, an answer or garbled maths.
+  const titles = exam?.sg && picked != null
+    ? PART_TITLES[exam.sg.split('/').pop().replace(/\.pdf$/, '')]?.[questions[picked]?.label.split(' · ')[0]] : null;
 
   if (!exams.length) {
     return <p className="text-sm text-content-muted">No past exams are listed for this subject yet. Choose "My own question" and paste the rubric if you have it.</p>;
@@ -59,7 +96,7 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
         <fieldset className="rounded-md border border-border p-3">
           <legend className="px-1 text-sm font-medium text-content-secondary">Parts to grade</legend>
           <div className="space-y-1.5">
-            {questions[picked].parts.map((p) => (
+            {questions[picked].parts.map((p) => { const sub = titles?.[p.id] ?? partSummary(p.text); return (
               <label key={p.id} className="flex items-start gap-2 text-sm text-content-secondary cursor-pointer">
                 <input
                   type="checkbox"
@@ -71,10 +108,10 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
                 <span>
                   <span className="font-medium text-content-primary">{p.label}</span>
                   {p.points ? <span className="text-content-muted"> · {p.points} pt{p.points === 1 ? '' : 's'}</span> : null}
-                  <span className="block text-xs text-content-muted">{partSummary(p.text)}</span>
+                  {sub && <span className="block text-xs text-content-muted">{sub}</span>}
                 </span>
               </label>
-            ))}
+            ); })}
           </div>
           {(selectedParts || []).length === 0 && <p className="mt-2 text-xs text-warning-400">Pick at least one part.</p>}
         </fieldset>

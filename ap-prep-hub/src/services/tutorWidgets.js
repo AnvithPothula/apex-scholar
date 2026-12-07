@@ -18,7 +18,10 @@ const GRAPH = `apex-graph — an interactive plot with sliders. Use it when seei
 \`\`\`apex-graph
 {"title": "y = a·sin(bx)", "x": [-6.3, 6.3], "curves": [{"expr": "a*sin(b*x)", "label": "y"}], "params": {"a": {"min": 0.5, "max": 3, "value": 1, "step": 0.1, "label": "amplitude a"}, "b": {"min": 0.5, "max": 3, "value": 1, "step": 0.1, "label": "frequency b"}}}
 \`\`\`
-Keys: "curves" (1-4, each {"expr", "label"}), optional "x" [min,max], "y" [min,max], "xLabel", "yLabel", "params" (0-4 sliders). "expr" is plain math in x and the param names: + - * / ^, sin cos tan exp ln log sqrt abs, pi, e. No LaTeX and no other variables in "expr". Explain in words what to try ("drag b and watch the period shrink").`;
+Keys: "curves" (1-4, each {"expr", "label"}), optional "x" [min,max], "y" [min,max], "xLabel", "yLabel", "params" (0-4 sliders). "expr" is plain math in x and the param names: + - * / ^, sin cos tan exp ln log sqrt abs, pi, e. No LaTeX and no other variables in "expr". Every slider must appear in an expression, or it is dropped (a slider that moves nothing is useless).
+Optional "riemann": {"a", "b", "n", "method": "left" | "right" | "midpoint" | "trapezoid", "curve": 0} draws n rectangles under a curve on [a, b] and shows the sum next to the exact integral; "n" (or a, b) may be a slider name, e.g. {"riemann": {"a": 0, "b": 4, "n": "n", "method": "right"}} with an "n" slider (step 1).
+Optional "points": [{"x", "y", "label"}] draws moving points: "x" uses the sliders, "y" may use x. For a limit, slide a point toward a: {"x": "2 + h", "y": "(x^2 - 4)/(x - 2)", "label": "approaching x = 2"} with an "h" slider from -1 to 1.
+Explain in words what to try ("drag b and watch the period shrink").`;
 
 const STEPS = `apex-steps — a worked solution revealed one step at a time, so the student can attempt each step before seeing it.
 \`\`\`apex-steps

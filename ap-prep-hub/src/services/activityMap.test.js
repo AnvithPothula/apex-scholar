@@ -34,7 +34,7 @@ describe('buildActivityMap', () => {
     expect(map['2026-08-11']).toBe(1);
   });
 
-  it('uses local dates so the key matches StreakCalendar', () => {
+  it('uses local dates so the key matches ActivityCalendar', () => {
     const map = buildActivityMap({ practiceTests: [{ createdAt: ts(D(2026, 1, 5)) }] });
     expect(Object.keys(map)).toEqual(['2026-01-05']);
     expect(dateKey(D(2026, 1, 5))).toBe('2026-01-05');

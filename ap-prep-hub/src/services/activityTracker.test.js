@@ -1,22 +1,11 @@
 import { recordPracticeTest } from './activityTracker';
-import achievementsService from './achievementsService';
+import dataService from './dataService';
 
-jest.mock('./achievementsService', () => ({ __esModule: true, default: { trackActivity: jest.fn(async () => []) } }));
 jest.mock('./dataService', () => ({ __esModule: true, default: { saveStudySession: jest.fn(async () => {}) } }));
 
-describe('recordPracticeTest', () => {
-  beforeEach(() => achievementsService.trackActivity.mockClear());
-  const activities = () => achievementsService.trackActivity.mock.calls.map((c) => c[1]);
-
-  it('counts a real practice test toward the test achievements', async () => {
-    await recordPracticeTest('u1', { subject: 'AP Biology', scorePercent: 80 });
-    expect(activities()).toContain('complete_practice_test');
-  });
-
-  it('gives the start check and diagnostics study credit but not test credit', async () => {
-    await recordPracticeTest('u1', { subject: 'AP Biology', kind: 'diagnostic' });
-    await recordPracticeTest('u1', { subject: 'AP Biology', kind: 'start-check' });
-    expect(activities()).not.toContain('complete_practice_test');
-    expect(activities()).toContain('study_session');
-  });
+it('logs a practice test as a study session and never throws', async () => {
+  await recordPracticeTest('u1', { subject: 'AP Biology', questionsAnswered: 10, correctAnswers: 7, durationMinutes: 12 });
+  expect(dataService.saveStudySession).toHaveBeenCalledWith('u1', expect.objectContaining({ type: 'practice_test', questionsAnswered: 10, duration: 12 }));
+  dataService.saveStudySession.mockRejectedValueOnce(new Error('offline'));
+  await expect(recordPracticeTest('u1', {})).resolves.toBeUndefined();
 });

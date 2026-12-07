@@ -1,4 +1,7 @@
 import { splitGuidelines, pastExamsFor, partsOf, cleanTitle, pdfBytes } from './pastFrq';
+import PAST_FRQS from '../data/pastFrqs.json';
+import PART_TITLES from '../data/pastFrqParts.json';
+import { partSummary } from '../components/grader/PastQuestionPicker';
 
 jest.mock('./pdfUtils', () => ({ extractPdfLines: jest.fn() }));
 
@@ -163,5 +166,56 @@ describe('past-frq relay', () => {
     expect(listed.length).toBeGreaterThan(100);
     expect(listed.every(isPastFrqUrl)).toBe(true);
     expect(isPastFrqUrl('https://apcentral.collegeboard.org/media/pdf/ap25-frq-made-up-name.pdf')).toBe(false);
+  });
+});
+
+test('Precalculus: the "Part A: Graphing Calculator Required" heading is not part (a), and a lone "C" before the page header is part C', () => {
+  const qs = splitGuidelines([
+    'Question 1: Function Concepts',
+    'Part A: Graphing Calculator Required  6 points',
+    'A  i.  The function h is defined by h(x). Find the value of h(2).',
+    'i. h(2) = -1.614  Value  Point A1',
+    'ii. f(x) = 3 when x = 1.  Value  Point A2',
+    'B  i.  Find all values of x for which g(x) = -1.5.',
+    'Point B1', 'Point B2',
+    'C',
+    'AP PRECALCULUS 2026  ▪  SCORING GUIDELINES',
+    'i.  Is the function f invertible?',
+    'Answer  Point C1',
+    'part C (ii) AND provides the correct answer and a correct reason, with no errors',
+    'Reasoning  Point C2',
+    'Question 2: Modeling a Non-Periodic Context',
+    'Part A: Graphing Calculator Required  6 points',
+  ]);
+  expect(qs[0].label).toBe('Question 1 · Function Concepts');
+  expect(qs[0].parts.map((p) => [p.id, p.points])).toEqual([['a', 2], ['b', 2], ['c', 2]]);
+  expect(qs[0].parts[2].text).toBe('C i. Is the function f invertible?');
+  expect(partSummary(qs[0].parts[2].text)).toBe('Is the function f invertible?');
+});
+
+test('a lone letter before maths, "(see Row C.)" and a rubric list "(a) it contains" are not parts', () => {
+  expect(partsOf(['A Find the area.  2 points', 'B Find the volume.  2 points', 'D', '+ −', '= ο']).map((p) => p.id)).toEqual(['a', 'b']);
+  expect(partsOf(['(a) it contains two egregious errors; or', '(b) it contains three or more errors']).length).toBe(0);
+  const rows = partsOf(['Row A', 'Claim', '(0–1 points)', 'Row B', 'Evidence', '(0–3 points)', 'A response does not need (see Row C.)', 'Row C', 'Reasoning', '(0–1 points)']);
+  expect(rows.map((p) => p.text)).toEqual(['Row A Claim', 'Row B Evidence', 'Row C Reasoning']);
+});
+
+test('part points that add up to more than the question is worth are not shown', () => {
+  const qs = splitGuidelines(['Question 1: Something  2 points', '(a) Find x.  1 point', 'Show the work.  1 point', '(b) Find y.  1 point', '(c) Find z.']);
+  expect(qs[0].parts.map((p) => p.points)).toEqual([null, null, null]);
+});
+
+test('every hand-written part subtitle belongs to a listed exam and is short', () => {
+  const sgs = new Set(Object.values(PAST_FRQS).flat().map((e) => e.sg.split('/').pop().replace(/\.pdf$/, '')));
+  Object.entries(PART_TITLES).filter(([k]) => k !== '_note').forEach(([sg, qs]) => {
+    expect(sgs.has(sg)).toBe(true);
+    Object.entries(qs).forEach(([q, parts]) => {
+      expect(q).toMatch(/^(Section [IV]+, )?Question \d+$/);
+      Object.entries(parts).forEach(([id, t]) => {
+        expect(id).toMatch(/^([a-h]|row [a-e])$/);
+        expect(t.length).toBeGreaterThan(3);
+        expect(t.length).toBeLessThanOrEqual(90);
+      });
+    });
   });
 });

@@ -43,6 +43,27 @@ function deadlineKey(task) {
   return Number.isNaN(d.getTime()) ? null : format(startOfDay(d), 'yyyy-MM-dd');
 }
 
+/** The task's deadline as a Date, or null. */
+function deadlineOf(task) {
+  const raw = task && (task.deadline || task.dueDate);
+  if (!raw) return null;
+  const d = typeof raw.toDate === 'function' ? raw.toDate() : new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Who gets the day's time first: work that is still on time, earliest
+ * deadline first, then overdue work, then work with no deadline. Ranking by
+ * size instead gave a project due in 12 days today's hours while an essay due
+ * tomorrow got none. Late work goes after on-time work so it can't make that
+ * late too. Returns a sort key (smaller first).
+ */
+export function deadlineRank(task, now = new Date()) {
+  const d = deadlineOf(task);
+  if (!d) return Number.MAX_SAFE_INTEGER;
+  return d < now ? 4e15 + d.getTime() : d.getTime();
+}
+
 // Gate debug logging behind development mode to avoid console spam in production
 const IS_DEV = process.env.NODE_ENV === 'development';
 const debugLog = IS_DEV ? (...args) => console.log(...args) : () => {}; // eslint-disable-line no-console
@@ -609,7 +630,7 @@ class IntelligentScheduler {
     let remainingMinutes = remainingTime * 60;
     let sessionNumber = 1;
     
-    while (remainingMinutes > 15) { // Minimum 15-minute sessions
+    while (remainingMinutes >= 15) { // Minimum 15-minute sessions (a 15-minute task got none)
       let sessionDuration = Math.min(
         sessionStructure.optimalDuration,
         sessionStructure.maxDuration,
@@ -1016,6 +1037,8 @@ class IntelligentScheduler {
     const targetDateStr = format(date, 'yyyy-MM-dd');
     const todayDateStr = format(now, 'yyyy-MM-dd');
     const isToday = targetDateStr === todayDateStr;
+    const due = deadlineOf(task);
+    const dueAt = due && due > now ? due : null;
     
     debugLog(`🕐 Current time in ${userTimezone}: ${formatDateTimeInUserTimezone(now)}`);
     
@@ -1087,6 +1110,11 @@ class IntelligentScheduler {
         // booked study time after midnight. Verified before the fix — a
         // 120-minute task on a full day landed at 23:15-01:15 the next day.
         if (slotEnd > studyWindowEnd(date, endHour)) {
+          continue;
+        }
+        // On the due day, finish before the deadline itself, not just that date
+        // (a test at 8 AM got study sessions at 9 and 10).
+        if (dueAt && slotEnd > dueAt) {
           continue;
         }
         
@@ -1632,10 +1660,10 @@ class IntelligentScheduler {
       return {};
     }
     
-    // Sort tasks using scientific priority
-    const sortedTasks = [...tasks].sort((a, b) => {
-      return this.calculateScientificPriority(b) - this.calculateScientificPriority(a);
-    });
+    // Earliest deadline first; priority only breaks ties (see deadlineRank).
+    const sortedTasks = [...tasks].sort((a, b) =>
+      (deadlineRank(a, now) - deadlineRank(b, now))
+      || (this.calculateScientificPriority(b) - this.calculateScientificPriority(a)));
     
     debugLog("🧠 Tasks sorted by scientific priority:", sortedTasks.map(t => ({ 
       name: t.name, 
@@ -2250,7 +2278,17 @@ class IntelligentScheduler {
     // caller passes an array) so it can be tried on a later day.
     const leftOver = (task) => { if (unplaced) unplaced.push(task); };
 
+    // The daily hours setting, in minutes. Capacity above is in "cognitive
+    // load" units, so light homework could fill 8 hours of a 4-hour day.
+    const minutesOf = (i) => (new Date(i.endTime) - new Date(i.startTime)) / 60000 || 0;
+    let remainingMinutes = (this.userPreferences.maxStudyHoursPerDay || 6) * 60
+      - existingDaySchedule.reduce((n, i) => n + minutesOf(i), 0);
+
     for (const task of cognitiveOptimizedTasks) {
+      if (remainingMinutes < MIN_SESSION_MINUTES) {
+        leftOver(task);
+        continue;
+      }
       if (remainingCognitiveCapacity <= 0.1) {
         debugLog(`🧠 Cognitive capacity exhausted for ${format(date, 'yyyy-MM-dd')}`);
         leftOver(task);
@@ -2260,7 +2298,10 @@ class IntelligentScheduler {
       debugLog(`🧠 Processing cognitive task: ${task.taskName || task.name}`);
       
       // Calculate session duration based on cognitive factors
-      const sessionDuration = this.calculateCognitiveSessionDuration(task, remainingCognitiveCapacity);
+      const sessionDuration = Math.min(
+        this.calculateCognitiveSessionDuration(task, remainingCognitiveCapacity),
+        Math.floor(remainingMinutes / 5) * 5,
+      );
       
       if (sessionDuration < MIN_SESSION_MINUTES) {
         debugLog(`⏭️ Skipping task ${task.taskName || task.name} - session too short (${sessionDuration}min < ${MIN_SESSION_MINUTES}min)`);
@@ -2274,6 +2315,15 @@ class IntelligentScheduler {
       if (timeSlot) {
         const scheduleItem = this.createCognitiveScheduleItem(task, timeSlot, sessionDuration, date);
         daySchedule.push(scheduleItem);
+        remainingMinutes -= sessionDuration;
+
+        // A block longer than one session used to lose the rest (a 6-hour
+        // project got 3). Queue it for another session today; if today is
+        // full it carries to the next day like any other leftover.
+        const restMinutes = Math.round((task.allocatedTime || 1) * 60) - sessionDuration;
+        if (restMinutes >= MIN_SESSION_MINUTES) {
+          cognitiveOptimizedTasks.push({ ...task, allocatedTime: restMinutes / 60 });
+        }
         
         // Reduce remaining cognitive capacity
         const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
@@ -2322,7 +2372,12 @@ class IntelligentScheduler {
    * Sort tasks by cognitive optimization factors
    */
   sortTasksByCognitiveFactors(tasks, date) {
+    // Deadline day first, so a full day drops the work that can wait.
+    const now = new Date();
+    const dayRank = (t) => { const r = deadlineRank(t, now); return r >= 4e15 ? r : (deadlineKey(t) || ''); };
     return [...tasks].sort((a, b) => {
+      const ra = dayRank(a), rb = dayRank(b);
+      if (ra !== rb) return typeof ra === typeof rb ? (ra < rb ? -1 : 1) : (typeof ra === 'string' ? -1 : 1);
       // Factor 1: Cognitive load (high load tasks in peak hours)
       const loadA = a.cognitiveLoad || this.calculateCognitiveLoad(a);
       const loadB = b.cognitiveLoad || this.calculateCognitiveLoad(b);
@@ -2452,6 +2507,8 @@ class IntelligentScheduler {
     
     const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
     const preferredTimeSlots = task.preferredTimeSlots || this.determineOptimalTimeOfDay(task).preferred;
+    const due = deadlineOf(task);
+    const dueAt = due && due > now ? due : null; // overdue work has no time limit left to respect
     
     debugLog(`🧠 Task cognitive load: ${cognitiveLoad.toFixed(2)}, preferred hours: [${preferredTimeSlots.join(', ')}]`);
     
@@ -2507,6 +2564,9 @@ class IntelligentScheduler {
         // 120-minute task on a full day landed at 23:15-01:15 the next day.
         if (slotEnd > studyWindowEnd(date, endHour)) {
           continue;
+        }
+        if (dueAt && slotEnd > dueAt) {
+          continue; // finish before the deadline itself on the due day
         }
         
         const slotStartTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;

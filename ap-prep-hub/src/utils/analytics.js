@@ -84,4 +84,3 @@ export function trackEvent(name, params = {}) {
   window.gtag('event', name, params);
 }
 
-export const analyticsEnabled = () => Boolean(GA_ID);

@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { formatDateInUserTimezone, formatTimeInUserTimezone } from './timezone';
+import { formatDateInUserTimezone } from './timezone';
 
 // Utility function for conditional class names (clsx + tailwind-merge)
 export const cn = (...inputs) => twMerge(clsx(inputs));
@@ -33,11 +33,6 @@ export const formatDate = (date) => {
     return formatDateInUserTimezone(date);
 };
 
-export const formatTime = (date) => {
-    if (!date) return '';
-    return formatTimeInUserTimezone(date);
-};
-
 export const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
         case 'Easy': return 'bg-success-900 text-success-400 border-success-500';
@@ -46,30 +41,3 @@ export const getDifficultyColor = (difficulty) => {
         default: return 'bg-base-800 text-content-secondary border-border';
     }
 };
-
-export const generateSampleTasks = () => [
-    {
-        name: "AP Calculus Practice Problems",
-        subject: "AP Calculus AB",
-        difficulty: "Hard",
-        estimated_time: 45,
-        deadline: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-        description: "Complete problems 1-20 in Chapter 3"
-    },
-    {
-        name: "AP Biology Lab Report",
-        subject: "AP Biology",
-        difficulty: "Medium",
-        estimated_time: 60,
-        deadline: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
-        description: "Write lab report for photosynthesis experiment"
-    },
-    {
-        name: "AP English Essay Draft",
-        subject: "AP English Literature and Composition",
-        difficulty: "Medium",
-        estimated_time: 90,
-        deadline: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000),
-        description: "First draft of Shakespeare analysis essay"
-    }
-];

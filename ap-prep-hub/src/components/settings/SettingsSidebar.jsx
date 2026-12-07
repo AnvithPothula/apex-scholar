@@ -19,7 +19,7 @@ import { useConfirm } from '../../contexts/ConfirmContext';
  * IntersectionObserver as the user scrolls; clicking smooth-scrolls to the
  * target. On screens < lg, collapses to a horizontal scrollable pill bar.
  *
- * "Study Preferences" expands into 4 sub-anchors when it (or any of its
+ * "Study Preferences" expands into its sub-anchors when it (or any of its
  * children) is the active section.
  */
 
@@ -33,14 +33,13 @@ export const SETTINGS_SECTIONS = [
     label: 'Study Preferences',
     icon: Clock,
     children: [
-      { id: 'settings-study-session',  label: 'Session Timing' },
-      { id: 'settings-study-daily',    label: 'Daily Schedule' },
-      { id: 'settings-study-learning', label: 'Learning Optimization' },
-      { id: 'settings-study-advanced', label: 'Advanced Features' },
+      { id: 'settings-study-daily',    label: 'Your study day' },
+      { id: 'settings-study-session',  label: 'Sessions' },
+      { id: 'settings-study-learning', label: 'Focus' },
     ],
   },
   { id: 'settings-schoology', label: 'Class calendar',     icon: Link2 },
-  { id: 'settings-blackout',  label: 'Blackout Schedule',  icon: CalendarOff },
+  { id: 'settings-blackout',  label: 'Blocked times',      icon: CalendarOff },
   { id: 'settings-account',   label: 'Account Security',   icon: Lock },
 ];
 
@@ -122,7 +121,7 @@ const SettingsSidebar = ({ isSaving = false, onResetAll }) => {
     if (typeof onResetAll !== 'function') return;
     const ok = await confirm({
       title: 'Reset all settings to defaults?',
-      message: 'This reverts your study preferences, AI personalization, and blackout schedule. Your AP subjects and account info are not changed. This cannot be undone.',
+      message: 'This reverts your study preferences, AI personalization, and blocked times. Your AP subjects and account info are not changed. This cannot be undone.',
       confirmText: 'Reset',
     });
     if (ok) onResetAll();

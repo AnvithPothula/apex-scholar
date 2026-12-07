@@ -117,6 +117,27 @@ export function cardFromMiss(
 }
 
 /** Stable id so re-missing the same question updates one card instead of piling up. */
+/**
+ * The misses from one diagnostic run, shaped for addMisses. A skipped
+ * question counts as missed. The explanation is the one for the choice the
+ * student picked, which says more on a review card than the correct-answer one.
+ */
+export function diagnosticMisses(questions = [], answers = {}, subject) {
+  return questions
+    .map((q, i) => ({ q, i }))
+    .filter(({ q, i }) => answers[i] !== q.correctAnswer)
+    .map(({ q, i }) => ({
+      question: q.question,
+      subject,
+      unit: q.concept || null,
+      options: Array.isArray(q.choices) ? q.choices : null,
+      correctIndex: Number.isInteger(q.correctAnswer) ? q.correctAnswer : null,
+      userAnswer: answers[i] != null ? q.choices?.[answers[i]] : '',
+      correctAnswer: q.choices?.[q.correctAnswer] ?? '',
+      explanation: q.explanations?.[answers[i]] || q.explanations?.[q.correctAnswer] || '',
+    }));
+}
+
 export function cardId(subject, questionText) {
   const key = `${subject || ''}|${String(questionText || '').trim().toLowerCase()}`;
   let h = 0;
@@ -153,9 +174,18 @@ export function trim(cards = [], max = MAX_CARDS, maxBytes = MAX_BYTES) {
 const queueRef = (uid) => doc(db, 'users', uid, 'progress', 'reviewQueue');
 
 /** Strict read: throws on failure, so a writer never mistakes "couldn't read" for "empty". */
+// The last queue read or written, so Review can open on what the Practice hub
+// just loaded instead of a "Loading…" while it reads the same document again.
+let last = null;
+
+/** The queue as last seen this session, or null. */
+export const peekQueue = (uid) => (uid && last?.uid === uid ? last.cards : null);
+
 async function readQueue(uid) {
   const snap = await getDoc(queueRef(uid));
-  return snap.exists() ? snap.data().cards || [] : [];
+  const cards = snap.exists() ? snap.data().cards || [] : [];
+  last = { uid, cards };
+  return cards;
 }
 
 /** Lenient read for display: [] on failure. Never feed this into a write. */
@@ -170,7 +200,9 @@ export async function getQueue(uid) {
 }
 
 async function saveQueue(uid, cards) {
-  await setDoc(queueRef(uid), { cards: trim(cards), updatedAt: serverTimestamp() });
+  const kept = trim(cards);
+  await setDoc(queueRef(uid), { cards: kept, updatedAt: serverTimestamp() });
+  last = { uid, cards: kept };
 }
 
 /**
@@ -219,5 +251,5 @@ export async function gradeCard(uid, id, quality, now = Date.now()) {
   }
 }
 
-const srs = { GRADE, review, cardFromMiss, cardId, dueCards, trim, getQueue, addMisses, gradeCard };
+const srs = { GRADE, review, cardFromMiss, diagnosticMisses, cardId, dueCards, trim, getQueue, peekQueue, addMisses, gradeCard };
 export default srs;

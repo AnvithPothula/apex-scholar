@@ -3,7 +3,7 @@
  * "explain photosynthesis", "Explain photosynthesis." and
  * "explain  photosynthesis" were three separate entries for one answer.
  *
- * Mirrors normalizeText/normalizeForCache in cloudflare/ai-router/src/index.js.
+ * Runs normalizeText/normalizeForCache from cloudflare/ai-router/src/index.js.
  * Only the cache KEY is normalized — the model still gets the original wording.
  */
 const fs = require('fs');
@@ -12,15 +12,12 @@ const path = require('path');
 const workerSrc = fs.readFileSync(
   path.resolve(__dirname, '..', '..', 'cloudflare/ai-router/src/index.js'), 'utf8');
 
-const normalizeText = (text) =>
-  String(text || '')
-    .toLowerCase()
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/(?<!\d)\.(?!\d)/g, ' ')
-    .replace(/[^\p{L}\p{N}\s'"+\-=/^_.]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+// The worker is an ES module outside src; evaluate its source to get the real functions.
+/* eslint-disable no-new-func */
+const { normalizeText, normalizeForCache } = new Function(`${workerSrc
+  .replace(/^export default \{/m, 'const __default = {')
+  .replace(/^export /gm, '')}\nreturn { normalizeText, normalizeForCache };`)();
+/* eslint-enable no-new-func */
 
 describe('cache key normalization', () => {
   it('collapses the ways students phrase the same question', () => {
@@ -56,6 +53,8 @@ describe('cache key normalization', () => {
 
   it('leaves image parts untouched', () => {
     // Images skip the cache entirely, but the mapper must not corrupt them.
-    expect(workerSrc).toMatch(/typeof p\?\.text === 'string' \? \{ text: normalizeText\(p\.text\) \} : p/);
+    const image = { inlineData: { mimeType: 'image/png', data: 'AAAA' } };
+    expect(normalizeForCache([{ role: 'user', parts: [{ text: 'Explain  THIS.' }, image] }]))
+      .toEqual([{ role: 'user', parts: [{ text: 'explain this' }, image] }]);
   });
 });

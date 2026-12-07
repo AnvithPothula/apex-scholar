@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, useId } from 'react';
 import { LineChart } from 'lucide-react';
-import { parseGraphSpec } from '../../utils/widgetSpec';
+import { parseGraphSpec, riemannPieces, integrate } from '../../utils/widgetSpec';
 
 /**
  * Interactive graph embedded in a tutor answer (```apex-graph).
@@ -120,6 +120,16 @@ export default function GraphWidget({ spec: raw }) {
     return d;
   });
 
+  const val = (fn, extra) => { try { return fn({ ...scope, ...extra }); } catch { return NaN; } };
+  const rsum = spec.riemann && (() => {
+    const { curve, a, b, n, method } = spec.riemann;
+    const f = (x) => spec.curves[curve].fn({ ...scope, x });
+    const [lo, hi] = [val(a), val(b)];
+    return { ...riemannPieces(f, lo, hi, val(n), method), exact: integrate(f, lo, hi), n: Math.min(100, Math.max(1, Math.round(val(n)) || 1)), method, curve };
+  })();
+  const dots = spec.points.map((p) => { const x = val(p.x); return { label: p.label, x, y: val(p.y, { x }) }; });
+  const clampY = (y) => Math.max(-H, Math.min(2 * H, sy(y)));
+
   const xTicks = ticks(x0, x1);
   const yTicks = ticks(y0, y1);
   const axisX = y0 <= 0 && y1 >= 0 ? sy(0) : null;
@@ -188,8 +198,18 @@ export default function GraphWidget({ spec: raw }) {
 
           {/* curves */}
           <g clipPath={`url(#${uid}-clip)`}>
+            {rsum && rsum.pieces.map((q, i) => Number.isFinite(q.y0) && Number.isFinite(q.y1) && (
+              <polygon key={`r${i}`} points={`${sx(q.x0)},${clampY(0)} ${sx(q.x0)},${clampY(q.y0)} ${sx(q.x1)},${clampY(q.y1)} ${sx(q.x1)},${clampY(0)}`}
+                fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1" className={CURVE_CLASSES[rsum.curve]} />
+            ))}
             {paths.map((d, i) => (
               <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" className={CURVE_CLASSES[i]} />
+            ))}
+            {dots.map((d, i) => Number.isFinite(d.x) && Number.isFinite(d.y) && (
+              <g key={`p${i}`} className="text-content-primary">
+                <line x1={sx(d.x)} x2={sx(d.x)} y1={clampY(d.y)} y2={axisX ?? H - PAD.b} stroke="currentColor" strokeDasharray="2 3" opacity="0.5" />
+                <circle cx={sx(d.x)} cy={clampY(d.y)} r="4.5" fill="currentColor" />
+              </g>
             ))}
             {hoverX !== null && (
               <g>
@@ -213,6 +233,15 @@ export default function GraphWidget({ spec: raw }) {
           </span>
         ))}
         {hoverX !== null && <span className="text-content-muted">at x = {fmt(hoverX)}</span>}
+        {dots.map((d, i) => (
+          <span key={`p${i}`} className="text-content-secondary">{d.label || 'point'}: <span className="font-mono">({fmt(d.x)}, {fmt(d.y)})</span></span>
+        ))}
+        {rsum && (
+          <span className="text-content-secondary">
+            {rsum.method === 'trapezoid' ? 'Trapezoid' : `${rsum.method[0].toUpperCase()}${rsum.method.slice(1)}`} sum, n = {rsum.n}: <span className="font-mono text-content-primary">{fmt(rsum.sum)}</span>
+            <span className="text-content-muted"> · exact integral {fmt(rsum.exact)}</span>
+          </span>
+        )}
       </div>
 
       {spec.params.length > 0 && (

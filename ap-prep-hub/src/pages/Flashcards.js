@@ -3,7 +3,7 @@ import useScrollTopOn from '../hooks/useScrollTopOn';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Play, Trash2, Clock, BookOpen, CheckCircle, X, Edit3, Save, ChevronDown, Globe, Lock, Copy, Users, User, Upload, Folder, FolderPlus } from 'lucide-react';
 import QuizletImport from '../components/flashcards/QuizletImport';
-import { recordFlashcardStudy, recordDeckCreated } from '../services/activityTracker';
+import { recordFlashcardStudy } from '../services/activityTracker';
 import { Button, Card, Input } from '../components/ui/UIComponents';
 import ProgressIndicator from '../components/ui/ProgressIndicator';
 import { useAuth } from '../contexts/AuthContext';
@@ -162,7 +162,6 @@ const FlashcardsPage = () => {
         creatorName: user.displayName || 'Anonymous',
       };
       const deckId = await dataService.saveFlashcardDeck(user.uid, newCollection);
-      recordDeckCreated(user.uid); // fire-and-forget; never blocks the deck
       setUserCollections((prev) => [
         { ...newCollection, id: deckId, lastStudied: 'Never', createdAt: new Date() },
         ...prev,
@@ -206,7 +205,6 @@ const FlashcardsPage = () => {
 
       // Save to Firebase
       const deckId = await dataService.saveFlashcardDeck(user.uid, newCollection);
-      recordDeckCreated(user.uid); // fire-and-forget; never blocks the deck
       
       // Add to local state
       setUserCollections(prev => [{
@@ -300,8 +298,8 @@ const FlashcardsPage = () => {
 
       // Deck progress lives on the deck doc, which only its owner may write.
       // Studying someone else's PUBLIC deck used to attempt it anyway, hit
-      // permission-denied, and skip everything below (streak, achievements,
-      // the success toast).
+      // permission-denied, and skip everything below (the study log and the
+      // success toast).
       const ownsDeck = studyingDeck.userId === user.uid;
       const newProgress = Math.min(100, (Number(studyingDeck.progress) || 0) + 10);
       if (ownsDeck) {
@@ -324,8 +322,6 @@ const FlashcardsPage = () => {
         durationMinutes: duration,
         accuracy,
         deckId: session.deckId,
-        // Every card answered, all of them right.
-        perfect: accuracy === 100 && session.cardsStudied >= (studyingDeck?.cards?.length || Infinity),
       });
 
       toast.success(`Study session complete! Accuracy: ${accuracy}%`);
@@ -360,7 +356,6 @@ const FlashcardsPage = () => {
 
       // Save to Firebase
       const deckId = await dataService.saveFlashcardDeck(user.uid, newCollection);
-      recordDeckCreated(user.uid); // fire-and-forget; never blocks the deck
       
       // Add to local state
       setUserCollections(prev => [{

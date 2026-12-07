@@ -114,9 +114,11 @@ class AssignmentSyncService {
       priority: this.determinePriority(assignment, deadline),
       source: assignment.provider || 'schoology',
       schoologyId: assignment.id || `temp_${Date.now()}`,
-      courseId: assignment.courseId,
-      courseName: assignment.courseName,
-      courseCode: assignment.courseCode,
+      // Firestore rejects undefined; assignments from the Schoology API have no
+      // course code, and a single undefined field failed the whole task.
+      courseId: assignment.courseId ?? null,
+      courseName: assignment.courseName || '',
+      courseCode: assignment.courseCode || '',
       is_completed: false,
       syncedAt: new Date(),
       lastModified: assignment.last_updated ? new Date(parseInt(assignment.last_updated) * 1000) : new Date(),
@@ -568,7 +570,8 @@ class AssignmentSyncService {
   }
 
   /**
-   * Mark open Schoology tasks done once the assignment is submitted. A task is
+   * Mark open Schoology tasks done once the assignment is submitted or graded,
+   * or once it is past due in a class the student is no longer in. A task is
    * ticked at most once (schoologySubmittedAt), so a student who unticks it
    * keeps it open. Returns how many were ticked.
    */
@@ -589,7 +592,10 @@ class AssignmentSyncService {
     const todo = open.slice(0, SUBMISSION_CHECK_MAX);
     if (!todo.length) return 0;
 
-    const done = await findSubmitted(todo.map((t) => t.aid), (path) => schoologyAPI.makeAPIRequest(userId, path));
+    const now = Date.now();
+    const done = await findSubmitted(todo.map((t) => t.aid), (path) => schoologyAPI.makeAPIRequest(userId, path), {
+      pastDue: todo.filter((t) => t.deadline && t.deadline < now).map((t) => t.aid),
+    });
     const ticked = todo.filter((t) => done.has(t.aid));
     await Promise.all(ticked.map((t) => updateDoc(t.ref, { is_completed: true, schoologySubmittedAt: new Date() })));
     return ticked.length;

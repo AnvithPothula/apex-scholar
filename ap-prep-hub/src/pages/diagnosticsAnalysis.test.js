@@ -5,13 +5,8 @@
  * copy fired. These lock in the honest behaviour.
  */
 
-/** Mirrors Diagnostics.js: topics where the student got nothing right. */
-const missedTopicsFrom = (topicScores) =>
-  Object.entries(topicScores)
-    .filter(([, sc]) => sc.correct === 0 && sc.total > 0)
-    .sort((a, b) => b[1].total - a[1].total)
-    .map(([concept, sc]) => `${concept} (0 of ${sc.total})`)
-    .slice(0, 5);
+import { missedTopics as missedTopicsFrom } from '../services/mastery';
+import { conceptSpread as spread } from '../services/geminiService';
 
 describe('diagnostic result analysis', () => {
   const lowScore = {
@@ -71,14 +66,8 @@ describe('missed topic list', () => {
 });
 
 describe('diagnostic concept spread', () => {
-  // Mirrors geminiService.generateDiagnosticQuestions. Without this constraint
-  // the model emits one concept per question, so every topic is 1-of-1 and the
-  // evidence bar can never be cleared.
-  const spread = (count) => {
-    const conceptCount = Math.max(2, Math.round(count / 3));
-    return { conceptCount, perConcept: Math.round(count / conceptCount) };
-  };
-
+  // Without this constraint the model emits one concept per question, so
+  // every topic is 1-of-1 and the evidence bar can never be cleared.
   it('gives a 15-question diagnostic 5 concepts of 3', () => {
     expect(spread(15)).toEqual({ conceptCount: 5, perConcept: 3 });
   });

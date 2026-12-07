@@ -60,3 +60,21 @@ test('graded or excused work counts as done without a submission; missing does n
   expect([...(await findSubmitted(['7', '9'], get, noPause))].sort()).toEqual(['7', '9']);
   expect(calls).toEqual(['/users/me/grades']); // all graded: no section reads
 });
+
+test('past-due work from a class that ended counts as done, but only when every class listed', async () => {
+  const api = {
+    '/users/me/grades': { section: [] },
+    '/users/me/sections': { section: [{ id: 10 }] },
+    '/sections/10/assignments?limit=200': { assignment: [{ id: 1 }] },
+    '/sections/10/submissions/1/me': { revision: [] },
+  };
+  const get = async (p) => { if (!(p in api)) throw new Error('404'); return api[p]; };
+  // 2 is past due and in no current class; 3 is in no class but not due yet; 1 is open in a class.
+  const done = await findSubmitted(['1', '2', '3'], get, { ...noPause, pastDue: ['1', '2'] });
+  expect([...done]).toEqual(['2']);
+
+  const failing = async (p) => (p === '/sections/10/assignments?limit=200' ? Promise.reject(new Error('500')) : get(p));
+  expect((await findSubmitted(['2'], failing, { ...noPause, pastDue: ['2'] })).size).toBe(0);
+  const full = async (p) => (p === '/sections/10/assignments?limit=200' ? { assignment: Array.from({ length: 200 }, (_, i) => ({ id: 1000 + i })) } : get(p));
+  expect((await findSubmitted(['2'], full, { ...noPause, pastDue: ['2'] })).size).toBe(0);
+});

@@ -4,7 +4,7 @@
  * the browser.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { GraduationCap, X, Plus, RotateCcw, Loader, Trash2 } from 'lucide-react';
+import { GraduationCap, ChevronDown, X, Plus, RotateCcw, Loader, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import schoologyAPI from '../../services/schoologyAPI';
 import { loadCourses, loadCourseDetail } from '../../services/schoologyGrades';
@@ -209,6 +209,7 @@ export default function GradeCalculator() {
   const uid = user?.uid;
   const [state, setState] = useState({ show: false, loading: true, courses: [], error: null });
   const [open, setOpen] = useState(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (!uid) return undefined;
@@ -230,13 +231,20 @@ export default function GradeCalculator() {
   }, [uid]);
 
   if (!state.show) return null;
+  // Folded to one row by default so the task list below keeps its room.
+  const summary = state.loading ? 'Loading…' : state.error ? 'Needs attention' : `${state.courses.length} class${state.courses.length === 1 ? '' : 'es'} · from Schoology`;
   return (
-    <div className="rounded-lg border border-border bg-base-800 p-3">
-      <div className="flex items-center gap-2 mb-2">
-        <GraduationCap className="w-4 h-4 text-content-secondary" strokeWidth={1.5} />
-        <h2 className="text-sm font-semibold text-content-primary">Grades</h2>
-        <span className="text-xs text-content-muted">from Schoology</span>
-      </div>
+    <div className="rounded-lg border border-border bg-base-850">
+      <button type="button" onClick={() => setExpanded((x) => !x)} aria-expanded={expanded} className="w-full p-4 flex items-center gap-3 text-left hover:bg-base-800 rounded-lg transition-colors">
+        <GraduationCap className="w-5 h-5 text-content-muted" strokeWidth={1.5} />
+        <div className="flex-1 min-w-0">
+          <h2 className="text-content-primary font-medium">Grades</h2>
+          <p className="text-content-muted text-sm truncate">{summary}</p>
+        </div>
+        <ChevronDown className={`w-4 h-4 text-content-muted transition-transform ${expanded ? 'rotate-180' : ''}`} strokeWidth={1.5} />
+      </button>
+      {expanded && (
+      <div className="px-3 pb-3">
       {state.loading ? (
         <div className="flex justify-center py-3"><Loader className="w-5 h-5 animate-spin text-content-muted" strokeWidth={1.5} /></div>
       ) : state.error ? (
@@ -257,6 +265,8 @@ export default function GradeCalculator() {
       )}
       {!state.loading && !state.error && state.courses.length > 0 && (
         <p className="text-xs text-content-muted mt-2">Tap a class to try what-if scores.</p>
+      )}
+      </div>
       )}
       {open && <CourseDialog uid={uid} course={open} onClose={() => setOpen(null)} />}
     </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
-import { Plus, Calendar, Brain } from "lucide-react";
+import { Plus, Calendar, Brain, Settings2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { addDoc, collection, query, orderBy, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
@@ -15,11 +16,18 @@ import CalendarHeader from "../components/scheduler/CalendarHeader.jsx";
 import BlackoutConflictDialog from "../components/scheduler/BlackoutConflictDialog.jsx";
 import SchedulePreviewDialog from "../components/scheduler/SchedulePreviewDialog.jsx";
 import OverdueTasksBanner from "../components/scheduler/OverdueTasksBanner.jsx";
-import { Button, ScrollArea, Badge } from "../components/ui/UIComponents.jsx";
+import { Button, ScrollArea, Badge, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from "../components/ui/UIComponents.jsx";
 import IntelligentScheduler from "../utils/intelligentScheduler";
 import useScheduleGeneration from "../hooks/useScheduleGeneration";
 import { syncAssignmentsToTasks } from '../services/classAssignments';
 // Renders nothing unless the student signed in with Schoology.
+// The Settings sections the scheduler reads, opened from the header menu.
+const SCHEDULE_SETTINGS = [
+  ['settings-study', 'Study preferences'],
+  ['settings-blackout', 'Blocked times'],
+  ['settings-schoology', 'Class calendar'],
+];
+
 const GradeCalculator = lazy(() => import("../components/scheduler/GradeCalculator.jsx"));
 
 // Gate debug logging behind development mode
@@ -593,10 +601,26 @@ export default function SmartScheduler() {
         <div className="p-4 sm:p-6 border-b border-border bg-base-850">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <h1 className="text-xl sm:text-2xl font-bold font-display text-content-primary">Scheduler</h1>
-            <Button size="sm" onClick={handleCreateTask} className="bg-content-primary text-base-950 hover:opacity-90 text-xs sm:text-sm">
-              <Plus strokeWidth={1.5} size={14} className="mr-1"/>
-              Task
-            </Button>
+            <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <Button size="sm" variant="outline" aria-label="Schedule settings" title="Schedule settings">
+                    <Settings2 strokeWidth={1.5} size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="mt-1 w-52">
+                  {SCHEDULE_SETTINGS.map(([hash, label]) => (
+                    <Link key={hash} to={`/settings#${hash}`} className="block rounded-lg px-3 py-2 text-sm text-content-primary hover:bg-base-750 focus:bg-base-750 focus:outline-none">
+                      {label}
+                    </Link>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button size="sm" onClick={handleCreateTask} className="bg-content-primary text-base-950 hover:opacity-90 text-xs sm:text-sm">
+                <Plus strokeWidth={1.5} size={14} className="mr-1"/>
+                Task
+              </Button>
+            </div>
           </div>
           <p className="text-content-secondary text-xs sm:text-sm">Manage your AP study schedule and deadlines</p>
         </div>

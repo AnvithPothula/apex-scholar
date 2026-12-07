@@ -74,16 +74,6 @@ export function scoreFor(subject, raws) {
 export { curveRows };
 
 /**
- * Back-compat shim for the old percentage-only helper in PracticeTests.
- * Uses the real model when the subject has one (closing A6).
- */
-export function percentToApScore(percent, subject) {
-  const model = getScoreModel(subject);
-  const composite = (clamp(Number(percent) || 0, 0, 100) / 100) * model.compositeMax;
-  return compositeToScore(model, composite);
-}
-
-/**
  * Compact description of a subject's scoring model, for an AI tutor prompt.
  *
  * Students constantly ask "how many can I miss and still get a 4?" and the

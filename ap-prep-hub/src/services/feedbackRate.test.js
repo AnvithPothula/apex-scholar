@@ -31,3 +31,11 @@ test('stores a hash, never the IP, and fails open if the counter breaks', async 
   expect([...db.docs.keys()].join('')).not.toContain('203.0.113.7');
   expect(await tooMany({ collection: () => { throw new Error('down'); } }, 'x')).toBe(false);
 });
+
+test('refuses a request with no Origin header (not from a browser)', async () => {
+  const { handler } = require('../../netlify/functions/feedback');
+  const res = await handler({ httpMethod: 'POST', headers: {}, body: '{}' });
+  expect(res.statusCode).toBe(403);
+  const ok = await handler({ httpMethod: 'OPTIONS', headers: { origin: 'http://localhost:3000' } });
+  expect(ok.statusCode).toBe(204);
+});

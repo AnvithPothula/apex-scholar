@@ -98,8 +98,6 @@ export default function Start() {
         subject: name,
         questionsAnswered: qs.length,
         correctAnswers: correct,
-        scorePercent: Math.round((correct / qs.length) * 100),
-        kind: 'start-check',
       });
       // Only a brand-new account takes its subject from here. An existing
       // student checking another subject had it silently added to their AP

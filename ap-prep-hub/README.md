@@ -6,7 +6,7 @@ For what Apex Scholar is and why I made it, see the [main README](../README.md).
 ### What it does
 
 #### AI tutors
-There is a tutor for every AP course (43 currently). When you create a new chat, it opens with some starter cards which are built from the course's units. The tutors can also make practice quiz sets and draw visuals in the chat, like charts, cycle and flow diagrams, slider graphs, animations, and decision sims. By default they use Gemini through the Cloudflare AI router, but students can connect their own Puter account to use other models.
+There is a tutor for every AP course (43 currently). Opening a tutor (or starting a new chat) shows starter cards built from the course's units, and your old chats stay in the sidebar. The tutors can also make practice quiz sets and draw visuals in the chat, like charts, cycle and flow diagrams, slider graphs, animations, and decision sims. By default they use Gemini through the Cloudflare AI router, but students can connect their own Puter account to use other models.
 
 <p align="center">
   <img src="../docs/screenshots/tutor-start.jpeg" alt="A new tutor chat" width="49%">
@@ -52,7 +52,9 @@ Teachers can make a class with a join code and assign work, and students can sub
 <p align="center"><img src="../docs/screenshots/class-leaderboard.jpeg" alt="A class" width="80%"></p>
 
 #### Smart scheduler
-The smart scheduler is a study planner with tasks, a calendar, priorities, and due dates, which can be imported from Schoology or Canvas, or entered manually. Using the tasks that are uploaded or imported, it makes a study plan for you. It also has a month view, week view, and day view.
+The smart scheduler is a study planner that has tasks, a calendar, priorities, and due dates, which can be imported from Schoology or Canvas, or entered manually. Using the tasks that are uploaded or imported, it makes a study plan for you. It does this by having the work that is due the soonest get time first, having sessions finish before the deadline, and having each day stay within your daily hours setting. It also has a month view, week view, and day view.
+
+There are two ways to bring in school work. You can either paste a Schoology or Canvas calendar feed link, or sign in to Schoology. However, you can only use one or the other, not both. With Schoology sign-in, imported tasks are marked done on their own once you submit them, the teacher posts a grade or excuses it, or the class ends (for example, when the semester is over). There is also a button on the left to see your grades, and clicking one of the courses opens a grade calculator. In the grade calculator, you can see each class's categories with their weights and your percent in each, and what-if scores that show how much each one changes your grade.
 
 <p align="center"><img src="../docs/screenshots/scheduler.jpeg" alt="The scheduler's month view" width="80%"></p>
 
@@ -65,7 +67,7 @@ You can also make, study, and share flashcard decks, or import them from Quizlet
 </p>
 
 #### Settings
-In settings, you can view and manage your profile, AP subjects, AI model, the Schoology connection, and more.
+In settings, you can view and manage your profile, AP subjects, AI model, the Schoology sign-in, calendar feed, and more.
 
 #### On phones and iPads
 I made sure that every page works on phones and iPads, with the text size scaling with the screen.

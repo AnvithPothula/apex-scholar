@@ -93,7 +93,6 @@ import geminiService, { RateLimitError } from '../services/geminiService';
 import { promptBudget, briefCurriculum } from '../services/promptBudget';
 import { mcqCount, parseMcqArray } from '../services/ai/mcqGenerator';
 import errorLogger from '../utils/errorLogger';
-import { recordTutorMessage } from '../services/activityTracker';
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets';
 import aiUsageLimiter from '../services/aiUsageLimiter';
 import useAiUsage from '../hooks/useAiUsage';
@@ -388,7 +387,8 @@ const AITutors = () => {
 
   // Helper function to clean up empty conversations when leaving
   const cleanupEmptyConversation = useCallback(async (conversationId, totalConversations) => {
-    if (!conversationId || totalConversations <= 1) {
+    // A draft was never saved, so there is nothing to check or delete.
+    if (!conversationId || conversationId === DRAFT_CONVERSATION || totalConversations <= 1) {
       console.log('Skipping cleanup: no conversation ID or only one conversation left');
       return;
     }
@@ -443,15 +443,14 @@ const AITutors = () => {
         console.log('Loaded conversations for subject:', subject, 'Count:', conversationsList.length);
         setConversations(conversationsList);
 
-        // Open the most recent conversation only when nothing valid is open.
-        // This listener fires on EVERY change to any conversation, and it used
-        // to force-select the newest one each time — so renaming or deleting a
-        // chat you weren't in yanked you into it, and the empty-chat cleanup
-        // then deleted the chat you had just been in.
+        // Opening a tutor starts on a blank chat (the starter cards); old
+        // chats stay in the sidebar. Keep whatever valid chat is open: this
+        // listener fires on EVERY change to any conversation, and
+        // force-selecting one yanked you out of the chat you were in.
         setActiveConversationId((current) =>
           current && (current === DRAFT_CONVERSATION || conversationsList.some((c) => c.id === current))
             ? current
-            : conversationsList[0]?.id || DRAFT_CONVERSATION
+            : DRAFT_CONVERSATION
         );
       }, (error) => {
         // Silently handle permission errors during auth transitions
@@ -1605,7 +1604,7 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
     ? curriculumContext
     : briefCurriculum(curriculumData);
 
-  const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may greet them by name in this first reply only.` : ''}
+  const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may use their name once in this first reply, but answer their message in full; never reply with only a greeting.` : ''}
 ${personalDirective ? `\n${personalDirective}` : ''}
 
 ${curriculumBlock}
@@ -1886,8 +1885,6 @@ ${retrySpec}
       const savedMessageId = await saveMessage(convId, userMessage);
       
       if (savedMessageId) {
-        // Feeds the tutor achievements, which nothing tracked before.
-        if (user) recordTutorMessage(user.uid, selectedSubject || '');
         // Generate AI response with file data
         console.log('Generating AI response for:', messageContent, 'with files:', filesToSend);
         await generateAIResponse(messageContent, filesToSend, { conversationId: convId, mode: turnMode });

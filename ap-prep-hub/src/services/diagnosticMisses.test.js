@@ -2,9 +2,6 @@
  * The review queue (services/srs.js) has been fed by practice tests since it
  * was built, but never by diagnostics — the one assessment whose entire purpose
  * is finding weak spots was the one that dropped them.
- *
- * Mirrors the mapping in pages/Diagnostics.js. Kept standalone because
- * importing the page pulls in firebase, which jsdom cannot load.
  */
 // srs.js pulls in Firestore, which blows up under jsdom (no TextEncoder).
 // Same stub srs.test.js uses — the scheduling logic under test is pure.
@@ -17,22 +14,7 @@ jest.mock('firebase/firestore', () => ({
 }));
 
 // eslint-disable-next-line import/first
-import { cardFromMiss } from './srs';
-
-const missesFrom = (questions, answers, subject) =>
-  questions
-    .map((q, i) => ({ q, i }))
-    .filter(({ q, i }) => answers[i] !== q.correctAnswer)
-    .map(({ q, i }) => ({
-      question: q.question,
-      subject,
-      unit: q.concept || null,
-      options: Array.isArray(q.choices) ? q.choices : null,
-      correctIndex: Number.isInteger(q.correctAnswer) ? q.correctAnswer : null,
-      userAnswer: answers[i] != null ? q.choices?.[answers[i]] : '',
-      correctAnswer: q.choices?.[q.correctAnswer] ?? '',
-      explanation: q.explanations?.[answers[i]] || q.explanations?.[q.correctAnswer] || '',
-    }));
+import { cardFromMiss, diagnosticMisses as missesFrom } from './srs';
 
 const QUESTIONS = [
   {

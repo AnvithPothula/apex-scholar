@@ -12,7 +12,7 @@ import geminiService from '../services/geminiService';
 import { masteryBySubject, weakestArea, topicsFromResponses } from '../services/mastery';
 import { getMyResponses } from '../services/responseLog';
 import srs, { dueCards } from '../services/srs';
-import StreakCalendar from '../components/ui/StreakCalendar';
+import ActivityCalendar from '../components/ui/ActivityCalendar';
 import ExamCountdown from '../components/ui/ExamCountdown';
 import { SUBJECT_KEY_TO_EXAM_NAME } from '../constants/apExamDates';
 import { SUBJECT_KEY_BY_DISPLAY_NAME, resolveSubjectKey } from '../constants/curriculum';
@@ -160,7 +160,6 @@ const ProgressPage = () => {
   // eslint-disable-next-line no-unused-vars
   const [isLoading, setIsLoading] = useState(true);
   // eslint-disable-next-line no-unused-vars
-  const [userStats, setUserStats] = useState(null);
   const [dueCount, setDueCount] = useState(0);
 
   // The single worst evidenced area across every subject.
@@ -265,7 +264,6 @@ const ProgressPage = () => {
         overallProgress,
         studySessions,
         flashcardDecks,
-        stats,
         practiceTests,
         mySubjects,
         lateSubjects,
@@ -274,14 +272,13 @@ const ProgressPage = () => {
         dataService.getUserProgress(user.uid),
         dataService.getUserStudySessions(user.uid, 30),
         dataService.getUserFlashcardDecks(user.uid),
-        dataService.getUserStats(user.uid),
         dataService.getUserPracticeTests(user.uid),
         dataService.getUserSubjects(user.uid),
         dataService.getLateTestingSubjects(user.uid).catch(() => []),
         getMyResponses(user.uid)
       ]);
 
-      // Build activity heatmap data for StreakCalendar.
+      // Build activity heatmap data for ActivityCalendar.
       // Previously this read ONLY studySessions, a collection that activityTracker
       // started writing late — so a user with real practice-test history saw a
       // blank grid next to "169 questions answered".
@@ -303,11 +300,7 @@ const ProgressPage = () => {
       const processedData = {
         overall: {
           activeDays30: daysActiveSince(activityMap, 30),
-          // stats.totalStudyTime sums `duration`, which only the practice-test
-          // path ever wrote, so this read "0 minutes" for everyone else.
-          totalStudyTime: formatStudyTime(
-            totalStudyMinutes({ studySessions, practiceTests }) || stats.totalStudyTime || 0
-          ),
+          totalStudyTime: formatStudyTime(totalStudyMinutes({ studySessions, practiceTests })),
           questionsAnswered: calculateTotalQuestions(studySessions, flashcardDecks, masteries),
           accuracy: calculateOverallAccuracy(studySessions, flashcardDecks, masteries),
           improvement: calculateImprovement(studySessions),
@@ -324,7 +317,6 @@ const ProgressPage = () => {
       };
 
       setProgressData(processedData);
-      setUserStats(stats);
       setIsLoading(false);
       generateRecommendations(overallProgress, currentWorkOnly(studySessions, { enrolledSubjects }), masteries)
         .then((recommendations) => setProgressData((d) => (d ? { ...d, recommendations } : d)))
@@ -741,7 +733,7 @@ const ProgressPage = () => {
                       <p className="text-h3 text-content-secondary font-body">{progressData.overall.activeDays30 === 1 ? 'day studied' : 'days studied'}</p>
                     </div>
                     <div className="mt-4 pt-4 border-t border-border-subtle">
-                      <StreakCalendar activityData={progressData.activityMap || {}} />
+                      <ActivityCalendar activityData={progressData.activityMap || {}} />
                     </div>
                   </Card>
 

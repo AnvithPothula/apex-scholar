@@ -13,7 +13,7 @@
  * Pure on purpose: no firebase import, so it is testable in jsdom.
  */
 
-/** Local-date key. Must match StreakCalendar's — a UTC key here blanks the grid. */
+/** Local-date key. Must match ActivityCalendar's — a UTC key here blanks the grid. */
 export function dateKey(date) {
   const pad = (v) => String(v).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

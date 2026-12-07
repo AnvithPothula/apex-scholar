@@ -28,12 +28,12 @@ const intensityClasses = [
 ];
 
 /**
- * StreakCalendar — GitHub/Duolingo-style heatmap of study activity.
+ * ActivityCalendar — GitHub/Duolingo-style heatmap of study activity.
  * @param {Object} props
  * @param {Record<string, number>} props.activityData — { 'YYYY-MM-DD': sessionCount }
  * @param {string} [props.className]
  */
-export default function StreakCalendar({ activityData = {}, className }) {
+export default function ActivityCalendar({ activityData = {}, className }) {
   const { grid, months } = useMemo(() => {
     const today = new Date();
     const todayKey = formatLocalDateKey(today);

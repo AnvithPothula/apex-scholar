@@ -207,41 +207,6 @@ export const getCurrentTimeInUserTimezone = () => {
 
 
 /**
- * Check if daylight saving time is currently active in the user's timezone
- * @returns {boolean} True if DST is active
- */
-export const isDaylightSavingTime = () => {
-  const timezone = getUserTimezone();
-  
-  try {
-    const now = new Date();
-    const january = new Date(now.getFullYear(), 0, 1);
-    const july = new Date(now.getFullYear(), 6, 1);
-    
-    const janOffset = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      timeZoneName: 'longOffset'
-    }).formatToParts(january).find(part => part.type === 'timeZoneName')?.value;
-    
-    const julOffset = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      timeZoneName: 'longOffset'
-    }).formatToParts(july).find(part => part.type === 'timeZoneName')?.value;
-    
-    const currentOffset = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      timeZoneName: 'longOffset'
-    }).formatToParts(now).find(part => part.type === 'timeZoneName')?.value;
-    
-    // DST is active if current offset matches July offset (assuming Northern Hemisphere)
-    return currentOffset === julOffset && janOffset !== julOffset;
-  } catch (error) {
-    console.warn('Error checking daylight saving time:', error);
-    return false;
-  }
-};
-
-/**
  * Get a user-friendly timezone display string
  * @returns {string} Display string like "Central Time (CDT)"
  */
@@ -265,6 +230,3 @@ export const getTimezoneDisplayString = () => {
   return `${friendlyName} (${abbreviation})`;
 };
 
-// Export default timezone for use throughout the app
-export const DEFAULT_TIMEZONE = 'America/Chicago';
-export const DEFAULT_TIMEZONE_ABBREVIATION = 'CT';

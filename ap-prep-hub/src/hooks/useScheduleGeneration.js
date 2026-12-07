@@ -360,15 +360,15 @@ export default function useScheduleGeneration({
             const averageBlackoutPerDay = totalBlackoutHours / 7;
             if (averageBlackoutPerDay > 16) {
               if (problematicBlackouts.length > 0) {
-                errorMessage = "Your blackout periods are too restrictive for scheduling. ";
+                errorMessage = "Your blocked times leave too little room to schedule. ";
                 suggestions.push(`Consider reducing: ${problematicBlackouts.map(b => `${b.name} (${b.hours}h)`).join(', ')}`);
               } else {
-                suggestions.push("Reduce blackout periods in Settings");
+                suggestions.push("Remove some blocked times in Settings");
               }
             }
 
             if (suggestions.length === 0) {
-              suggestions.push("Try extending study hours or reducing blackout periods");
+              suggestions.push("Try widening your study hours or removing some blocked times");
               suggestions.push("Check that tasks have realistic time estimates");
               suggestions.push("Ensure deadlines are in the future");
             }

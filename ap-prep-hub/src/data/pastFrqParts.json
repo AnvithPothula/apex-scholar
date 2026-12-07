@@ -1,0 +1,1454 @@
+{
+ "_note": "Part subtitles for the Grader's past-question picker: our own short paraphrases of each part's task, keyed by scoring-guideline file, question and part. No College Board text is stored.",
+ "ap26-sg-calculus-ab": {
+  "Question 1": {
+   "a": "Approximate M′(7.5) from the table, with units",
+   "b": "Midpoint Riemann sum for ∫M(t) dt and what it means",
+   "c": "Number of female birds arriving from t = 15 to t = 45",
+   "d": "Is there a time in 15 < t < 20 when D(t) = 0?"
+  },
+  "Question 2": {
+   "a": "Area of region R",
+   "b": "Volume of a solid with rectangular cross sections on R",
+   "c": "Area between f and g from x = 0 to x = a",
+   "d": "Volume when region T is revolved about the y-axis"
+  },
+  "Question 3": {
+   "a": "Why the slope field can't match the differential equation",
+   "b": "Slope of the tangent line to H at t = 0",
+   "c": "Is the tangent-line estimate of H(5) over or under?",
+   "d": "Solve for H(t) by separation of variables"
+  },
+  "Question 4": {
+   "a": "Find g′(2) for g(x) = f(x) − ln x",
+   "b": "Points of inflection of f on 0 < x < 3",
+   "c": "Where f is both increasing and concave down",
+   "d": "Absolute minimum and maximum of f on [−4, 4]"
+  },
+  "Question 5": {
+   "a": "Acceleration of the car at t = 1",
+   "b": "Is the car speeding up or slowing down at t = 1?",
+   "c": "Distance traveled from t = 0 to t = 4",
+   "d": "Average velocity from t = 6 to t = 12"
+  },
+  "Question 6": {
+   "a": "Find the limit of f(x) as x → 2",
+   "b": "Find g′(2) for g(x) = f(f(x))",
+   "c": "Find h(2) from h′(x) = f′(3x)",
+   "d": "Derivatives of k(x), defined by an integral"
+  }
+ },
+ "ap25-sg-calculus-ab": {
+  "Question 2": {
+   "a": "Area of region R",
+   "b": "Volume of a solid with rectangular cross sections on R",
+   "c": "Volume when R is rotated about y = −2",
+   "d": "Where the tangent lines to f and g are parallel"
+  },
+  "Question 3": {
+   "a": "Approximate R′(1), with units",
+   "b": "Must R(c) = 155 for some c? (Intermediate Value Theorem)",
+   "c": "Trapezoidal sum for ∫R(t) dt"
+  },
+  "Question 4": {
+   "a": "Find g′(8)",
+   "b": "Points of inflection of g on −6 < x < 12",
+   "c": "Find g(12) and g(0)",
+   "d": "Absolute minimum of g on [−6, 12]"
+  },
+  "Question 5": {
+   "a": "Velocity of particle H at t = 1",
+   "b": "When particles H and J move in opposite directions",
+   "c": "Is the speed of particle J increasing at t = 2?",
+   "d": "Position of particle J at t = 2"
+  },
+  "Question 6": {
+   "a": "Show the given expression for dy/dx",
+   "b": "Tangent-line approximation of the y-coordinate of P",
+   "c": "Find where the tangent line to G is vertical"
+  },
+  "Question 1": {
+   "a": "Average acres affected from t = 0 to t = 4",
+   "b": "When the instantaneous rate equals the average rate",
+   "c": "Limit expression for the long-run end behavior",
+   "d": "The spread after countermeasures begin at t = 4"
+  }
+ },
+ "ap24-sg-calculus-ab": {
+  "Question 1": {
+   "a": "Approximate C′(5), with units",
+   "b": "Left Riemann sum for ∫C(t) dt and what it means",
+   "c": "Temperature of the coffee at t = 20",
+   "d": "Is the temperature changing at an increasing or decreasing rate?"
+  },
+  "Question 2": {
+   "a": "When the particle is at rest, and its direction before then",
+   "b": "Acceleration at t = 1.5; is the speed increasing?",
+   "c": "Position of the particle at t = 4",
+   "d": "Total distance traveled from t = 1 to t = 4"
+  },
+  "Question 3": {
+   "a": "Sketch the solution curve through (0, 4) on the slope field",
+   "b": "Critical point of H: relative minimum, maximum, or neither?",
+   "c": "Solve for H(t) by separation of variables"
+  },
+  "Question 4": {
+   "a": "Find g(−6), g(4), and g(6)",
+   "b": "Critical points of g on [0, 6]",
+   "c": "Find h(6), h′(6), and h″(6)"
+  },
+  "Question 5": {
+   "a": "Tangent-line approximation at x = 3",
+   "b": "Is y = 1 a horizontal tangent line?",
+   "c": "Is the tangent line at (48, 0) vertical?",
+   "d": "Related rates: dx/dt at the point (4, 2)"
+  },
+  "Question 6": {
+   "a": "Integral for the area between f and g",
+   "b": "Volume of a solid with rectangular cross sections on S",
+   "c": "Integral for the volume when S is rotated about y = 20"
+  }
+ },
+ "ap23-sg-calculus-ab": {
+  "Question 1": {
+   "a": "Meaning of ∫f(t) dt and a right Riemann sum",
+   "b": "Must f′(c) = 0 for some c in (60, 120)?",
+   "c": "Average rate of gasoline flow from the model g",
+   "d": "Find g′(140) and explain what it means"
+  },
+  "Question 2": {
+   "a": "When Stephen changes direction",
+   "b": "Stephen's acceleration at t = 60, with units",
+   "c": "Distance between positions at t = 20 and t = 80",
+   "d": "Total distance swum from t = 0 to t = 90"
+  },
+  "Question 3": {
+   "a": "Sketch the solution curve through (0, 5) on the slope field",
+   "b": "Tangent-line approximation of M(2)",
+   "c": "Use d²M/dt² to tell if the estimate is over or under",
+   "d": "Solve for M(t) by separation of variables"
+  },
+  "Question 4": {
+   "a": "Relative minimum, maximum, or neither at x = 6?",
+   "b": "Where the graph of f is concave down",
+   "c": "Evaluate a limit as x → 2",
+   "d": "Absolute minimum of f on [−2, 8]"
+  },
+  "Question 5": {
+   "a": "Find h′(7) for h(x) = f(g(x))",
+   "b": "Is k concave up or down at x = 4?",
+   "c": "Find m(2) for m defined by an integral",
+   "d": "Is m increasing or decreasing at x = 2?"
+  },
+  "Question 6": {
+   "a": "Show the given expression for dy/dx",
+   "b": "Point where the tangent line is horizontal",
+   "c": "Point where the tangent line is vertical",
+   "d": "Related rates for a particle moving along the curve"
+  }
+ },
+ "ap26-sg-calculus-bc": {
+  "Question 1": {
+   "a": "Approximate M′(7.5) from the table, with units",
+   "b": "Midpoint Riemann sum for ∫M(t) dt and what it means",
+   "c": "Number of female birds arriving from t = 15 to t = 45",
+   "d": "Is there a time in 15 < t < 20 when D(t) = 0?"
+  },
+  "Question 2": {
+   "a": "Area of region S",
+   "b": "Find dx/dθ where the tangent slope is −3/7",
+   "c": "Critical point of r: relative minimum, maximum, or neither?",
+   "d": "Average distance from the origin to the polar curve"
+  },
+  "Question 3": {
+   "a": "Why the slope field can't match the differential equation",
+   "b": "Slope of the tangent line to H at t = 0",
+   "c": "Is the tangent-line estimate of H(5) over or under?",
+   "d": "Solve for H(t) by separation of variables"
+  },
+  "Question 6": {
+   "a": "Find g(3) from the alternating geometric series",
+   "b": "First four nonzero terms of the Maclaurin series for f",
+   "c": "Justify the error bound for the approximation of f(2/5)",
+   "d": "Maclaurin series terms for eˣ and for h"
+  }
+ },
+ "ap25-sg-calculus-bc": {
+  "Question 2": {
+   "a": "Rate of change of r with respect to θ at θ = 1.3",
+   "b": "Area inside curve C but outside r = 2",
+   "c": "Point on curve C farthest from the y-axis",
+   "d": "Rate the particle's distance from the origin changes"
+  },
+  "Question 3": {
+   "a": "Approximate R′(1), with units",
+   "b": "Must R(c) = 155 for some c? (Intermediate Value Theorem)",
+   "c": "Trapezoidal sum for ∫R(t) dt"
+  },
+  "Question 4": {
+   "a": "Find g′(8)",
+   "b": "Points of inflection of g on −6 < x < 12",
+   "c": "Find g(12) and g(0)",
+   "d": "Absolute minimum of g on [−6, 12]"
+  },
+  "Question 5": {
+   "a": "Find f″(1), the value of d²y/dx² at (1, −1)",
+   "b": "Second-degree Taylor polynomial for f about x = 1",
+   "c": "Lagrange error bound for the estimate of f(1.1)",
+   "d": "Euler's method with two steps to approximate f(1.4)"
+  },
+  "Question 1": {
+   "a": "Average acres affected from t = 0 to t = 4",
+   "b": "When the instantaneous rate equals the average rate",
+   "c": "Limit expression for the long-run end behavior",
+   "d": "The spread after countermeasures begin at t = 4"
+  },
+  "Question 6": {
+   "a": "Interval of convergence by the ratio test",
+   "b": "Taylor series for f′ about x = 4",
+   "c": "Show the geometric series for f′ sums to the given function",
+   "d": "Interval of convergence for f′"
+  }
+ },
+ "ap24-sg-calculus-bc": {
+  "Question 1": {
+   "a": "Approximate C′(5), with units",
+   "b": "Left Riemann sum for ∫C(t) dt and what it means",
+   "c": "Temperature of the coffee at t = 20",
+   "d": "Is the temperature changing at an increasing or decreasing rate?"
+  },
+  "Question 2": {
+   "a": "Speed of the particle at t = 2",
+   "b": "Total distance traveled from t = 0 to t = 2",
+   "c": "y-coordinate of the particle at t = 0",
+   "d": "When the particle moves toward the x-axis"
+  },
+  "Question 3": {
+   "a": "Sketch the solution curve through (0, 4) on the slope field",
+   "b": "Critical point of H: relative minimum, maximum, or neither?",
+   "c": "Solve for H(t) by separation of variables"
+  },
+  "Question 4": {
+   "a": "Find g(−6), g(4), and g(6)",
+   "b": "Critical points of g on [0, 6]",
+   "c": "Find h(6), h′(6), and h″(6)"
+  },
+  "Question 5": {
+   "a": "Find h′(π) for h defined by an integral",
+   "b": "What the integral of √(1 + (f′(x))²) tells you about f",
+   "c": "Euler's method with two steps to approximate f(2π)",
+   "d": "Evaluate the integral by integration by parts"
+  },
+  "Question 6": {
+   "a": "Does the Maclaurin series for f converge at x = 6?",
+   "b": "Bound the error of the three-term estimate of f(−3)",
+   "c": "Maclaurin series for f′ and its radius of convergence",
+   "d": "Radius of convergence of g by the ratio test"
+  }
+ },
+ "ap23-sg-calculus-bc": {
+  "Question 1": {
+   "a": "Meaning of ∫f(t) dt and a right Riemann sum",
+   "b": "Must f′(c) = 0 for some c in (60, 120)?",
+   "c": "Average rate of gasoline flow from the model g",
+   "d": "Find g′(140) and explain what it means"
+  },
+  "Question 2": {
+   "a": "Acceleration vector of the particle at t = 1",
+   "b": "First time the speed of the particle is 1.5",
+   "c": "Tangent slope and x-coordinate of the particle at t = 1",
+   "d": "Total distance traveled from t = 0 to t = π"
+  },
+  "Question 3": {
+   "a": "Sketch the solution curve through (0, 5) on the slope field",
+   "b": "Tangent-line approximation of M(2)",
+   "c": "Use d²M/dt² to tell if the estimate is over or under",
+   "d": "Solve for M(t) by separation of variables"
+  },
+  "Question 4": {
+   "a": "Relative minimum, maximum, or neither at x = 6?",
+   "b": "Where the graph of f is concave down",
+   "c": "Evaluate a limit as x → 2",
+   "d": "Absolute minimum of f on [−2, 8]"
+  },
+  "Question 5": {
+   "a": "Area of the region between f and g",
+   "b": "Evaluate the improper integral of (g(x))², or show it diverges",
+   "c": "Integrate h(x) = x·f′(x) from 0 to 3"
+  },
+  "Question 6": {
+   "a": "Fourth derivative of f and its fourth-degree Taylor polynomial",
+   "b": "Lagrange error bound for the estimate of f(0.1)",
+   "c": "Second-degree Taylor polynomial for g about x = 0"
+  }
+ },
+ "ap26-sg-chemistry": {
+  "Question 1": {
+   "a": "Electron configuration of K⁺; compare the radii of K⁺ and K",
+   "b": "Use the temperature readings to tell when dissolution is complete",
+   "c": "Calculate q and the molar enthalpy of solution of KCl",
+   "d": "Effect of a poorly insulated calorimeter on ΔH of solution",
+   "e": "Compare ΔT for RbCl with ΔT for KCl",
+   "f": "RbCl: dissolution equation, molar solubility, common-ion effect"
+  },
+  "Question 2": {
+   "a": "Geometry of CrO₄²⁻ and a resonance Lewis diagram",
+   "b": "Net ionic equation for CrO₄²⁻ with acid; is it redox?",
+   "c": "Is the reaction favorable? Justify with ΔG°",
+   "d": "Mass of Cr plated by 15.0 A for 3250 s",
+   "e": "Show the data fit first order in Cr₂O₇²⁻",
+   "f": "Calculate the rate constant, k",
+   "g": "Draw ln[Cr₂O₇²⁻] vs. time for a lower starting concentration"
+  },
+  "Question 4": {
+   "a": "Why P₄ bonds are longer than the P₂ bond",
+   "b": "Calculate Kp for P₄ ⇌ 2 P₂ at 1600 K",
+   "c": "Must the reaction be endothermic? Justify with ΔS° and ΔG°"
+  },
+  "Question 5": {
+   "a": "Most polar bond in CBrClF₂",
+   "b": "Explain the F–C–F and Br–C–Cl bond angles",
+   "c": "Intermolecular forces and boiling points of CBr₄ and CBrClF₂"
+  },
+  "Question 6": {
+   "a": "Draw V²⁺ ions for a solution with absorbance 0.08",
+   "b": "Molarity of the diluted and undiluted V²⁺ solutions",
+   "c": "Would overfilling the volumetric flask explain the low result?"
+  }
+ },
+ "ap25-sg-chemistry": {
+  "Question 1": {
+   "a": "Complete the Mg mass spectrum; explain the isotopes' mass difference",
+   "b": "Why Na⁺ attracts water less than Mg²⁺ (Coulomb's law)",
+   "c": "Calculate the pH of the solution in beaker 2",
+   "d": "Calculate [Mg²⁺] after mixing, before any reaction",
+   "e": "Ksp expression, reaction quotient Q, and whether a precipitate forms",
+   "f": "Effect of adding HNO₃ on undissolved Mg(OH)₂"
+  },
+  "Question 2": {
+   "a": "Moles of H₂O and the empirical formula of ascorbic acid",
+   "b": "Titration: acid concentration, pKa, and [Asc⁻]/[HAsc] at pH 4.7",
+   "c": "Rate law and rate constant from initial-rate data",
+   "d": "Intermolecular force between I₃⁻ and water"
+  },
+  "Question 3": {
+   "a": "Complete the Lewis diagram for P₄",
+   "b": "Entropy change and what drives the favorability of P₄ + O₂",
+   "c": "Calorimetry: heat released and ΔH for equation 2",
+   "d": "Effect of P₄O₁₀ left on the weighing paper on ΔT",
+   "e": "Calculate ΔH°f of PCl₅",
+   "f": "Kp from the particle diagram; effect of raising the temperature"
+  },
+  "Question 4": {
+   "a": "Hybridization of carbon in H₂CO",
+   "b": "Draw a hydrogen bond between CH₃OH and H₂CO",
+   "c": "Temperature to liquefy both compounds; analyze the cooled mixture"
+  },
+  "Question 5": {
+   "a": "Geometry around Si in compound Y",
+   "b": "Do stronger London dispersion forces explain Y's boiling point?",
+   "c": "Which compound has the higher vapor pressure at 82°C",
+   "d": "Moles of gas in the container at 198°C"
+  },
+  "Question 6": {
+   "a": "Oxidation half-reaction at the anode",
+   "b": "Net ionic equation for the galvanic cell",
+   "c": "Which electrode's mass changed the most",
+   "d": "Maximum voltage using the Zn half-cell"
+  },
+  "Question 7": {
+   "a": "Circle the atom in glycolate that accepts a proton",
+   "b": "Calculate Kb of glycolate and Ka of glycolic acid",
+   "c": "Is H₃O⁺ a catalyst in the mechanism?"
+  }
+ },
+ "ap24-sg-chemistry": {
+  "Question 1": {
+   "a": "Circle the hydrogen in lactic acid that reacts with NaOH",
+   "b": "Calculate the molarity of the NaOH solution",
+   "c": "Estimate the pKa of lactic acid from the graph",
+   "d": "Mark where on the titration curve the particle diagram fits",
+   "e": "Enthalpy of the lactic acid–NaOH reaction by calorimetry"
+  },
+  "Question 2": {
+   "a": "Mass and volume of CO₂ produced",
+   "b": "Effect of grinding the reactants into powder",
+   "c": "Limiting reactant in trial 3",
+   "d": "Why entropy increases as the reaction proceeds",
+   "e": "Is the reaction favorable at all temperatures?",
+   "f": "Calculate Ka₂ of HC₄H₂O₄⁻",
+   "g": "Buffer ratio [C₄H₂O₄²⁻]/[HC₄H₂O₄⁻] at pH 7.00"
+  },
+  "Question 3": {
+   "a": "Oxidation numbers of silver in Ag and Ag₂S",
+   "b": "Substitutional alloy; why silver atoms are larger than copper",
+   "c": "Moles of silver atoms removed as Ag₂S",
+   "d": "Rhodium plating: net ionic equation, E°cell, need for a power source",
+   "e": "Time to plate 2.8 g of Rh at 2.0 A"
+  },
+  "Question 4": {
+   "a": "Highest temperature of the water",
+   "b": "Particle diagram of the water after the metal is added",
+   "c": "Calculate the specific heat of the metal",
+   "d": "Compare the temperature change of aluminum"
+  },
+  "Question 5": {
+   "a": "Kc expression for H₂ + I₂ ⇌ 2 HI",
+   "b": "Complete the particle diagram for Q = 0.67 and predict the shift"
+  },
+  "Question 6": {
+   "a": "Show from the graphs that the reaction is second order in NO₂",
+   "b": "Rate of appearance of O₂",
+   "c": "Lewis diagram of NO₂⁺; compare bond angles in NO₂ and NO₂⁺"
+  },
+  "Question 7": {
+   "a": "Mass of NaCl for 100.0 mL of 0.340 M solution",
+   "b": "Steps to prepare the NaCl solution",
+   "c": "Effect of removing the paper after 15 minutes"
+  }
+ },
+ "ap23-sg-chemistry": {
+  "Question 1": {
+   "a": "Electron configuration of Mn; first subshell to lose electrons",
+   "b": "Mass of Cl in the MnₓClᵧ sample",
+   "c": "Moles of Cl in the MnₓClᵧ sample",
+   "d": "Empirical formula of the manganese chloride",
+   "e": "Effect of splattering on the moles of Cl",
+   "f": "Alkaline battery: equation, E°cell, ΔG°, and mass of the battery"
+  },
+  "Question 2": {
+   "a": "Grams of Cl formed from 1.25 mol of AlCl₃",
+   "b": "ΔH of reaction 1 using Hess's law",
+   "c": "Cl₂ bond length; draw the Al–Cl potential energy curve",
+   "d": "Choose the best Lewis diagram for AlCl₃",
+   "e": "Kp expression for the dimerization",
+   "f": "Calculate Kp from the particle diagram"
+  },
+  "Question 3": {
+   "a": "Net ionic equation for CaCO₃ + HCl",
+   "b": "Why trial 5 is inconsistent",
+   "c": "Explain the different reaction times of trials 2 and 3",
+   "d": "Is the reaction zero order in HCl?",
+   "e": "Molarity of HCl left after trial 2",
+   "f": "Endothermic or exothermic?",
+   "g": "Calculate q and the enthalpy of reaction"
+  },
+  "Question 4": {
+   "a": "Mass of CH₃NH₃Cl that contains 0.00250 mol",
+   "b": "Complete the procedure for making the buffer",
+   "c": "Compare the pH of the second buffer"
+  },
+  "Question 5": {
+   "a": "Moles of HCl gas; new pressure after cooling",
+   "b": "Draw water molecules around a Cl⁻ ion",
+   "c": "Which acid the particle diagram shows"
+  },
+  "Question 6": {
+   "a": "Intermolecular forces in HBr and HF",
+   "b": "Why HF has a larger ΔHvap; energy to vaporize 6.85 g of HF",
+   "c": "Why the H–Br bond is longer than the H–F bond"
+  },
+  "Question 7": {
+   "a": "Find the error in the Sr(OH)₂ particle diagram",
+   "b": "Calculate [OH⁻] and Ksp of Sr(OH)₂",
+   "c": "Effect of Sr(NO₃)₂ on [OH⁻]"
+  }
+ },
+ "ap26-sg-macroeconomics": {
+  "Question 1": {
+   "a": "Draw AD, SRAS and LRAS for Micanapy's inflationary gap",
+   "b": "How the economy self-adjusts to full employment",
+   "c": "Monetary policy to close the inflationary gap",
+   "d": "Effects of the interest rate change",
+   "e": "Effect on Micanapy's unemployment rate"
+  },
+  "Question 2": {
+   "a": "How many people are employed in Foxhound?",
+   "b": "Calculate the actual unemployment rate",
+   "c": "Draw the short-run and long-run Phillips curves",
+   "d": "Effect of employed people retiring on the unemployment rate"
+  },
+  "Question 3": {
+   "a": "Policy actions to close Lizland's recessionary gap",
+   "b": "Effect of the change in government spending",
+   "c": "Foreign exchange market for the Lizland crown"
+  }
+ },
+ "ap25-sg-macroeconomics-set-1": {
+  "Question 2": {
+   "a": "Open-market operation for Country L",
+   "b": "Monetary policy action for Country A",
+   "c": "Draw the reserve market and show the policy's effect",
+   "d": "How the economy returns to full employment with no policy"
+  },
+  "Question 3": {
+   "a": "Real vs. nominal GDP in 2021",
+   "b": "Calculate Middleland's real GDP in 2022",
+   "c": "Draw AD-AS for Middleland in 2022",
+   "d": "Minimum change in government spending (MPC 0.8)"
+  }
+ },
+ "ap25-sg-macroeconomics-set-2": {
+  "Question 1": {
+   "a": "Actual unemployment rate in Barrikos",
+   "b": "Draw the short-run and long-run Phillips curves",
+   "c": "Fiscal policy to move toward full employment"
+  },
+  "Question 2": {
+   "a": "Monetary policy action with ample reserves",
+   "b": "Draw the reserve market and show the policy's effect"
+  },
+  "Question 3": {
+   "a": "Draw AD, SRAS and LRAS for Nepal",
+   "b": "Effect of Thailand's higher real income",
+   "c": "Minimum change in government spending for the output gap",
+   "d": "How automatic stabilizers reduce the gap"
+  }
+ },
+ "ap24-sg-macroeconomics-set-1": {
+  "Question 2": {
+   "a": "Calculate real GDP in year 2",
+   "b": "Effect on money demand and the nominal interest rate",
+   "c": "Did the average citizen's standard of living change?",
+   "d": "Inflation rate from year 1 to year 2",
+   "e": "Effect of a 10% nominal wage rise on real wages"
+  },
+  "Question 3": {
+   "a": "Fiscal policy action to address Malaysia's recession",
+   "b": "Effect on the real interest rate",
+   "c": "Foreign exchange market for the ringgit",
+   "d": "Effect on Malaysia's imports"
+  }
+ },
+ "ap24-sg-macroeconomics-set-2": {
+  "Question 1": {
+   "a": "Draw AD, SRAS and LRAS for Moneyland",
+   "b": "Effect of the drop in consumer spending",
+   "c": "Long-run adjustment with no policy action",
+   "d": "Monetary policy to offset the short-run effects",
+   "e": "Draw the reserve market and show the policy",
+   "f": "Effects of the policy rate change"
+  },
+  "Question 2": {
+   "a": "Calculate nominal GDP in year 2",
+   "b": "Calculate the GDP deflator in year 2",
+   "c": "Inflation rate from year 1 to year 2",
+   "d": "Who is better off with 3% expected inflation?"
+  },
+  "Question 3": {
+   "a": "Fiscal policy action to reach full employment",
+   "b": "Effect of the output change on Jamaica's net exports",
+   "c": "Foreign exchange market for the Jamaican dollar",
+   "d": "Effect on Jamaica's capital and financial account"
+  }
+ },
+ "ap23-sg-macroeconomics-set-1": {
+  "Question 1": {
+   "a": "Draw AD, SRAS and LRAS for Vanderlandia",
+   "b": "Long-run adjustment with no policy action",
+   "c": "Change in government spending to restore full employment",
+   "d": "Draw the loanable funds market",
+   "e": "Effects of the real interest rate change"
+  },
+  "Question 2": {
+   "a": "Draw the Phillips curves and label point X",
+   "b": "Monetary policy action with ample reserves",
+   "c": "Effect on financial capital flows",
+   "d": "Effect on the value of Noralandia's currency"
+  },
+  "Question 3": {
+   "a": "Calculate the number of unemployed in Zeta",
+   "b": "Recessionary gap, inflationary gap or neither?",
+   "c": "Draw Zeta's production possibilities curve",
+   "d": "Effects of unemployed people who stop looking for work"
+  }
+ },
+ "ap23-sg-macroeconomics-set-2": {
+  "Question 1": {
+   "a": "Draw the Phillips curves using the given values",
+   "b": "Is expected inflation above, below or equal to 1%?",
+   "c": "Maximum change in real GDP from a $20 billion tax cut",
+   "d": "Show the new short-run point Z on the graph",
+   "e": "Effect of more unemployment compensation on AD",
+   "f": "Long-run adjustment with no policy action"
+  },
+  "Question 2": {
+   "a": "Effect of higher U.S. real income on U.S. net exports",
+   "b": "Effects on the capital and financial account",
+   "c": "Foreign exchange market for the rand"
+  },
+  "Question 3": {
+   "a": "Draw AD, SRAS and LRAS for Zen",
+   "b": "Show the effect of higher consumer confidence",
+   "c": "Monetary policy to keep prices stable",
+   "d": "Effect on real output in the short run"
+  }
+ },
+ "ap26-sg-microeconomics": {
+  "Question 1": {
+   "a": "Feram's best strategy if Ocel chooses Sheets",
+   "b": "Does Ocel have a dominant strategy?",
+   "c": "Identify the Nash equilibrium",
+   "d": "Redraw the matrix after Rail costs rise $20 million",
+   "e": "Graph the merged monopoly, Acier",
+   "f": "Effect of a lump-sum tax on Acier's price"
+  },
+  "Question 2": {
+   "a": "Identify Protecto's market structure",
+   "b": "Average variable cost at 4 helmets",
+   "c": "Economic profit at 5 helmets",
+   "d": "Profit-maximizing quantity, using marginal analysis",
+   "e": "What happens to price in the long run"
+  },
+  "Question 3": {
+   "a": "Draw the market for cucumbers",
+   "b": "Effects of free trade at a $10 world price",
+   "c": "Effects of a $5 tariff on imports"
+  }
+ },
+ "ap25-sg-microeconomics-set-1": {
+  "Question 2": {
+   "a": "Total economic surplus at equilibrium",
+   "b": "Effect of a $3 price floor",
+   "c": "Effects of trade at a $5 world price"
+  },
+  "Question 3": {
+   "a": "Is Unique jewelry Tony's best choice if Bitaly's picks Silver?",
+   "b": "Does Bitaly's Bracelets have a dominant strategy?",
+   "c": "Identify all Nash equilibria",
+   "d": "Minimum profit increase that changes the outcome",
+   "e": "Combined profit if the firms merge"
+  },
+  "Question 1": {
+   "a": "Graph Voda Reservoir's profit-maximizing monopoly",
+   "b": "Show the socially optimal quantity",
+   "c": "Effect of a per-unit subsidy on quantity",
+   "d": "Elasticity of demand after new producers enter",
+   "e": "Voda Reservoir's demand for labor"
+  }
+ },
+ "ap25-sg-microeconomics-set-2": {
+  "Question 1": {
+   "a": "Side-by-side graphs for the desk market and Deskward",
+   "b": "Effect of higher rent on the profit-maximizing quantity",
+   "c": "Show a per-unit subsidy on the market graph",
+   "d": "Effects of a binding price floor",
+   "e": "Long-run average total cost of chairs"
+  },
+  "Question 2": {
+   "a": "Profit-maximizing number of miners",
+   "b": "Wage rate compared with $15",
+   "c": "Total wage bill with a $25 minimum wage",
+   "d": "Effects of higher demand for quartz"
+  },
+  "Question 3": {
+   "a": "Utility-maximizing quantities if the goods are free",
+   "b": "Total utility from 2 units of each good",
+   "c": "Utility-maximizing bundle on a $20 budget",
+   "d": "What the elasticities say about Goods X and Y"
+  }
+ },
+ "ap24-sg-microeconomics-set-1": {
+  "Question 1": {
+   "a": "Side-by-side graphs for the soybean market and Soja Farm",
+   "b": "Effect of Soja Farm raising its price to $15",
+   "c": "Effect of tofu's popularity on the graphs",
+   "d": "Number of firms in the long run",
+   "e": "Use the elasticities for quinoa"
+  },
+  "Question 2": {
+   "a": "Market equilibrium price and quantity",
+   "b": "Deadweight loss at the market equilibrium",
+   "c": "Policy that removes the deadweight loss",
+   "d": "Does a $10 price ceiling reach the optimal quantity?"
+  },
+  "Question 3": {
+   "a": "Field Cruiser's best strategy if Nice Ride picks Safety",
+   "b": "Does Nice Ride have a dominant strategy?",
+   "c": "Is (Safety, Power) a Nash equilibrium?",
+   "d": "Combined strategy if the firms merge",
+   "e": "Effect of lower profits from improving Power"
+  }
+ },
+ "ap24-sg-microeconomics-set-2": {
+  "Question 1": {
+   "a": "Graph Arzeye Pharma's profit-maximizing monopoly",
+   "b": "Price and quantity that maximize total revenue",
+   "c": "Effects of perfect price discrimination",
+   "d": "Elasticity of demand after the patent expires"
+  },
+  "Question 2": {
+   "a": "Average fixed cost with 6 workers",
+   "b": "Marginal cost of the extra output",
+   "c": "When diminishing marginal returns begin",
+   "d": "Profit-maximizing number of workers",
+   "e": "Economies of scale for Gato Food"
+  },
+  "Question 3": {
+   "a": "Total economic surplus at equilibrium",
+   "b": "Effects of a $60 price ceiling on backpacks",
+   "c": "Effects of a $30 per-unit subsidy"
+  }
+ },
+ "ap23-sg-microeconomics-set-1": {
+  "Question 2": {
+   "a": "Which country has a comparative advantage in wheat?",
+   "b": "Mutually beneficial terms of trade for 10 bushels",
+   "c": "Effect of Southland's lower wheat output",
+   "d": "Turnip market in Alderia"
+  },
+  "Question 3": {
+   "a": "Calculate Hansel Hangout's total fixed cost",
+   "b": "Price and profit-maximizing quantity",
+   "c": "Economic profit at that quantity",
+   "d": "What happens to price in the long run",
+   "e": "Effect on Good C (positive cross-price elasticity)"
+  },
+  "Question 1": {
+   "a": "Graph RKB's profit-maximizing monopoly",
+   "b": "Policy that gets the allocatively efficient quantity",
+   "c": "Effect of news that the device harms vision",
+   "d": "Graph the labor market RKB hires in"
+  }
+ },
+ "ap23-sg-microeconomics-set-2": {
+  "Question 2": {
+   "a": "Marginal revenue product of the second worker",
+   "b": "When diminishing marginal returns begin",
+   "c": "Profit-maximizing number of workers",
+   "d": "Economic profit with a $40 fixed cost",
+   "e": "Effect of an $80 fixed cost on hiring"
+  },
+  "Question 3": {
+   "a": "Is the firm a natural monopoly?",
+   "b": "Area of deadweight loss under monopoly",
+   "c": "Price that gives zero economic profit",
+   "d": "Profit at the socially optimal price"
+  },
+  "Question 1": {
+   "a": "Accounting profit vs. economic profit",
+   "b": "Side-by-side graphs for the market and Anderson Company",
+   "c": "Long-run adjustment on the graphs",
+   "d": "Positive externality: market vs. efficient quantity"
+  }
+ },
+ "ap26-sg-psychology": {
+  "Question 1": {
+   "a": "Identify the research method",
+   "b": "Operational definition of anxiety",
+   "c": "What the significant difference in anxiety scores shows",
+   "d": "An ethical guideline and how the researchers applied it",
+   "e": "How far the findings can be generalized",
+   "f": "Do the findings support FOMO causing anxiety?"
+  },
+  "Question 2": {
+   "a": "Propose a defensible claim",
+   "b": "Support the claim with one source and explain it",
+   "c": "Support it with another source and a different concept"
+  }
+ },
+ "ap25-sg-psychology-set-1": {
+  "Question 1": {
+   "a": "Identify the research method",
+   "b": "Operational definition of high misinformation",
+   "c": "What the means show for the two misinformation groups",
+   "d": "Identify an ethical guideline the researchers applied",
+   "e": "How far the findings can be generalized",
+   "f": "Do the findings support the misinformation effect?"
+  },
+  "Question 2": {
+   "a": "Propose a defensible claim",
+   "b": "Support the claim with one source and explain it",
+   "c": "Support it with another source and a different concept"
+  }
+ },
+ "ap25-sg-psychology-set-2": {
+  "Question 1": {
+   "a": "Identify the research method",
+   "b": "Operational definition of person-oriented dog behaviors",
+   "c": "What the means show for laughing vs. talking trials",
+   "d": "Identify an ethical guideline the researchers applied",
+   "e": "How far the findings can be generalized",
+   "f": "Do the findings support the idea about dogs' behaviors?"
+  },
+  "Question 2": {
+   "a": "Propose a defensible claim",
+   "b": "Support the claim with one source and explain it",
+   "c": "Support it with another source and a different concept"
+  }
+ },
+ "ap24-sg-psychology-set-1": {
+  "Question 1": {
+   "a": "Assimilation, egocentrism and avoidant attachment for Gavin",
+   "b": "Serial position effect, motor cortex, cognitive map, cones"
+  },
+  "Question 2": {
+   "a": "Dependent variable, experimental group and the study's design",
+   "b": "Context-dependent memory, Yerkes-Dodson, conscientiousness"
+  }
+ },
+ "ap24-sg-psychology-set-2": {
+  "Question 1": {
+   "a": "Retinal disparity, intrinsic motivation, social facilitation, kinesthetic sense",
+   "b": "Context-dependent memory, self-serving bias, retroactive interference"
+  },
+  "Question 2": {
+   "a": "Dependent variable, control group and why it's an experiment",
+   "b": "Locus of control, Selye's first stage, crystallized intelligence"
+  }
+ },
+ "ap26-sg-computer-science-a": {
+  "Question 1": {
+   "a": "Complete the Account constructor",
+   "b": "Write getShortenedName"
+  }
+ },
+ "ap24-sg-computer-science-a": {
+  "Question 1": {
+   "a": "Write simulateOneDay for the bird feeder",
+   "b": "Write simulateManyDays"
+  },
+  "Question 3": {
+   "a": "Write isWordChain",
+   "b": "Write createList"
+  },
+  "Question 4": {
+   "a": "Write getNextLoc",
+   "b": "Write sumPath"
+  }
+ },
+ "ap23-sg-computer-science-a": {
+  "Question 1": {
+   "a": "Write findFreeBlock",
+   "b": "Write makeAppointment"
+  },
+  "Question 3": {
+   "a": "Write cleanData",
+   "b": "Write longestHeatWave"
+  },
+  "Question 4": {
+   "a": "Write moveCandyToFirstRow",
+   "b": "Write removeNextByFlavor"
+  }
+ },
+ "ap26-sg-latin": {
+  "Question 3": {
+   "a": "Turnus's attitude toward his situation, with Latin support",
+   "b": "How Turnus urges Aeneas to show restraint"
+  },
+  "Question 4": {
+   "a": "Summarize the Augustine passage",
+   "b": "Augustine's attitude toward Greek"
+  },
+  "Question 5": {
+   "a": "Summarize the poetry passage",
+   "b": "How the passage portrays the power of music"
+  }
+ },
+ "ap25-sg-art-history": {
+  "Question 2": {
+   "d": "Analysis and reasoning"
+  }
+ },
+ "ap24-sg-art-history": {
+  "Question 2": {
+   "d": "Analysis and reasoning"
+  }
+ },
+ "ap24-sg-environmental-science-set-1": {
+  "Question 3": {
+   "c": "Calculate the electricity generated by nuclear power",
+   "f": "Electricity from the natural gas deposit",
+   "g": "Coal burned for 2021's electricity"
+  }
+ },
+ "ap26-sg-physics-c-mech": {
+  "Question 4": {
+   "c": "Compare the wheel's angular speed on the ground with Scenario 1",
+   "a": "Compare the wheel's angular speeds in the two scenarios",
+   "b": "Derive the wheel's angular speed after one turn of the crank"
+  },
+  "Question 1": {
+   "a": "Cube held against the wall of a sliding box: acceleration and friction",
+   "b": "Derive the critical time t_crit"
+  },
+  "Question 2": {
+   "a": "Momentum bar charts for the projectile and its pieces",
+   "b": "Derive where the second piece lands",
+   "c": "Velocity of the center of mass after the projectile breaks apart",
+   "d": "Where Piece R lands if Piece Q falls straight down"
+  },
+  "Question 3": {
+   "a": "Quantities to measure to find μₖ, and how to reduce uncertainty",
+   "b": "What to graph to find μₖ",
+   "c": "Label axes, plot the data, and draw a best-fit line",
+   "d": "Calculate k_new from the best-fit line"
+  }
+ },
+ "ap26-sg-physics-1": {
+  "Question 1": {
+   "a": "Fountain droplet: velocity-component graphs and projectile motion",
+   "b": "Droplet from a narrower nozzle with the same flow rate"
+  },
+  "Question 2": {
+   "a": "Momentum-vector diagram for the disks after the collision",
+   "b": "Derive the kinetic energy of Disk S after the collision",
+   "c": "Position–time lines for both disks and the center of mass",
+   "d": "Compare the momentum changes of Disk R and Disk S"
+  },
+  "Question 3": {
+   "a": "Quantities to measure to find μₖ, and how to reduce uncertainty",
+   "b": "What to graph to find μₖ from a linear graph",
+   "c": "Plot the data and draw a best-fit line",
+   "d": "Calculate μₖ from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Compare the angular speeds of Toy X and Toy Y",
+   "b": "Derive the angular speed of Toy X",
+   "c": "Is your derivation consistent with your reasoning in part A?"
+  }
+ },
+ "ap25-sg-physics-1": {
+  "Question 1": {
+   "a": "Block lands on a moving cart: momentum graph, final speed, ΔK",
+   "b": "A block that slides on the cart during the collision"
+  },
+  "Question 2": {
+   "a": "Energy bar chart for the block-spring-Earth system",
+   "b": "Derive the spring constant k from conservation of energy",
+   "c": "Sketch energy graphs as the block compresses the spring",
+   "d": "Compare the block's speeds at x = 9D and x = 8D"
+  },
+  "Question 3": {
+   "a": "Procedure to find the unknown mass m₀",
+   "b": "How to graph and analyze the data to find m₀",
+   "c": "Linearize, plot, and draw a best-fit line for the meterstick",
+   "d": "Calculate the meterstick's mass M from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Compare the block's upward accelerations in fresh and salt water",
+   "b": "Derive the acceleration of a submerged block",
+   "c": "Is your derivation consistent with the claim in part A?"
+  }
+ },
+ "ap24-sg-physics-1": {
+  "Question 1": {
+   "a": "Energy bar chart for the block at Point B",
+   "b": "Derive the block's speed at Point B",
+   "c": "Forces on the block at Point C; evaluate a student's claim"
+  },
+  "Question 2": {
+   "a": "Design an experiment to find the spring constant k",
+   "b": "What to graph to find k from the slope",
+   "c": "Use the graphs to find the cart's ΔK and Δp"
+  },
+  "Question 3": {
+   "a": "Draw the forces on the beam",
+   "b": "Compare string tensions when the string is attached lower",
+   "c": "Derive the tension in the string",
+   "d": "Is your derivation consistent with part (b)?",
+   "e": "Sketch the beam's angular speed after the string is cut"
+  },
+  "Question 4": {
+   "a": "Why gravity does less work on the pendulum on Planet X",
+   "b": "Explain how the pendulum's period could be larger or smaller"
+  },
+  "Question 5": {
+   "a": "Speed of Block B after the collision",
+   "b": "Position–time lines for both blocks and the center of mass",
+   "c": "Center of mass if the blocks stick together"
+  }
+ },
+ "ap23-sg-physics-1": {
+  "Question 1": {
+   "a": "Why the K-vs-U graph has equal intercepts",
+   "b": "Compare the oscillation frequency after the block is added",
+   "c": "Explain the K-vs-U graph after the block is dropped on the cart"
+  },
+  "Question 2": {
+   "a": "Find the cart's acceleration from the data",
+   "b": "What else to measure to find g, and the expression for g",
+   "c": "Physical reason the measured g is too low",
+   "d": "Sketch position and velocity graphs as the cart moves up the ramp"
+  },
+  "Question 3": {
+   "a": "Compare the block's speeds for two spring stretches",
+   "b": "Net force on the block and its tangential speed",
+   "c": "Does your equation agree with your reasoning in part (a)?"
+  },
+  "Question 4": {
+   "a": "Angular acceleration of the disk",
+   "b": "Paragraph: same Δ angular momentum, different Δ rotational KE"
+  },
+  "Question 5": {
+   "a": "Frames with the greatest angular acceleration and rotational KE",
+   "b": "Derive the change in kinetic energy of the rod-sphere system"
+  }
+ },
+ "ap26-sg-physics-2": {
+  "Question 1": {
+   "a": "Ideal gas and a sphere in a sealed container",
+   "b": "Sphere and liquid reach thermal equilibrium in an insulated container"
+  },
+  "Question 2": {
+   "a": "Draw every transition that emits a photon",
+   "b": "Derive the wavelength of the highest-energy photon",
+   "c": "Sketch photon energy versus wavelength",
+   "d": "Can the atom emit the device's photon? Evaluate the claim"
+  },
+  "Question 3": {
+   "a": "Quantities to measure to find B₀, and how to reduce uncertainty",
+   "b": "What to graph to find B₀ from a linear graph",
+   "c": "Label axes, plot the data, and draw a best-fit line",
+   "d": "Calculate m from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Compare the sphere's speeds at Points S and T",
+   "b": "Derive the kinetic energy at Point T",
+   "c": "Path of a negatively charged sphere in the same field"
+  }
+ },
+ "ap25-sg-physics-2": {
+  "Question 1": {
+   "a": "Magnetic fields and forces from parallel current-carrying wires",
+   "b": "Is there an induced current in the loop moving away from Wire 1?"
+  },
+  "Question 2": {
+   "a": "Draw the forces on the piston",
+   "b": "Derive the internal energy of the gas",
+   "c": "Sketch the P–V graph as the block is lowered onto the piston",
+   "d": "Compare the new water-bath temperature with the original"
+  },
+  "Question 3": {
+   "a": "Procedure to find the RC time constant",
+   "b": "How to analyze the data to find the time constant",
+   "c": "Plot charge vs. potential difference and draw a best-fit line",
+   "d": "Calculate the capacitance C from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Evaluate the student's claim about Band A (path difference)",
+   "b": "Derive the distance between bands A and B",
+   "c": "Is your derivation consistent with part A?"
+  }
+ },
+ "ap24-sg-physics-2": {
+  "Question 1": {
+   "a": "Paragraph: rank the light frequencies in the photoelectric trials",
+   "b": "Maximum kinetic energy of electrons from Metal 1",
+   "c": "Compare the work functions of Metal 1 and Metal 2"
+  },
+  "Question 2": {
+   "a": "Procedure to find N, the number of gas particles",
+   "b": "Sketch the P–V process while the heater is on",
+   "c": "Plan and graph data to find the thermal conductivity k",
+   "d": "Calculate k from the best-fit line"
+  },
+  "Question 3": {
+   "a": "Derive the currents in R₁ and R₃",
+   "b": "Bar chart of the potential difference across each resistor",
+   "c": "Is the student's expression for power correct?",
+   "d": "Compare the new power with the original"
+  },
+  "Question 4": {
+   "a": "Ratio of the particles' kinetic energies",
+   "b": "Speed of Particle 2 and where it leaves the magnetic field",
+   "c": "Sketch the paths of both particles in the field",
+   "d": "Direction of the electric field that keeps Particle 1 straight"
+  }
+ },
+ "ap23-sg-physics-2": {
+  "Question 1": {
+   "a": "Sketch the light beam's path through the water and mirror",
+   "b": "How the wavelength changes entering the mixture (Model A)",
+   "c": "Apply Snell's law to the layers in models A and B",
+   "d": "Compare the beam's exit distances with the water-only case"
+  },
+  "Question 2": {
+   "a": "Design a circuit test: resistor or uncharged capacitor?",
+   "b": "Circuit equation and a linear graph to find the battery's emf"
+  },
+  "Question 3": {
+   "a": "Floating blocks and pressure from a particle model",
+   "b": "Derive the exit speed of water from the pipe",
+   "c": "Does the water surface speed up or slow down over time?"
+  },
+  "Question 4": {
+   "a": "Paragraph: evaluate the students' statements about field and potential",
+   "b": "Electric potential energy as a third charge is brought in"
+  }
+ },
+ "ap26-sg-physics-c-em": {
+  "Question 1": {
+   "a": "Magnetic field inside and outside the current-carrying wires",
+   "b": "Net magnetic force on a charged sphere near the wires"
+  },
+  "Question 2": {
+   "a": "Directions of the electric field and force near the charged rods",
+   "b": "Derive the net electric field at the origin",
+   "c": "Sketch the field at the origin as Rod S moves away",
+   "d": "Rods S and W: work, energy, or field as they are separated"
+  },
+  "Question 3": {
+   "a": "Quantities to measure to find L₁, and how to reduce uncertainty",
+   "b": "What to graph to find L₁ from a linear graph",
+   "c": "Label axes, plot the data, and draw a best-fit line",
+   "d": "Calculate L₂ from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Direction of the induced current in the loop",
+   "b": "Derive the induced current as a function of time",
+   "c": "Compare the maximum current in a larger loop"
+  }
+ },
+ "ap25-sg-physics-c-em": {
+  "Question 1": {
+   "a": "Gauss's law for a cylindrical capacitor: field and capacitance",
+   "b": "Capacitance with a dielectric inserted"
+  },
+  "Question 2": {
+   "a": "Bar chart of the induced emf in the rotating loop",
+   "b": "Derive the maximum induced current",
+   "c": "Sketch the power dissipated over one period",
+   "d": "Is your power sketch consistent with your emf bars?"
+  },
+  "Question 3": {
+   "a": "Procedure to find the resistivity ρ₁",
+   "b": "How to graph and analyze the data to find ρ₁",
+   "c": "Plot the data for Experiment 2 and draw a best-fit line",
+   "d": "Calculate ρ₂ from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Compare the magnetic forces on spheres 1 and 2",
+   "b": "Derive the magnetic field at Sphere 2",
+   "c": "New force on Sphere 2 when Wire T's current changes"
+  }
+ },
+ "ap24-sg-physics-c-em-set-1": {
+  "Question 1": {
+   "a": "Electric flux through a Gaussian surface",
+   "b": "Work done moving a test charge between positions",
+   "c": "Direction of the force on the released test charge",
+   "d": "Derive the potential of the charged rod with calculus"
+  },
+  "Question 2": {
+   "a": "Place the voltmeter and describe a procedure (RL circuit)",
+   "b": "Graph the expected data and use it to find R",
+   "c": "Differential equation for the current in the inductor",
+   "d": "Compare the two potential differences"
+  },
+  "Question 3": {
+   "a": "Sketch the magnetic flux through the moving loop",
+   "b": "Direction and size of the induced current at x = 1.5L",
+   "c": "Compare the new and original induced emf",
+   "d": "Sketch the induced current in the triangular loop"
+  }
+ },
+ "ap24-sg-physics-c-em-set-2": {
+  "Question 1": {
+   "a": "Electric flux through a Gaussian surface",
+   "b": "Work done moving a test charge between positions",
+   "c": "Direction of the force on the released test charge",
+   "d": "Derive the potential of the charged rod with calculus"
+  },
+  "Question 2": {
+   "a": "Place the voltmeter and describe a procedure (RL circuit)",
+   "b": "Graph the expected data and use it to find R",
+   "c": "Differential equation for the current in the inductor",
+   "d": "Compare the two potential differences"
+  },
+  "Question 3": {
+   "a": "Sketch the magnetic flux through the moving loop",
+   "b": "Direction and size of the induced current at x = 1.5D",
+   "c": "Compare the new and original induced emf",
+   "d": "Sketch the induced current in the loop"
+  }
+ },
+ "ap23-sg-physics-c-em-set-1": {
+  "Question 3": {
+   "a": "Differential equation for the charge on Capacitor 1",
+   "b": "Sketch charge density and power over time",
+   "c": "Current in the switch after it moves to Position B",
+   "d": "Ratio of the energies stored in the two capacitors",
+   "e": "Current from the battery and related expressions"
+  }
+ },
+ "ap23-sg-physics-c-em-set-2": {
+  "Question 1": {
+   "a": "Draw the forces on Sphere B",
+   "b": "Derive the relationship between y and H",
+   "c": "Use the graph of y versus 1/H² to find ε₀",
+   "d": "Replace Sphere B with a conducting sphere"
+  },
+  "Question 3": {
+   "a": "Differential equation for the charge on Capacitor 1",
+   "b": "Sketch the current in Resistor 1 and the energy in Capacitor 1",
+   "c": "Current in Resistor 1 after the switch moves to Position B",
+   "d": "Charge on Capacitor 2 after the dielectric is inserted",
+   "e": "Current in Resistor 2 after the wire is connected"
+  }
+ },
+ "ap25-sg-physics-c-mech": {
+  "Question 2": {
+   "a": "Energy bar chart for the two springs and the block",
+   "b": "Derive the block's speed partway through the oscillation",
+   "c": "Position–time graph of the oscillating block",
+   "d": "A heavier block with friction: compare the motion"
+  },
+  "Question 3": {
+   "a": "Design an experiment to find g with a linear graph",
+   "b": "How to graph and analyze the data to find g",
+   "c": "Rough surface: plot the data and draw a best-fit line",
+   "d": "Calculate μ from the best-fit line"
+  },
+  "Question 4": {
+   "a": "Compare the friction forces on the rolling disk and ring",
+   "b": "Derive the friction force on a cylinder rolling up a ramp",
+   "c": "Disk and ring that slip on a new ramp"
+  }
+ },
+ "ap24-sg-physics-c-mech-set-1": {
+  "Question 1": {
+   "a": "Derive the blocks' speeds before and after the collision",
+   "b": "Sketch Block A's kinetic energy and justify it with work and energy",
+   "c": "Compare the new oscillation frequency"
+  },
+  "Question 2": {
+   "a": "Write a differential equation for the falling cylinder's speed",
+   "b": "When drag equals gravity on the speed–time sketch",
+   "c": "Cylinder thrown upward instead of dropped",
+   "d": "Graph and analyze maximum speed versus mass",
+   "e": "Choose equipment and describe a follow-up experiment"
+  },
+  "Question 3": {
+   "a": "Draw the forces on the rod",
+   "b": "Derive the tension in the horizontal string",
+   "c": "Compare the tension with a longer, angled string",
+   "d": "Nonuniform rod: mass, center of mass, and torque"
+  }
+ },
+ "ap24-sg-physics-c-mech-set-2": {
+  "Question 1": {
+   "a": "Derive Block A's speed and the spring constant",
+   "b": "Sketch Block A's momentum and justify it with forces",
+   "c": "Compare the new period of oscillation"
+  },
+  "Question 2": {
+   "a": "Write a differential equation for the falling sphere's speed",
+   "b": "When drag equals gravity on the drag–time sketch",
+   "c": "Compare the drag force at terminal speed after a downward throw",
+   "d": "Draw a best-fit line for drag force versus speed and use it",
+   "e": "Choose equipment and describe a follow-up experiment"
+  },
+  "Question 3": {
+   "a": "Draw the external forces on the clay-disk system",
+   "b": "Derive the tension in the string with the clay at Point A",
+   "c": "Compare the tension with the clay at Point B",
+   "d": "Nonuniform disk: rotational inertia and torque"
+  }
+ },
+ "ap23-sg-physics-c-mech-set-1": {
+  "Question 1": {
+   "a": "Sketch the springs' force–compression graphs",
+   "b": "Work done by each spring from the graph",
+   "c": "Block A slides down a ramp and collides with Block B",
+   "d": "Compare with a different nonlinear spring"
+  },
+  "Question 2": {
+   "a": "Derive the period T as a function of N disks",
+   "b": "Sketch the maximum kinetic energy as a function of N",
+   "c": "Best-fit line and an experimental value from the graph",
+   "d": "Disks with nonuniform density: effect on the slope"
+  },
+  "Question 3": {
+   "a": "Angular speed of the rod before it strikes the sphere",
+   "b": "Speed of the sphere after the collision",
+   "c": "Draw the forces on the sliding, rotating sphere",
+   "d": "Linear and angular velocity of the sphere while it slides",
+   "e": "Time to reach Point B and the sphere's speed there"
+  }
+ },
+ "ap23-sg-physics-c-mech-set-2": {
+  "Question 1": {
+   "a": "Cart A's displacement during the collision from the graph",
+   "b": "Maximum net force on Cart A and a force–time graph",
+   "c": "Compare the average forces with and without the foam"
+  },
+  "Question 2": {
+   "a": "Derive the period T as a function of N springs",
+   "b": "Sketch T as a function of N",
+   "c": "Best-fit line and the spring constant from the graph",
+   "d": "The same investigation with the springs arranged horizontally"
+  },
+  "Question 3": {
+   "a": "Rotational inertia of the three-blade system",
+   "b": "Calculate the system's rotational kinetic energy",
+   "c": "Slowing blades: angular acceleration, torque, and energy lost",
+   "d": "Sketch the angular speed of the second blade system"
+  }
+ },
+ "ap26-sg-statistics": {
+  "Question 1": {
+   "a": "Five-number summary of the Breed H goat weights",
+   "b": "Compare center and variability of Breeds H and J",
+   "c": "What the stem-and-leaf plot shows that the summary hides"
+  },
+  "Question 2": {
+   "a": "Treatments, experimental units and response variable",
+   "b": "Randomly assign the rosebushes to equal-sized groups",
+   "c": "What statistically significant means in context"
+  },
+  "Question 3": {
+   "a": "Probability a performance lasts over 120 seconds",
+   "b": "Probability of at least 3 long performances out of 10",
+   "c": "Mean and standard deviation of the geometric variable Y",
+   "d": "Interpret the standard deviation of Y"
+  },
+  "Question 6": {
+   "a": "Hits vs. runs: describe the relationship and use the regression line",
+   "b": "The circled team A and salary classifications"
+  }
+ },
+ "ap25-sg-statistics": {
+  "Question 1": {
+   "a": "Compare the gas mileage distributions",
+   "b": "Is the mean above, below or equal to 18 mpg?",
+   "c": "Range and a possible value for the combined boxplot"
+  },
+  "Question 5": {
+   "a": "P(fewer than 3 bedrooms) and the sample mean",
+   "b": "Hypotheses and a Type I error for the t-test",
+   "c": "Use Keisha's 97% confidence interval to decide the test"
+  },
+  "Question 6": {
+   "a": "Conclusion from the p-value of 0.002",
+   "b": "Why a two-sample t-test rather than a paired test",
+   "c": "Practical importance using Cohen's d",
+   "d": "Effect of larger standard deviations on Cohen's d"
+  }
+ },
+ "ap24-sg-statistics": {
+  "Question 2": {
+   "a": "Complete the segmented bar graphs of bottle sizes",
+   "b": "Evaluate the administrator's conclusion",
+   "c": "Mosaic plot: which school sold a greater share of large bottles?"
+  },
+  "Question 3": {
+   "a": "Observational study or experiment?",
+   "b": "Randomly assign autopilot or not to the days",
+   "c": "Scope of the conclusion: can it be generalized?"
+  },
+  "Question 4": {
+   "a": "Mean and standard deviation of geodes opened until a red crystal",
+   "b": "Complete the probability table for Conrad's geodes",
+   "c": "Mean number of geodes Conrad opens, and what it means"
+  },
+  "Question 5": {
+   "a": "P(11+ months and a majority of regular cards)",
+   "b": "P(majority regular | fewer than 6 months)",
+   "c": "Name the appropriate test and its hypotheses",
+   "d": "Conclusion from the p-value of 0.0075"
+  },
+  "Question 6": {
+   "a": "Inference procedure and parameter for the whistle prices",
+   "b": "Shape of the sample distribution of prices",
+   "c": "Pearson's coefficient of skewness",
+   "d": "What to conclude about the shape of the whistle prices"
+  }
+ },
+ "ap23-sg-statistics": {
+  "Question 1": {
+   "a": "Describe the histogram of dissolved oxygen",
+   "b": "Build a boxplot from the summary statistics",
+   "c": "Which streams are likely healthier?"
+  },
+  "Question 2": {
+   "a": "Experimental units, treatments and response",
+   "b": "Randomly assign fibers to the 60 driveways",
+   "c": "What random assignment lets the researchers conclude"
+  },
+  "Question 3": {
+   "a": "Proportions of fizzies with $1 and with at least $10",
+   "b": "P($100 given at least $10)",
+   "c": "Expected value of X and its interpretation",
+   "d": "Expected value after converting to euros"
+  },
+  "Question 5": {
+   "a": "Describe the relationship between chest size and weight",
+   "b": "Predicted weight and residual for the 145.9 cm elk",
+   "c": "Interpret the slope in context",
+   "d": "Test whether the elk and sambar slopes differ"
+  },
+  "Question 6": {
+   "a": "P(296 < gold < 304 mg) for one necklace",
+   "b": "Probability for the mean of 2 necklaces",
+   "c": "Sampling distribution of the sample range",
+   "d": "Is a sample range of 10 mg unusual?"
+  }
+ },
+ "ap26-sg-precalculus": {
+  "Question 1": {
+   "a": "Evaluate h(2) = g(f(2)) and solve f(x) = 3",
+   "b": "Solve g(x) = −1.5 and find g's behavior near x = 1",
+   "c": "Is f invertible? Give a reason from its graph"
+  },
+  "Question 2": {
+   "a": "Write and solve equations for the car-value model's a and b",
+   "b": "Average rate of change, an estimate, and the secant line",
+   "c": "Domain limit when the car is donated at $2,000"
+  },
+  "Question 3": {
+   "a": "Coordinates of points F, G, J, K and P on the waterwheel graph",
+   "b": "Find a, b, c and d for the sinusoidal model",
+   "c": "Behavior and concavity of h between J and K"
+  },
+  "Question 4": {
+   "a": "Solve the equations for g and h",
+   "b": "Rewrite j(x) and k(x) in the required forms",
+   "c": "Solve m(x) = 1 on the given interval"
+  }
+ },
+ "ap25-sg-precalculus": {
+  "Question 1": {
+   "a": "Evaluate h(1) = g(f(1)) and the inverse value",
+   "b": "Solve g(x) = 0 and find g's end behavior",
+   "c": "Which function type best models f? Give a reason"
+  },
+  "Question 2": {
+   "a": "Write and solve equations for the song-plays model",
+   "b": "Average rate of change, an estimate, and the secant line",
+   "c": "Use the model's extremum to bound its domain"
+  },
+  "Question 3": {
+   "a": "Coordinates of points F, G, J, K and P on the guitar-string graph",
+   "b": "Find a, b, c and d for the sinusoidal model",
+   "c": "Behavior and concavity of h between G and J"
+  },
+  "Question 4": {
+   "a": "Solve the equations for g and h",
+   "b": "Rewrite j(x) as one logarithm and k(x) with tan x once",
+   "c": "Find the inputs where m(x) = 0"
+  }
+ },
+ "ap24-sg-precalculus": {
+  "Question 1": {
+   "a": "Evaluate h(3) = g(f(3)) and solve f(x) = 1",
+   "b": "Solve g(x) = 2 and find g's end behavior",
+   "c": "Does f have an inverse function? Give a reason"
+  },
+  "Question 2": {
+   "a": "Write and solve equations for the video-game sales model",
+   "b": "Average rate of change, an estimate, and the secant line",
+   "c": "Why the model's error grows after t = 91"
+  },
+  "Question 3": {
+   "a": "Coordinates of points F, G, J, K and P on the tire graph",
+   "b": "Find a, b, c and d for the sinusoidal model",
+   "c": "How h and its rate of change behave between K and P"
+  },
+  "Question 4": {
+   "a": "Solve g(x) = 10 and h(x) = 4",
+   "b": "Rewrite j(x) as one logarithm and k(x) with tan x",
+   "c": "Find the inputs where m(x) = 0"
+  }
+ }
+}

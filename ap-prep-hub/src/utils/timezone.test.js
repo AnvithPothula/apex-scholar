@@ -11,8 +11,7 @@ import {
   formatDateTimeInUserTimezone,
   getCurrentTimeInUserTimezone,
   setUserTimezonePreference,
-  getTimezoneDisplayString,
-  isDaylightSavingTime
+  getTimezoneDisplayString
 } from './timezone';
 
 describe('Timezone Utilities', () => {
@@ -151,13 +150,6 @@ describe('Timezone Utilities', () => {
       setUserTimezonePreference('America/Los_Angeles');
       const display = getTimezoneDisplayString();
       expect(display).toContain('Pacific Time');
-    });
-  });
-
-  describe('isDaylightSavingTime', () => {
-    it('should return a boolean', () => {
-      const isDST = isDaylightSavingTime();
-      expect(typeof isDST).toBe('boolean');
     });
   });
 

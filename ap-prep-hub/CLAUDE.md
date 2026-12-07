@@ -59,7 +59,6 @@ Shared primitives in `src/components/ui/UIComponents.jsx`:
 - **ScrollArea**
 - **MultiSelectDropdown** — tag-based multi-select with search (`ui/MultiSelectDropdown.jsx`)
 - **ModelSelector** — AI model picker (`ui/ModelSelector.jsx`)
-- **HelpTooltip** — hover tooltip (`ui/HelpTooltip.jsx`)
 
 ## AI Service Layer
 
@@ -97,7 +96,6 @@ All user data is scoped under `users/{userId}/`:
 - `studySessions/` — Scheduler study sessions
 - `userProgress/` — Learning progress per subject
 - `diagnosticResults/` — Diagnostic assessment results
-- `userAchievements/` — Gamification achievements
 - `solverHistory/` — Old Solver history (Solver replaced by the Grader, 2026-11)
 - `schoologyTokens/` — Schoology OAuth tokens (sensitive)
 

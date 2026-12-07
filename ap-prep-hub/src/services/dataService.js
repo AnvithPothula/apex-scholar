@@ -347,39 +347,6 @@ class DataService {
     }
   }
 
-  // Achievements Management
-  async saveUserAchievement(userId, achievementData) {
-    try {
-      await addDoc(collection(this.db, 'userAchievements'), {
-        userId,
-        ...achievementData,
-        earnedAt: serverTimestamp()
-      });
-    } catch (error) {
-      console.error('Error saving achievement:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Unlocked achievement ids for a user.
-   *
-   * This used to query `where userId == uid, orderBy earnedAt desc`, but
-   * achievementsService stores a SINGLE doc at userAchievements/{uid} with an
-   * `unlockedAchievements` array and no `earnedAt` field — so the orderBy
-   * excluded the only doc that exists and this always returned []. Read the doc
-   * that is actually written.
-   */
-  async getUserAchievements(userId) {
-    try {
-      const snap = await getDoc(doc(this.db, 'userAchievements', userId));
-      return snap.exists() ? (snap.data().unlockedAchievements || []) : [];
-    } catch (error) {
-      console.error('Error fetching achievements:', error);
-      return [];
-    }
-  }
-
   // Real-time subscriptions
   subscribeToUserProgress(userId, callback) {
     const q = query(
@@ -404,76 +371,6 @@ class DataService {
       const decks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       callback(decks);
     });
-  }
-
-  // Utility methods
-  async getUserStats(userId) {
-    try {
-      const [
-        progress,
-        studySessions,
-        flashcardDecks,
-        diagnosticResults,
-        achievements
-      ] = await Promise.all([
-        this.getUserProgress(userId),
-        this.getUserStudySessions(userId),
-        this.getUserFlashcardDecks(userId),
-        this.getUserDiagnosticResults(userId),
-        this.getUserAchievements(userId)
-      ]);
-
-      return {
-        totalSubjects: progress.length,
-        totalStudySessions: studySessions.length,
-        totalFlashcardDecks: flashcardDecks.length,
-        totalDiagnostics: diagnosticResults.length,
-        totalAchievements: achievements.length,
-        studyStreak: this.calculateStudyStreak(studySessions),
-        totalStudyTime: this.calculateTotalStudyTime(studySessions)
-      };
-    } catch (error) {
-      console.error('Error fetching user stats:', error);
-      return {
-        totalSubjects: 0,
-        totalStudySessions: 0,
-        totalFlashcardDecks: 0,
-        totalDiagnostics: 0,
-        totalAchievements: 0,
-        studyStreak: 0,
-        totalStudyTime: 0
-      };
-    }
-  }
-
-  calculateStudyStreak(sessions) {
-    if (!sessions.length) return 0;
-    
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    let streak = 0;
-    let currentDate = new Date(today);
-    
-    for (let i = 0; i < sessions.length; i++) {
-      const sessionDate = sessions[i].timestamp?.toDate() || new Date();
-      sessionDate.setHours(0, 0, 0, 0);
-      
-      if (sessionDate.getTime() === currentDate.getTime()) {
-        streak++;
-        currentDate.setDate(currentDate.getDate() - 1);
-      } else if (sessionDate.getTime() < currentDate.getTime()) {
-        break;
-      }
-    }
-    
-    return streak;
-  }
-
-  calculateTotalStudyTime(sessions) {
-    return sessions.reduce((total, session) => {
-      return total + (session.duration || 0);
-    }, 0);
   }
 }
 

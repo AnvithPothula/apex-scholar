@@ -46,7 +46,7 @@ export function splitGuidelines(lines) {
         if (/^(question|frq)\s*\d+\b/i.test(first) && !HEADING.test(first)) {
           // A figure caught between the title and its points ("Total Wage Bill = $25 × 2") isn't title.
           const title = lines.slice(i - back, i).map(norm).filter((l, j) => j === 0 || !/[=$×]/.test(l)).join(' ');
-          heads.push({ title: cleanTitle(title), points: Number(bare[1]), start: i - back });
+          heads.push({ title: cleanTitle(title), points: Number(bare[1]), start: i - back, head: i });
           return;
         }
       }
@@ -59,6 +59,12 @@ export function splitGuidelines(lines) {
     // A stray layout marker can precede the title ("0B Question 1: Text-Based Source").
     let title = m[1].trim().replace(/^\S{1,3}\s+(?=(?:question|frq)\s*\d)/i, '');
     let start = i;
+    // Precalculus: "Question 1: Function Concepts" / "Part A: Graphing Calculator Required  6 points".
+    const prevLine = norm(lines[i - 1]);
+    if (/^part\s+[a-h]\s*:/i.test(title) && /^(?:question|frq)\s*\d+\s*:/i.test(prevLine) && !HEADING.test(prevLine)) {
+      heads.push({ title: cleanTitle(prevLine), points: Number(m[2]), start: i - 1, head: i });
+      return;
+    }
     // A long title wraps: "Question 5: Analyze Model ... Biological" / "Concept or Process   4 points".
     const prev = norm(lines[i - 1]);
     if (!STARTS_TITLE.test(title) && STARTS_TITLE.test(prev) && !HEADING.test(prev)) {
@@ -69,7 +75,7 @@ export function splitGuidelines(lines) {
     } else if (/^[a-z]/.test(title) || /^[A-Z]\d+:/.test(title) || /^[A-H](?:\s+[a-z]|[.)]\s|(?:public|private|static)\b)/.test(title)
       // A scoring table's row ("All high = 4 points").
       || /=\s*$/.test(title)) return;
-    heads.push({ title: cleanTitle(title), points: Number(m[2]), start });
+    heads.push({ title: cleanTitle(title), points: Number(m[2]), start, head: i });
   });
   // A container heading ("End-of-Course Exam: Part A  15 points") whose points are
   // exactly the next few headings' (its questions 1-3: 3 + 6 + 6) is not a question.
@@ -96,7 +102,8 @@ export function splitGuidelines(lines) {
       title: h.title,
       points: h.points,
       label: `${section > 1 ? `Section ${['', 'I', 'II', 'III'][section] || section}, ` : ''}${num ? `Question ${num}` : `Question ${k + 1}`}${topic && num ? ` · ${topic}` : !num ? ` · ${h.title}` : ''}`,
-      parts: checkedParts(partsOf(body), h.points),
+      // The heading itself ("Part A: Graphing Calculator Required  6 points") is never a part.
+      parts: checkedParts(partsOf(lines.slice(h.head + 1, k + 1 < heads.length ? heads[k + 1].start : lines.length)), h.points),
       text: body.join('\n'),
     };
   });
@@ -104,16 +111,17 @@ export function splitGuidelines(lines) {
 
 /** Points that don't add up to the question's total are not trusted (shown without points). */
 function checkedParts(parts, total) {
-  if (!parts.length || !parts.every((p) => p.points)) return parts;
-  return parts.reduce((s, p) => s + p.points, 0) === total ? parts : parts.map((p) => ({ ...p, points: null }));
+  const sum = parts.reduce((s, p) => s + (p.points || 0), 0);
+  const ok = parts.every((p) => p.points) ? sum === total : sum < total;
+  return ok ? parts : parts.map((p) => ({ ...p, points: null }));
 }
 
 // Part markers: "(a) …", "(c)(i) …", "Part A …", "A Describe …" (2025+), essay "Row A".
 const PART = [
   [/^\(\s*([a-h])\s*\)/i, (m) => m[1].toLowerCase()],
-  [/^part\s+([a-h])\b/i, (m) => m[1].toLowerCase()],
+  [/^(?:Part|PART)\s+([A-Ha-h])\b/, (m) => m[1].toLowerCase()], // not "part C (ii) AND …" mid-sentence
   [/^([A-H])\s+(?:\(?\s*i{1,3}v?\s*[.)]\s*)?(?=[A-Z][a-z]+\s+[a-z])/, (m) => m[1].toLowerCase()],
-  [/^row\s+([a-e])\b/i, (m) => `row ${m[1].toLowerCase()}`],
+  [/^row\s+([a-e])\b(?![.)])/i, (m) => `row ${m[1].toLowerCase()}`], // not "(see Row C.)"
 ];
 // "… 1 point" / "… 2 points", or 2025-style labelled points ("… Point A1", "Point 03") worth 1 each.
 const POINTS = /\b(\d+)\s+point\s*s?$/i;
@@ -131,7 +139,7 @@ const RANGE = /[([]\s*0\s*[–-]\s*(\d+)\s+points?\s*[)\]]/i;
 export function partsOf(lines) {
   const parts = [];
   const totals = {};
-  for (const raw of lines) {
+  for (const [i, raw] of lines.entries()) {
     const line = String(raw).replace(/\s+/g, ' ').trim();
     // 2025+ guidelines set the part letter apart with two spaces ("A  Approximate  M '(7.5)").
     const spaced = String(raw).trim().match(/^([A-H])\s{2,}(?:i{1,3}v?\.\s+)?[A-Z][a-z]/);
@@ -139,9 +147,16 @@ export function partsOf(lines) {
     if (t) { totals[t[1].toLowerCase()] = Number(t[2]); continue; }
     if (/^total/i.test(line.replace(/\s+/g, ''))) continue;
     let id = spaced ? spaced[1].toLowerCase() : null;
+    // A letter alone on its line (Precalculus 2026 sets "C" above the page header), only as the next
+    // part and only before prose or a point label: a lone "D" or "E" is often maths (E°, dD).
+    if (!id && /^[A-H]$/.test(line) && line.toLowerCase() === 'abcdefgh'[parts.length]) {
+      const next = lines.slice(i + 1, i + 6).map((l) => String(l).replace(/\s+/g, ' ').trim()).filter((l) => !/SCORING GUIDELINES/.test(l)).slice(0, 4);
+      if (next.some((l) => /^(?:\(?i{1,3}v?[.)]\s+)?[A-Z][a-z]*(?:\s+\S+)*\s+[a-z]{3,}/.test(l) || /^\(?Point \d+\)?$/.test(l) || RANGE.test(l))) id = line.toLowerCase();
+    }
     for (const [re, key] of id ? [] : PART) {
       const m = line.match(re);
-      if (m) { id = key(m); break; }
+      // "(a) it contains two egregious errors; or" is a rubric list (Music Theory), not part (a).
+      if (m && !/^(?!i{1,3}v?\b)[a-z]{2,}\b/.test(line.slice(m[0].length).trim())) { id = key(m); break; }
     }
     if (id && !parts.some((p) => p.id === id)) {
       parts.push({ id, text: line.replace(POINTS, '').replace(POINT_LABEL, '').trim().slice(0, 140), lines: [] });
@@ -161,8 +176,12 @@ export function partsOf(lines) {
     // A bare "Row A" line: its category ("Evidence from" / "Documents") follows, up to its point range.
     const after = p.lines.slice(1, 5);
     const end = after.findIndex((l) => RANGE.test(l) || POINTS.test(l));
-    const cat = after.slice(0, end >= 0 ? Math.min(end, 3) : 1).join(' ');
-    const text = /^row\s+[a-e]$/i.test(p.text) && cat ? `${p.text} ${cat}` : p.text;
+    const cat = after.slice(0, end >= 0 ? Math.min(end, 3) : /\band$/.test(after[0] || '') ? 2 : 1).join(' ')
+      .replace(/^(Analysis and Reasoning)\b.*/, '$1'); // DBQ row D lists its sub-rows ("Sourcing") after
+    // A letter alone on its line ("A" / "Point 1" / "Describe one …"): the task is the first line after the point label.
+    const task = /^[A-H]$/.test(p.text) && p.lines.slice(1, 4).find((l) => !/^\(?point\s+\d+\)?$/i.test(l) && !/SCORING GUIDELINES/.test(l));
+    const text = task ? `${p.text} ${task.replace(POINTS, '').trim()}`.slice(0, 140) // keep the letter: the task may begin "A change …"
+      : /^row\s+[a-e]$/i.test(p.text) && cat ? `${p.text} ${cat}` : p.text;
     return { id: p.id, label: rows ? `Row ${p.id.slice(4).toUpperCase()}` : `(${p.id})`, text, points };
   });
 }

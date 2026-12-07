@@ -55,8 +55,10 @@ const reply = (statusCode, headers, body) => ({ statusCode, headers, body: JSON.
 exports.tooMany = tooMany;
 
 exports.handler = async (event) => {
+  // Browsers always send Origin on a POST, so a request without one is a
+  // script, not the feedback form.
   const origin = getHeader(event, 'origin');
-  const allowed = origin ? (ALLOWED_ORIGINS.includes(origin) ? origin : null) : ALLOWED_ORIGINS[0];
+  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : null;
   if (!allowed) return reply(403, { 'Content-Type': 'application/json' }, { error: 'Origin is not allowed' });
   const headers = {
     'Access-Control-Allow-Origin': allowed,

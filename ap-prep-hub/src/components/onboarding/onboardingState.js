@@ -22,9 +22,6 @@ export const ONBOARDING_VERSION = 2;
 /** Versioned so a future bump doesn't collide with a stale flag. */
 export const ONBOARDING_KEY = `apex.onboarding.v${ONBOARDING_VERSION}`;
 
-/** The pre-versioning flag. Its presence means "completed v1", nothing more. */
-export const LEGACY_KEY = 'apex.onboarding.completed';
-
 /**
  * Should this user see onboarding now?
  *

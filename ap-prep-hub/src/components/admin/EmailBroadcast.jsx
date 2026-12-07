@@ -119,7 +119,6 @@ export default function EmailBroadcast() {
   };
 
   const ready = isComposed({ subject, body });
-  const armed = isArmed(confirmText);
 
   return (
     <div className="space-y-4">
@@ -248,7 +247,7 @@ export default function EmailBroadcast() {
             />
             <Button
               variant="destructive"
-              disabled={!ready || !armed || !!busy}
+              disabled={!canSendForReal({ subject, body, confirmText, busy })}
               onClick={() => call({ dryRun: false }, 'send')}
             >
               {busy === 'send' && <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />}

@@ -56,13 +56,17 @@ exports.handler = async () => {
   // Cheap filter first (user doc only): who is due an email today at all.
   const snap = await db.collection('users').get();
   const due = [];
+  const seen = new Set(); // one digest per address: some people have several accounts
   snap.forEach((d) => {
     const u = d.data() || {};
     if (typeof u.email !== 'string' || !u.email.includes('@')) return;
-    if (u.lastDigestOn === today) return; // a retried run must not double-send
+    const addr = u.email.trim().toLowerCase();
+    if (u.lastDigestOn === today) { seen.add(addr); return; } // a retried run must not double-send
     // 'weekly' or 'examWeek', which are also the preference categories.
     const kind = cadenceFor(examsFor(u, now), now);
-    if (kind && wants(u, kind)) due.push({ uid: d.id, user: u });
+    if (!kind || !wants(u, kind) || seen.has(addr)) return;
+    seen.add(addr);
+    due.push({ uid: d.id, user: u });
   });
 
   // The last two weeks of the response log, grouped by student, so the Sunday

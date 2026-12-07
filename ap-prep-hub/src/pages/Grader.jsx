@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ClipboardCheck, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { Button, Card, Textarea } from '../components/ui/UIComponents';
 import CustomDropdown from '../components/ui/CustomDropdown';
@@ -15,12 +15,13 @@ import { graderTitle, graderDescription, canonicalFor, INDEX_ROBOTS } from '../u
 import PastQuestionPicker from '../components/grader/PastQuestionPicker';
 import FrqResult from '../components/grader/FrqResult';
 import { gradeFrq, gradeMcq } from '../services/grader';
-import { recordGrade } from '../services/activityTracker';
 import { logResponses } from '../services/responseLog';
 import errorLogger from '../utils/errorLogger';
 import 'katex/dist/katex.min.css';
 
 const SUBJECT_OPTIONS = Object.values(AP_SUBJECTS).map((s) => ({ value: s.name, label: s.name }));
+// Past-question grading only offers courses with released FRQs; your own question or MCQs work for any.
+const PAST_OPTIONS = SUBJECT_OPTIONS.filter((o) => pastExamsFor(o.value).length);
 
 const tabClass = (on) => `px-4 py-2 rounded-md text-sm font-medium transition-colors ${on ? 'bg-base-750 text-content-primary' : 'text-content-muted hover:text-content-secondary'}`;
 const Label = ({ children, hint }) => (
@@ -81,8 +82,17 @@ export default function Grader({ initialSubject = '' }) {
   const [mcqResult, setMcqResult] = useState(null);
 
   useEffect(() => { setExam(null); }, [subject]);
+  const pastOnly = tab === 'frq' && source === 'past';
+  useEffect(() => { if (pastOnly && subject && !pastExamsFor(subject).length) setSubject(''); }, [pastOnly, subject]);
 
-  const official = source === 'past' && picked != null ? questions[picked] : null;
+  // The result lands below the Grade button, often off screen: bring it into view.
+  const resultRef = useRef(null);
+  useEffect(() => {
+    if (frqResult || mcqResult) resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [frqResult, mcqResult]);
+
+  // `exam` resets (subject change) a render before the picker clears its questions.
+  const official = source === 'past' && exam && picked != null ? questions[picked] : null;
   const ownRubric = rubric.trim() || rubricPhotos.length;
   const rubricLabel = ownRubric ? 'your rubric'
     : official ? `the official ${examLabel(exam)} scoring guidelines`
@@ -98,7 +108,6 @@ export default function Grader({ initialSubject = '' }) {
     setBusy(which);
     try {
       await fn();
-      recordGrade(user?.uid).catch(() => {});
     } catch (e) {
       errorLogger.warn('Grader failed', { error: e?.message });
       toast.error(e?.message || 'Grading failed. Try again.');
@@ -166,7 +175,7 @@ export default function Grader({ initialSubject = '' }) {
         <Card className="p-4 sm:p-6 space-y-6">
           <div>
             <Label>Subject</Label>
-            <CustomDropdown options={SUBJECT_OPTIONS} value={subject} onChange={setSubject} placeholder="Choose your AP class" />
+            <CustomDropdown options={pastOnly ? PAST_OPTIONS : SUBJECT_OPTIONS} value={subject} onChange={setSubject} placeholder="Choose your AP class" />
           </div>
 
           {tab === 'frq' ? (
@@ -230,8 +239,10 @@ export default function Grader({ initialSubject = '' }) {
           )}
         </Card>
 
-        {tab === 'frq' && frqResult && <FrqResult result={frqResult} rubricLabel={frqResult.rubricLabel} />}
-        {tab === 'mcq' && mcqResult && <McqResult result={mcqResult} />}
+        <div ref={resultRef} className="scroll-mt-20">
+          {tab === 'frq' && frqResult && <FrqResult result={frqResult} rubricLabel={frqResult.rubricLabel} />}
+          {tab === 'mcq' && mcqResult && <McqResult result={mcqResult} />}
+        </div>
       </div>
     </div>
   );

@@ -8,13 +8,12 @@ import { getAvailableSubjects, getSubjectName } from '../constants/comprehensive
 import { setUserTimezonePreference } from '../utils/timezone';
 import { withStallRecovery } from '../utils/stallRecovery';
 import BlackoutScheduleManager from '../components/settings/BlackoutScheduleManager';
+import StudyPreferencesPanel from '../components/settings/StudyPreferencesPanel';
 import { SchoologyIntegration } from '../components/settings/SchoologyIntegration';
 import SettingsSidebar from '../components/settings/SettingsSidebar';
 import AiUsageCard from '../components/settings/AiUsageCard';
 import { Button, Card, CardHeader, CardTitle, CardContent, Input, FloatingInput, ValidatedInput } from '../components/ui/UIComponents';
-import CustomDropdown from '../components/ui/CustomDropdown';
 import MultiSelectDropdown from '../components/ui/MultiSelectDropdown';
-import HelpTooltip from '../components/ui/HelpTooltip';
 import { clampPreferences } from '../constants/studyPreferenceBounds';
 import { EMAIL_CATEGORIES } from '../constants/emailCategories';
 
@@ -326,6 +325,14 @@ const Settings = () => {
   useEffect(() => {
     fetchSettings();
   }, [fetchSettings]);
+
+  // Links like /settings#settings-blackout (the scheduler's menu): the section
+  // only exists once settings have loaded, after the browser's own hash jump.
+  // Instant, not the page's smooth scroll: a smooth one aims at where the card
+  // was before the class calendar above it finished loading and grew.
+  useEffect(() => {
+    if (!isLoading && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, [isLoading]);
 
   const handleRevertToDefaults = async () => {
     const ok = await confirm({
@@ -665,266 +672,10 @@ const Settings = () => {
 
           <Card id="settings-study" className="bg-base-850 border-border md:col-span-2 scroll-mt-32 lg:scroll-mt-20">
             <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="text-content-primary text-lg sm:text-xl">
-                Study Preferences
-                <span className="text-xs font-normal text-content-muted block mt-1">
-                  Scientifically-optimized defaults based on cognitive research
-                </span>
-              </CardTitle>
+              <CardTitle className="text-content-primary text-lg sm:text-xl">Study Preferences</CardTitle>
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0">
-              <div className="space-y-6">
-                {/* Session Timing */}
-                <div id="settings-study-session" className="bg-base-800/30 p-4 rounded-lg scroll-mt-32 lg:scroll-mt-20">
-                  <h3 className="text-md font-semibold text-content-primary mb-3">Session Timing</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="sessionLength" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Session Length (minutes)
-                        <HelpTooltip content="How long each study session should be. Research shows 45-50 minutes is optimal for maintaining focus before taking a break." />
-                      </label>
-                      <Input
-                        id="sessionLength"
-                        type="number"
-                        min="15"
-                        max="120"
-                        value={studyPreferences.sessionLength}
-                        onChange={(e) => {
-                          const value = Math.max(15, Math.min(120, parseInt(e.target.value) || 15));
-                          setStudyPreferences({ ...studyPreferences, sessionLength: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="breakLength" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Break Length (minutes)
-                        <HelpTooltip content="Short breaks between study sessions. 5-15 minutes allows your brain to rest and consolidate information." />
-                      </label>
-                      <Input
-                        id="breakLength"
-                        type="number"
-                        min="5"
-                        max="30"
-                        value={studyPreferences.breakLength}
-                        onChange={(e) => {
-                          const value = Math.max(5, Math.min(30, parseInt(e.target.value) || 5));
-                          setStudyPreferences({ ...studyPreferences, breakLength: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="longBreakLength" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Long Break (minutes)
-                        <HelpTooltip content="Longer break taken after 3-4 study sessions. Use this time for meals, exercise, or complete mental rest." />
-                      </label>
-                      <Input
-                        id="longBreakLength"
-                        type="number"
-                        min="15"
-                        max="60"
-                        value={studyPreferences.longBreakLength}
-                        onChange={(e) => {
-                          const value = Math.max(15, Math.min(60, parseInt(e.target.value) || 15));
-                          setStudyPreferences({ ...studyPreferences, longBreakLength: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="maxStudyHours" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Max Study Hours/Day
-                        <HelpTooltip content="Maximum total hours of studying per day. Helps prevent burnout and maintains sustainable study habits." />
-                      </label>
-                      <Input
-                        id="maxStudyHours"
-                        type="number"
-                        min="2"
-                        max="10"
-                        value={studyPreferences.maxStudyHoursPerDay}
-                        onChange={(e) => {
-                          const value = Math.max(2, Math.min(10, parseInt(e.target.value) || 2));
-                          setStudyPreferences({ ...studyPreferences, maxStudyHoursPerDay: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Schedule Timing */}
-                <div id="settings-study-daily" className="bg-base-800/30 p-4 rounded-lg scroll-mt-32 lg:scroll-mt-20">
-                  <h3 className="text-md font-semibold text-content-primary mb-3">Daily Schedule</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="studyStartTime" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Study Start Time (24h)
-                        <HelpTooltip content="Earliest time you're available to study. Most people have peak cognitive performance in the morning." />
-                      </label>
-                      <Input
-                        id="studyStartTime"
-                        type="number"
-                        min="5"
-                        max="12"
-                        value={studyPreferences.studyStartTime}
-                        onChange={(e) => {
-                          const value = Math.max(5, Math.min(12, parseInt(e.target.value) || 5));
-                          setStudyPreferences({ ...studyPreferences, studyStartTime: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="studyEndTime" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Study End Time (24h)
-                        <HelpTooltip content="Latest time you want to study. Studying too late can interfere with sleep quality." />
-                      </label>
-                      <Input
-                        id="studyEndTime"
-                        type="number"
-                        min="18"
-                        max="24"
-                        value={studyPreferences.studyEndTime}
-                        onChange={(e) => {
-                          const value = Math.max(18, Math.min(24, parseInt(e.target.value) || 18));
-                          setStudyPreferences({ ...studyPreferences, studyEndTime: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Learning Preferences */}
-                <div id="settings-study-learning" className="bg-base-800/30 p-4 rounded-lg scroll-mt-32 lg:scroll-mt-20">
-                  <h3 className="text-md font-semibold text-content-primary mb-3">Learning Optimization</h3>
-                  <div className="space-y-4">
-                    <div>
-                      <label htmlFor="studyIntensity" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Study Intensity
-                        <HelpTooltip content="Light: Shorter sessions with more breaks. Moderate: Balanced approach. Intense: Longer sessions with extended focus periods." />
-                      </label>
-                      <CustomDropdown
-                        options={[
-                          { value: "light", label: "Light (shorter sessions, more breaks)" },
-                          { value: "moderate", label: "Moderate (balanced approach)" },
-                          { value: "intense", label: "Intense (longer sessions, extended peak hours)" }
-                        ]}
-                        value={studyPreferences.studyIntensity}
-                        onChange={(value) => setStudyPreferences({ ...studyPreferences, studyIntensity: value })}
-                        placeholder="Select study intensity"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="timezone" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Timezone
-                        <HelpTooltip content="Select your timezone for accurate scheduling and assignment due dates. This affects how times are displayed throughout the application." />
-                      </label>
-                      <CustomDropdown
-                        options={[
-                          { value: "America/New_York", label: "Eastern Time (EST/EDT)" },
-                          { value: "America/Chicago", label: "Central Time (CST/CDT)" },
-                          { value: "America/Denver", label: "Mountain Time (MST/MDT)" },
-                          { value: "America/Phoenix", label: "Arizona Time (MST)" },
-                          { value: "America/Los_Angeles", label: "Pacific Time (PST/PDT)" },
-                          { value: "America/Anchorage", label: "Alaska Time (AKST/AKDT)" },
-                          { value: "Pacific/Honolulu", label: "Hawaii Time (HST)" }
-                        ]}
-                        value={studyPreferences.timezone}
-                        onChange={(value) => {
-                          setStudyPreferences({ ...studyPreferences, timezone: value });
-                          setUserTimezonePreference(value);
-                        }}
-                        placeholder="Select your timezone"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="maxConcurrentSubjects" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Max Concurrent Subjects
-                        <HelpTooltip content="Maximum number of different subjects to study in one day. Too many subjects can cause cognitive overload and reduce focus." />
-                      </label>
-                      <Input
-                        id="maxConcurrentSubjects"
-                        type="number"
-                        min="1"
-                        max="6"
-                        value={studyPreferences.maxConcurrentSubjects}
-                        onChange={(e) => {
-                          const value = Math.max(1, Math.min(6, parseInt(e.target.value) || 1));
-                          setStudyPreferences({ ...studyPreferences, maxConcurrentSubjects: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="procrastinationBuffer" className="flex items-center gap-2 text-sm font-medium text-content-secondary mb-2">
-                        Procrastination Buffer (0.0-0.5)
-                        <HelpTooltip content="Extra time buffer added to deadlines. 0.2 means 20% extra time. Helps account for unexpected delays and procrastination." />
-                      </label>
-                      <Input
-                        id="procrastinationBuffer"
-                        type="number"
-                        min="0"
-                        max="0.5"
-                        step="0.1"
-                        value={studyPreferences.procrastinationBuffer}
-                        onChange={(e) => {
-                          const value = Math.max(0, Math.min(0.5, parseFloat(e.target.value) || 0));
-                          setStudyPreferences({ ...studyPreferences, procrastinationBuffer: value });
-                        }}
-                        className="w-full"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Advanced Options */}
-                <div id="settings-study-advanced" className="bg-base-800/30 p-4 rounded-lg scroll-mt-32 lg:scroll-mt-20">
-                  <h3 className="text-md font-semibold text-content-primary mb-3">Advanced Features</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      { key: 'weekendStudy', label: 'Allow weekend study sessions', desc: 'Schedule tasks on weekends', default: true },
-                      { key: 'preferMorningStudy', label: 'Prefer morning study', desc: 'Use peak cognitive hours (8-11 AM)', default: true, help: 'Research shows most people have better focus and memory retention in the morning hours.' },
-                      { key: 'difficultTasksInMorning', label: 'Schedule hard tasks in morning', desc: 'Use peak cognitive performance', default: true, help: 'Places challenging material when your brain is most alert and capable of complex thinking.' },
-                      { key: 'avoidPostLunchDip', label: 'Avoid post-lunch dip', desc: 'Skip 1-3 PM for difficult tasks', default: true, help: 'Most people experience reduced alertness after lunch. Schedules easier tasks during this time.' }
-                    ].map(({ key, label, desc, default: isDefault, help }) => (
-                      <div key={key} className="flex items-start p-2 rounded-lg hover:bg-base-750/30 transition-colors">
-                        <input
-                          type="checkbox"
-                          id={key}
-                          checked={studyPreferences[key] !== undefined ? studyPreferences[key] : isDefault}
-                          onChange={(e) => setStudyPreferences({ ...studyPreferences, [key]: e.target.checked })}
-                          className="h-4 w-4 mt-0.5 text-content-primary bg-base-800 border-border-strong rounded focus:ring-content-muted focus:ring-2 flex-shrink-0"
-                        />
-                        <div className="ml-3 flex-1">
-                          <div className="flex items-center gap-2">
-                            <label htmlFor={key} className="block text-sm text-content-secondary cursor-pointer font-medium">
-                              {label}
-                            </label>
-                            {help && <HelpTooltip content={help} />}
-                          </div>
-                          <span className="text-xs text-content-muted">{desc}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Revert to Defaults Button */}
-              <div className="flex justify-end pt-4 border-t border-border-strong">
-                <Button
-                  onClick={handleRevertToDefaults}
-                  variant="outline"
-                  className="text-content-secondary border-border-strong hover:bg-base-800/50 hover:text-content-primary"
-                >
-                  Revert to Defaults
-                </Button>
-              </div>
+              <StudyPreferencesPanel prefs={studyPreferences} setPrefs={setStudyPreferences} onRevert={handleRevertToDefaults} />
             </CardContent>
           </Card>
         </div>
@@ -936,14 +687,19 @@ const Settings = () => {
         <div className="mt-6 sm:mt-8">
           <Card id="settings-blackout" className="bg-base-850 border-border scroll-mt-32 lg:scroll-mt-20">
             <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="text-content-primary text-lg sm:text-xl">Blackout Schedule</CardTitle>
+              <CardTitle className="text-content-primary text-lg sm:text-xl">Blocked times</CardTitle>
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0">
               <p className="text-sm text-content-muted mb-4">
-                Set times when you are unavailable to study. The scheduler will not create tasks during these times.
-                Use the quick add templates below to easily add common time blocks like sleep time, school hours, or work hours.
+                Times you can't study, like school or practice. The scheduler never plans sessions during them.
               </p>
-              <BlackoutScheduleManager blackoutDates={blackoutDates} setBlackoutDates={setBlackoutDates} />
+              <BlackoutScheduleManager
+                blackoutDates={blackoutDates}
+                setBlackoutDates={setBlackoutDates}
+                studyWindow={{ start: studyPreferences.studyStartTime, end: studyPreferences.studyEndTime }}
+                dailyHours={studyPreferences.maxStudyHoursPerDay}
+                weekendStudy={studyPreferences.weekendStudy !== false}
+              />
             </CardContent>
           </Card>
         </div>
