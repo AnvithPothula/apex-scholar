@@ -319,7 +319,7 @@ Types of evidence: **facts, anecdotes, analogies, statistics, examples, details,
 ### Embed, don't drop
 **Dropped quote** (weak): *Douglass criticized America. "What, to the American slave, is your 4th of July?"*
 
-**Embedded quote** (strong): *Douglass turns the holiday against his audience when he asks, "What, to the American slave, is your 4th of July?", forcing listeners who came to celebrate liberty to see the day through the eyes of the enslaved.*
+**Embedded quote** (strong): *Douglass turns the holiday against his audience when he asks, "What, to the American slave, is your 4th of July?" forcing listeners who came to celebrate liberty to see the day through the eyes of the enslaved.*
 
 The embedded version joins the quote to the writer's own sentence **and** explains its effect.
 

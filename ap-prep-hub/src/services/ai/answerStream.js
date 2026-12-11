@@ -63,3 +63,14 @@ export async function readAnswerStream(body, live = {}) {
   }
   return { candidates: [{ content: { role: 'model', parts: [{ text }] }, ...(finishReason ? { finishReason } : {}) }] };
 }
+
+/**
+ * Why a streamed answer ended early, or '' if it finished. Gemini can stop a
+ * stream part way (RECITATION, SAFETY, OTHER) and a dropped connection ends it
+ * with no finishReason at all; either way the student was left with the first
+ * few words ("To write") as if that were the whole answer.
+ */
+export function cutOffReason(data) {
+  const why = data?.candidates?.[0]?.finishReason;
+  return ['STOP', 'MAX_TOKENS', 'STOPPED'].includes(why) ? '' : (why || 'ENDED');
+}

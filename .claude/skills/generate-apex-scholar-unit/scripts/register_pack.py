@@ -1,4 +1,5 @@
-"""Register a study pack: packs/index.js entry, routeMeta (class + unit) and sitemap.
+"""Register a study pack: packs/index.js entry and routeMeta (class + unit).
+The sitemap is generated at build time by scripts/prerender.mjs.
 
 Run from ap-prep-hub/:
   python3 <skill>/scripts/register_pack.py SLUG FILE SUBJECT UNIT_TITLE META_TITLE META_DESC [CLASS_TITLE CLASS_DESC]
@@ -55,16 +56,5 @@ add = ''.join(f"""  '{r}': {{
 assert s.count(anchor) == 1, 'routeMeta.js layout changed; register by hand'
 open(p, 'w').write(s.replace(anchor, add + anchor))
 
-p = 'public/sitemap.xml'
-s = open(p).read()
-anchor = """  <url>
-    <loc>https://apex-scholar.com/study/ap-biology/unit-1</loc>"""
-add = ''.join(f"""  <url>
-    <loc>https://apex-scholar.com/study/{loc}</loc>
-    <changefreq>{freq}</changefreq>
-    <priority>0.8</priority>
-  </url>
-""" for loc, freq in [(cls, 'weekly'), (slug, 'monthly')] if f'/study/{loc}</loc>' not in s)
-assert s.count(anchor) == 1, 'sitemap.xml layout changed; register by hand'
-open(p, 'w').write(s.replace(anchor, add + anchor, 1))
+# The sitemap is built by scripts/prerender.mjs from the prerendered pages; nothing to add.
 print('registered', slug)

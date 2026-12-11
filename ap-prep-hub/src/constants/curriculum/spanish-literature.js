@@ -29,7 +29,7 @@ const spanishLiterature = {
   units: [
     {
       name: "La época medieval",
-      weight: "8-10%",
+      weight: "no unit weighting",
       topics: [
         "El Cantar de mío Cid (Anónimo)",
         "Romances (Anónimo)",
@@ -53,7 +53,7 @@ const spanishLiterature = {
     },
     {
       name: "El siglo XVI",
-      weight: "12-15%",
+      weight: "no unit weighting",
       topics: [
         "Lazarillo de Tormes (Anónimo)",
         "Garcilaso de la Vega poetry",
@@ -77,7 +77,7 @@ const spanishLiterature = {
     },
     {
       name: "El siglo XVII",
-      weight: "15-18%",
+      weight: "no unit weighting",
       topics: [
         "Don Quijote (Miguel de Cervantes)",
         "Luis de Góngora poetry",
@@ -101,7 +101,7 @@ const spanishLiterature = {
     },
     {
       name: "La literatura romántica, realista y naturalista",
-      weight: "12-15%",
+      weight: "no unit weighting",
       topics: [
         "José de Espronceda poetry",
         "Gustavo Adolfo Bécquer poetry and prose",
@@ -125,7 +125,7 @@ const spanishLiterature = {
     },
     {
       name: "La Generación del 98 y el Modernismo",
-      weight: "15-18%",
+      weight: "no unit weighting",
       topics: [
         "Antonio Machado poetry",
         "Juan Ramón Jiménez poetry",
@@ -149,7 +149,7 @@ const spanishLiterature = {
     },
     {
       name: "Teatro y poesía del siglo XX",
-      weight: "12-15%",
+      weight: "no unit weighting",
       topics: [
         "Federico García Lorca poetry and theater",
         "Carmen Laforet novels",
@@ -173,7 +173,7 @@ const spanishLiterature = {
     },
     {
       name: "El Boom latinoamericano",
-      weight: "15-18%",
+      weight: "no unit weighting",
       topics: [
         "Jorge Luis Borges short stories",
         "Julio Cortázar short stories",
@@ -197,7 +197,7 @@ const spanishLiterature = {
     },
     {
       name: "Escritores contemporáneos de Estados Unidos",
-      weight: "8-12%",
+      weight: "no unit weighting",
       topics: [
         "Julia de Burgos poetry",
         "Sabine Ulibarrí short stories",

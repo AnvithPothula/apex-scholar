@@ -1012,6 +1012,9 @@ export const examFormatNote = (subject = '', type = 'mcq') => {
     }
     return `One Argumentative Essay task like the AP exam, entirely in ${lang} (no (a)(b)(c) parts): pose a debatable question, then give three short sources in ${lang} (an article, a table or chart described in text, and a transcript of an audio report). The student writes a persuasive essay in ${lang} that uses all three sources. Score on the AP 0–5 essay scale.`;
   }
+  if (/English Language/.test(subject) && mcq) {
+    return 'Two kinds of sets, as on the AP exam (about 23–25 reading and 20–22 writing questions out of 45): reading sets quote a nonfiction passage and ask about its rhetorical situation, claims and evidence, reasoning and organization, and style; writing sets show a short student draft with numbered sentences and ask which revision best serves the writer\'s purpose (e.g. "Which sentence best introduces the claim of the second paragraph?", "The writer wants to add evidence that…").';
+  }
   if (/Computer Science Principles/.test(subject)) {
     return mcq
       ? 'Use the AP CSP exam reference sheet pseudocode for any code; include some questions on a computing innovation and some "select two answers" items.'

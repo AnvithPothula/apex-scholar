@@ -3,10 +3,10 @@ const physicsC_ElectricityMagnetism = {
   name: "AP Physics C: Electricity and Magnetism",
   description: "Equivalent to a semester of introductory calculus-based college-level physics. Covers electrostatics, conductors and capacitors, electric circuits, magnetic fields, and electromagnetic induction.",
   examFormat: {
-    duration: "1 hour 30 minutes",
+    duration: "3 hours",
     sections: [
-      { name: "Multiple Choice", questions: 35, time: "45 minutes", weight: "50%" },
-      { name: "Free Response", questions: 3, time: "45 minutes", weight: "50%" }
+      {name: "Multiple Choice", questions: 42, time: "85 minutes", weight: "50%"},
+      {name: "Free Response (mathematical routines, translation between representations, experimental design and analysis, qualitative/quantitative translation)", questions: 4, time: "95 minutes", weight: "50%"}
     ]
   },
   bigIdeas: [
@@ -20,12 +20,12 @@ const physicsC_ElectricityMagnetism = {
   // as one continuous sequence. Electrostatics was split into "Electric Charges,
   // Fields, and Gauss's Law" plus a standalone "Electric Potential".
   units: [
-    { name: "Unit 8: Electric Charges, Fields, and Gauss's Law", weight: "15-25%", topics: ["Electric Fields of Charge Distributions", "Electric Charge and Electric Force", "Conservation of Electric Charge and the Process of Charging", "1.B", "Electric Flux"] },
-    { name: "Unit 9: Electric Potential", weight: "10-20%", topics: ["Electric Potential Energy", "1.B", "Conservation of Electric Energy"] },
+    { name: "Unit 8: Electric Charges, Fields, and Gauss's Law", weight: "15-25%", topics: ["Electric Fields of Charge Distributions", "Electric Charge and Electric Force", "Conservation of Electric Charge and the Process of Charging", "Electric Flux"] },
+    { name: "Unit 9: Electric Potential", weight: "10-20%", topics: ["Electric Potential Energy", "Conservation of Electric Energy"] },
     { name: "Unit 10: Conductors and Capacitors", weight: "10-15%", topics: ["Capacitors", "Dielectrics"] },
-    { name: "Unit 11: Electric Circuits", weight: "15-25%", topics: ["Resistance, Resistivity, and Ohm\u2019s Law", "Electric Power", "Compound Direct Current Circuits", "Kirchhoff\u2019s Loop Rule", "Kirchhoff\u2019s Junction Rule", "1.B"] },
-    { name: "Unit 12: Magnetic Fields and Electromagnetism", weight: "10-20%", topics: ["Magnetic Fields", "1.B", "Magnetic Fields of Current-Carrying Wires and the Biot-Savart Law"] },
-    { name: "Unit 13: Electromagnetic Induction", weight: "10-20%", topics: ["Magnetic Flux", "Electromagnetic Induction", "Induced Currents and Magnetic Forces", "1.C", "Circuits with Resistors and Inductors (LR Circuits)", "Circuits with Capacitors and Inductors (LC Circuits)"] }
+    { name: "Unit 11: Electric Circuits", weight: "15-25%", topics: ["Resistance, Resistivity, and Ohm\u2019s Law", "Electric Power", "Compound Direct Current Circuits", "Kirchhoff\u2019s Loop Rule", "Kirchhoff\u2019s Junction Rule"] },
+    { name: "Unit 12: Magnetic Fields and Electromagnetism", weight: "10-20%", topics: ["Magnetic Fields", "Magnetic Fields of Current-Carrying Wires and the Biot-Savart Law"] },
+    { name: "Unit 13: Electromagnetic Induction", weight: "10-20%", topics: ["Magnetic Flux", "Electromagnetic Induction", "Induced Currents and Magnetic Forces", "Circuits with Resistors and Inductors (LR Circuits)", "Circuits with Capacitors and Inductors (LC Circuits)"] }
   ],
   keySkills: [
     "Mathematical Modeling: Use vector calculus and differential equations",

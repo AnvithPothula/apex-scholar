@@ -104,7 +104,7 @@ const microeconomics = {
     },
     {
       name: "Unit 5: Factor Markets",
-      weight: "10-18%",
+      weight: "10-13%",
       topics: ["Introduction to Factor Markets", "Changes in Factor Demand and Factor Supply", "Profit-Maximizing Behavior in Perfectly Competitive Factor Markets", "Monopsonistic Markets"],
       keyConcepts: [
         "Derived demand for factors of production",
@@ -125,7 +125,7 @@ const microeconomics = {
     },
     {
       name: "Unit 6: Market Failure and the Role of Government",
-      weight: "12-18%",
+      weight: "8-13%",
       topics: ["Socially Efficient and Inefficient Market Outcomes", "Externalities", "Public and Private Goods", "The Effects of Government Intervention in Different Market Structures", "Inequality"],
       keyConcepts: [
         "Allocative efficiency and deadweight loss",

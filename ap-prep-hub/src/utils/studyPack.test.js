@@ -647,3 +647,363 @@ describe('market lab', () => {
     expect(market({ ...base, policy: 'floor', level: 50 }).dwl).toBe(0);
   });
 });
+
+describe('CSA unit 2 labs', () => {
+  // eslint-disable-next-line global-require
+  const { traceLoop, DEFAULTS } = require('../components/study/LoopTracer');
+  // eslint-disable-next-line global-require
+  const { evalBool, truthTable, shortCircuit, EXPRESSIONS } = require('../components/study/BooleanLab');
+  const p = (o) => ({ ...DEFAULTS, ...o });
+  it('traces for loops: checks = runs + 1, off-by-one, infinite loops', () => {
+    const a = traceLoop('for', p({ start: 0, end: 5, op: '<', update: 'i++' }));
+    expect([a.output, a.checks, a.runs, a.infinite]).toEqual(['0 1 2 3 4', 6, 5, false]);
+    expect(traceLoop('for', p({ op: '<=' })).output).toBe('0 1 2 3 4 5');
+    expect(traceLoop('for', p({ start: 1, end: 10, update: 'i += 3' })).output).toBe('1 4 7');
+    const none = traceLoop('for', p({ start: 6, end: 5 }));
+    expect([none.checks, none.runs, none.output]).toEqual([1, 0, '']);
+    expect(traceLoop('for', p({ update: 'i--' })).infinite).toBe(true);
+  });
+  it('traces the digit sum, string reversal and nested loops', () => {
+    const d = traceLoop('digits', p({ n: 4071 }));
+    expect(d.rows.map((r) => r.cells)).toEqual([[4071, 0, 'true'], [407, 1, 'true'], [40, 8, 'true'], [4, 8, 'true'], [0, 12, 'false']]);
+    expect(d.output).toBe('12');
+    expect(traceLoop('digits', p({ n: 0 })).runs).toBe(0);
+    const r = traceLoop('reverse', p({ s: 'stressed' }));
+    expect([r.output, r.checks]).toEqual(['desserts', 9]);
+    expect(traceLoop('nested', p({ rows: 4, inner: 'r' })).stars).toBe(10);
+    expect(traceLoop('nested', p({ rows: 4, inner: 'n' })).stars).toBe(16);
+    expect(traceLoop('nested', p({ rows: 3, inner: 'r' })).output).toBe('*\n**\n***');
+  });
+  it('evaluates Boolean expressions with Java precedence and finds equivalences', () => {
+    expect(evalBool('a || b && c', { a: true, b: false, c: false })).toBe(true);
+    expect(evalBool('(a || b) && c', { a: true, b: false, c: false })).toBe(false);
+    expect(truthTable('!(a && b)', '!a || !b').equivalent).toBe(true);
+    expect(truthTable('!(a || b)', '!a && !b').equivalent).toBe(true);
+    expect(truthTable('a && !b', '!(!a || b)').equivalent).toBe(true);
+    const wrong = truthTable('!(a && b)', '!a && !b');
+    expect([wrong.equivalent, wrong.rows.filter((x) => !x.same).length]).toEqual([false, 2]);
+    const prec = truthTable('a || b && c', '(a || b) && c');
+    expect([prec.vars, prec.rows.filter((x) => !x.same).length]).toEqual([['a', 'b', 'c'], 2]);
+    expect(truthTable('a || b && c', 'a || (b && c)').equivalent).toBe(true);
+    expect(new Set(EXPRESSIONS).size).toBe(EXPRESSIONS.length);
+  });
+  it('short-circuits int division', () => {
+    expect(shortCircuit(0)).toEqual({ safe: { value: 'false', skipped: true }, swapped: { value: 'ArithmeticException', skipped: false } });
+    expect(shortCircuit(3).safe.value).toBe('true'); // 10 / 3 is 3
+    expect(shortCircuit(4).safe.value).toBe('false'); // 10 / 4 is 2
+    expect(shortCircuit(-2).safe.value).toBe('false');
+  });
+});
+
+describe('CSP big idea 2 labs', () => {
+  const { toBits, bitsNeeded, addOne, asChar, placeValues } = require('../components/study/BinaryLab');
+  const { sampleWave } = require('../components/study/SamplingLab');
+  const { compress, roundShade, IMAGES } = require('../components/study/CompressionLab');
+  const { analyze, cleanSnack, SURVEY } = require('../components/study/DataLab');
+
+  it('converts and overflows with a fixed number of bits', () => {
+    expect(placeValues(8)).toEqual([128, 64, 32, 16, 8, 4, 2, 1]);
+    expect(toBits(65, 8)).toEqual([0, 1, 0, 0, 0, 0, 0, 1]);
+    expect(toBits(45, 8).join('')).toBe('00101101');
+    expect([bitsNeeded(0), bitsNeeded(255), bitsNeeded(256)]).toEqual([1, 8, 9]);
+    expect(addOne(255, 8)).toEqual({ value: 0, overflow: true });
+    expect(addOne(15, 4)).toEqual({ value: 0, overflow: true });
+    expect(addOne(14, 4)).toEqual({ value: 15, overflow: false });
+    expect([asChar(65), asChar(126), asChar(31), asChar(200)]).toEqual(['A', '~', null, null]);
+  });
+
+  it('sampling: more samples and bits cost more bits and track the wave closer', () => {
+    const coarse = sampleWave(2, 1);
+    const mid = sampleWave(8, 3);
+    const fine = sampleWave(40, 6);
+    expect([coarse.totalBits, mid.totalBits, fine.totalBits]).toEqual([2, 24, 240]);
+    expect(mid.levels).toBe(8);
+    expect(fine.errorPct).toBeLessThan(mid.errorPct);
+    expect(mid.errorPct).toBeLessThan(coarse.errorPct);
+  });
+
+  it('run-length encoding is lossless, can grow, and lossy rounding makes longer runs', () => {
+    const land = compress(IMAGES.landscape.pixels, 256);
+    expect(land.runs.length).toBe(9);
+    expect([land.originalBits, land.compressedBits, land.changed]).toEqual([256, 144, 0]);
+    expect(land.decoded).toEqual(IMAGES.landscape.pixels);
+    const noise = compress(IMAGES.static.pixels, 256);
+    expect(noise.compressedBits).toBe(512);
+    expect(roundShade(214, 4)).toBe(255);
+    expect(roundShade(96, 4)).toBe(85);
+    const lossy = compress(IMAGES.landscape.pixels, 4);
+    expect(lossy.runs).toEqual([[12, 255], [4, 170], [16, 85]]);
+    expect([lossy.compressedBits, lossy.changed]).toEqual([48, 32]);
+  });
+
+  it('cleaning, dropping bad rows and filtering change the chart and the average', () => {
+    expect(cleanSnack('  chips ')).toBe('Chips');
+    expect(cleanSnack('Choc. chip cookie')).toBe('Chocolate chip cookie');
+    const raw = analyze(SURVEY, { clean: false, dropBad: false, grade: 'all' });
+    expect(raw.bars.length).toBe(11);
+    expect(raw.avgSleep).toBe(9.1);
+    expect([raw.incomplete, raw.invalid]).toEqual([2, 1]);
+    const tidy = analyze(SURVEY, { clean: true, dropBad: true, grade: 'all' });
+    expect(tidy.bars).toEqual([
+      { label: 'Chips', count: 3 }, { label: 'Chocolate chip cookie', count: 2 },
+      { label: 'Fruit', count: 2 }, { label: 'Pretzels', count: 2 },
+    ]);
+    expect([tidy.used, tidy.total, tidy.avgSleep]).toEqual([9, 12, 7]);
+    const ninth = analyze(SURVEY, { clean: true, dropBad: false, grade: 9 });
+    expect(ninth.bars).toEqual([{ label: 'Chips', count: 2 }, { label: 'Fruit', count: 1 }]);
+    expect(ninth.avgSleep).toBe(15);
+  });
+});
+
+describe('English Lit unit 2 labs', () => {
+  const { analyze, PRESETS, WORDS } = require('../components/study/LineBreakLab');
+  const { POEMS, judge } = require('../components/study/ShiftFinder');
+
+  test("line-break lab lays out Williams's poem as four 3+1 stanzas", () => {
+    const a = analyze(PRESETS.williams.breaks);
+    expect(a.lineCount).toBe(8);
+    expect(a.stanzaCount).toBe(4);
+    expect(a.shape).toBe('3+1 | 3+1 | 3+1 | 3+1');
+    expect(a.endWords).toEqual(['depends', 'upon', 'wheel', 'barrow', 'rain', 'water', 'white', 'chickens']);
+    expect(a.oneWordLines).toEqual(['upon', 'barrow', 'water', 'chickens']);
+    expect(a.split).toEqual(['wheelbarrow', 'rainwater']);
+    expect(a.stanzas.flat(2)).toEqual(WORDS);
+  });
+
+  test('line-break lab: prose and one-word-per-line presets', () => {
+    const p = analyze(PRESETS.prose.breaks);
+    expect([p.lineCount, p.stanzaCount, p.split.length]).toEqual([1, 1, 0]);
+    const s = analyze(PRESETS.single.breaks);
+    expect([s.lineCount, s.stanzaCount, s.oneWordLines.length]).toEqual([16, 1, 16]);
+  });
+
+  test('shift finder judges the turn, the decoys and other lines', () => {
+    expect(POEMS.s18.lines).toHaveLength(14);
+    expect(POEMS.s130.lines).toHaveLength(14);
+    expect(POEMS.s18.lines[POEMS.s18.shift]).toMatch(/^But thy eternal summer/);
+    expect(POEMS.s130.lines[POEMS.s130.shift]).toMatch(/^And yet/);
+    expect(judge(POEMS.s18, 8)).toBe('shift');
+    expect(judge(POEMS.s18, 12)).toBe('near');
+    expect(judge(POEMS.s18, 0)).toBe('none');
+    expect(judge(POEMS.s130, 5)).toBe('near');
+    expect(POEMS.s130.lines[5]).toMatch(/^But/);
+    expect(POEMS.s130.lines[8]).toMatch(/yet/);
+  });
+});
+
+describe('English Lang unit 2 labs', () => {
+  const { assess, CLAIMS, EVIDENCE } = require('../components/study/EvidenceLab');
+  const { scorePitch, LINES, AUDIENCES } = require('../components/study/AudienceLab');
+  const all = EVIDENCE.map((e) => e.id);
+
+  test('evidence lab: support grows with the claim, and the biggest claim cannot be carried', () => {
+    expect(CLAIMS.map((c) => c.need)).toEqual([2, 4, 5, 6]);
+    expect(assess(1, ['survey', 'count'])).toMatchObject({ support: 4, sufficient: true, offTopic: [] });
+    expect(assess(1, ['maya'])).toMatchObject({ support: 1, sufficient: false });
+    expect(assess(0, ['survey', 'trivia']).offTopic).toEqual(['trivia']);
+    expect(assess(0, ['survey', 'trivia']).verdict).toMatch(/one piece doesn't support/);
+    const big = assess(3, all);
+    expect([big.support, big.max, big.sufficient]).toEqual([5, 5, false]);
+    expect(big.verdict).toMatch(/Narrow the claim/);
+    expect(assess(2, all).sufficient).toBe(true);
+  });
+
+  test('audience lab: the main worry, insults and maxima per audience', () => {
+    expect(Object.keys(AUDIENCES).map((a) => scorePitch(a, []).max)).toEqual([7, 7, 4]);
+    expect(scorePitch('council', ['cost', 'safe', 'president'])).toMatchObject({ score: 7, worryMet: true, hurts: [] });
+    expect(scorePitch('council', ['safe', 'president']).verdict).toMatch(/costs too much/);
+    expect(scorePitch('students', ['wifi', 'phones']).hurts).toEqual(['phones']);
+    expect(scorePitch('students', ['wifi', 'president']).verdict).toMatch(/Strong pitch/);
+    for (const a of Object.keys(AUDIENCES)) expect(LINES.some((l) => l.id === AUDIENCES[a].main)).toBe(true);
+  });
+});
+
+describe('English Lang unit 3 lab', () => {
+  const { scoreParagraph, EVIDENCE } = require('../components/study/ParagraphBuilder');
+  test('paragraph builder: only strong, attributed, explained evidence earns a 4', () => {
+    expect(scoreParagraph(0, 0, 2)).toMatchObject({ score: 4, notes: [] });
+    expect(scoreParagraph(0, 2, 2).score).toBe(3);
+    expect(scoreParagraph(1, 0, 2).score).toBe(3);
+    expect(scoreParagraph(0, 0, 1).score).toBe(2);
+    expect(scoreParagraph(0, 0, 0).score).toBe(1);
+    for (let i = 0; i < 3; i++) for (let c = 0; c < 3; c++) expect(scoreParagraph(2, i, c).score).toBe(1);
+    expect(scoreParagraph(0, 1, 1).notes.join(' ')).toMatch(/no attribution.*repeats the evidence/);
+    for (const e of EVIDENCE) expect([e.intro.length, e.commentary.length]).toEqual([3, 3]);
+  });
+});
+
+describe('English Lang unit 4 lab', () => {
+  const { scoreFrame, OPENINGS, CLOSINGS, SITUATIONS } = require('../components/study/FrameBuilder');
+  test('frame builder: fit depends on the situation, and returning needs something to return to', () => {
+    expect(scoreFrame(0, 1, 0).score).toBe(4); // council: context + call to action
+    expect(scoreFrame(1, 1, 0).score).toBe(3); // same frame, op-ed readers
+    expect(scoreFrame(2, 2, 2)).toMatchObject({ openFit: 0, closeFit: 2 }); // scenario scares neighbors
+    expect(scoreFrame(2, 2, 3).closeFit).toBe(0); // and returning to it repeats the mistake
+    expect(scoreFrame(1, 0, 3)).toMatchObject({ score: 4, closingText: expect.stringMatching(/Ana/) });
+    expect(scoreFrame(1, 4, 3).score).toBe(0);
+    expect(scoreFrame(0, 4, 5).level).toMatch(/Neither/);
+    expect(scoreFrame(1, 1, 4).level).toMatch(/generic/);
+    for (const o of OPENINGS) expect([o.fit.length, o.why.length]).toEqual([3, 3]);
+    for (const c of CLOSINGS.filter((x) => x.fit)) expect(c.fit.length).toBe(SITUATIONS.length);
+  });
+});
+
+describe('English Lang unit 5 labs', () => {
+  test('transition lab: a transition must name the true relationship', () => {
+    const { scoreTransitions, GAPS, OPTIONS } = require('../components/study/TransitionLab');
+    expect(scoreTransitions([0, 0, 0, 0])).toMatchObject({ score: 3, misleads: 1 }); // unsignalled concession misleads
+    expect(scoreTransitions([1, 2, 3, 4])).toMatchObject({ score: 8, misleads: 0, level: expect.stringMatching(/Every link/) });
+    expect(scoreTransitions([3, 2, 3, 4])).toMatchObject({ score: 6, misleads: 1 }); // "However" before supporting evidence
+    expect(scoreTransitions([1, 2, 3, 3])).toMatchObject({ score: 7, level: expect.stringMatching(/half right/) });
+    expect(scoreTransitions([1, 0, 0, 0]).text[1]).toMatch(/^For example, the city's/);
+    expect(scoreTransitions([0, 0, 0, 0]).text[1]).toMatch(/^The city's/);
+    for (const g of GAPS) {
+      expect(g.options).toHaveLength(OPTIONS.length);
+      expect(g.options.filter(([grade]) => grade === 2)).toHaveLength(1);
+    }
+  });
+  test('connotation lab: same denotation, tone depends on the writer', () => {
+    const { scoreWords, sentence } = require('../components/study/ConnotationLab');
+    expect(scoreWords(0, 0, [1, 1, 1]).score).toBe(4); // neutral report
+    expect(scoreWords(1, 0, [0, 0, 0])).toMatchObject({ score: 4, lean: 1 });
+    expect(scoreWords(0, 1, [2, 1, 0])).toMatchObject({ score: 1, mixed: true, level: expect.stringMatching(/Mixed/) });
+    expect(scoreWords(2, 2, [2, 2, 2])).toMatchObject({ score: 3, level: expect.stringMatching(/number/) });
+    expect(scoreWords(1, 0, [1, 1, 1])).toMatchObject({ score: 1, mixed: false, level: expect.stringMatching(/tone is off/) });
+    expect(sentence(0, [0, 0, 0])).toBe('Forty students came to Tuesday\'s school board meeting as a delegation, urging a later start time and giving heartfelt speeches for two hours.');
+  });
+});
+
+describe('government-builder', () => {
+  const { evaluate, POWERS, PROBLEMS, FEARS, PRESETS } = require('../components/study/GovernmentBuilder');
+  const all = POWERS.map((p) => p.id);
+
+  it('the Articles solve nothing and raise no objections', () => {
+    const r = evaluate([], false);
+    expect(r.n).toBe(0);
+    expect(r.fears).toEqual([]);
+    expect(r.level).toMatch(/Articles/);
+  });
+
+  it('the 1787 Constitution solves every crisis but lacks a bill of rights', () => {
+    const r = evaluate(all, false);
+    expect(r.n).toBe(PROBLEMS.length);
+    expect(r.fears).toHaveLength(FEARS.length + 1);
+    expect(r.level).toMatch(/1787/);
+  });
+
+  it('the Bill of Rights removes only the rights objection', () => {
+    const r = evaluate(all, true);
+    expect(r.fears).toHaveLength(FEARS.length);
+    expect(r.level).toMatch(/1791/);
+  });
+
+  it('Shays\' Rebellion needs both an army and an executive', () => {
+    const shays = PROBLEMS.findIndex((p) => /Shays/.test(p.label));
+    expect(evaluate(['army'], false).solved[shays]).toBe(false);
+    expect(evaluate(['army', 'executive'], false).solved[shays]).toBe(true);
+    expect(evaluate(['tax'], false).level).toMatch(/partial/);
+  });
+
+  it('every problem and fear names a real power, and presets match', () => {
+    for (const p of PROBLEMS) expect(p.needs.every((id) => all.includes(id))).toBe(true);
+    for (const f of FEARS) expect(all).toContain(f.power);
+    expect(PRESETS.map((p) => evaluate(p.on, p.rights).n)).toEqual([0, 6, 6]);
+  });
+});
+
+describe('AP Bio unit 3 labs', () => {
+  const { enzymeRate, tempFactor } = require('../components/study/EnzymeLab');
+  const { mitoState } = require('../components/study/ChemiosmosisLab');
+
+  it('enzyme rates match the model', () => {
+    expect(enzymeRate({ substrate: 10 }).rate).toBe(83);
+    expect(enzymeRate({ substrate: 10, inhibitor: 'competitive' }).rate).toBe(56);
+    expect(enzymeRate({ substrate: 40, inhibitor: 'competitive' }).rate).toBe(83);
+    expect(enzymeRate({ substrate: 40, inhibitor: 'noncompetitive' }).rate).toBe(38);
+    expect(enzymeRate({ substrate: 10, temp: 45 }).rate).toBe(31);
+    expect(enzymeRate({ substrate: 10, temp: 27 }).rate).toBe(42);
+    expect(enzymeRate({ substrate: 10, ph: 5 }).rate).toBe(14);
+    expect(enzymeRate({ substrate: 0 }).rate).toBe(0);
+  });
+
+  it('enzyme notes name denaturation, saturation and the inhibitor', () => {
+    expect(enzymeRate({ temp: 65 }).notes[0]).toMatch(/Denatured by heat/);
+    expect(enzymeRate({ temp: 70, substrate: 40 }).notes.join(' ')).not.toMatch(/Saturated/);
+    expect(enzymeRate({ enzyme: 'pepsin', ph: 7 }).notes[1]).toMatch(/Denatured by pH/);
+    expect(enzymeRate({ enzyme: 'pepsin', ph: 2, substrate: 40 }).notes.join(' ')).toMatch(/Saturated/);
+    expect(enzymeRate({ inhibitor: 'noncompetitive' }).notes.join(' ')).toMatch(/allosteric/);
+    expect(tempFactor(37)).toBe(1);
+  });
+
+  it('chemiosmosis follows the classic experiments', () => {
+    expect(mitoState({})).toMatchObject({ flow: 100, gradient: 70, atp: 100, heat: 15 });
+    expect(mitoState({ oxygen: false })).toMatchObject({ flow: 0, gradient: 5, atp: 7 });
+    expect(mitoState({ uncoupler: true })).toMatchObject({ flow: 100, gradient: 15, atp: 16, heat: 100 });
+    expect(mitoState({ blocked: true })).toMatchObject({ flow: 10, gradient: 100, atp: 7, heat: 15 });
+    expect(mitoState({ uncoupler: true, blocked: true })).toMatchObject({ flow: 100, atp: 7, heat: 100 });
+    expect(mitoState({ oxygen: false, uncoupler: true }).heat).toBe(15);
+    expect(mitoState({ oxygen: false }).notes.join(' ')).toMatch(/Fermentation/);
+  });
+});
+
+describe('AP Psych unit 3 labs', () => {
+  const { condition, START } = require('../components/study/ConditioningLab');
+  const { simulate } = require('../components/study/ScheduleLab');
+  const run = (actions) => actions.reduce((s, a) => condition(s, a).state, START);
+
+  it('classical conditioning: acquisition, extinction, recovery, generalization, higher order', () => {
+    const six = Array(6).fill('pair');
+    expect(run(six).tone).toBe(88);
+    const ext = run([...six, 'tone', 'tone', 'tone', 'tone', 'tone']);
+    expect(ext.tone).toBe(15);
+    expect(ext.log[6].resp).toBe(88);
+    const rec = run([...six, 'tone', 'tone', 'tone', 'tone', 'tone', 'rest']);
+    expect(rec.tone).toBe(52);
+    expect(condition(rec, 'similar').state.log.at(-1).resp).toBe(31);
+    expect(condition(rec, 'light').state.light).toBe(13);
+    expect(condition(START, 'light').state.light).toBe(0);
+    expect(condition(run(six), 'rest').state.tone).toBe(88);
+  });
+
+  it('schedules give their textbook counts and extinction order', () => {
+    const r = Object.fromEntries(['crf', 'fr', 'vr', 'fi', 'vi'].map((id) => [id, simulate(id, true)]));
+    expect([r.crf.responses, r.fr.responses, r.vr.responses, r.fi.responses, r.vi.responses]).toEqual([120, 136, 240, 86, 144]);
+    expect([r.fr.reinforcers, r.vr.reinforcers, r.fi.reinforcers, r.vi.reinforcers]).toEqual([13, 24, 6, 6]);
+    expect(r.fi.rewards).toEqual([20, 40, 60, 80, 100, 120]);
+    expect([r.vr.afterStop, r.fr.afterStop, r.vi.afterStop, r.fi.afterStop, r.crf.afterStop]).toEqual([69, 36, 33, 13, 6]);
+    expect(simulate('fr').points).toHaveLength(121);
+  });
+});
+
+describe('AP Calc AB unit 3 labs', () => {
+  const { implicitAt, CURVES } = require('../components/study/ImplicitLab');
+  const { inverseAt } = require('../components/study/InverseLab');
+  const at = (id, x, y) => implicitAt(id, CURVES.find((c) => c.id === id).sFor(x, y));
+
+  it('implicit slopes, tangents and quick picks land on their curves', () => {
+    expect(at('circle', 3, 4).slope).toBeCloseTo(-0.75, 9);
+    expect(at('tilted', 1, 2).slope).toBeCloseTo(-0.8, 9);
+    expect(at('tilted', -1, 3).slope).toBeCloseTo(-0.2, 9);
+    expect(at('folium', 3, 3).slope).toBeCloseTo(-1, 9);
+    expect(at('circle', 5, 0).kind).toBe('vertical');
+    expect(at('circle', 0, 5).kind).toBe('horizontal');
+    CURVES.forEach((c) => c.picks.forEach(([, x, y]) => {
+      const p = at(c.id, x, y);
+      expect(p.x).toBeCloseTo(x, 9);
+      expect(p.y).toBeCloseTo(y, 9);
+    }));
+    const [, top, right] = CURVES.find((c) => c.id === 'folium').picks;
+    expect(at('folium', top[1], top[2]).kind).toBe('horizontal');
+    expect(at('folium', right[1], right[2]).kind).toBe('vertical');
+    expect(at('tilted', ...CURVES[1].picks[2].slice(1)).kind).toBe('horizontal');
+  });
+
+  it('inverse slopes are reciprocals, undefined where f\'(a) = 0', () => {
+    const c = inverseAt('cubic', 1);
+    expect([c.fa, c.fpa, c.invSlope]).toEqual([2, 4, 0.25]);
+    expect(inverseAt('cube', 0).invSlope).toBeNull();
+    const s = inverseAt('sin', 0.5);
+    expect(s.invSlope).toBeCloseTo(1 / Math.sqrt(1 - Math.sin(0.5) ** 2), 12);
+    expect(inverseAt('exp', 1).invSlope).toBeCloseTo(1 / Math.E, 12);
+  });
+});

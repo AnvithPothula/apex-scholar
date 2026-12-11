@@ -2225,8 +2225,8 @@ CRITICAL: Every LEQ question MUST include a comprehensive "sampleAnswer" field w
     } else if (section === 'synthesis') {
       sectionInstructions = `Create 1 Synthesis Essay question for AP English Language. Must include:
 - Clear prompt asking students to synthesize multiple sources
-- 6-7 sources of different types (articles, charts, images, studies)
-- Each source must have proper attribution and real content
+- Exactly 6 sources (A-F), as on the exam: 4 text excerpts of about 500 words each and 2 visual sources, at least one quantitative (a chart or table written out in text)
+- Each source must have an attribution (title, author or organization, date); never attribute invented quotations or statistics to a real person or publication: when unsure, use a clearly fictional author or organization
 - Prompt should address contemporary issues or debates
 - Sources should present different perspectives on the topic
 
@@ -2247,7 +2247,7 @@ JSON FORMAT FOR SYNTHESIS QUESTIONS:
         "author": "[Author Name]",
         "content": "[Source content with real data/quotes]"
       },
-      // ... 5-6 more sources
+      // ... 5 more sources (B-F)
     ],
     "sampleAnswer": "[Expected synthesis approach and key arguments]"
   }
@@ -2256,21 +2256,21 @@ JSON FORMAT FOR SYNTHESIS QUESTIONS:
 CRITICAL: Every synthesis question MUST include the "sources" array and "sampleAnswer" field.`;
     } else if (section === 'rhetorical-analysis') {
       sectionInstructions = `Create 1 Rhetorical Analysis essay question for AP English Language. Must include:
-- Authentic speech, essay, or text from a real author/speaker
+- A speech, essay or letter of about 600-800 words. Use a real public-domain text only if you can quote it word for word; otherwise write an original passage by a clearly fictional speaker. Never put invented words in a real person's mouth.
 - Clear context (date, audience, occasion, purpose)
 - Text that demonstrates clear rhetorical strategies
 - Prompt asking students to analyze how author achieves purpose
 
 ${subjectContext}
 
-Format: [Author's name] delivered this [speech/wrote this essay/etc.] in [year] to [audience] in order to [purpose]. Read the passage carefully. Write an essay that analyzes the rhetorical strategies [author] uses to convey [his/her] message.
+Format: [Author's name] delivered this [speech/wrote this essay/etc.] in [year] to [audience] in order to [purpose]. Read the passage carefully. Write an essay that analyzes the rhetorical choices [author] makes to [achieve purpose / convey message].
 
 JSON FORMAT FOR RHETORICAL ANALYSIS QUESTIONS:
 [
   {
     "id": startId,
     "type": "rhetorical-analysis",
-    "question": "Read the passage carefully. Write an essay that analyzes the rhetorical strategies [author] uses to convey [his/her] message.",
+    "question": "Read the passage carefully. Write an essay that analyzes the rhetorical choices [author] makes to [achieve purpose / convey message].",
     "passage": "[Complete authentic text/speech with real content]",
     "context": "[Date, audience, occasion, purpose information]",
     "sampleAnswer": "[Expected rhetorical strategies analysis and thesis]"

@@ -21,7 +21,7 @@ const europeanHistory = {
   units: [
     {
       name: "Unit 1: Renaissance and Exploration (c. 1450-1648)",
-      weight: "7-9%",
+      weight: "10-15%",
       topics: ["Italian Renaissance", "Northern Renaissance", "Developments and Processes", "New Monarchies", "Rivals on the World Stage", "The Slave Trade"],
       keyConcepts: [
         "Renaissance humanism and individualism",
@@ -61,7 +61,7 @@ const europeanHistory = {
     },
     {
       name: "Unit 3: Absolutism and Constitutionalism (c. 1648-1815)",
-      weight: "15-17%",
+      weight: "10-15%",
       topics: ["The English Civil War and the Glorious Revolution", "Making Connections", "Economic Development and Mercantilism", "The Dutch Golden Age", "Absolutist Approaches to Power"],
       keyConcepts: [
         "Absolute monarchy and divine right",
@@ -101,7 +101,7 @@ const europeanHistory = {
     },
     {
       name: "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-1815)",
-      weight: "15-17%",
+      weight: "10-15%",
       topics: ["The Rise of Global Markets", "Britain\u2019s Ascendency", "The French Revolution", "The French Revolution\u2019s Effects", "Napoleon\u2019s Rise, Dominance, and Defeat", "The Congress of Vienna", "Romanticism"],
       keyConcepts: [
         "Causes of the French Revolution",
@@ -121,7 +121,7 @@ const europeanHistory = {
     },
     {
       name: "Unit 6: Industrialization and its Effects (c. 1815-1914)",
-      weight: "15-17%",
+      weight: "10-15%",
       topics: ["The Spread of Industry Throughout Europe", "Second Wave Industrialization and Its Effects", "Social Effects of Industrialization", "The Concert of Europe and European Conservatism", "Reactions and Revolutions", "Ideologies of Change and Reform Movements", "19th-Century Social Reform", "Institutional Responses and Reform", "Causation in the Age of Industrialization"],
       keyConcepts: [
         "Factory system and mass production",
@@ -141,7 +141,7 @@ const europeanHistory = {
     },
     {
       name: "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-1914)",
-      weight: "15-17%",
+      weight: "10-15%",
       topics: ["Contextualizing 19th-Century Perspectives and Political Developments", "Nationalism", "National Unification and Diplomatic Tensions", "Darwinism, Social Darwinism", "The Age of Progress and Modernity", "Imperialism\u2019s Global Effects", "19th-Century Culture and Arts", "Causation in 19th-Century Perspectives and Political Developments"],
       keyConcepts: [
         "Nationalism and nation-state formation",
@@ -161,7 +161,7 @@ const europeanHistory = {
     },
     {
       name: "Unit 8: 20th-Century Global Conflicts (c. 1914-1945)",
-      weight: "15-17%",
+      weight: "10-15%",
       topics: ["World War I", "The Russian Revolution and Its Effects", "Versailles Conference and Peace Settlement", "Global Economic Crisis", "Fascism and Totalitarianism", "Europe During the Interwar Period", "World War II", "The Holocaust", "20th-Century Cultural, Intellectual, and Artistic Developments"],
       keyConcepts: [
         "Causes and conduct of World War I",

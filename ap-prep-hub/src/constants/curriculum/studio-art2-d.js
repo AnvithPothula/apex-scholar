@@ -9,26 +9,16 @@ const studioArt2D = {
     "Presenting Ideas Through Portfolio Development"
   ],
   examFormat: {
-    duration: "Portfolio Submission",
+    duration: "Portfolio submission (no timed exam)",
     sections: [
-      {
-        name: "Selected Works",
-        questions: "5 works",
-        time: "Year-long",
-        weight: "50%"
-      },
-      {
-        name: "Sustained Investigation",
-        questions: "15 works + written responses",
-        time: "Year-long", 
-        weight: "50%"
-      }
+      {name: "Selected Works (5 works showing synthesis of materials, processes, and ideas)", questions: "5 images", time: "Year-long", weight: "40%"},
+      {name: "Sustained Investigation (15 images of work and process, with written evidence of inquiry and revision)", questions: "15 images", time: "Year-long", weight: "60%"}
     ]
   },
   units: [
     {
       name: "Elements and Principles of 2-D Design",
-      weight: "20-25%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Line, shape, form, and space",
         "Color theory and application",
@@ -52,7 +42,7 @@ const studioArt2D = {
     },
     {
       name: "Materials and Techniques",
-      weight: "25-30%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Drawing media and techniques",
         "Painting materials and methods",
@@ -76,7 +66,7 @@ const studioArt2D = {
     },
     {
       name: "Sustained Investigation",
-      weight: "30-35%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Developing a central idea or theme",
         "Visual and conceptual relationships",
@@ -100,7 +90,7 @@ const studioArt2D = {
     },
     {
       name: "Portfolio Development and Presentation",
-      weight: "20-25%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Work selection and curation",
         "Digital documentation",

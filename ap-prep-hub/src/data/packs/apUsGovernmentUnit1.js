@@ -286,6 +286,7 @@ After fighting a king, Americans feared a strong central government. The Article
 ### The result
 Shays' Rebellion convinced many leaders the national government was too weak. In 1787, delegates met in Philadelphia, officially to revise the Articles, and instead wrote a new Constitution.`,
       blocks: [
+        { type: 'sim', sim: 'government-builder' },
         {
           type: 'flashcards',
           cards: [

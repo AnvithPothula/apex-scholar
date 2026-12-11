@@ -21,9 +21,9 @@ const chip = (on) => `px-3 py-1.5 rounded-full text-sm border transition-colors 
  * Each response is saved (netlify/functions/feedback) and emailed (EmailJS);
  * it counts as sent if either works, and offers a pre-filled email if both fail.
  */
-export default function FeedbackModal({ user, page, onClose, onReportBug }) {
+export default function FeedbackModal({ user, page, onClose, onReportBug, initialType = '' }) {
   const [f, setF] = useState(() => ({
-    type: '', area: areaForPath(page), rating: null, summary: '', message: '', details: '',
+    type: initialType, area: areaForPath(page), rating: null, summary: '', message: '', details: '',
     role: '', grade: '',
     subjects: (user?.subjects || []).map(shortSubjectName).join(', '),
     contactOk: false, email: '',
@@ -105,12 +105,12 @@ export default function FeedbackModal({ user, page, onClose, onReportBug }) {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-content-muted">
+            {onReportBug && <p className="mt-2 text-xs text-content-muted">
               Something broken?{' '}
               <button type="button" onClick={onReportBug} className="inline-flex items-center gap-1 underline text-primary-400">
                 <Bug strokeWidth={1.5} className="w-3.5 h-3.5" />Report a bug
               </button>{' '}instead. It asks what we need to fix it.
-            </p>
+            </p>}
           </fieldset>
 
           <div>

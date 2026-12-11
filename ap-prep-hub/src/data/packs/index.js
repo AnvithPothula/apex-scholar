@@ -330,6 +330,66 @@ export const PACKS = {
     file: 'apMicroeconomicsUnit2',
     load: () => import('./apMicroeconomicsUnit2'),
   },
+  'ap-computer-science-a/unit-2': {
+    subject: 'AP Computer Science A',
+    title: 'Unit 2: Selection and Iteration',
+    file: 'apComputerScienceAUnit2',
+    load: () => import('./apComputerScienceAUnit2'),
+  },
+  'ap-computer-science-principles/unit-2': {
+    subject: 'AP Computer Science Principles',
+    title: 'Big Idea 2: Data',
+    file: 'apComputerSciencePrinciplesUnit2',
+    load: () => import('./apComputerSciencePrinciplesUnit2'),
+  },
+  'ap-english-literature-and-composition/unit-2': {
+    subject: 'AP English Literature and Composition',
+    title: 'Unit 2: Poetry I',
+    file: 'apEnglishLiteratureUnit2',
+    load: () => import('./apEnglishLiteratureUnit2'),
+  },
+  'ap-english-language-and-composition/unit-3': {
+    subject: 'AP English Language and Composition',
+    title: 'Unit 3: Commentary, Line of Reasoning, and Methods of Development',
+    file: 'apEnglishLanguageUnit3',
+    load: () => import('./apEnglishLanguageUnit3'),
+  },
+  'ap-english-language-and-composition/unit-4': {
+    subject: 'AP English Language and Composition',
+    title: 'Unit 4: Introductions, Conclusions, and Methods of Development',
+    file: 'apEnglishLanguageUnit4',
+    load: () => import('./apEnglishLanguageUnit4'),
+  },
+  'ap-english-language-and-composition/unit-5': {
+    subject: 'AP English Language and Composition',
+    title: 'Unit 5: Coherence, Transitions, and Word Choice',
+    file: 'apEnglishLanguageUnit5',
+    load: () => import('./apEnglishLanguageUnit5'),
+  },
+  'ap-us-history/unit-3': {
+    subject: 'AP U.S. History',
+    title: 'Unit 3: Period 3, 1754–1800',
+    file: 'apUsHistoryUnit3',
+    load: () => import('./apUsHistoryUnit3'),
+  },
+  'ap-biology/unit-3': {
+    subject: 'AP Biology',
+    title: 'Unit 3: Cellular Energetics',
+    file: 'apBiologyUnit3',
+    load: () => import('./apBiologyUnit3'),
+  },
+  'ap-psychology/unit-3': {
+    subject: 'AP Psychology',
+    title: 'Unit 3: Development and Learning',
+    file: 'apPsychologyUnit3',
+    load: () => import('./apPsychologyUnit3'),
+  },
+  'ap-calculus-ab/unit-3': {
+    subject: 'AP Calculus AB',
+    title: 'Unit 3: Differentiation: Composite, Implicit, and Inverse Functions',
+    file: 'apCalculusAbUnit3',
+    load: () => import('./apCalculusAbUnit3'),
+  },
 };
 
 /** The first pack for a subject, or null. */

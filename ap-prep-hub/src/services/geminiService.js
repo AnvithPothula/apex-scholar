@@ -3,7 +3,7 @@ import { chainFor } from '../constants/modelChains';
 import errorLogger from '../utils/errorLogger';
 import JSONParser from './ai/jsonParser';
 import aiUsageLimiter from './aiUsageLimiter';
-import { readAnswerStream, anySignal, stoppedError } from './ai/answerStream';
+import { readAnswerStream, anySignal, stoppedError, cutOffReason } from './ai/answerStream';
 
 /** Puter model used when a connected student hasn't picked one (ids: developer.puter.com/ai/models). */
 export const DEFAULT_PUTER_MODEL = 'anthropic/claude-sonnet-5-5';
@@ -1106,6 +1106,13 @@ class GeminiService {
     const ctype = (res.headers.get('content-type') || '').toLowerCase();
     if (res.ok && ctype.includes('text/event-stream') && res.body) {
       const data = await readAnswerStream(res.body, live);
+      const cut = cutOffReason(data);
+      if (cut) {
+        // Ask once more, steering off the model that cut out; the new stream's
+        // onDelta replaces the partial text on screen.
+        if (!live.retriedCut) return this._requestViaProxyNow(body, model, context, task, res.headers.get('X-Apex-Model') || avoidModel, timeoutMs, { ...live, retriedCut: true });
+        throw new Error(`${context}: the answer was cut off (${cut})`);
+      }
       this._noteResolvedModel('Google', res.headers.get('X-Apex-Model'));
       const { clearCooldown } = await import('./aiQueue');
       clearCooldown();

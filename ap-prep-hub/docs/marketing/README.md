@@ -1,13 +1,13 @@
 # Marketing playbook
-This is my plan for getting students to actually use Apex Scholar. It was last updated on 2026-09-25 (with a status update on 2026-10-04), so the numbers are from then.
+This is my plan for getting students to actually use Apex Scholar (last updated on 2026-09-25, with a status update on 2026-10-04).
 
 The details are in [reddit-playbook.md](reddit-playbook.md) and [data-asset-status.md](data-asset-status.md), and the research behind these choices is in [growth-retention-adaptivity.md](../research/growth-retention-adaptivity.md).
 
+**Note:** AI assisted me in creating this report.
+
 ### Where things stand
 
-These are measured, not guessed.
-
-**Google Analytics, last 90 days (Jun 27 to Sep 24).** GA only went live in late July, so most of the 93 accounts signed up before it could see them.
+**Google Analytics, last 90 days (Jun 27 to Sep 24).** GA only went live in late July, so most of the 93 accounts signed up before it was set up.
 
 | Channel | Sessions | Share |
 |---|---|---|
@@ -17,18 +17,18 @@ These are measured, not guessed.
 | Organic social | 2 | 2% |
 | **Total** | **95** | |
 
-"Direct" is mostly me, testers, and data-center traffic (Ashburn and Council Bluffs are cloud regions, not students). So right now, no channel is bringing in students.
+"Direct" is mostly the developer, testers, and data-center traffic. So right now, no channel is bringing in students.
 
 **Production (counts only).** 93 accounts, 0 practice tests in the last 30 days, and about 87 of them can be emailed (6 opted out).
 
-**What I can't measure yet.** GA can only show which channel brings visits, not which one brings students who actually use the site. I need to fix that before putting effort into any channel.
+**What can't be measured yet.** GA can only show which channel brings visits, not which one brings students who actually use the site. That needs fixing before putting effort into any channel.
 
 ### Positioning
 
 **The free AP coach: it tells you what to do today, and it's honest about your score.**
 
 Why this and not "free AI study tools":
-- Knowt already gives away practice tests, AI-graded FRQs, an AI tutor, spaced repetition, a score calculator and phone apps, and says it has 700k AP students. Competing as "also free, also AI" loses.
+- Knowt already gives away practice tests, AI-graded FRQs, an AI tutor, spaced repetition, a score calculator and phone apps. Additionally, it has 700k AP students. Competing as "also free, also AI" will lose.
 - Fiveable now charges $79 a year or $29 a month. So "free" is a real difference against Fiveable, but not against Knowt.
 - Nobody else connects a practice result to each exam's own curve, labels the parts it predicted as predictions, and says the cut points are estimates. Being honest is the story.
 
@@ -40,12 +40,10 @@ What not to say: "most accurate", "official", "guaranteed 5", or anything that s
 
 A teacher's announcement or a Reddit comment that does well only gets attention once. Before, that attention would have landed on a chat box with nothing to bring anyone back. So these come before any big push. As of 2026-10-04 they're all built but not deployed:
 - **First-run check** (`/start`): pick a subject, answer 10 questions, get a predicted score and today's plan. `/` sends new visitors there, and guests can take it.
-- **Weekly email** (`netlify/functions/email-weekly.js`): it sends nothing until I set `WEEKLY_EMAIL_ENABLED=true` in Netlify. Until then, each daily run only logs who it would email.
-- **GA events**: `sign_up`, `first_run_complete` and `test_completed` are sent from the app. I still have to mark them as key events in GA (Admin → Data display → Events, then star each one). They show up there after each one fires once in production.
+- **Weekly email** (`netlify/functions/email-weekly.js`): it sends nothing until `WEEKLY_EMAIL_ENABLED=true` is set in Netlify. Until then, each daily run only logs who it would email.
+- **GA events**: `sign_up`, `first_run_complete` and `test_completed` are sent from the app. They still have to be marked as key events in GA (Admin → Data display → Events, then star each one). They show up there after each one fires once in production.
 
-Until then, I should only do the things that don't use up attention: Reddit Phase 1 (below), setting up a class for my own school, and the modmail.
-
-<p align="center"><img src="../../../docs/screenshots/score-check.jpeg" alt="The first-run score check" width="80%"></p>
+Until then, only do the things that don't use up attention: Reddit Phase 1 (below), setting up a class at the developer's own school, and the modmail.
 
 ### Channels, in order
 
@@ -53,22 +51,17 @@ Until then, I should only do the things that don't use up attention: Reddit Phas
 
 One teacher sharing one class link is about 30 students from a single decision, and this is the channel where a student building it helps the most. Classes, join links and the class leaderboard are already built (`/classes`).
 
-<p align="center"><img src="../../../docs/screenshots/class-leaderboard.jpeg" alt="A class with its join link and leaderboard (demo data)" width="80%"></p>
-
-**Status:** planned. **Next step:** once the first-run check is live, ask one teacher I get along with, in a subject the question bank covers well.
+**Status:** planned. **Next step:** once the first-run check is live, ask one teacher with a good existing relationship, in a subject the question bank covers well.
 
 **Best timing** is when students feel the need: the week before a unit test, the first week back in January, and early March when AP review starts. Not during finals.
 
-**Before I ask:**
+**Before asking:**
 - [ ] Make a class for that teacher's course, and open the join link on a phone while signed out to make sure it works start to finish.
-- [ ] Answer 10 questions in that subject myself, so nothing embarrassing shows up.
+- [ ] Answer 10 questions in that subject first, so nothing embarrassing shows up.
 - [ ] Have a link with UTM tags ready (see "Measurement").
 
 **The ask, in person, 30 seconds:**
-> I built a free AP practice site. It's no ads and no paywall, and it scores practice
-> against each exam's curve. Would you be okay posting one link in Google Classroom
-> before the Unit [N] test? Students join a class leaderboard. It doesn't need anything
-> from you, and I can take it down if it's not useful.
+> I built a free AP practice site. It's no ads and no paywall, and it scores practice against each exam's curve. Would you be okay posting one link in Schoology before the Unit [N] test? Students join a class leaderboard. It doesn't need anything from you, and I can take it down if it's not useful.
 
 **The same ask by email:**
 > **Subject:** Free AP [Subject] practice for the Unit [N] test
@@ -95,7 +88,7 @@ Clubs work the same way: NHS and peer tutoring, Mu Alpha Theta, science olympiad
 
 #### 2. Reddit: slow, but it's how AI search engines find you
 
-**Status:** the modmail to r/APStudents hasn't been sent yet. I'm following [reddit-playbook.md](reddit-playbook.md) in order: Phase 1 is 20 to 30 actually helpful comments that don't mention Apex, and only then Phase 2, the modmail. Sending it from an account with no history in the subreddit is asking for a "no".
+**Status:** the modmail to r/APStudents hasn't been sent yet. The plan follows [reddit-playbook.md](reddit-playbook.md) in order: Phase 1 is 20 to 30 actually helpful comments that don't mention Apex, and only then Phase 2, the modmail. Sending it from an account with no history in the subreddit is asking for a "no".
 
 #### 3. Email to existing users
 
@@ -105,7 +98,7 @@ The Sunday email is personal: questions answered that week and accuracy compared
 
 Students can turn off each kind separately (weekly, exam week, announcements) from the link in any email or in Settings. Opening the link doesn't change anything until they choose, so school mail filters that open every link don't unsubscribe people by accident. A mail app's own Unsubscribe button still turns everything off in one click.
 
-- Until the automatic weekly email is on, I send manual emails from Dev Settings, at most one every two weeks, so people don't learn to ignore them before the weekly one starts.
+- Until the automatic weekly email is on, manual emails go out from Dev Settings, at most one every two weeks, so people don't learn to ignore them before the weekly one starts.
 - Every email has one call to action, a subject line of 35 characters or less, and the one-click unsubscribe. Most readers are under 18, so it should be useful and never guilt them.
 - The final-week daily email needs each student's exam date, so it only goes to students who picked subjects. The dates come from `AP_EXAM_DATES_2027`.
 
@@ -118,19 +111,15 @@ Search is the only outside channel bringing in anything so far (14 sessions in 9
 - **Honest comparison pages** now that Fiveable is paid: "Apex Scholar vs Fiveable" and "vs Knowt", saying where each competitor is better. Just a few real pages, not a pile of templated ones.
 - Every calculator result links to practice for that subject.
 
-<p align="center"><img src="../../../docs/screenshots/score-calculator.jpeg" alt="The AP Biology score calculator" width="80%"></p>
-
-#### 5. Short videos and YouTube, later
+#### 5. Short videos (Instagram) and YouTube, later
 
 Faceless screen recordings of the calculator and "the question you'll get wrong on Unit N". This waits until the first-run check is live, so the link has a good place to land.
 
 The launch film ([apex-scholar-video](../../../apex-scholar-video/README.md)) already has clips that could be cut into these:
 
-<p align="center"><img src="../../../apex-scholar-video/docs/score-beat.jpeg" alt="A beat from the launch film" width="60%"></p>
-
 #### Not doing
-- Paid ads: there's no budget, and students who come from paid installs don't stick around in education.
-- Alt accounts, asking for upvotes, or posting without saying it's mine (see the table in the Reddit playbook).
+- Paid ads: there is no budget, and students who come from paid installs don't stick around in education.
+- Alt accounts, asking for upvotes, or posting without disclosing that it's the developer's site (see the table in the Reddit playbook).
 - The "we graded N thousand FRQs" data post. It waits until the numbers in [data-asset-status.md](data-asset-status.md) are met; right now it would be about 0 tests.
 - Web push notifications. They only reach iPhone users who added the site to their home screen.
 
@@ -139,7 +128,7 @@ The launch film ([apex-scholar-video](../../../apex-scholar-video/README.md)) al
 Set up once:
 - [x] Send the GA events `sign_up`, `first_run_complete` and `test_completed` from the app.
 - [ ] Mark all three as key events in GA (after the deploy, once each has fired).
-- [ ] Tag every link I hand out that isn't on Reddit, like `https://apex-scholar.com/join/CODE?utm_source=teacher&utm_medium=classroom&utm_campaign=<school>-<subject>`. Reddit links stay untagged, because tags look like marketing there.
+- [ ] Tag every link handed out that isn't on Reddit, like `https://apex-scholar.com/join/CODE?utm_source=teacher&utm_medium=classroom&utm_campaign=<school>-<subject>`. Reddit links stay untagged, because tags look like marketing there.
 
 Check every week (5 minutes):
 
@@ -155,8 +144,8 @@ Check every week (5 minutes):
 
 | When | What to do |
 |---|---|
-| Now to mid October | Reddit Phase 1 comments. Build the first-run check, weekly email and GA key events. Set up my own class. |
-| Late October to November | First teacher ask (one class). Send the modmail once I have comment history. |
+| Now to mid October | Reddit Phase 1 comments. Build the first-run check, weekly email and GA key events. Set up a class at the developer's school. |
+| Late October to November | First teacher ask (one class). Send the modmail once the account has comment history. |
 | December | Quiet. Fix whatever the first class turns up. |
 | January | Second round of teacher asks (new semester). Comparison pages. |
 | March to April | The main push: every teacher who said yes shares it again, Reddit replies in review threads, and calculator traffic peaks. |

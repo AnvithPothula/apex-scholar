@@ -30,7 +30,7 @@ const latin = {
       essentialKnowledge: ["Pliny wrote these letters to Tacitus for his histories, decades after 79 CE"]
     },
     {
-      name: "Unit 3: Pliny's Letters: Ghosts, Calpurnia, and Trajan",
+      name: "Unit 3: Pliny's Letters: Ghosts and Apparitions, Letters to Trajan",
       topics: ["Letter 7.27: ghosts and apparitions", "Letters 10.37 and 10.90: aqueducts", "Letters 10.5–10.7: citizenship for Pliny's doctor", "Letters 6.4 and 6.7: to Calpurnia"],
       keyConcepts: ["Epistolary style and self-presentation", "Roman provincial administration", "Roman marriage and private life"],
       essentialKnowledge: ["Book 10 is Pliny's correspondence with Trajan as governor of Bithynia-Pontus"]
@@ -42,7 +42,7 @@ const latin = {
       essentialKnowledge: ["About 1,350 words of teacher's choice poetry are read across the course"]
     },
     {
-      name: "Unit 5: Vergil's Aeneid, Books 4, 6, 7, 11, and 12",
+      name: "Unit 5: Vergil's Aeneid, Excerpts from Books 4, 6, 7, 11, and 12",
       topics: ["4.74–89, 4.165–197, 4.305–361 (Dido)", "6.450–476, 6.788–800, 6.847–853 (Underworld, Anchises)", "7.45–58, 7.783–792, 7.803–817 (Latinus, Turnus)", "11.532–594 (Camilla)", "12.791–796, 12.803–812, 12.818–828, 12.919–952 (the final battle)"],
       keyConcepts: ["Fate, the gods and pietas", "Characterization of Dido, Turnus and Camilla", "Rome's destiny and the cost of empire"],
       essentialKnowledge: ["The Aeneid connects Augustus's Rome to Troy and frames Roman identity"]

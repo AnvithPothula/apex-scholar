@@ -90,7 +90,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import geminiService, { RateLimitError } from '../services/geminiService';
-import { promptBudget, briefCurriculum } from '../services/promptBudget';
+import { promptBudget, briefCurriculum, textsBrief } from '../services/promptBudget';
 import { mcqCount, parseMcqArray } from '../services/ai/mcqGenerator';
 import errorLogger from '../utils/errorLogger';
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets';
@@ -1431,7 +1431,7 @@ const AITutors = () => {
   // Get comprehensive curriculum information for deep subject knowledge
     const curriculumContext = curriculumData ? `
 CURRICULUM: ${curriculumData.name}
-${curriculumData.units?.map((unit, i) => `Unit ${i + 1}: ${unit.name} (${unit.weight || '~equal'}) — ${unit.topics?.slice(0, 5).join(', ') || 'Core concepts'}`).join('\n') || 'Multiple units covering all AP standards'}
+${curriculumData.units?.map((unit, i) => `${/^(Unit|Period) /.test(unit.name) ? unit.name : `Unit ${i + 1}: ${unit.name}`} (${unit.weight || '~equal'}) — ${unit.topics?.slice(0, 5).join(', ') || 'Core concepts'}`).join('\n') || 'Multiple units covering all AP standards'}
 ${curriculumData.examFormat ? `EXAM: ${curriculumData.examFormat.duration} — ${curriculumData.examFormat.sections?.map(s => `${s.name}: ${s.questions}q, ${s.weight}`).join('; ') || 'MC + FRQ'}` : ''}
 ` : 'AP-level curriculum with comprehensive academic standards';
 
@@ -1485,10 +1485,10 @@ other than an estimate.` : '';
         { name: 'Statistics', kws: ['probability', 'regression', 'confidence', 'p-value', 'hypothesis', 'normal distribution', 'anova'] },
         { name: 'Computer Science', kws: ['algorithm', 'data structure', 'runtime', 'recursion', 'binary', 'sorting', 'coding', 'program', 'compile'] },
         { name: 'English Language', kws: ['rhetoric', 'argument', 'syntax', 'diction', 'tone', 'appeal'] },
-        { name: 'English Literature', kws: ['poem', 'novel', 'metaphor', 'iambic', 'alliteration', 'sonnet'] },
+        { name: 'English Literature', kws: ['poem', 'novel', 'iambic', 'sonnet'] },
         { name: 'World History', kws: ['empire', 'revolution', 'industrial', 'imperialism', 'silk road'] },
-        { name: 'US History', kws: ['constitution', 'civil war', 'new deal', 'reconstruction', 'federalist'] },
-        { name: 'Government & Politics', kws: ['congress', 'executive', 'judicial', 'federalism', 'policy'] },
+        { name: 'US History', own: /u\.s\. history|united states history/, kws: ['constitution', 'civil war', 'new deal', 'reconstruction', 'federalist'] },
+        { name: 'Government & Politics', own: /government and politics/, kws: ['congress', 'executive', 'judicial', 'federalism', 'policy'] },
         { name: 'Macroeconomics', kws: ['gdp', 'inflation', 'unemployment', 'fiscal', 'monetary', 'aggregate'] },
         { name: 'Microeconomics', kws: ['supply', 'demand', 'elasticity', 'utility', 'market', 'oligopoly'] },
         { name: 'Environmental Science', kws: ['ecosystem', 'biodiversity', 'sustainability', 'pollution', 'climate'] },
@@ -1497,12 +1497,12 @@ other than an estimate.` : '';
         { name: 'Music Theory', kws: ['chord', 'scale', 'harmony', 'interval', 'cadence', 'notation'] }
       ];
       const currentL = (current || '').toLowerCase();
-      for (const m of mapping) {
-        if (m.kws.some(k => t.includes(k))) {
-          if (!m.name.toLowerCase().includes(currentL)) return m.name;
-        }
-      }
-      return null;
+      const hits = mapping.filter(m => m.kws.some(k => t.includes(k)));
+      // A keyword from this tutor's own course means the question is on topic.
+      if (hits.some(m => (m.own ? m.own.test(currentL) : currentL.includes(m.name.toLowerCase())))) return null;
+      // Both English tutors discuss any text; never point one at the other.
+      if (/english/.test(currentL)) return hits.find(m => !/^English/.test(m.name))?.name || null;
+      return hits[0]?.name || null;
     };
     const recommendedSubject = suggestSubject(subjectName, userMessage);
     const boundaryLine = recommendedSubject
@@ -1600,9 +1600,8 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
   // the full curriculum, the site brief and the scoring brief were resent
   // verbatim on every message of a thread.
   const budget = promptBudget({ turn: (conversationHistory?.length || 0) < 2 ? 1 : 2, message: userMessage });
-  const curriculumBlock = budget.curriculum === 'full'
-    ? curriculumContext
-    : briefCurriculum(curriculumData);
+  const curriculumBlock = [budget.curriculum === 'full' ? curriculumContext : briefCurriculum(curriculumData), textsBrief(curriculumData)]
+    .filter(Boolean).join('\n');
 
   const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may use their name once in this first reply, but answer their message in full; never reply with only a greeting.` : ''}
 ${personalDirective ? `\n${personalDirective}` : ''}

@@ -184,6 +184,31 @@ describe('proxy connection drops', () => {
     await expect(geminiService._requestViaProxyNow({ contents: [] }, null, 'Grader')).rejects.toThrow('took too long');
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
+
+  test('a streamed answer cut off part way is asked again on another model', async () => {
+    const { ReadableStream } = require('stream/web');
+    const { TextEncoder, TextDecoder } = require('util');
+    global.TextDecoder = global.TextDecoder || TextDecoder;
+    const ev = (text, finishReason) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, ...(finishReason ? { finishReason } : {}) }] })}\n\n`;
+    const reply = (sse, model) => ({
+      ok: true, status: 200,
+      headers: { get: (h) => ({ 'content-type': 'text/event-stream', 'x-apex-model': model }[h.toLowerCase()] || null) },
+      body: new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(sse)); c.close(); } }),
+    });
+    const sent = [];
+    const answers = [reply(ev('To write', 'RECITATION'), 'gemini-3.1-flash-lite'), reply(ev('To write a thesis, take a position.', 'STOP'), 'gemini-3-flash')];
+    global.fetch = jest.fn(async (url, init) => { sent.push(JSON.parse(init.body)); return answers.shift(); });
+    const shown = [];
+    const data = await geminiService._requestViaProxyNow({ contents: [] }, null, 'Tutor', 'tutorChat', null, 45000, { onDelta: (t) => shown.push(t) });
+    expect(data.candidates[0].content.parts[0].text).toBe('To write a thesis, take a position.');
+    expect(sent[1].avoidModel).toBe('gemini-3.1-flash-lite');
+    expect(shown[shown.length - 1]).toBe('To write a thesis, take a position.');
+
+    // A second cut-off gives up with an error, which the tutor turns into Try again.
+    global.fetch = jest.fn(async () => reply(ev('To write'), 'gemini-3-flash'));
+    await expect(geminiService._requestViaProxyNow({ contents: [] }, null, 'Tutor', 'tutorChat', null, 45000, { onDelta: () => {} })).rejects.toThrow('cut off (ENDED)');
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 test('answerText joins every text part and skips thoughts', () => {

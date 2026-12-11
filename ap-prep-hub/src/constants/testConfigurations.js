@@ -60,14 +60,14 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 180, questions: 66, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Chemistry of Life', description: 'Water, macromolecules, and origin of life' },
-      { id: 'unit2', name: 'Unit 2: Cell Structure and Function', description: 'Cell components, membrane transport, organelles' },
-      { id: 'unit3', name: 'Unit 3: Cellular Energetics', description: 'Enzyme function, cellular respiration, photosynthesis' },
-      { id: 'unit4', name: 'Unit 4: Cell Communication and Cell Cycle', description: 'Signal transduction, cell cycle, cancer' },
-      { id: 'unit5', name: 'Unit 5: Heredity', description: 'Meiosis, Mendel, inheritance patterns, biotechnology' },
-      { id: 'unit6', name: 'Unit 6: Gene Expression and Regulation', description: 'DNA, RNA, protein synthesis, regulation' },
-      { id: 'unit7', name: 'Unit 7: Natural Selection', description: 'Mutation, natural selection, population genetics' },
-      { id: 'unit8', name: 'Unit 8: Ecology', description: 'Population ecology, community ecology, ecosystems' }
+      { id: 'unit1', name: "Unit 1: Chemistry of Life", topics: ["Structure of Water and Hydrogen Bonding","Elements of Life","Introduction to Macromolecules","Carbohydrates","Lipids","Nucleic Acids"] },
+      { id: 'unit2', name: "Unit 2: Cells", topics: ["Cell Size","Plasma Membrane","Membrane Permeability","Membrane Transport","Facilitated Diffusion","Tonicity and Osmoregulation"] },
+      { id: 'unit3', name: "Unit 3: Cellular Energetics", topics: ["Enzymes","Environmental Impacts on Enzyme Function","Cellular Respiration"] },
+      { id: 'unit4', name: "Unit 4: Cell Communication and Cell Cycle", topics: ["Cell Communication","Signal Transduction Pathways","Feedback","Representing and Describing Data","Regulation of Cell Cycle"] },
+      { id: 'unit5', name: "Unit 5: Heredity", topics: ["Meiosis","Meiosis and Genetic Diversity","Mendelian Genetics","Statistical Tests and Data Analysis","Environmental Effects on Phenotype"] },
+      { id: 'unit6', name: "Unit 6: Gene Expression and Regulation", topics: ["DNA and RNA Structure","DNA Replication","Transcription and RNA Processing","Translation","Regulation of Gene Expression","Gene Expression and Cell Specialization"] },
+      { id: 'unit7', name: "Unit 7: Natural Selection", topics: ["Introduction to Natural Selection","Natural Selection","Artificial Selection","Population Genetics","Hardy–Weinberg Equilibrium","Evidence of Evolution"] },
+      { id: 'unit8', name: "Unit 8: Ecology", topics: ["Responses to the Environment","Energy Flow Through Ecosystems","Population Ecology","Effect of Density on Populations","Community Ecology","Biodiversity"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -89,15 +89,15 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 195, questions: 67, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Atomic Structure and Properties', topics: ['Moles and molar mass', 'Mass spectroscopy', 'Elemental composition', 'Atomic structure', 'Photoelectron spectroscopy'] },
-      { id: 'unit2', name: 'Unit 2: Molecular and Ionic Compound Structure', topics: ['Types of chemical bonds', 'Intramolecular force', 'Lewis diagrams', 'Resonance', 'VSEPR'] },
-      { id: 'unit3', name: 'Unit 3: Intermolecular Forces and Properties', topics: ['Intermolecular forces', 'Properties of solids', 'Properties of liquids', 'Properties of gases', 'Kinetic molecular theory'] },
-      { id: 'unit4', name: 'Unit 4: Chemical Reactions', topics: ['Introduction to reactions', 'Net ionic equations', 'Representations of reactions', 'Physical and chemical changes'] },
-      { id: 'unit5', name: 'Unit 5: Kinetics', topics: ['Reaction rates', 'Introduction to rate law', 'Concentration changes', 'Elementary reactions', 'Collision model'] },
-      { id: 'unit6', name: 'Unit 6: Thermodynamics', topics: ['Endothermic and exothermic processes', 'Energy diagrams', 'Heat transfer', 'Enthalpy', 'Bond enthalpies'] },
-      { id: 'unit7', name: 'Unit 7: Equilibrium', topics: ['Introduction to equilibrium', 'Direction of reversible reactions', 'Reaction quotient', 'Le Chatelier\'s principle'] },
-      { id: 'unit8', name: 'Unit 8: Acids and Bases', topics: ['Introduction to acids and bases', 'pH and pOH', 'Strong acids and bases', 'Weak acids and bases', 'Molecular structure'] },
-      { id: 'unit9', name: 'Unit 9: Applications of Thermodynamics', topics: ['Introduction to entropy', 'Absolute entropy and entropy change', 'Gibbs free energy', 'Thermodynamic favorability'] }
+      { id: 'unit1', name: "Unit 1: Atomic Structure and Properties", topics: ["Moles and molar mass","Mass spectroscopy","Electron configuration","Photoelectron spectroscopy","Periodic trends"] },
+      { id: 'unit2', name: "Unit 2: Compound Structure and Properties", topics: ["Types of chemical bonds","Lewis diagrams and formal charge","VSEPR and hybridization","Resonance","Bond polarity"] },
+      { id: 'unit3', name: "Unit 3: Properties of Substances and Mixtures", topics: ["Intermolecular forces","Solids, liquids, and gases","Ideal gas law and deviations","Solutions and concentration","Spectroscopy and photoelectric effect"] },
+      { id: 'unit4', name: "Unit 4: Chemical Reactions", topics: ["Net ionic equations","Physical and chemical change","Stoichiometry","Titrations","Types of reactions and redox"] },
+      { id: 'unit5', name: "Unit 5: Kinetics", topics: ["Reaction rates and rate laws","Elementary reactions and collision model","Reaction mechanisms","Catalysis","Arrhenius equation"] },
+      { id: 'unit6', name: "Unit 6: Thermochemistry", topics: ["Endothermic and exothermic processes","Heat capacity and calorimetry","Enthalpy of reaction","Hess's law","Bond enthalpies"] },
+      { id: 'unit7', name: "Unit 7: Equilibrium", topics: ["Reaction quotient and equilibrium constant","ICE tables","Le Chatelier's principle","Solubility and Ksp","Free energy and equilibrium"] },
+      { id: 'unit8', name: "Unit 8: Acids and Bases", topics: ["pH and pOH","Strong and weak acids and bases","Buffers and buffer capacity","Acid-base titration curves","Molecular structure and acid strength"] },
+      { id: 'unit9', name: "Unit 9: Thermodynamics and Electrochemistry", topics: ["Introduction to Entropy","Absolute Entropy and Entropy Change","Thermodynamic and Kinetic Control","Free Energy and Equilibrium","Free Energy of Dissolution","Coupled Reactions"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -170,12 +170,12 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 70, questions: 32, description: 'Reading and written tasks' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Personal and Public Identity', topics: ['Personal relationships', 'Family', 'Individual identity', 'Community values'] },
-      { id: 'unit2', name: 'Unit 2: Contemporary Life', topics: ['Education', 'Travel and leisure', 'Lifestyle', 'Urban vs rural'] },
-      { id: 'unit3', name: 'Unit 3: Science and Technology', topics: ['Innovation', 'Communication technology', 'Environmental issues', 'Medical advances'] },
-      { id: 'unit4', name: 'Unit 4: Beauty and Aesthetics', topics: ['Arts and literature', 'Traditional and modern art', 'Cultural expressions', 'Aesthetic values'] },
-      { id: 'unit5', name: 'Unit 5: Global Challenges', topics: ['Economic development', 'Globalization', 'Environmental protection', 'Social issues'] },
-      { id: 'unit6', name: 'Unit 6: Families in Different Societies', topics: ['Family structure', 'Generational differences', 'Cultural traditions', 'Social changes'] }
+      { id: 'unit1', name: "Unit 1: Families and Communities", topics: ["Community Activities","Family Relationships","Social Interactions and Relationships","Urban and Rural Communities"] },
+      { id: 'unit2', name: "Unit 2: Language and Culture", topics: ["Customs and Celebrations","Linguistics","Chinese in the World"] },
+      { id: 'unit3', name: "Unit 3: Art and Creativity", topics: ["Architecture","Artistic Heritage","Beauty and Aesthetics","Fashion and Design","Literature","Visual and Performing Arts"] },
+      { id: 'unit4', name: "Unit 4: Science and Technology", topics: ["Innovations and Emerging Technologies","Personal Technology and Communication","Science in Everyday Life","Societal Impacts of Science and Technology"] },
+      { id: 'unit5', name: "Unit 5: Contemporary Life", topics: ["Education and Career","Entertainment and Media","Food and Health","Pop Culture","Sports and Leisure","Travel and Tourism"] },
+      { id: 'unit6', name: "Unit 6: Global Contexts", topics: ["Global Communication","History","Natural World","Policy and Planning","Transportation"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -186,16 +186,10 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 180, questions: 46, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Primitive Types', topics: ['Variables', 'Data types', 'Expressions', 'Assignment statements'] },
-      { id: 'unit2', name: 'Unit 2: Using Objects', topics: ['Objects', 'Classes', 'Methods', 'String class'] },
-      { id: 'unit3', name: 'Unit 3: Boolean Expressions and if Statements', topics: ['Boolean expressions', 'if statements', 'if-else statements', 'Logical operators'] },
-      { id: 'unit4', name: 'Unit 4: Iteration', topics: ['while loops', 'for loops', 'Nested loops', 'Loop analysis'] },
-      { id: 'unit5', name: 'Unit 5: Writing Classes', topics: ['Class design', 'Constructors', 'Instance variables', 'Methods'] },
-      { id: 'unit6', name: 'Unit 6: Array', topics: ['Array creation', 'Array traversal', 'Array algorithms', 'Array processing'] },
-      { id: 'unit7', name: 'Unit 7: ArrayList', topics: ['ArrayList class', 'ArrayList methods', 'ArrayList traversal', 'ArrayList algorithms'] },
-      { id: 'unit8', name: 'Unit 8: 2D Array', topics: ['2D array creation', '2D array traversal', '2D array algorithms', 'Row-major order'] },
-      { id: 'unit9', name: 'Unit 9: Inheritance', topics: ['Inheritance hierarchy', 'super keyword', 'Method overriding', 'Polymorphism'] },
-      { id: 'unit10', name: 'Unit 10: Recursion', topics: ['Recursive algorithms', 'Base cases', 'Recursive calls', 'Binary search'] }
+      { id: 'unit1', name: "Unit 1: Using Objects and Methods", topics: ["Variables and Data Types","Introduction to Algorithms, Programming, and Compilers","Assignment Statements and Input","Casting and Range of Variables","Compound Assignment Operators","Application Program Interface (API) and Libraries"] },
+      { id: 'unit2', name: "Unit 2: Selection and Iteration", topics: ["Algorithms with Selection and Repetition","Boolean Expressions","Nested if Statements","Compound Boolean Expressions","Comparing Boolean Expressions","Implementing Selection and Iteration Algorithms"] },
+      { id: 'unit3', name: "Unit 3: Class Creation", topics: ["Abstraction and Program Design","Impact of Program Design","Anatomy of a Class","Constructors","Methods: Passing and Returning References of an Object","Class Variables and Methods"] },
+      { id: 'unit4', name: "Unit 4: Data Collections", topics: ["Ethical and Social Issues Around Data Collection","Introduction to Using Data Sets","Array Creation and Access","Array Traversals","Implementing Array Algorithms","Wrapper Classes"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -305,15 +299,15 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 195, questions: 60, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Interactions between Native Americans and Europeans', periods: '1491-1607' },
-      { id: 'unit2', name: 'Unit 2: Colonial Society and Culture', periods: '1607-1754' },
-      { id: 'unit3', name: 'Unit 3: Road to Revolution and Revolution', periods: '1754-1800' },
-      { id: 'unit4', name: 'Unit 4: Early Republic', periods: '1800-1848' },
-      { id: 'unit5', name: 'Unit 5: Civil War and Reconstruction', periods: '1844-1877' },
-      { id: 'unit6', name: 'Unit 6: Industrial Revolution and Gilded Age', periods: '1865-1898' },
-      { id: 'unit7', name: 'Unit 7: Progressive Era and World War I', periods: '1890-1945' },
-      { id: 'unit8', name: 'Unit 8: World War II and Post-War', periods: '1945-1980' },
-      { id: 'unit9', name: 'Unit 9: Modern America', periods: '1980-Present' }
+      { id: 'unit1', name: "Period 1: 1491-1607", topics: ["Contextualizing Period 1","Developments and Processes","European Exploration in the Americas","Columbian Exchange, Spanish Exploration, and Conquest","Labor, Slavery, and Caste in the Spanish Colonial System","Cultural Interactions Between Europeans, Native"] },
+      { id: 'unit2', name: "Period 2: 1607-1754", topics: ["Contextualization","European Colonization","The Regions of British Colonies","Transatlantic Trade","Interactions Between American Indians and Europeans","Slavery in the British Colonies"] },
+      { id: 'unit3', name: "Period 3: 1754-1800", topics: ["Contextualization","The Seven Years’ War (The French and Indian War)","Taxation Without Representation","Philosophical Foundations of the American Revolution","The American Revolution","The Influence of Revolutionary Ideals"] },
+      { id: 'unit4', name: "Period 4: 1800-1848", topics: ["Contextualization","The Rise of Political Parties and the Era of Jefferson","Politics and Regional Interests","America on the World Stage","Market Revolution: Industrialization","Market Revolution: Society and Culture"] },
+      { id: 'unit5', name: "Period 5: 1844-1877", topics: ["Contextualization","Manifest Destiny","The Mexican–American War","The Compromise of 1850","Sectional Conflict: Regional Differences","Failure of Compromise"] },
+      { id: 'unit6', name: "Period 6: 1865-1898", topics: ["Contextualization","Westward Expansion: Economic Development","Westward Expansion: Social and Cultural Development","The “New South”","Technological Innovation","The Rise of Industrial Capitalism"] },
+      { id: 'unit7', name: "Period 7: 1890-1945", topics: ["Contextualization","Imperialism: Debates","The Spanish–American War","Sourcing and Situation","World War I: Military and Diplomacy","World War I: Home Front"] },
+      { id: 'unit8', name: "Period 8: 1945-1980", topics: ["Contextualization","The Cold War from 1945 to 1980","The Red Scare","Sourcing and Situation","Culture after 1945"] },
+      { id: 'unit9', name: "Period 9: 1980-Present", topics: ["Conservative resurgence","End of Cold War","Technology and globalization","9/11 and War on Terror","Economic challenges"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -368,15 +362,15 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 195, questions: 48, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Claims and Evidence', topics: ['Rhetorical situation', 'Claims and evidence', 'Reasoning and organization'] },
-      { id: 'unit2', name: 'Unit 2: Reasoning and Organization', topics: ['Line of reasoning', 'Commentary', 'Complexity'] },
-      { id: 'unit3', name: 'Unit 3: Style', topics: ['Word choice', 'Comparisons', 'Syntax'] },
-      { id: 'unit4', name: 'Unit 4: Perspectives', topics: ['Perspective', 'Bias', 'Multiple viewpoints'] },
-      { id: 'unit5', name: 'Unit 5: Context', topics: ['Context', 'Exigence', 'Purpose'] },
-      { id: 'unit6', name: 'Unit 6: Arguments', topics: ['Method of development', 'Intro and conclusion', 'Transitions'] },
-      { id: 'unit7', name: 'Unit 7: Research', topics: ['Sources', 'Research', 'Citation'] },
-      { id: 'unit8', name: 'Unit 8: Comparison', topics: ['Comparison', 'Contrast', 'Synthesis'] },
-      { id: 'unit9', name: 'Unit 9: Revision', topics: ['Revision', 'Style', 'Language and tone'] }
+      { id: 'unit1', name: 'Unit 1: Rhetorical Situation, Claims, and Evidence', topics: ['Rhetorical situation', 'Claims vs. facts', 'Types of evidence', 'Embedding evidence'] },
+      { id: 'unit2', name: 'Unit 2: Audience, Appeals, Evidence, and Thesis', topics: ['Audience values and needs', 'Appeals', 'Purposes of evidence', 'Sufficient evidence', 'Thesis'] },
+      { id: 'unit3', name: 'Unit 3: Commentary, Line of Reasoning, and Synthesis', topics: ['Commentary', 'Line of reasoning', 'Synthesis and citation', 'Narration and cause-effect'] },
+      { id: 'unit4', name: 'Unit 4: Introductions, Conclusions, and Methods of Development', topics: ['Introductions', 'Conclusions', 'Comparison-contrast', 'Definition and description'] },
+      { id: 'unit5', name: 'Unit 5: Coherence, Transitions, and Word Choice', topics: ['Coherence', 'Transitions', 'Connotation and denotation', 'Precise word choice'] },
+      { id: 'unit6', name: 'Unit 6: Sources, Bias, and Tone', topics: ['Source credibility', 'Bias and limitations', 'Revising a thesis', 'Tone and shifts'] },
+      { id: 'unit7', name: 'Unit 7: Qualifying Claims, Syntax, and Punctuation', topics: ['Qualifying claims', 'Coordination and subordination', 'Sentence emphasis', 'Punctuation for purpose'] },
+      { id: 'unit8', name: 'Unit 8: Comparisons, Style, and Audience', topics: ['Comparisons and analogies', 'Diction and credibility', 'Style and irony', 'Modifiers and parentheticals'] },
+      { id: 'unit9', name: 'Unit 9: Counterarguments and Complexity', topics: ['Entering the conversation', 'Concession', 'Rebuttal and refutation', 'Transitions to counterarguments'] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -433,13 +427,13 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 180, questions: 46, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Fluids', topics: ['Fluid statics', 'Buoyancy', 'Fluid dynamics', 'Bernoulli\'s equation'] },
-      { id: 'unit2', name: 'Unit 2: Thermodynamics', topics: ['Temperature', 'Heat', 'Laws of thermodynamics', 'Kinetic theory'] },
-      { id: 'unit3', name: 'Unit 3: Electric Force, Field, and Potential', topics: ['Coulomb\'s law', 'Electric fields', 'Electric potential'] },
-      { id: 'unit4', name: 'Unit 4: Electric Circuits', topics: ['Current', 'Resistance', 'Capacitors', 'Circuit analysis'] },
-      { id: 'unit5', name: 'Unit 5: Magnetism and Electromagnetic Induction', topics: ['Magnetic fields', 'Electromagnetic induction', 'Faraday\'s law'] },
-      { id: 'unit6', name: 'Unit 6: Geometric and Physical Optics', topics: ['Reflection', 'Refraction', 'Lenses', 'Interference'] },
-      { id: 'unit7', name: 'Unit 7: Quantum, Atomic, and Nuclear Physics', topics: ['Photons', 'Atomic structure', 'Nuclear physics'] }
+      { id: 'unit1', name: "Unit 9: Thermodynamics", topics: ["The Ideal Gas Law","Thermal Energy Transfer and Equilibrium","Specific Heat and Thermal Conductivity","Entropy and the Second Law of Thermodynamics"] },
+      { id: 'unit2', name: "Unit 10: Electric Force, Field, and Potential", topics: ["Conservation of Electric Charge and the Process of Charging","Electric Potential Energy","Electric Potential","Capacitors","Conservation of Electric Energy"] },
+      { id: 'unit3', name: "Unit 11: Electric Circuits", topics: ["Electric Current","Simple Circuits","Resistance, Resistivity, and Ohm’s Law","Electric Power","Kirchhoff’s Loop Rule","Kirchhoff’s Junction Rule"] },
+      { id: 'unit4', name: "Unit 12: Magnetism and Electromagnetism", topics: ["Magnetic Fields"] },
+      { id: 'unit5', name: "Unit 13: Geometric Optics", topics: ["Reflection","Images Formed by Mirrors","Refraction","Images Formed by Lenses"] },
+      { id: 'unit6', name: "Unit 14: Waves, Sound, and Physical Optics", topics: ["The Doppler Effect","Properties of Wave Pulses and Waves","Periodic Waves","Boundary Behavior of Waves and Polarization","Electromagnetic Waves","Diffraction"] },
+      { id: 'unit7', name: "Unit 15: Modern Physics", topics: ["Quantum Theory and Wave-Particle Duality","The Bohr Model of Atomic Structure","Emission and Absorption Spectra","Blackbody Radiation","The Photoelectric Effect","Compton Scattering"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -481,13 +475,11 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 160, questions: 77, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Scientific Foundations of Psychology', topics: ['History and approaches', 'Research methods', 'Statistical analysis', 'Ethics in research'] },
-      { id: 'unit2', name: 'Unit 2: Biological Bases of Behavior', topics: ['Interaction of heredity and environment', 'The nervous system', 'The endocrine system', 'Sleep and dreaming'] },
-      { id: 'unit3', name: 'Unit 3: Sensation and Perception', topics: ['Sensation', 'Perception', 'Attention', 'Perceptual organization'] },
-      { id: 'unit4', name: 'Unit 4: Learning', topics: ['Classical conditioning', 'Operant conditioning', 'Cognitive processes in learning', 'Social learning'] },
-      { id: 'unit5', name: 'Unit 5: Cognitive Psychology', topics: ['Memory', 'Thinking and problem solving', 'Language', 'Intelligence'] },
-      { id: 'unit6', name: 'Unit 6: Developmental Psychology', topics: ['Life-span development', 'Physical development', 'Cognitive development', 'Social development'] },
-      { id: 'unit7', name: 'Unit 7: Personality', topics: ['Personality theories', 'Assessment of personality', 'Self-concept and self-esteem', 'Growth and adjustment'] }
+      { id: 'unit1', name: "Unit 1: Biological Bases of Behavior", topics: ["Interaction of Heredity and Environment","The Neuron and Neural Firing"] },
+      { id: 'unit2', name: "Unit 2: Cognition", topics: ["Perception","Thinking, Problem-Solving, Judgments, and Decision-Making","Introduction to Memory","Encoding Memories","Storing Memories","Retrieving Memories"] },
+      { id: 'unit3', name: "Unit 3: Development and Learning", topics: ["Themes and Methods in Developmental Psychology","Physical Development Across the Lifespan","Gender and Sexual Orientation","Cognitive Development Across the Lifespan","Communication and Language Development","Social-Emotional Development Across the Lifespan"] },
+      { id: 'unit4', name: "Unit 4: Social Psychology and Personality", topics: ["Attribution Theory and Person Perception","Attitude Formation and Attitude Change","Psychodynamic and Humanistic Theories of Personality","Social-Cognitive and Trait Theories of Personality"] },
+      { id: 'unit5', name: "Unit 5: Mental and Physical Health", topics: ["Introduction to Health Psychology","Positive Psychology","Explaining and Classifying Psychological Disorders","Treatment of Psychological Disorders"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -768,16 +760,16 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 180, questions: 86, description: 'Complete exam simulation' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Global Prehistory, 30,000-500 B.C.E.', topics: ['Cave paintings', 'Megalithic architecture', 'Neolithic art', 'Stonehenge'] },
-      { id: 'unit2', name: 'Unit 2: Ancient Mediterranean, 3500 B.C.E.-300 C.E.', topics: ['Egyptian art', 'Greek art', 'Roman art', 'Mesopotamian art'] },
-      { id: 'unit3', name: 'Unit 3: Early Europe and Colonial Americas, 200-1750 C.E.', topics: ['Byzantine art', 'Gothic', 'Renaissance', 'Baroque'] },
-      { id: 'unit4', name: 'Unit 4: Later Europe and Americas, 1750-1980 C.E.', topics: ['Neoclassicism', 'Romanticism', 'Impressionism', 'Modernism'] },
-      { id: 'unit5', name: 'Unit 5: Indigenous Americas, 1000 B.C.E.-1980 C.E.', topics: ['Maya', 'Aztec', 'Inca', 'Native North American art'] },
-      { id: 'unit6', name: 'Unit 6: Africa, 1100-1980 C.E.', topics: ['West African art', 'Benin bronzes', 'Kongo art', 'Ethiopian art'] },
-      { id: 'unit7', name: 'Unit 7: West and Central Asia, 500 B.C.E.-1980 C.E.', topics: ['Islamic art', 'Persian art', 'Ottoman architecture', 'Mughal art'] },
-      { id: 'unit8', name: 'Unit 8: South, East, and Southeast Asia, 300 B.C.E.-1980 C.E.', topics: ['Buddhist art', 'Hindu art', 'Chinese art', 'Japanese art'] },
-      { id: 'unit9', name: 'Unit 9: The Pacific, 700-1980 C.E.', topics: ['Polynesian art', 'Melanesian art', 'Aboriginal Australian art'] },
-      { id: 'unit10', name: 'Unit 10: Global Contemporary, 1980 C.E. to Present', topics: ['Installation art', 'Performance art', 'Digital art', 'Globalization in art'] }
+      { id: 'unit1', name: "Unit 1: Global Prehistory, 30,000–500 B.C.E.", topics: ["Cultural Influences on Prehistoric Art","Materials, Processes, and Techniques in Prehistoric Art","Theories and Interpretations of Prehistoric Art"] },
+      { id: 'unit2', name: "Unit 2: Ancient Mediterranean, 3500 B.C.E.–300 C.E.", topics: ["Interactions Within and Across Cultures in Ancient Mediterranean Art","Purpose and Audience in Ancient Mediterranean Art","Theories and Interpretations of Ancient Mediterranean Art"] },
+      { id: 'unit3', name: "Unit 3: Early Europe and Colonial Americas, 200–1750 C.E.", topics: ["Purpose and Audience in Early European and Colonial American Art"] },
+      { id: 'unit4', name: "Unit 4: Later Europe and Americas, 1750–1980 C.E.", topics: ["Purpose and Audience in Later European and American Art","Theories and Interpretations of Later European and American Art"] },
+      { id: 'unit5', name: "Unit 5: Indigenous Americas, 1000 B.C.E.–1980 C.E.", topics: ["Interactions Within and Across Cultures in Indigenous American Art","Materials, Processes, and Techniques in Indigenous American Art","Purpose and Audience in Indigenous American Art","Theories and Interpretations of Indigenous American Art"] },
+      { id: 'unit6', name: "Unit 6: Africa, 1100–1980 C.E.", topics: ["Cultural Contexts of African Art","Purpose and Audience in African Art","Theories and Interpretations of African Art"] },
+      { id: 'unit7', name: "Unit 7: West and Central Asia, 500 B.C.E.–1980 C.E.", topics: ["Materials, Processes, and Techniques in West and Central Asian Art","Purpose and Audience in West and Central Asian Art","Interactions Within and Across Cultures in West and Central Asian Art"] },
+      { id: 'unit8', name: "Unit 8: South, East, and Southeast Asia, 300 B.C.E.–1980 C.E.", topics: ["Purpose and Audience in South, East, and Southeast Asian Art","Theories and Interpretations of South, East, and Southeast Asian Art"] },
+      { id: 'unit9', name: "Unit 9: The Pacific, 700–1980 C.E.", topics: ["Materials, Processes, and Techniques in Pacific Art","Interactions Within and Across Cultures in Pacific Art","Theories and Interpretations of Pacific Art"] },
+      { id: 'unit10', name: "Unit 10: Global Contemporary, 1980 C.E. to Present", topics: ["Materials, Processes, and Techniques in Global Contemporary Art","Purpose and Audience in Global Contemporary Art","Interactions Within and Across Cultures in Global Contemporary Art","Theories and Interpretations of Global Contemporary Art"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -790,14 +782,14 @@ export const TEST_CONFIGURATIONS = {
       { id: 'full', name: 'Full Practice Test', time: 80, questions: 36, description: 'Nonaural MCQs and written FRQs' }
     ],
     units: [
-      { id: 'unit1', name: 'Unit 1: Pitch, Scales, and Key Signatures', topics: ['Staff notation', 'Major scales', 'Key signatures', 'Intervals'] },
-      { id: 'unit2', name: 'Unit 2: Minor Scales, Melody, and Timbre', topics: ['Minor scales', 'Melodic analysis', 'Instrument timbres', 'Texture'] },
-      { id: 'unit3', name: 'Unit 3: Triads and Seventh Chords', topics: ['Triad types', 'Seventh chords', 'Inversions', 'Roman numeral analysis'] },
-      { id: 'unit4', name: 'Unit 4: Chord Function and Cadences', topics: ['Harmonic function', 'Authentic cadences', 'Half cadences', 'Deceptive cadences'] },
-      { id: 'unit5', name: 'Unit 5: Chord Progressions', topics: ['Common progressions', 'Predominant function', 'Voice leading', 'Part writing'] },
-      { id: 'unit6', name: 'Unit 6: Embellishments and Melodic Devices', topics: ['Non-chord tones', 'Suspensions', 'Passing tones', 'Neighbor tones'] },
-      { id: 'unit7', name: 'Unit 7: Secondary Function and Modulation', topics: ['Secondary dominants', 'Modulation', 'Tonicization', 'Pivot chords'] },
-      { id: 'unit8', name: 'Unit 8: Modes and Form', topics: ['Modal scales', 'Binary form', 'Ternary form', 'Sonata form'] }
+      { id: 'unit1', name: "Unit 1: Music Fundamentals I: Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements", topics: ["Pitch and Pitch Notation","Half Steps and Whole Steps","Major Scales and Scale Degrees","Major Keys and Key Signatures","Simple and Compound Beat Division"] },
+      { id: 'unit2', name: "Unit 2: Music Fundamentals II: Minor Scales and Key Signatures, Melody, Timbre, and Texture", topics: ["Minor Scales: Natural, Harmonic, and Melodic","Other Scales: Chromatic, Whole-Tone, and Pentatonic","Interval Size and Quality","Interval Inversion and Compound Intervals","Transposing Instruments","Melodic Transposition"] },
+      { id: 'unit3', name: "Unit 3: Music Fundamentals III: Triads and Seventh Chords", topics: ["Triad and Chord Qualities (M, m, d, A)","Diatonic Chords and Roman Numerals","Chord Inversions and Figures: Introduction to Figured Bass","Seventh Chords","Seventh Chord Inversions and Figures"] },
+      { id: 'unit4', name: "Unit 4: Harmony and Voice Leading I: Chord Function, Cadence, and Phrase", topics: ["Soprano-Bass Counterpoint","SATB Voice Leading","Harmonic Progression, Functional Harmony, and Cadences","Voice Leading with Seventh Chords","Voice Leading with Seventh Chords in Inversions"] },
+      { id: 'unit5', name: "Unit 5: Harmony and Voice Leading II: Chord Progressions and Predominant Function", topics: ["Adding Predominant Function IV (iv) and ii (ii°) to a Melodic Phrase","The vi (VI) Chord","Predominant Seventh Chords","The iii (III) Chord","Cadences and Predominant Function","Cadential 6 Chords"] },
+      { id: 'unit6', name: "Unit 6: Harmony and Voice Leading III: Embellishments, Motives, and Melodic Devices", topics: ["Embellishing Tones: Identifying Passing Tones and Neighbor Tones","Embellishing Tones: Writing Passing Tones and Neighbor Tones","Motive and Motivic Transformation","Harmonic Sequence"] },
+      { id: 'unit7', name: "Unit 7: Harmony and Voice Leading IV: Secondary Function", topics: ["Part Writing of Secondary Dominant Chords","Tonicization through Secondary Leading Tone Chords","Part Writing of Secondary Leading Tone Chords"] },
+      { id: 'unit8', name: "Unit 8: Modes and Form", topics: ["Modes","Phrase Relationships","Common Formal Sections"] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },

@@ -128,7 +128,8 @@ These are **primitive** types. Everything else (like ` + "`String`" + String.raw
 
 ### Output
 ` + java(String.raw`System.out.print("AP ");
-System.out.println("CSA");   // moves to a new line after printing
+// println moves to a new line after
+System.out.println("CSA");
 System.out.println("Line 2");`) + String.raw`
 Prints ` + "`AP CSA`" + String.raw` then ` + "`Line 2`" + String.raw` on the next line.
 
@@ -191,9 +192,11 @@ Operators: ` + "`+ - * / %`" + String.raw`.
         'variables can hold null. Scanner reads input. (int) truncates a double; (double) widens an int. ints are limited to ' +
         'Integer.MIN_VALUE…MAX_VALUE, and going past overflows. Doubles have round-off error. +=, -=, *=, /=, %=, ++ and -- update a variable.',
       body: String.raw`### Assignment
-` + java(String.raw`int score = 10;      // initialized
-score = score + 5;    // right side evaluated first: 15
-String name = null;   // a reference with no object yet`) + String.raw`
+` + java(String.raw`int score = 10;
+// right side first: score becomes 15
+score = score + 5;
+// a reference with no object yet
+String name = null;`) + String.raw`
 Every variable needs a value (of a compatible type) before it's used. The **Scanner** class is one way to read text input from the keyboard.
 
 ### Casting
@@ -294,14 +297,16 @@ On the exam, ` + "`++` and `--`" + String.raw` appear only after the variable an
 ` + java(String.raw`// single-line comment
 /* multi-line
    comment */
-/** Javadoc comment: documents a class or method */`) + String.raw`
+/** Javadoc comment: documents
+    a class or method */`) + String.raw`
 Comments help people understand code; the compiler ignores them.
 
 ### Preconditions and postconditions
 - **Precondition**: must be true **before** a method is called for it to work as expected. The method isn't required to check it.
 - **Postcondition**: must be true **after** the method runs, describing what's returned or the object's new state.
 ` + java(String.raw`/** Precondition: n > 0
- *  Postcondition: returns the sum 1 + 2 + ... + n */
+ *  Postcondition: returns
+ *  1 + 2 + ... + n */
 public static int sumTo(int n)`),
       blocks: [],
       precheck: {
@@ -364,10 +369,10 @@ public static int sumTo(int n)`),
         'or used. Arguments are passed by value. Overloaded methods share a name with different signatures. Class (static) methods are called with the class name.',
       body: String.raw`### Anatomy of a method
 ` + java(String.raw`public static double average(int a, int b)
-//            ^return  ^name   ^parameters
 {
     return (a + b) / 2.0;
 }`) + String.raw`
+- In the header: return type ` + "`double`" + String.raw`, name ` + "`average`" + String.raw`, parameters ` + "`int a, int b`" + String.raw`.
 - **Signature** = name + ordered list of parameter types: ` + "`average(int, int)`" + String.raw`.
 - **Parameters** are variables declared in the header; **arguments** are the values passed in a call.
 - **Procedural abstraction**: you can call ` + "`average`" + String.raw` knowing only what it does.
@@ -443,13 +448,15 @@ public static int sumTo(int n)`),
 | ` + "`Math.random()`" + String.raw` | A double ≥ 0.0 and < 1.0 |
 
 ### Random numbers in a range
-` + java(String.raw`// random int from min to max, inclusive
-int r = (int) (Math.random() * (max - min + 1)) + min;
+` + java(String.raw`// random int, min to max inclusive
+int range = max - min + 1;
+int r = (int) (Math.random() * range) + min;
 
 // a die roll, 1 to 6
 int die = (int) (Math.random() * 6) + 1;
 
-// random double from 5.0 (inclusive) to 10.0 (exclusive)
+// random double: at least 5.0,
+// less than 10.0
 double d = Math.random() * 5 + 5;`) + String.raw`
 Check the endpoints: ` + "`Math.random() * 6`" + String.raw` is in [0, 6), the cast gives 0–5, and +1 gives 1–6.`,
       blocks: [],
@@ -512,10 +519,15 @@ Check the endpoints: ` + "`Math.random() * 6`" + String.raw` is in [0, 6), the c
 - A reference-type variable holds an **object reference**, essentially the object's memory address, or ` + "`null`" + String.raw`.
 
 ### Creating objects
-` + java(String.raw`// Constructors of a Point class:  Point()   and   Point(int x, int y)
-Point origin = new Point();       // calls Point()
-Point p = new Point(3, 4);        // calls Point(int, int)
-Point q = null;                   // no object yet`) + String.raw`
+` + java(String.raw`// Point has two constructors:
+// Point() and Point(int x, int y)
+
+// calls Point()
+Point origin = new Point();
+// calls Point(int, int)
+Point p = new Point(3, 4);
+// no object yet
+Point q = null;`) + String.raw`
 - **Constructors** have the **same name as the class** and set up a new object's attributes.
 - A **constructor signature** is the class name plus the ordered parameter types; constructors are **overloaded** when there are several signatures.
 - Arguments must match in number, order and type, and are passed **by value**.
@@ -584,10 +596,12 @@ Point q = null;                   // no object yet`) + String.raw`
         'Instance methods are called on an object with the dot operator. Calling a method on a null reference throws a NullPointerException.',
       body: String.raw`**Instance methods** belong to objects (no ` + "`static`" + String.raw`). Call them with the object's name, a dot and the method:
 ` + java(String.raw`String word = "apple";
-int n = word.length();     // 5: called on the object word
+// 5: called on the object word
+int n = word.length();
 
 String missing = null;
-int m = missing.length();  // NullPointerException at run time`) + String.raw`
+// NullPointerException at run time
+int m = missing.length();`) + String.raw`
 | | Class method | Instance method |
 |---|---|---|
 | Header | Has ` + "`static`" + String.raw` | No ` + "`static`" + String.raw` |
@@ -645,12 +659,20 @@ int m = missing.length();  // NullPointerException at run time`) + String.raw`
         'Indices run from 0 to length() − 1; going outside throws StringIndexOutOfBoundsException. Quick Reference methods: length, ' +
         'substring (two forms), indexOf (−1 if missing), equals and compareTo.',
       body: String.raw`### Creating and combining
-` + java(String.raw`String a = "AP";                 // string literal
-String b = new String("CSA");     // constructor
-String c = a + " " + b;           // "AP CSA"
-c += "!";                         // "AP CSA!" (a new String)
-String d = "Score: " + 4 + 1;     // "Score: 41"  (left to right, string first)
-String e = 4 + 1 + " points";     // "5 points"   (adds first, then concatenates)`) + String.raw`
+` + java(String.raw`// a literal, then a constructor
+String a = "AP";
+String b = new String("CSA");
+
+String c = a + " " + b;  // "AP CSA"
+c += "!";                // "AP CSA!"
+
+// left to right, string first:
+// "Score: 41"
+String d = "Score: " + 4 + 1;
+
+// adds first, then concatenates:
+// "5 points"
+String e = 4 + 1 + " points";`) + String.raw`
 - Strings are **immutable**: methods never change a String; they return a new one.
 - Concatenating a primitive converts it to text; concatenating an object calls its ` + "`toString`" + String.raw` method.
 
@@ -684,7 +706,7 @@ Use ` + "`equals`" + String.raw`, not ` + "`==`" + String.raw`, to compare Strin
       },
       checkpoints: [
         {
-          question: 'What is printed?\n\n```java\nString s = "banana";\nSystem.out.println(s.indexOf("an") + s.indexOf("x"));\n```',
+          question: 'What is printed?\n\n```java\nString s = "banana";\nint a = s.indexOf("an");\nint b = s.indexOf("x");\nSystem.out.println(a + b);\n```',
           choices: ['0', '1', '-1', '2'],
           answer: 0,
           explanations: [

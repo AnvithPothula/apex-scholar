@@ -3,10 +3,12 @@ const calculusAB = {
   name: "AP Calculus AB",
   description: "Learn about the fundamental concepts and methods of calculus, including limits, derivatives, integrals, and the Fundamental Theorem of Calculus.",
   examFormat: {
-    duration: "3 hours 15 minutes",
+    duration: "3 hours 10 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 45, time: "105 minutes", weight: "50%" },
-      { name: "Free Response", questions: 6, time: "90 minutes", weight: "50%" }
+      {name: "Multiple Choice Part A (no calculator)", questions: 29, time: "62 minutes", weight: "35%"},
+      {name: "Multiple Choice Part B (graphing calculator required)", questions: 13, time: "38 minutes", weight: "15%"},
+      {name: "Free Response Part A (graphing calculator required)", questions: 2, time: "30 minutes", weight: "16.7%"},
+      {name: "Free Response Part B (no calculator)", questions: 4, time: "60 minutes", weight: "33.3%"}
     ]
   },
   bigIdeas: [
@@ -18,7 +20,7 @@ const calculusAB = {
   units: [
     {
       name: "Unit 1: Limits and Continuity",
-      weight: "4-7%",
+      weight: "10-15%",
       topics: ["Introducing Calculus: Can Change Occur at an Instant?", "Defining Limits and Using Limit Notation", "Estimating Limit Values from Graphs", "Estimating Limit Values from Tables", "Determining Limits Using Algebraic Properties of Limits", "Selecting Procedures for Determining Limits", "Determining Limits Using the Squeeze Theorem", "Defining Continuity at a Point", "Confirming Continuity over an Interval", "Removing Discontinuities", "Connecting Infinite Limits and Vertical Asymptotes", "Connecting Limits at Infinity and Horizontal Asymptotes", "Working with the Intermediate Value Theorem (IVT)"],
       keyConcepts: [
         "Intuitive and formal definition of limits",
@@ -38,7 +40,7 @@ const calculusAB = {
     },
     {
       name: "Unit 2: Differentiation: Definition and Fundamental Properties",
-      weight: "4-7%",
+      weight: "10-15%",
       topics: ["Defining Average and Instantaneous Rates of Change at a Point", "Defining the Derivative of a Function and Using Derivative Notation", "Estimating Derivatives of a Function at a Point", "Applying the Power Rule", "Derivative Rules: Constant, Sum, Difference, and Constant Multiple", "Derivatives of cos x, sin x, e x, and ln x", "The Product Rule", "The Quotient Rule"],
       keyConcepts: [
         "Definition of derivative as a limit",
@@ -58,7 +60,7 @@ const calculusAB = {
     },
     {
       name: "Unit 3: Differentiation: Composite, Implicit, and Inverse Functions",
-      weight: "6-10%",
+      weight: "5-10%",
       topics: ["The Chain Rule", "Implicit Differentiation", "Differentiating Inverse Functions", "Differentiating Inverse Trigonometric Functions", "Calculating Higher Order Derivatives"],
       keyConcepts: [
         "Chain rule for composite functions",
@@ -76,7 +78,7 @@ const calculusAB = {
     },
     {
       name: "Unit 4: Contextual Applications of Differentiation",
-      weight: "6-10%",
+      weight: "10-15%",
       topics: ["Interpreting the Meaning of the Derivative in Context", "Straight-Line Motion: Connecting Position, Velocity, and Acceleration", "Rates of Change in Applied Contexts Other Than Motion", "Introduction to Related Rates", "Solving Related Rates Problems", "Using L\u2019Hospital\u2019s Rule for Determining Limits of Indeterminate Forms"],
       keyConcepts: [
         "Position, velocity, and acceleration relationships",
@@ -94,7 +96,7 @@ const calculusAB = {
     },
     {
       name: "Unit 5: Analytical Applications of Differentiation",
-      weight: "15-18%",
+      weight: "15-20%",
       topics: ["Using the Mean Value Theorem", "Determining Intervals on Which a Function Is Increasing or Decreasing", "Using the First Derivative Test to Determine Relative (Local) Extrema", "Using the Candidates Test to Determine Absolute (Global) Extrema", "Determining Concavity of Functions over Their Domains", "Using the Second Derivative Test to Determine Extrema", "Sketching Graphs of Functions and Their Derivatives", "Connecting a Function, Its First Derivative, and Its Second Derivative", "Introduction to Optimization Problems", "Solving Optimization Problems", "Implementing Mathematical Processes"],
       keyConcepts: [
         "Mean Value Theorem and its applications",
@@ -115,7 +117,7 @@ const calculusAB = {
     },
     {
       name: "Unit 6: Integration and Accumulation of Change",
-      weight: "17-20%",
+      weight: "15-20%",
       topics: ["Exploring Accumulations of Change", "Approximating Areas with Riemann Sums", "Riemann Sums, Summation Notation, and Definite Integral Notation", "The Fundamental Theorem of Calculus and Accumulation Functions", "Interpreting the Behavior of Accumulation Functions Involving Area", "Applying Properties of Definite Integrals", "The Fundamental Theorem of Calculus and Definite Integrals", "Integrating Using Substitution", "Integrating Functions Using Long Division and Completing the Square", "Integrating Using Integration by Parts bc only", "Integrating Using Linear Partial Fractions bc only", "Evaluating Improper Integrals bc only", "Selecting Techniques for Antidifferentiation"],
       keyConcepts: [
         "Riemann sums and definite integrals",
@@ -134,7 +136,7 @@ const calculusAB = {
     },
     {
       name: "Unit 7: Differential Equations",
-      weight: "6-12%",
+      weight: "5-10%",
       topics: ["Modeling Situations with Differential Equations", "Verifying Solutions for Differential Equations", "Sketching Slope Fields", "Reasoning Using Slope Fields", "Finding General Solutions Using Separation of Variables", "Exponential Models with Differential Equations", "Logistic Models with Differential Equations bc only"],
       keyConcepts: [
         "Differential equations as mathematical models",
@@ -154,7 +156,7 @@ const calculusAB = {
     },
     {
       name: "Unit 8: Applications of Integration",
-      weight: "6-12%",
+      weight: "10-15%",
       topics: ["Finding the Average Value of a Function on an Interval", "Finding the Area Between Curves Expressed as Functions of x", "Finding the Area Between Curves Expressed as Functions of y", "Finding the Area Between Curves That Intersect at More Than Two Points", "Volumes with Cross Sections: Squares and Rectangles", "Volumes with Cross Sections: Triangles and Semicircles", "Volume with Disc Method: Revolving Around the x- or y-Axis", "Volume with Disc Method: Revolving Around Other Axes", "Volume with Washer Method: Revolving Around the x- or y-Axis", "Volume with Washer Method: Revolving Around Other Axes", "The Arc Length of a Smooth, Planar Curve and Distance Traveled bc only"],
       keyConcepts: [
         "Average value of functions",

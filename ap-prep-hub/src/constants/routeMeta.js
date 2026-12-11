@@ -507,6 +507,56 @@ export const ROUTE_META = {
     description:
       'Free AP Microeconomics Unit 2 review: demand, supply, elasticity, consumer and producer surplus, price controls, taxes, tariffs, with a market simulation.',
   },
+  '/study/ap-computer-science-a/unit-2': {
+    title: 'AP CSA Unit 2: Selection and Iteration — Study Pack',
+    description:
+      'if and else-if, Boolean logic and De Morgan\'s law, while and for loops, digit and string algorithms, nested loops, with a loop tracer. Free.',
+  },
+  '/study/ap-computer-science-principles/unit-2': {
+    title: 'AP CSP Big Idea 2: Data — Study Pack',
+    description:
+      'Binary numbers, overflow, sampling, lossless and lossy compression, metadata, and cleaning and filtering data, with four simulations. Free.',
+  },
+  '/study/ap-english-literature-and-composition/unit-2': {
+    title: 'AP Lit Unit 2: Poetry I — Study Pack',
+    description:
+      'Speakers, line and stanza breaks, shifts, word choice, simile and metaphor, and claims, with two interactive poetry sims. Free.',
+  },
+  '/study/ap-english-language-and-composition/unit-3': {
+    title: 'AP Lang Unit 3: Commentary and Line of Reasoning',
+    description:
+      'Free AP English Language Unit 3 study pack: commentary, synthesis, line of reasoning and methods of development, with a body-paragraph builder and practice questions.',
+  },
+  '/study/ap-english-language-and-composition/unit-4': {
+    title: 'AP Lang Unit 4: Introductions, Conclusions, Thesis Previews',
+    description:
+      'Free AP English Language Unit 4 study pack: write introductions and conclusions for your audience, preview a thesis, and use comparison-contrast and definition.',
+  },
+  '/study/ap-english-language-and-composition/unit-5': {
+    title: 'AP Lang Unit 5: Coherence, Transitions, and Word Choice',
+    description:
+      'Free AP English Language Unit 5 study pack: body paragraphs, cohesive devices, transitions, connotation and precise word choice, with two interactive labs.',
+  },
+  '/study/ap-us-history/unit-3': {
+    title: 'APUSH Unit 3: Period 3, 1754–1800 (Revolution to Constitution)',
+    description:
+      'Study APUSH Unit 3: the Seven Years\' War, taxation, the Revolution, the Articles, the Constitution and the 1790s, with checkpoints and a simulation.',
+  },
+  '/study/ap-biology/unit-3': {
+    title: 'AP Bio Unit 3: Cellular Energetics (Enzymes, Photosynthesis)',
+    description:
+      'Study AP Biology Unit 3: enzymes, inhibitors, cellular energy, photosynthesis and cellular respiration, with two simulations and checkpoints.',
+  },
+  '/study/ap-psychology/unit-3': {
+    title: 'AP Psych Unit 3: Development and Learning',
+    description:
+      'Study AP Psychology Unit 3: Piaget, Erikson, attachment, language, classical and operant conditioning, with two simulations.',
+  },
+  '/study/ap-calculus-ab/unit-3': {
+    title: 'AP Calc AB Unit 3: Chain Rule, Implicit and Inverse Derivatives',
+    description:
+      'Study AP Calculus AB Unit 3: the chain rule, implicit differentiation, inverse and inverse trig derivatives, and higher-order derivatives, with two simulations.',
+  },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js
     // fails if the two drift.

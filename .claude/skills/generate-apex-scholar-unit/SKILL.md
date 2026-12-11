@@ -64,7 +64,11 @@ Options, roughly from richest to lightest:
 - **A new component** in `src/components/study/` when nothing existing fits.
   Look for a McCreary MicroSim to base it on first. Put the logic in an
   exported pure function and unit-test it; keep the component import-free of
-  pack data. Register it in the `SIMS` map in `src/pages/StudyPack.jsx`.
+  pack data. Register it in `SIMS` (`src/pages/StudyPack.jsx`) and, so the
+  course's AI tutor can open it in a chat, in `LABS`
+  (`src/components/tutors/labs.js`) and `LAB_COMPONENTS`
+  (`src/components/tutors/LabWidget.jsx`); see `references/pack-format.md` §7.
+  If it also fits an earlier unit, add it there too and re-verify that page.
 - **An existing component** (`references/pack-format.md` lists them).
 - **An `apex-graph`** (sliders over a function) for maths and science
   relationships. It counts as a simulation when the student is meant to drag

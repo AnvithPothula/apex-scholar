@@ -57,16 +57,25 @@ export default function About() {
           <Section title="Where the content comes from">
             <ul className="space-y-2">
               <li>
-                <strong className="text-content-primary">Tutors and practice questions:</strong> written by Google
+                <strong className="text-content-primary">
+                  <Link to={createPageUrl('AITutors')} className={link}>Tutors</Link> and practice questions:
+                </strong>{' '}
+                written by Google
                 Gemini, which is given each course&apos;s official framework. AI can be wrong, so answers cite the
                 framework and answer keys are double-checked by a second model.
               </li>
               <li>
-                <strong className="text-content-primary">Grader:</strong> scores answers against the scoring
+                <strong className="text-content-primary">
+                  <Link to={createPageUrl('Grader')} className={link}>Grader</Link>:
+                </strong>{' '}
+                scores answers against the scoring
                 guidelines the College Board released for each past exam, not against rules the AI made up.
               </li>
               <li>
-                <strong className="text-content-primary">Study packs:</strong> written with AI from each
+                <strong className="text-content-primary">
+                  <Link to="/study" className={link}>Study packs</Link>:
+                </strong>{' '}
+                written with AI from each
                 course&apos;s official Course and Exam Description.
               </li>
               <li>

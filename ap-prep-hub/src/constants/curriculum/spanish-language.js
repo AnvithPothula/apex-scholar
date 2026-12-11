@@ -3,10 +3,13 @@ const spanishLanguage = {
   name: "AP Spanish Language and Culture",
   description: "Develop proficiency in Spanish language and understanding of Spanish-speaking cultures through study of themes, literature, arts, and contemporary issues.",
   examFormat: {
-    duration: "Approximately 3 hours",
+    duration: "About 2 hours 30 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 65, time: "95 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "85 minutes", weight: "50%" }
+      {name: "Free Response: Project Presentation", questions: 1, time: "65-70 minutes for all three (Section I)", weight: "20%"},
+      {name: "Free Response: Project Q&A", questions: 4, time: "included above", weight: "15%"},
+      {name: "Free Response: Argumentative Essay", questions: 1, time: "included above", weight: "15%"},
+      {name: "Multiple Choice Part A: Listening", questions: 25, time: "40 minutes", weight: "25%"},
+      {name: "Multiple Choice Part B: Reading", questions: 30, time: "40 minutes", weight: "25%"}
     ]
   },
   bigIdeas: [
@@ -17,168 +20,12 @@ const spanishLanguage = {
     "Communities: Students participate in Spanish-speaking communities at home and around the world"
   ],
   units: [
-    {
-      name: "Unit 1: Families and Communities",
-      weight: "16-17%",
-      topics: [
-        "Family structure and values",
-        "Community celebrations and traditions",
-        "Childhood and adolescence",
-        "Family relationships",
-        "Community service and social responsibility",
-        "Education and literacy"
-      ],
-      keyConcepts: [
-        "La estructura familiar tradicional y moderna",
-        "Las celebraciones y tradiciones culturales",
-        "La importancia de la educación",
-        "Las relaciones intergeneracionales",
-        "El servicio comunitario",
-        "Los valores familiares y sociales"
-      ],
-      essentialKnowledge: [
-        "Family structures vary across Spanish-speaking cultures",
-        "Community traditions reflect cultural values and history",
-        "Education plays different roles in various societies",
-        "Intergenerational relationships shape family dynamics",
-        "Community service strengthens social bonds"
-      ]
-    },
-    {
-      name: "Unit 2: Science and Technology",
-      weight: "16-17%",
-      topics: [
-        "Access to technology",
-        "Effects of technology on self and society",
-        "Natural phenomena",
-        "Medical advances and health care",
-        "Environmental protection and natural disasters",
-        "Innovations and inventions"
-      ],
-      keyConcepts: [
-        "El acceso a la tecnología y la brecha digital",
-        "Los efectos de la tecnología en la sociedad",
-        "Los fenómenos naturales y el cambio climático",
-        "Los avances médicos y la salud pública",
-        "La protección del medio ambiente",
-        "Las innovaciones científicas y tecnológicas"
-      ],
-      essentialKnowledge: [
-        "Technology access varies globally and affects social equality",
-        "Scientific advances transform healthcare and society",
-        "Environmental challenges require international cooperation",
-        "Natural phenomena impact human communities",
-        "Innovation drives economic and social development"
-      ]
-    },
-    {
-      name: "Unit 3: Beauty and Aesthetics",
-      weight: "16-17%",
-      topics: [
-        "Defining beauty and creativity",
-        "Architecture and housing",
-        "Music and entertainment",
-        "Fashion and design",
-        "Visual and performing arts",
-        "Literature and writing"
-      ],
-      keyConcepts: [
-        "Las definiciones de la belleza en diferentes culturas",
-        "La arquitectura como expresión cultural",
-        "La música como identidad cultural",
-        "La moda y el diseño contemporáneo",
-        "Las artes visuales y escénicas",
-        "La literatura como patrimonio cultural"
-      ],
-      essentialKnowledge: [
-        "Beauty standards reflect cultural values and change over time",
-        "Architecture embodies cultural identity and values",
-        "Music serves as cultural expression and preservation",
-        "Visual arts communicate social and political messages",
-        "Literature preserves and transmits cultural heritage"
-      ]
-    },
-    {
-      name: "Unit 4: Contemporary Life",
-      weight: "16-17%",
-      topics: [
-        "Entertainment and leisure",
-        "Travel and tourism",
-        "Lifestyle and social networking",
-        "Relationships and social customs",
-        "Rites of passage",
-        "Health and well-being"
-      ],
-      keyConcepts: [
-        "El entretenimiento y el tiempo libre",
-        "El turismo y los viajes culturales",
-        "El estilo de vida y las redes sociales",
-        "Las relaciones personales y las costumbres sociales",
-        "Los ritos de paso",
-        "La salud y el bienestar"
-      ],
-      essentialKnowledge: [
-        "Leisure activities reflect cultural priorities and values",
-        "Tourism impacts local economies and cultures",
-        "Social media transforms interpersonal relationships",
-        "Rites of passage mark important life transitions",
-        "Well-being concepts vary across cultures"
-      ]
-    },
-    {
-      name: "Unit 5: Global Challenges",
-      weight: "16-17%",
-      topics: [
-        "Economic issues",
-        "Environmental issues",
-        "Human rights",
-        "Peace and war",
-        "Social conscience",
-        "Immigration and migration"
-      ],
-      keyConcepts: [
-        "Los problemas económicos globales",
-        "Los desafíos ambientales mundiales",
-        "Los derechos humanos universales",
-        "La paz y los conflictos internacionales",
-        "La conciencia social y cívica",
-        "La inmigración y la migración"
-      ],
-      essentialKnowledge: [
-        "Economic inequality affects global development",
-        "Environmental challenges require international solutions",
-        "Human rights are universal but implementation varies",
-        "Migration patterns reflect economic and social factors",
-        "Social conscience drives activism and change"
-      ]
-    },
-    {
-      name: "Unit 6: Personal and Public Identities",
-      weight: "16-17%",
-      topics: [
-        "Beliefs and values",
-        "National and ethnic identities",
-        "Personal interests and self-image",
-        "Heroes and historical figures",
-        "Gender roles and relationships",
-        "Multiculturalism and assimilation"
-      ],
-      keyConcepts: [
-        "Las creencias y valores personales",
-        "Las identidades nacionales y étnicas",
-        "Los intereses personales y la autoimagen",
-        "Los héroes y las figuras históricas",
-        "Los roles de género y las relaciones",
-        "El multiculturalismo y la asimilación"
-      ],
-      essentialKnowledge: [
-        "Personal identity is shaped by multiple factors",
-        "National identity reflects shared history and values",
-        "Historical figures influence cultural identity",
-        "Gender roles vary across cultures and evolve over time",
-        "Multiculturalism creates both opportunities and challenges"
-      ]
-    }
+    { name: "Unit 1: Families and Communities", weight: "no unit weighting", topics: ["Community Activities", "Family Relationships", "Social Interactions and Relationships", "Urban and Rural Communities"] },
+    { name: "Unit 2: Language and Culture", weight: "no unit weighting", topics: ["Customs and Celebrations", "Linguistics", "Spanish in the World"] },
+    { name: "Unit 3: Art and Creativity", weight: "no unit weighting", topics: ["Architecture", "Artistic Heritage", "Beauty and Aesthetics", "Fashion and Design", "Literature", "Visual and Performing Arts"] },
+    { name: "Unit 4: Science and Technology", weight: "no unit weighting", topics: ["Innovations and Emerging Technologies", "Personal Technology and Communication", "Science in Everyday Life", "Societal Impacts of Science and Technology"] },
+    { name: "Unit 5: Contemporary Life", weight: "no unit weighting", topics: ["Education and Career", "Entertainment and Media", "Food and Health", "Pop Culture", "Sports and Leisure", "Travel and Tourism"] },
+    { name: "Unit 6: Global Contexts", weight: "no unit weighting", topics: ["Global Communication", "History", "Natural World", "Policy and Planning", "Transportation"] }
   ],
   keySkills: [
     "Interpretive Communication: Understand written and audio texts",

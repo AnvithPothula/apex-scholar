@@ -25,6 +25,12 @@ async function copyText(text) {
   document.body.removeChild(ta);
 }
 
+/** Lines with their leading-space width (a tab counts as 4), for the hanging indent. Exported for tests. */
+export const codeLines = (code) => String(code).replace(/\n$/, '').split('\n').map((text) => {
+  const lead = /^[ \t]*/.exec(text)[0];
+  return { text, indent: lead.replace(/\t/g, '    ').length };
+});
+
 /**
  * A fenced code block with a language label and a copy button. CS A students
  * paste these straight into an editor, and selecting a long block by hand on a
@@ -56,8 +62,15 @@ export default function CodeBlock({ language, code }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="p-3 overflow-x-auto text-sm leading-relaxed">
-        <code className="font-mono text-content-primary">{code}</code>
+      <pre className="px-2.5 py-3 sm:p-3 overflow-x-auto text-xs sm:text-sm leading-relaxed">
+        <code className="block font-mono text-content-primary">
+          {codeLines(code).map(({ text, indent }, i) => (
+            // Phones wrap long lines instead of hiding their ends off-screen (an unseen i-- changes
+            // what a loop does); a wrapped line continues 2 columns in from where it started.
+            <span key={i} className="block whitespace-pre-wrap break-words sm:whitespace-pre"
+              style={{ paddingLeft: `${indent + 2}ch`, textIndent: `-${indent + 2}ch` }}>{text || ' '}</span>
+          ))}
+        </code>
       </pre>
     </div>
   );

@@ -3,7 +3,7 @@
  */
 import { ReadableStream } from 'stream/web';
 import { TextEncoder, TextDecoder } from 'util';
-import { readAnswerStream, anySignal } from './answerStream';
+import { readAnswerStream, anySignal, cutOffReason } from './answerStream';
 
 // This Jest's environments predate the web stream globals the browser has.
 global.TextDecoder = global.TextDecoder || TextDecoder;
@@ -43,4 +43,13 @@ test('anySignal aborts when either input does', () => {
   const s = anySignal([a.signal, b.signal]);
   b.abort();
   expect(s.aborted).toBe(true);
+});
+
+test('an answer that stops part way counts as cut off', async () => {
+  const blocked = await readAnswerStream(sse(ev('To write', 'RECITATION')));
+  expect(cutOffReason(blocked)).toBe('RECITATION');
+  const dropped = await readAnswerStream(sse(ev('To write')));
+  expect(cutOffReason(dropped)).toBe('ENDED');
+  expect(cutOffReason(await readAnswerStream(sse(ev('Done.', 'STOP'))))).toBe('');
+  expect(cutOffReason(await readAnswerStream(sse(ev('Long', 'MAX_TOKENS'))))).toBe('');
 });

@@ -19,7 +19,7 @@ const macroeconomics = {
     {
       name: "Unit 1: Basic Economic Concepts",
       weight: "5-10%",
-      topics: ["The suggested skill offers a possible skill to pair with the topic", "Scarcity", "Comparative Advantage and Gains from Trade", "Graphing and Visuals", "Supply", "Market Equilibrium, Disequilibrium, and Changes in Equilibrium"],
+      topics: ["Scarcity", "Comparative Advantage and Gains from Trade", "Graphing and Visuals", "Supply", "Market Equilibrium, Disequilibrium, and Changes in Equilibrium"],
       keyConcepts: [
         "Scarcity and trade-offs",
         "Opportunity cost and marginal analysis",

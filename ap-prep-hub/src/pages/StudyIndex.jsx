@@ -104,7 +104,7 @@ export default function StudyIndex() {
           })}
         </div>
         <p className="text-body-sm text-content-muted mt-6">
-          Each unit is written against the College Board course description and checked before it goes up.
+          Each unit is written with AI from the College Board course description and checked before it goes up.
         </p>
       </div>
     );

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, Gauge, ListChecks, Brain, FileQuestion, RotateCcw, Target } from 'lucide-react';
 import { Button, Card } from '../components/ui/UIComponents';
@@ -35,6 +35,27 @@ import CLTLab from '../components/study/CLTLab';
 import PopulationPyramidLab from '../components/study/PopulationPyramidLab';
 import LaborMarketLab from '../components/study/LaborMarketLab';
 import MarketLab from '../components/study/MarketLab';
+import LoopTracer from '../components/study/LoopTracer';
+import BooleanLab from '../components/study/BooleanLab';
+import BinaryLab from '../components/study/BinaryLab';
+import LineBreakLab from '../components/study/LineBreakLab';
+import ShiftFinder from '../components/study/ShiftFinder';
+import AudienceLab from '../components/study/AudienceLab';
+import EvidenceLab from '../components/study/EvidenceLab';
+import ParagraphBuilder from '../components/study/ParagraphBuilder';
+import FrameBuilder from '../components/study/FrameBuilder';
+import TransitionLab from '../components/study/TransitionLab';
+import ConnotationLab from '../components/study/ConnotationLab';
+import GovernmentBuilder from '../components/study/GovernmentBuilder';
+import EnzymeLab from '../components/study/EnzymeLab';
+import ChemiosmosisLab from '../components/study/ChemiosmosisLab';
+import ConditioningLab from '../components/study/ConditioningLab';
+import ScheduleLab from '../components/study/ScheduleLab';
+import ImplicitLab from '../components/study/ImplicitLab';
+import InverseLab from '../components/study/InverseLab';
+import SamplingLab from '../components/study/SamplingLab';
+import CompressionLab from '../components/study/CompressionLab';
+import DataLab from '../components/study/DataLab';
 import PackQuestion from '../components/study/PackQuestion';
 import SelectionAsk from '../components/study/SelectionAsk';
 import { useAuth } from '../contexts/AuthContext';
@@ -45,6 +66,8 @@ import { COURSES, courseUnits } from '../data/packs/catalog';
 import { MODES, planSections, planMinutes, shuffleQuestion, seedFor, topicStatus, mergeTopics, packSummary } from '../utils/studyPack';
 import { loadPackProgress, saveLocal, saveRemote } from '../services/packProgress';
 import { subjectKeyFor } from '../utils/firstRun';
+
+const FeedbackModal = lazy(() => import('../components/FeedbackModal'));
 
 /**
  * A study pack: one unit, taught in whatever format suits each topic (text,
@@ -68,7 +91,17 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'password-space': PasswordSpace, 'scale-builder': ScaleBuilder, 'meter-lab': MeterLab,
   'case-lab': CaseLab, 'boolean-search': BooleanSearch, 'incline-lab': InclineLab, 'vsepr-explorer': VSEPRExplorer,
   'law-large-numbers': LargeNumbersLab, 'clt-lab': CLTLab,
-  'population-pyramid': PopulationPyramidLab, 'labor-market': LaborMarketLab, 'market-lab': MarketLab };
+  'population-pyramid': PopulationPyramidLab, 'labor-market': LaborMarketLab, 'market-lab': MarketLab,
+  'loop-tracer': LoopTracer, 'boolean-lab': BooleanLab,
+  'binary-lab': BinaryLab, 'sampling-lab': SamplingLab, 'compression-lab': CompressionLab, 'data-lab': DataLab,
+  'line-break-lab': LineBreakLab, 'shift-finder': ShiftFinder,
+  'audience-lab': AudienceLab, 'evidence-lab': EvidenceLab,
+  'paragraph-builder': ParagraphBuilder, 'frame-builder': FrameBuilder,
+  'transition-lab': TransitionLab, 'connotation-lab': ConnotationLab,
+  'government-builder': GovernmentBuilder,
+  'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab,
+  'conditioning-lab': ConditioningLab, 'schedule-lab': ScheduleLab,
+  'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab };
 const MODE_ICONS = { quick: Gauge, full: BookOpen, precheck: ListChecks, adaptive: Target };
 const STATUS_CHIP = {
   mastered: { label: 'Known', className: 'text-success-400 border-success-500/40' },
@@ -98,6 +131,8 @@ export default function StudyPack() {
 
 function StudyPackView({ slug, uid }) {
   const entry = PACKS[slug];
+  const { user } = useAuth();
+  const [reporting, setReporting] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [pack, setPack] = useState(null);
@@ -440,7 +475,7 @@ function StudyPackView({ slug, uid }) {
             {open ? (
               <>
                 <MarkdownRenderer content={s.body} className="text-content-secondary" />
-                {s.blocks.map((b, bi) => {
+                {(s.blocks || []).map((b, bi) => {
                   if (b.type === 'flashcards') return <FlipCards key={bi} cards={b.cards} subject={pack.subject} deckName={`${shortSubjectName(pack.subject)} ${s.id}: ${s.title}`} />;
                   const Sim = SIMS[b.sim];
                   return Sim ? <Sim key={bi} {...b.props} /> : null;
@@ -514,8 +549,13 @@ function StudyPackView({ slug, uid }) {
       <p className="text-caption text-content-muted mt-8">
         Written against the College Board {pack.subject} Course and Exam Description
         (topics {pack.sections[0].id.split('–')[0]}–{pack.sections[pack.sections.length - 1].id.split('–').pop()}).
-        Spotted a mistake? <a href="mailto:help@apex-scholar.com?subject=Study%20pack%20mistake" className="underline">Tell us</a>.
+        Spotted a mistake? <button type="button" onClick={() => setReporting(true)} className="underline">Tell us</button>.
       </p>
+      {reporting && (
+        <Suspense fallback={null}>
+          <FeedbackModal user={user} page={location.pathname} initialType="content" onClose={() => setReporting(false)} />
+        </Suspense>
+      )}
       {/* CC BY-NC-SA requires credit, a license link, a note of changes, and
           sharing the adaptation under the same license. */}
       {pack.credits?.map((c) => (

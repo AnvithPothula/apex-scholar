@@ -10,6 +10,7 @@
 //   - raw markdown or LaTeX that leaked into the text (**, ###, $$, \frac, $x^2$)
 //   - horizontal page overflow, tables that scroll sideways, SVGs wider than
 //     the page, display equations too wide for the column (they scroll)
+//   - code blocks that scroll sideways on phones (they should soft-wrap)
 //   - the ErrorBoundary message
 //   - how many display equations rendered (compare with the $$ lines you wrote)
 // A clean sweep is necessary, not sufficient: it can't see a cramped layout, a
@@ -61,6 +62,9 @@ window.__sweepDone = false;
       if (wide.length) problems.push(`${wide.length} SVG/equation(s) wider than the page`);
       const scrolling = [...main.querySelectorAll('.katex-display')].filter((k) => k.scrollWidth > k.clientWidth + 1);
       if (scrolling.length) problems.push(`equations too wide, scroll sideways: ${scrolling.map((k) => (k.querySelector('annotation')?.textContent || '').slice(0, 40)).join(' | ')}`);
+      // code soft-wraps below Tailwind's sm (640px); a scrolling block there hides code off-screen
+      const codeScroll = w < 640 ? [...main.querySelectorAll('pre')].filter((p) => p.scrollWidth > p.clientWidth + 1) : [];
+      if (codeScroll.length) problems.push(`code blocks scroll sideways: ${codeScroll.map((p) => p.innerText.split('\n')[0].slice(0, 30)).join(' | ')}`);
       if (/Something went wrong/i.test(main.innerText)) problems.push('ErrorBoundary shown');
       window.__sweep.push({ w, slug, displayEquations: main.querySelectorAll('.katex-display').length, problems });
       f.remove();

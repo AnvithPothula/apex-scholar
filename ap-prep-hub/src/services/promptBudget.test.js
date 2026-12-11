@@ -1,4 +1,4 @@
-import { promptBudget, briefCurriculum } from './promptBudget';
+import { promptBudget, briefCurriculum, textsBrief } from './promptBudget';
 
 const CURRICULUM = {
   name: 'AP Biology',
@@ -73,5 +73,19 @@ describe('briefCurriculum', () => {
   it('degrades safely with no curriculum', () => {
     expect(briefCurriculum(null)).toMatch(/AP-level curriculum/);
     expect(briefCurriculum({ name: 'AP Latin' })).toBe('CURRICULUM: AP Latin');
+  });
+});
+
+describe('textsBrief', () => {
+  it('lists the course texts, says they are on topic, and guards quotations', () => {
+    const out = textsBrief({ commonTexts: ['Frankenstein (Shelley)', 'A Modest Proposal (Swift)'], textLens: 'how the writer persuades' });
+    expect(out).toMatch(/Frankenstein \(Shelley\); A Modest Proposal/);
+    expect(out).toMatch(/listed here or not, are on topic/);
+    expect(out).toMatch(/connect the text to this course: how the writer persuades/);
+    expect(out).toMatch(/Quote a line only when you are sure/);
+  });
+  it('is empty for courses without a list', () => {
+    expect(textsBrief({ units: [] })).toBe('');
+    expect(textsBrief(null)).toBe('');
   });
 });

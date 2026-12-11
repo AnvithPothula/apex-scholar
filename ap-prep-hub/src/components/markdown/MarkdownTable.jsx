@@ -138,7 +138,9 @@ export function MarkdownTable({ node, children }) {
   if (info) return <RubricTable node={node} info={info}>{children}</RubricTable>;
   return (
     <div className="not-prose my-3 overflow-x-auto rounded-lg border border-border">
-      <table className="min-w-full text-sm border-collapse">{children}</table>
+      {/* inline code may break anywhere, so a long call like s.compareTo("apple")
+          doesn't force the whole table wider than a phone */}
+      <table className="min-w-full text-sm border-collapse [&_code]:[overflow-wrap:anywhere]">{children}</table>
     </div>
   );
 }

@@ -20,7 +20,7 @@ const englishLiteratureAndComposition = {
   units: [
     {
       name: "Unit 1: Short Fiction I",
-      weight: "15-18%",
+      weight: "short fiction units 1, 4, 7 together: 42-49%",
       topics: [
         "Structure and literary elements in short fiction",
         "Character development and motivation",
@@ -46,7 +46,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 2: Poetry I",
-      weight: "15-18%",
+      weight: "poetry units 2, 5, 8 together: 36-45%",
       topics: [
         "Structure and meaning in poetry",
         "Figurative language and imagery",
@@ -72,7 +72,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 3: Longer Fiction or Drama I",
-      weight: "15-18%",
+      weight: "longer fiction or drama units 3, 6, 9 together: 15-18%",
       topics: [
         "Character development over extended works",
         "Conflict and plot development",
@@ -98,7 +98,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 4: Short Fiction II",
-      weight: "10-13%",
+      weight: "short fiction units 1, 4, 7 together: 42-49%",
       topics: [
         "Complexity in short fiction",
         "Ambiguity and multiple interpretations",
@@ -124,7 +124,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 5: Poetry II",
-      weight: "10-13%",
+      weight: "poetry units 2, 5, 8 together: 36-45%",
       topics: [
         "Complex poetic structures",
         "Extended metaphors and conceits",
@@ -150,7 +150,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 6: Longer Fiction or Drama II",
-      weight: "10-13%",
+      weight: "longer fiction or drama units 3, 6, 9 together: 15-18%",
       topics: [
         "Complex narrative structures",
         "Multiple perspectives and voices",
@@ -176,7 +176,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 7: Short Fiction III",
-      weight: "5-10%",
+      weight: "short fiction units 1, 4, 7 together: 42-49%",
       topics: [
         "Postmodern and contemporary techniques",
         "Experimental narrative forms",
@@ -202,7 +202,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 8: Poetry III",
-      weight: "5-10%",
+      weight: "poetry units 2, 5, 8 together: 36-45%",
       topics: [
         "Contemporary and experimental poetry",
         "Spoken word and performance poetry",
@@ -228,7 +228,7 @@ const englishLiteratureAndComposition = {
     },
     {
       name: "Unit 9: Longer Fiction or Drama III",
-      weight: "5-10%",
+      weight: "longer fiction or drama units 3, 6, 9 together: 15-18%",
       topics: [
         "Contemporary literary movements",
         "Metafiction and self-reflexivity",
@@ -294,6 +294,19 @@ const englishLiteratureAndComposition = {
     "Study major literary movements and their characteristics",
     "Read works from the suggested reading list for the open question"
   ],
+  // Teachers pick their own texts; these are the ones students most often bring
+  // to the tutor. Fed to the prompt by promptBudget.textsBrief.
+  commonTexts: [
+    "Hamlet, Macbeth, Othello and King Lear (Shakespeare)", "Shakespeare's sonnets", "Oedipus Rex (Sophocles)", "Frankenstein (Shelley)",
+    "Jane Eyre (C. Brontë)", "Wuthering Heights (E. Brontë)", "Pride and Prejudice (Austen)", "Great Expectations (Dickens)",
+    "The Picture of Dorian Gray (Wilde)", "The Importance of Being Earnest (Wilde)", "Heart of Darkness (Conrad)", "Crime and Punishment (Dostoevsky)",
+    "A Doll's House (Ibsen)", "The Awakening (Chopin)", "The Great Gatsby (Fitzgerald)", "Their Eyes Were Watching God (Hurston)",
+    "Invisible Man (Ellison)", "Things Fall Apart (Achebe)", "Death of a Salesman (Miller)", "A Streetcar Named Desire (Williams)",
+    "A Raisin in the Sun (Hansberry)", "Fences (Wilson)", "Beloved and Song of Solomon (Morrison)", "One Hundred Years of Solitude (García Márquez)",
+    "Slaughterhouse-Five (Vonnegut)", "1984 (Orwell)", "Brave New World (Huxley)", "Never Let Me Go (Ishiguro)", "The Road (McCarthy)",
+    "Poems by Donne, Keats, Dickinson, Frost, Hughes, Plath, Bishop and Heaney"
+  ],
+  textLens: "the literary analysis the exam rewards (character, setting, structure, narration, figurative language, and a defensible interpretation backed by evidence), and how well the work would serve as the student's chosen text for the literary argument essay (Question 3)",
   commonTopics: [
     "Character analysis and development across genres",
     "Setting analysis and its relationship to theme and mood",

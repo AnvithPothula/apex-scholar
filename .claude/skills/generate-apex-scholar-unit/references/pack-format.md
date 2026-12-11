@@ -74,6 +74,7 @@ Question: `{ question, choices: [4 strings], answer: 0, explanations: [4] }`.
 { type: 'sim', sim: 'sort-buckets', props: { title, buckets: [2–6 names], items: [{ label, bucket, why }] } }
 { type: 'sim', sim: 'timeline-order', props: { title, events: [{ year, label, when? }], hideYears?, instruction? } }
 { type: 'sim', sim: 'incline-lab' }      // components that take no props
+{ type: 'sim', sim: 'loop-tracer', props: { preset: 'digits' } }   // a preset picks the starting scenario
 ```
 - sort-buckets: 2–6 buckets, at least 3 items, unique labels, valid bucket
   indexes. With ≤3 buckets they wrap; 4 → 2×2 on phones; 5–6 → 2×3.
@@ -148,7 +149,18 @@ only glanced at.
 
 ## 7. Existing simulation components
 
-Register new ones in `SIMS` in `src/pages/StudyPack.jsx`. The key is the `sim:` name.
+Register a new one in three places, all under the same key (the `sim:` name):
+1. `SIMS` in `src/pages/StudyPack.jsx` (the pack page).
+2. `LABS` in `src/components/tutors/labs.js`: title, `subjects` (lower-case
+   pieces of the subject name) and a one-line `about`, so that course's tutor
+   can open it in a chat with ```apex-lab.
+3. `LAB_COMPONENTS` in `src/components/tutors/LabWidget.jsx` (lazy import).
+   `figure.test.js` fails if 2 and 3 disagree.
+Sims that need pack-specific props (sort-buckets, timeline-order) skip 2 and 3.
+
+Before building a new sim, check this table and `LABS` for one that already
+fits; if a new sim also suits an earlier unit (same course or another), add it
+to that unit's pack too and re-verify that page.
 
 | sim | What it does |
 |---|---|
@@ -168,6 +180,27 @@ Register new ones in `SIMS` in `src/pages/StudyPack.jsx`. The key is the `sim:` 
 | `ppc-explorer` | Production possibilities and opportunity cost |
 | `java-arithmetic` | int vs double, `/`, `%` and casts in Java |
 | `string-lab` | Java String methods, substring indices and exceptions |
+| `loop-tracer` | Step a Java loop one condition check at a time; `preset`: `for`, `digits`, `reverse`, `nested` (one block per preset) |
+| `boolean-lab` | Truth tables for two Boolean expressions (De Morgan, precedence) plus `&&` short-circuit with a divide-by-zero |
+| `binary-lab` | Tap bits to add place values (4 or 8 bits), type a number, Add 1 to overflow; one byte read as a number, an ASCII character and a gray shade |
+| `sampling-lab` | Sample an analog wave: samples and bits per sample sliders, levels, bits to store and average error |
+| `compression-lab` | Run-length encode a 32-pixel row, lossless or lossy (fewer shades); a noisy row shows compression backfiring |
+| `data-lab` | A messy 12-response survey: clean entries, drop incomplete/invalid rows, filter by grade; bar chart and average update |
+| `line-break-lab` | Re-break "The Red Wheelbarrow": cycle each gap between no break, line and stanza; counts lines/stanzas, words per line, lone and split words |
+| `shift-finder` | Tap the line where Sonnet 18 or 130 turns; explains decoy "but"/"yet" lines, the signal, and the before/after contrast |
+| `audience-lab` | One pitch (later library hours) for a town council, parents or students: pick up to 3 sentences; scores fit, flags the audience's main worry and lines that alienate |
+| `evidence-lab` | Choose evidence for claims of four sizes; meter shows support vs need, flags off-topic evidence, and the biggest claim can't be carried (narrow it) |
+| `paragraph-builder` | One body paragraph for a later school start: pick evidence (strong, anecdotal, off-topic), how to introduce it and the commentary; scores 1–4 like the Evidence and Commentary row, with reasons |
+| `frame-builder` | Opening and closing for one argument (rail-line trail) judged against three rhetorical situations (council, op-ed, neighbors); same sentences gain or lose fit; return-to-opening depends on the opening |
+| `transition-lab` | One body paragraph (claim, evidence, evidence, concession, commentary) with a transition picker before each sentence; each choice guides, works or misleads, with reasons; scores 0–8 |
+| `connotation-lab` | One sentence about a school board meeting for three writers (news, editorial, critic): swap same-denotation words (delegation/group/mob), tone meter, mixed-signal flag, precise vs vague vs false number; scores 0–4 |
+| `government-builder` | Give the national government the powers the Articles lacked; 6 crises of the 1780s solved vs Anti-Federalist objections; presets Articles / 1787 / Bill of Rights (APUSH 3, AP Gov 1) |
+| `enzyme-lab` | Amylase or pepsin: temperature, pH, substrate sliders and competitive/noncompetitive inhibitor; rate vs substrate curve (McCreary Biology) |
+| `chemiosmosis-lab` | Mitochondrial ETC: toggle O₂, uncoupler, blocked ATP synthase; electron flow, H⁺ gradient, ATP, heat |
+| `conditioning-lab` | Classical conditioning: tone + food, tone alone, rest, similar tone, light + tone; CR strength over trials (acquisition, extinction, spontaneous recovery, generalization, higher-order) |
+| `schedule-lab` | Cumulative records for CRF, FR 10, VR 10, FI, VI with reinforcer ticks; optional extinction phase (resistance to extinction) |
+| `implicit-lab` | Move a point on x²+y²=25, x²+xy+y²=7 or the folium; dy/dx = N/D, tangent line, horizontal/vertical tangents, quick-pick points (McCreary Calculus) |
+| `inverse-lab` | f and f⁻¹ across y = x (x³+x, eˣ, x³, sin x); reciprocal slopes at (a, f(a)) and (f(a), a), vertical tangent when f′(a) = 0 (McCreary Calculus) |
 | `password-space` | Password search space and crack time |
 | `scale-builder` | Major scales, key signatures, audio playback |
 | `meter-lab` | Simple and compound meter with an audible click track |
@@ -175,5 +208,10 @@ Register new ones in `SIMS` in `src/pages/StudyPack.jsx`. The key is the `sim:` 
 | `boolean-search` | AND / OR / NOT database searching |
 | `incline-lab` | Static vs kinetic friction on an incline, FBD (McCreary Physics) |
 | `vsepr-explorer` | VSEPR shapes, angles, hybridization, polarity (McCreary Chemistry) |
+| `law-large-numbers` | Running proportion of trials settling toward p |
+| `clt-lab` | Sampling distribution of the mean from any population as n grows |
+| `population-pyramid` | Birth rate and life expectancy reshape a population pyramid |
+| `labor-market` | Employed/unemployed/not-in-labor-force counts → unemployment and participation rates |
+| `market-lab` | Supply and demand with ceiling, floor or per-unit tax; CS, PS, DWL, incidence (McCreary Economics) |
 | `sort-buckets` | Classification activity (props) |
 | `timeline-order` | Ordering activity (props) |

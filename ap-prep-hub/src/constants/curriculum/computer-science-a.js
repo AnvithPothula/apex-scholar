@@ -5,8 +5,8 @@ const computerScienceA = {
   examFormat: {
     duration: "3 hours",
     sections: [
-      { name: "Multiple Choice", questions: 40, time: "90 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "90 minutes", weight: "50%" }
+      {name: "Multiple Choice", questions: 42, time: "90 minutes", weight: "55%"},
+      {name: "Free Response (methods and control structures, class design, ArrayList data analysis, 2D array)", questions: 4, time: "90 minutes", weight: "45%"}
     ]
   },
   bigIdeas: [
@@ -28,10 +28,10 @@ const computerScienceA = {
   // are folded into Class Creation and Data Collections rather than standing
   // alone. The old ten-unit list no longer matches the course or the exam.
   units: [
-    { name: "Unit 1: Using Objects and Methods", weight: "15-25%", topics: ["Variables and Data Types", "Introduction to Algorithms, Programming, and Compilers", "Assignment Statements and Input", "Casting and Range of Variables", "Compound Assignment Operators", "Application Program Interface (API) and Libraries", "Documentation with Comments", "3.C", "Calling Class Methods", "Math Class", "Objects: Instances of Classes", "Object Creation and Storage (Instantiation)", "Calling Instance Methods", "String Manipulation"] },
+    { name: "Unit 1: Using Objects and Methods", weight: "15-25%", topics: ["Variables and Data Types", "Introduction to Algorithms, Programming, and Compilers", "Assignment Statements and Input", "Casting and Range of Variables", "Compound Assignment Operators", "Application Program Interface (API) and Libraries", "Documentation with Comments", "Calling Class Methods", "Math Class", "Objects: Instances of Classes", "Object Creation and Storage (Instantiation)", "Calling Instance Methods", "String Manipulation"] },
     { name: "Unit 2: Selection and Iteration", weight: "25-35%", topics: ["Algorithms with Selection and Repetition", "Boolean Expressions", "Nested if Statements", "Compound Boolean Expressions", "Comparing Boolean Expressions", "Implementing Selection and Iteration Algorithms", "Implementing String Algorithms", "Nested Iteration", "Informal Run-Time Analysis"] },
-    { name: "Unit 3: Class Creation", weight: "10-18%", topics: ["Abstraction and Program Design", "Impact of Program Design", "Anatomy of a Class", "Constructors", "2.C", "Methods: Passing and Returning References of an Object", "Class Variables and Methods", "Scope and Access"] },
-    { name: "Unit 4: Data Collections", weight: "30-40%", topics: ["Ethical and Social Issues Around Data Collection", "Introduction to Using Data Sets", "Array Creation and Access", "Array Traversals", "Implementing Array Algorithms", "2.C", "Wrapper Classes", "ArrayList Methods", "ArrayList Traversals", "Implementing ArrayList Algorithms", "2D Array Creation and Access", "2D Array Traversals", "Implementing 2D Array Algorithms", "Searching Algorithms", "Sorting Algorithms", "Recursion", "Recursive Searching and Sorting"] }
+    { name: "Unit 3: Class Creation", weight: "10-18%", topics: ["Abstraction and Program Design", "Impact of Program Design", "Anatomy of a Class", "Constructors", "Methods: Passing and Returning References of an Object", "Class Variables and Methods", "Scope and Access"] },
+    { name: "Unit 4: Data Collections", weight: "30-40%", topics: ["Ethical and Social Issues Around Data Collection", "Introduction to Using Data Sets", "Array Creation and Access", "Array Traversals", "Implementing Array Algorithms", "Wrapper Classes", "ArrayList Methods", "ArrayList Traversals", "Implementing ArrayList Algorithms", "2D Array Creation and Access", "2D Array Traversals", "Implementing 2D Array Algorithms", "Searching Algorithms", "Sorting Algorithms", "Recursion", "Recursive Searching and Sorting"] }
   ],
   keySkills: [
     "Program Design and Algorithm Development: Determine required code segments to produce a given output",

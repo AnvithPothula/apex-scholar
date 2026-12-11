@@ -1,7 +1,7 @@
 # Apex Scholar (the app)
 This folder is where the actual website is. It is a React app on Firebase, with the AI going through a Cloudflare Worker.
 
-For what Apex Scholar is and why I made it, see the [main README](../README.md). This one is for working on the code.
+For what Apex Scholar is, why I made it, and the AI disclosure, see the [main README](../README.md). This one is for working on the code.
 
 ### What it does
 
@@ -16,7 +16,7 @@ There is a tutor for every AP course (43 currently). Opening a tutor (or startin
 
 #### Score check, study packs, and review
 - At /start, there is a 10-question check that predicts an AP score.
-- Study packs are unit lessons that I wrote with sims and checkpoints (src/data/packs/), kind of like an interactive textbook.
+- Study packs are unit lessons written with AI from each course's College Board framework, with sims and checkpoints (src/data/packs/), kind of like an interactive textbook.
 - Diagnostics read a shared question bank (see "Question bank" below).
 - Review is basiscally a spaced-repetition queue of all of the questions that you missed.
 
@@ -94,6 +94,8 @@ Other commands:
 - npm test (to run the tests)
 - npm run build (for a production build)
 
+To run the email functions locally with Netlify Dev, see [Running with serverless functions](../README.md#running-with-serverless-functions) in the main README.
+
 #### Environment variables
 All of the environment variables go in .env, and .env.example has the full list of all of the ones I use. However, the ones you need are the Firebase web config:
 
@@ -135,6 +137,8 @@ All the colors are CSS variables in src/index.css, and are mapped to Tailwind cl
 Diagnostics used to generate 15 new questions for every student on every attempt, even though the questions are the same for everyone, so now src/services/questionBank.js gives them from a shared bank which is stored in Firestore, and only generates live for things that the bank doesn't cover.
 
 ### AI capacity
+
+(The story of why the AI is set up this way is in [How it was made](../README.md#how-it-was-made) in the main README.)
 
 The amount of AI available is fixed. All 11 Gemini keys work from the server, so on the free tier it gives about 12,000 good answers per day (two 3.x flash-lite models at about 500 requests a day each, times eleven projects) and about 330 requests a minute. Gemma is only used as overflow (see "Model choice" below). The only way to get more is to turn on billing.
 
@@ -181,10 +185,8 @@ Live numbers are at "GET https://ai.apex-scholar.com/stats?token=<STATS_TOKEN>" 
 
 Gemma is always the last model in a chain, never the first. I measured it against the app's own prompts:
 
-| task | gemma-4-31b-it | gemini-3.1-flash-lite |
-|---|---|---|
-| mcqGenerate (JSON) | 2/3 parsed | 3/3 |
-| explain (prose) | 0/3 clean | 3/3 |
+- Task: mcqGenerate (JSON) - Gemini 3.1-flash-lite: 3/3 parsed, Gemma 4-31b-it: 2/3 parsed
+- Task: explain (prose) - Gemini 3.1-flash-lite: 3/3 clean, Gemma 4-31b-it: 0/3 clean
 
 When it gets a prompt written as a list of instructions, it restates the task as a plan ("* Subject: AP Biology. * Question: ...") and gives that as the answer. Every prompt in this app is a list of instructions. I tried the published fixes directly, and none of them work on the free tier.
 

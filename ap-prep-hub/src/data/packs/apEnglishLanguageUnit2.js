@@ -9,7 +9,8 @@
  * domain (Elizabeth I 1588, Patrick Henry 1775, Kennedy 1961). The CED lists
  * six purposes of evidence without defining them; the definitions here are
  * this pack's, and illustrate/exemplify share one group because they overlap.
- * Three sorting activities.
+ * Three sorting activities and two simulations: audience-lab (one pitch,
+ * three audiences) and evidence-lab (sufficient evidence for claims of four sizes).
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -42,7 +43,7 @@ Before choosing a single word, an effective writer asks:
 The answers drive choices about evidence, tone, examples and even word choice.
 
 ### A worked example: Elizabeth I at Tilbury, 1588
-England expected the Spanish Armada to invade. Queen Elizabeth spoke to her soldiers, who might doubt that a woman could lead them in war:
+In August 1588, with a Spanish invasion still feared after the Armada sailed, Queen Elizabeth spoke to her troops at Tilbury, who might doubt that a woman could lead them in war:
 
 > "I know I have the body of a weak and feeble woman; but I have the heart and stomach of a king, and of a king of England too."
 
@@ -52,8 +53,10 @@ She **anticipates the audience's doubt** (a woman leading an army), names it her
 Questions ask how a writer's choice "demonstrates an understanding of the audience's beliefs, values, or needs." The right answer connects a **specific choice** to a **specific audience trait**, not to the topic in general.
 
 ### In your own writing
-Name your audience's likely objection and value, then build toward them. An argument for later library hours aimed at the town council should talk about cost and safety, not just about how much students love reading.`,
-      blocks: [],
+Name your audience's likely objection and value, then build toward them. An argument for later library hours aimed at the town council should talk about cost and safety, not just about how much students love reading.
+
+Try it below: build one pitch for three different audiences, and watch the same sentence help with one group and hurt with another.`,
+      blocks: [{ type: 'sim', sim: 'audience-lab' }],
       precheck: {
         question: 'Why does Elizabeth I say she has "the body of a weak and feeble woman" in a speech meant to inspire soldiers?',
         choices: [
@@ -329,8 +332,11 @@ Evidence is **sufficient** when its **quantity and quality** give apt support fo
 | Is there **enough**, given how big the claim is? | Add support or narrow the claim |
 
 ### A note on Kennedy, 1961
-In his inaugural address, John F. Kennedy asked Americans to "ask not what your country can do for you; ask what you can do for your country." The line works as a call to action, but it isn't evidence for anything. Memorable phrasing is not support. On the argument essay, a quotation only counts if your commentary shows how it supports your claim.`,
-      blocks: [],
+In his inaugural address, John F. Kennedy asked Americans to "ask not what your country can do for you; ask what you can do for your country." The line works as a call to action, but it isn't evidence for anything. Memorable phrasing is not support. On the argument essay, a quotation only counts if your commentary shows how it supports your claim.
+
+### Try it
+Below, pick a claim and choose its evidence. Watch the same evidence get weaker as the claim gets bigger, and notice when the only fix is to narrow the claim.`,
+      blocks: [{ type: 'sim', sim: 'evidence-lab' }],
       precheck: {
         question: 'When is evidence "sufficient," according to the CED?',
         choices: [

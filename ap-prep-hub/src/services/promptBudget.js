@@ -43,6 +43,18 @@ export function promptBudget({ turn = 1, message = '' } = {}) {
 }
 
 /**
+ * Books, plays and speeches students often read in the course (curriculum
+ * `commonTexts`), sent every turn so a question about Frankenstein in the Lang
+ * tutor is answered, not redirected. '' when the course lists none.
+ * @param {object} curriculumData
+ */
+export function textsBrief(curriculumData) {
+  const texts = curriculumData?.commonTexts;
+  if (!Array.isArray(texts) || !texts.length) return '';
+  return `TEXTS STUDENTS OFTEN READ IN THIS CLASS (teachers choose them; the College Board requires none): ${texts.join('; ')}. This list is only a sample. Questions about any book, play, poem, story, speech or essay, listed here or not, are on topic: never call one off topic or send the student to another tutor because of the text. Answer fully (summary, characters, themes, historical context, key passages, essay help). Then, where it helps, connect the text to this course${curriculumData.textLens ? `: ${curriculumData.textLens}` : ''}. Quote a line only when you are sure of its exact wording; otherwise paraphrase and say that you are paraphrasing.`;
+}
+
+/**
  * Unit names only — no topics, no weights.
  * @param {object} curriculumData
  */

@@ -1,13 +1,15 @@
 # Item-quality dataset for AI-generated AP questions
-This folder is for measuring how many of the AI-written questions in the Apex Scholar question bank are actually wrong, and whether that can be caught automatically.
+This folder is for measuring how many of the AI-written questions in the Apex Scholar question bank are actually wrong, and whether there is a way for it to be caught automatically.
 
-### Why I'm doing this
+**Note:** AI assisted me in creating this.
+
+### Why this exists
 
 `scripts/seed-question-bank.mjs` wrote 3,560 questions into Firestore. Every one of them passed `isUsableQuestion`, but that only checks the shape: four choices, four explanations, and an answer index from 0 to 3. When the bank was seeded, nothing checked whether the marked answer was actually correct.
 
-Two things told me this matters:
+Two things showed this matters:
 - A question in production had the wrong key (AP Art History: B was stored as correct, but A was). That one came from the tutor, not the bank, but the same model and the same kind of prompt made both.
-- When I measured Gemma-4-31b against the app's own prompts, it gave unusable output 1 out of 3 times on JSON and 3 out of 3 times on prose.
+- Measured against the app's own prompts, Gemma-4-31b gave unusable output 1 out of 3 times on JSON and 3 out of 3 times on prose.
 
 Since then, `scripts/audit-bank-keys.mjs` re-solves banked questions with two different models without showing them the stored key. One run over 1,082 questions in 11 subjects found 1 wrong key and 30 where the two models disagreed (`bank.keys.jsonl`). That's useful for finding suspects, but it's still AI checking AI, so the human labels below are the real ground truth.
 
@@ -17,73 +19,67 @@ Since then, `scripts/audit-bank-keys.mjs` re-solves banked questions with two di
 
 AP Calculus AB, AP Calculus BC, AP Chemistry, AP Computer Science A, AP Computer Science Principles, AP Precalculus, AP Statistics, AP U.S. History, AP World History: Modern
 
-I didn't include all 36 subjects on purpose. The sample only covers subjects one person can actually judge (see "Subject coverage" below).
+The sample leaves out most of the 43 subjects on purpose. It only covers subjects one person can actually judge (see "Subject coverage" below).
 
-Each row has the question, the choices, the stored answer, the explanation for each choice, the model that made it, and which bundle it came from. The exported labels add `human_answer`, `confidence` (`sure` or `unsure`), `key_agrees`, `needs_adjudication`, `skipped` and `flags`. If I agree with the key but marked myself unsure, it still gets `needs_adjudication: true`, because agreeing by luck isn't evidence.
+Each row has the question, the choices, the stored answer, the explanation for each choice, the model that made it, and which bundle it came from. The exported labels add `human_answer`, `confidence` (`sure` or `unsure`), `key_agrees`, `needs_adjudication`, `skipped` and `flags`. If the labeler agrees with the key but marks the answer unsure, it still gets `needs_adjudication: true`, because agreeing by luck isn't evidence.
 
 ### Why disagreeing with the key isn't the label
 
-If I answer a question wrong, I'm recording a disagreement with a key that was actually right. That's a false positive, and it doesn't cancel out. It makes the error rate look higher than it is.
+If the labeler answers a question wrong, that records a disagreement with a key that was actually right. That's a false positive, and it doesn't cancel out. It makes the error rate look higher than it is.
 
-Say the real wrong-key rate is 5%, and my accuracy on a subject is *a*. The disagreement rate I'd see is:
+Say the real wrong-key rate is 5%, and the labeler's accuracy on a subject is *a*. The observed disagreement rate is:
 
 ```
 P(disagree) = 0.05·a  +  0.95·(1 − a)
 ```
 
-| my accuracy | disagreement I'd see | real rate |
+| labeler accuracy | observed disagreement | real rate |
 |---|---|---|
 | 100% | 5% | 5% |
 | 95% | 9.5% | 5% |
 | 80% | 23% | 5% |
 | 50% (guessing) | 50% | 5% |
 
-At 95% accuracy I'd report almost double the real number. On a subject I'm guessing at, the number is just noise that looks like a finding.
+At 95% accuracy the reported rate is almost double the real one. On a subject the labeler is guessing at, the number is just noise that looks like a finding.
 
-So disagreement only tells me which questions to look at. The actual label comes after, from checking a real source.
+So disagreement only shows which questions to look at. The actual label comes after, from checking a real source.
 
 ### How to label
 
 It takes roughly 2 to 4 hours for 200 questions, and it doesn't have to be done in one sitting.
 
 1. **Open the tool.** Double-click `docs/research/labeler.html`, or run `open ap-prep-hub/docs/research/labeler.html`. It runs entirely in the browser and nothing gets uploaded.
-2. **Use a normal window, not a private one.** It autosaves to browser storage after every key press, and private windows block that. If saving fails, it says `AUTOSAVE FAILED` instead of letting me work for an hour thinking it's saved, so I check that the line under the counter says `autosaved <time>` before starting.
+2. **Use a normal window, not a private one.** It autosaves to browser storage after every key press, and private windows block that. If saving fails, it says `AUTOSAVE FAILED` instead of letting an hour of work go unsaved, so check that the line under the counter says `autosaved <time>` before starting.
 3. **Load the sample.** Put `docs/research/sample.jsonl` in the first file box. It should show `1 / 200` and an AP Statistics question. The second box is only for resuming.
-4. **Answer without seeing the key.** The stored answer is hidden until I answer, because seeing it first makes it easy to talk myself into whatever is marked. Press `A` to `D` to answer, or `S` to skip if I can't judge it. I should skip freely: a skipped question is left out of the rate, but a guessed one throws it off.
-5. **Look at the key.** Now it shows the stored answer, whether it matches mine, and all four explanations. Press `1` to `9` for any flaws (table below), and press `U` if I wasn't sure, even when I agreed.
+4. **Answer without seeing the key.** The stored answer stays hidden until an answer is given, because seeing it first makes it easy to rationalize whatever is marked. Press `A` to `D` to answer, or `S` to skip a question that can't be judged. Skip freely: a skipped question is left out of the rate, but a guessed one throws it off.
+5. **Look at the key.** Now it shows the stored answer, whether it matches the labeler's answer, and all four explanations. Press `1` to `9` for any flaws (table below), and press `U` when unsure, even after agreeing.
 6. **Press `Enter` for the next one.** The `←` Back button reopens an earlier question, and the label can still be changed.
-7. **Save whenever I stop.** Click **Save progress** to download `apex-label-progress.json`. Browser storage disappears if site data gets cleared or I switch browsers, but the file doesn't.
+7. **Save at every stopping point.** Click **Save progress** to download `apex-label-progress.json`. Browser storage disappears if site data gets cleared or the browser changes, but the file doesn't.
 8. **Resume later.** Reopen `labeler.html`, put `apex-label-progress.json` in the second file box and `sample.jsonl` in the first (either order works). It reopens at the first unlabeled question. If browser storage survived, it resumes by itself when the sample loads. A progress file from a different sample gets a warning instead of being merged by mistake.
 9. **When all 200 are done,** click **Export labels**, put `labeled.jsonl` in `docs/research/`, and see "After labeling".
 
-The counter line (`handled · scorable · to adjudicate · unsure · skipped`) shows where I am at a glance.
-
-<p align="center">
-  <img src="../../../docs/screenshots/labeler-blind.jpeg" alt="The labeler before answering: the stored key is hidden" width="49%">
-  <img src="../../../docs/screenshots/labeler-reveal.jpeg" alt="The labeler after answering: the key, explanations and flaw codes" width="49%">
-</p>
-<p align="center"><em>Left: answering without seeing the key. Right: after answering, with the key, the stored explanations and the flaw codes.</em></p>
+The counter line (`handled · scorable · to adjudicate · unsure · skipped`) shows progress at a glance.
 
 | key | does |
 |---|---|
-| `A` `B` `C` `D` | my answer (before the key is shown) |
+| `A` `B` `C` `D` | the labeler's answer (before the key is shown) |
 | `S` | can't judge this one, skip |
 | `1` to `9` | flaw codes after the key is shown (press again to undo) |
-| `U` | I wasn't sure |
+| `U` | unsure of the answer |
 | `Enter` | next question |
 
 #### Checking the disagreements
 
-Everything I disagreed on, and everything I marked unsure, needs a verdict from a real source instead of from memory:
+Every disagreement, and everything marked unsure, needs a verdict from a real source instead of from memory:
 1. The subject's CED (already in `public/ced/`)
 2. A released College Board exam and its scoring guidelines
 3. A textbook
 
-I shouldn't settle them by asking an AI. The questions were written by one, so asking another to confirm them is circular, and they tend to make the same mistakes. I record the verdict and the source. Those verdicts are the real answers in the dataset, and my first-pass answers are only how I found which ones to check.
+Don't settle them by asking an AI. The questions were written by one, so asking another to confirm them is circular, and they tend to make the same mistakes. Record the verdict and the source. Those verdicts are the real answers in the dataset, and the first-pass answers are only how the ones to check were found.
 
 ### Subject coverage
 
-I should only label what I can actually check. 150 questions in 12 subjects I know is better than 300 across 36 where a third are coin flips, and the smaller one can be published because its limit is stated instead of hidden.
+Only label what can actually be checked. 150 questions in 12 familiar subjects is better than 300 across 36 where a third are coin flips, and the smaller one can be published because its limit is stated instead of hidden.
 
 To pick different subjects:
 ```bash
@@ -111,7 +107,7 @@ Press `1` to `9` after the key is shown. A question can have more than one, and 
 | 8 | `off_syllabus` | not AP-level content for this subject |
 | 9 | `explanation_wrong` | the explanation contradicts the key or is false |
 
-`7 giveaway` is the one the automatic sweep already measures at 28.1% of the bank (`iwf-deterministic-sweep.md`), so my labels on it show whether that detector is actually right.
+`7 giveaway` is the one the automatic sweep already measures at 28.1% of the bank (`iwf-deterministic-sweep.md`), so the labels on it show whether that detector is actually right.
 
 ### After labeling
 

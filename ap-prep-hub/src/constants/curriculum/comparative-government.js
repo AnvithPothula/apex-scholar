@@ -13,25 +13,15 @@ const comparativeGovernment = {
   examFormat: {
     duration: "2 hours 30 minutes",
     sections: [
-      {
-        name: "Multiple Choice",
-        questions: 55,
-        time: "1 hour 20 minutes",
-        weight: "50%"
-      },
-      {
-        name: "Free Response",
-        questions: 4,
-        time: "1 hour 10 minutes",
-        weight: "50%"
-      }
+      {name: "Multiple Choice", questions: 55, time: "60 minutes", weight: "50%"},
+      {name: "Free Response (conceptual, quantitative, comparative analysis, argument essay)", questions: 4, time: "90 minutes", weight: "50%"}
     ]
   },
   units: [
     {
       name: "Political Systems, Regimes, and Governments",
-      weight: "15-22%",
-      topics: ["The suggested skill offers a possible skill to pair with the topic", "The Practice of Political Scientists", "Defining Political Organizations", "Democracy vs", "Sources of Power and Authority", "Change in Power and Authority", "Political Legitimacy", "Sustaining Legitimacy", "Political Stability"],
+      weight: "18-27%",
+      topics: ["The Practice of Political Scientists", "Defining Political Organizations", "Democracy vs", "Sources of Power and Authority", "Change in Power and Authority", "Political Legitimacy", "Sustaining Legitimacy", "Political Stability"],
       keyConcepts: [
         "Legitimacy and types of authority",
         "Democratic vs. authoritarian regimes",
@@ -48,8 +38,8 @@ const comparativeGovernment = {
     },
     {
       name: "Political Institutions",
-      weight: "25-35%",
-      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and SemiPresidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Concept Application", "Independent Judiciaries"],
+      weight: "22-33%",
+      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and Semi-Presidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Concept Application", "Independent Judiciaries"],
       keyConcepts: [
         "Separation of powers",
         "Checks and balances",
@@ -65,8 +55,8 @@ const comparativeGovernment = {
       ]
     },
     {
-      name: "Political Culture, Citizen Participation, and Voting Behavior",
-      weight: "15-25%",
+      name: "Political Culture and Participation",
+      weight: "11-18%",
       topics: ["Civil Society", "Political Culture", "Political Ideologies", "Nature and Role of Political Participation", "Forces that Impact Political Participation", "Country Comparison", "Challenges from Political and Social Cleavages"],
       keyConcepts: [
         "Political culture variations",
@@ -84,7 +74,7 @@ const comparativeGovernment = {
     },
     {
       name: "Party and Electoral Systems and Citizen Organizations",
-      weight: "15-25%",
+      weight: "13-18%",
       topics: ["Electoral Systems and Rules", "Objectives of Election Rules", "Political Party Systems", "Country Comparison", "Pluralist and Corporatist Interests"],
       keyConcepts: [
         "Proportional vs. majoritarian systems",
@@ -102,7 +92,7 @@ const comparativeGovernment = {
     },
     {
       name: "Political and Economic Changes and Development",
-      weight: "15-25%",
+      weight: "16-24%",
       topics: ["Impact of Global Economic and Technological Forces", "Political Responses to Global Market Forces", "Challenges from Globalization", "Policies and Economic Liberalization", "Adaptation of Social Policies", "Impact of Industrialization and Economic Development", "Causes and Effects of Demographic Change", "Impact of Natural Resources"],
       keyConcepts: [
         "Democratic transition phases",

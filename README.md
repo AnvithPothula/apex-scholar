@@ -53,12 +53,14 @@ There is also a 10 question score check that can predict your AP score, and AP s
 - Classes, where teachers can assign work and students can join with a code
 - A scheduler for your homework and tests, which can import due dates from your Schoology or Canvas calendar, or sign in to Schoology to show a grade calculator
 
+There are more details and screenshots for each feature in [ap-prep-hub/README.md](ap-prep-hub/README.md#what-it-does).
+
 ### Tech stack
 
 - Language: JavaScript (React), with CSS and HTML
 - Frontend: React 18 (Create React App), React Router, Tailwind CSS with a design-token system, Framer Motion for animation, KaTeX and react-markdown for math and formatted answers, lucide-react icons, pdf.js for reading uploaded PDFs
 - Accounts and data: Firebase Authentication, Cloud Firestore (with security rules), Firebase App Check
-- AI: Google Gemini (and Gemma as a fallback), reached through a Cloudflare Worker that routes each task to the right model, rotates API keys, shares capacity fairly between students (a Durable Object) and caches answers (Workers KV). Students can also connect their own Puter account to use other models.
+- AI: Google Gemini (and Gemma as a fallback), reached through a Cloudflare Worker that routes each task to the right model, rotates API keys, shares capacity fairly between students (a Durable Object) and caches answers (Workers KV). Students can also connect their own Puter account to use other models. (See [AI capacity](ap-prep-hub/README.md#ai-capacity) for how this works.)
 - Hosting and server code: Netlify (static site plus Netlify Functions for the AI fallback, email, Schoology sign-in and class submissions)
 - Other services: Cloudflare Turnstile (bot check), Sentry (error tracking), SMTP2GO and Cloudflare Email Routing (email), Google Analytics
 - Testing: Jest
@@ -70,7 +72,7 @@ I started Apex Scholar in August 2025. It began as a single AI chat page and eve
 Some of the difficult problems that I ran into:
 
 - One problem was with running a free AI site on free AI quotas. The biggest problem with this is that many AI services are paid, and all the free AI's are not smart enough. I eventually decided to use Gemini's free tier, which has limits (gives about 12,000 good answers a day across 11 API keys). A Cloudflare Worker sends each kind of request to the model that handles it best, and also moves on when a key is rate-limited or hangs (one key once took 61 seconds to answer), gives every student a 
-"fair share" that adjusts with how busy the site is, and also stores any repeated answers so that they cost nothing.
+"fair share" that adjusts with how busy the site is, and also stores any repeated answers so that they cost nothing. The exact limits are in [AI capacity](ap-prep-hub/README.md#ai-capacity), and why Gemma is only a fallback is in [Model choice](ap-prep-hub/README.md#model-choice).
 - Another problem I faced was getting the AI to properly generate math using LaTeX. Gemini writes LaTeX inside of a JSON, and so with this a single backslash can get "eaten" as a JSON escape (for example, \theta turns into a tab plus "heta", since \t means tab). The app has a repair pipeline for this, and also a check that rebuilds math when the model leaves its $ signs unpaired, but occassionally there is math that still isn't formatted well. However, this will probably be improved as the Gemini models improve.
 - Another problem I faced was with the AI generating wrong answer keys. AI-written multiple choice questions sometimes mark the wrong answer correct, so now I have it so that practice test questions are checked by a second model before they are given to the students.
 - Another problem was with bots. Recently, there were a few scripted sign-ups that showed up, so now there is a Turnstile check at the sign up page, and Firebase uses App Check, so that suspicious accounts are locked out of everything until they pass a human check.
@@ -80,7 +82,7 @@ Some of the difficult problems that I ran into:
 
 **What you need**
 - Node.js 20 or newer and npm 11
-- A Firebase project with Authentication (Email/Password and Google) and Firestore turned on
+- A Firebase project with Authentication (Email/Password and Google) and Firestore turned on (see [Firebase setup](ap-prep-hub/README.md#firebase-setup))
 - For the AI features: a free Gemini API key
 - Optional: the Netlify CLI (to run the email functions) and Wrangler (to run or deploy the AI router)
 
@@ -88,17 +90,17 @@ Some of the difficult problems that I ran into:
 1. "git clone https://github.com/AnvithPothula/apex-scholar.git"
 2. "cd apex-scholar/ap-prep-hub"
 3. "npm ci" (needs npm 11)
-4. "cp .env.example .env", then fill in your Firebase web config, and put your Gemini key(s) in GEMINI_API_KEYS (ke sure the keys are comma-separated)
+4. "cp .env.example .env", then fill in your Firebase web config, and put your Gemini key(s) in GEMINI_API_KEYS (ke sure the keys are comma-separated). The full list of environment variables is in [Environment variables](ap-prep-hub/README.md#environment-variables).
 5. "npm start", then open http://localhost:3000
 
-Other commands: "npm test" runs the tests, and "npm run build" makes a production build.
+Other commands: "npm test" runs the tests, and "npm run build" makes a production build. To deploy the site, the Firestore rules and the AI router, see [Deployment](ap-prep-hub/README.md#deployment).
 
 #### Running with serverless functions
 "npm start" runs ai-proxy, cors-proxy, class-record-test, schoology-oauth, and admin-stats itself (src/setupProxy.js), reading their server-side secrets (GEMINI_API_KEYS, app tokens) from .env, so AI, calendar feeds and class leaderboards work in plain dev with no keys in the browser bundle. The email functions are left out on purpose. To do them locally, run Netlify Dev from the repository root (not from ap-prep-hub, since the base in netlify.toml is relative to the root and will double up):
 
 - "cd apex-scholar && netlify dev"
 
-Locally, tutor answers arrive all at once, because the Netlify fallback can't stream. To see streaming, run the AI router locally with "wrangler dev" in ap-prep-hub/cloudflare/ai-router and start the app with "REACT_APP_AI_PROXY_URL = http://localhost:8787".
+Locally, tutor answers arrive all at once, because the Netlify fallback can't stream. To see streaming, run the AI router locally with "wrangler dev" in ap-prep-hub/cloudflare/ai-router and start the app with "REACT_APP_AI_PROXY_URL = http://localhost:8787" (see [Streaming](ap-prep-hub/README.md#streaming)).
 
 ### AI disclosure 
 
@@ -108,4 +110,4 @@ Locally, tutor answers arrive all at once, because the Netlify fallback can't st
 - This README was completely written by me.
 
 ### Note:
-There is another README at ap-prep-hub/README.md that has more technical details about the code and how to run it.
+There is another README at [ap-prep-hub/README.md](ap-prep-hub/README.md) that has more technical details about the code and how to run it.

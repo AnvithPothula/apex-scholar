@@ -44,12 +44,12 @@ const chemistry = {
   units: [
     { name: "Unit 1: Atomic Structure and Properties", weight: "7-9%", topics: ["Moles and molar mass", "Mass spectroscopy", "Electron configuration", "Photoelectron spectroscopy", "Periodic trends"] },
     { name: "Unit 2: Compound Structure and Properties", weight: "7-9%", topics: ["Types of chemical bonds", "Lewis diagrams and formal charge", "VSEPR and hybridization", "Resonance", "Bond polarity"] },
-    { name: "Unit 3: Properties of Substances and Mixtures", weight: "7-9%", topics: ["Intermolecular forces", "Solids, liquids, and gases", "Ideal gas law and deviations", "Solutions and concentration", "Spectroscopy and photoelectric effect"] },
+    { name: "Unit 3: Properties of Substances and Mixtures", weight: "18-22%", topics: ["Intermolecular forces", "Solids, liquids, and gases", "Ideal gas law and deviations", "Solutions and concentration", "Spectroscopy and photoelectric effect"] },
     { name: "Unit 4: Chemical Reactions", weight: "7-9%", topics: ["Net ionic equations", "Physical and chemical change", "Stoichiometry", "Titrations", "Types of reactions and redox"] },
     { name: "Unit 5: Kinetics", weight: "7-9%", topics: ["Reaction rates and rate laws", "Elementary reactions and collision model", "Reaction mechanisms", "Catalysis", "Arrhenius equation"] },
     { name: "Unit 6: Thermochemistry", weight: "7-9%", topics: ["Endothermic and exothermic processes", "Heat capacity and calorimetry", "Enthalpy of reaction", "Hess's law", "Bond enthalpies"] },
     { name: "Unit 7: Equilibrium", weight: "7-9%", topics: ["Reaction quotient and equilibrium constant", "ICE tables", "Le Chatelier's principle", "Solubility and Ksp", "Free energy and equilibrium"] },
-    { name: "Unit 8: Acids and Bases", weight: "7-9%", topics: ["pH and pOH", "Strong and weak acids and bases", "Buffers and buffer capacity", "Acid-base titration curves", "Molecular structure and acid strength"] },
+    { name: "Unit 8: Acids and Bases", weight: "11-15%", topics: ["pH and pOH", "Strong and weak acids and bases", "Buffers and buffer capacity", "Acid-base titration curves", "Molecular structure and acid strength"] },
     { name: "Unit 9: Thermodynamics and Electrochemistry", weight: "7-9%", topics: ["Introduction to Entropy", "Absolute Entropy and Entropy Change", "Thermodynamic and Kinetic Control", "Free Energy and Equilibrium", "Free Energy of Dissolution", "Coupled Reactions", "Galvanic (Voltaic) and Electrolytic Cells", "Cell Potential and Free Energy", "Cell Potential Under Nonstandard Conditions", "Electrolysis and Faraday\u2019s Law"] }
   ],
   keySkills: [

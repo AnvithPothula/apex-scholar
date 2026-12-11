@@ -94,6 +94,8 @@ describe('examFormatNote', () => {
     expect(examFormatNote('AP Computer Science Principles', 'frq')).toMatch(/pseudocode/);
     expect(examFormatNote('AP Music Theory', 'mcq')).toMatch(/Nonaural/);
     expect(examFormatNote('AP Latin', 'frq')).toMatch(/Latin passage/);
+    expect(examFormatNote('AP English Language and Composition', 'mcq')).toMatch(/writing sets show a short student draft/);
+    expect(examFormatNote('AP English Language and Composition', 'frq')).toBe('');
   });
   it('leaves other subjects to the existing prompts', () => {
     expect(examFormatNote('AP Biology', 'frq')).toBe('');

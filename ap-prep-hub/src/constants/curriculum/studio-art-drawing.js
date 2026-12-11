@@ -9,26 +9,16 @@ const studioArtDrawing = {
     "Making Through Practice, Experimentation, and Revision"
   ],
   examFormat: {
-    duration: "Portfolio Submission",
+    duration: "Portfolio submission (no timed exam)",
     sections: [
-      {
-        name: "Selected Works",
-        questions: "5 works",
-        time: "Year-long",
-        weight: "50%"
-      },
-      {
-        name: "Sustained Investigation",
-        questions: "15 works + written responses", 
-        time: "Year-long",
-        weight: "50%"
-      }
+      {name: "Selected Works (5 works showing synthesis of materials, processes, and ideas)", questions: "5 images", time: "Year-long", weight: "40%"},
+      {name: "Sustained Investigation (15 images of work and process, with written evidence of inquiry and revision)", questions: "15 images", time: "Year-long", weight: "60%"}
     ]
   },
   units: [
     {
       name: "Fundamentals of Drawing",
-      weight: "25-30%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Line quality and expression",
         "Shape relationships and proportions",
@@ -52,7 +42,7 @@ const studioArtDrawing = {
     },
     {
       name: "Drawing Media and Techniques",
-      weight: "20-25%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Graphite and charcoal techniques",
         "Pen and ink approaches",
@@ -76,7 +66,7 @@ const studioArtDrawing = {
     },
     {
       name: "Observational and Interpretive Drawing",
-      weight: "25-30%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Still life drawing",
         "Figure and portrait drawing",
@@ -100,7 +90,7 @@ const studioArtDrawing = {
     },
     {
       name: "Sustained Investigation Through Drawing",
-      weight: "20-25%",
+      weight: "portfolio course: no unit weighting",
       topics: [
         "Developing a drawing-based inquiry",
         "Series development and variation",

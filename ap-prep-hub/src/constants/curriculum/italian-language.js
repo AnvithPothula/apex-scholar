@@ -3,10 +3,13 @@ const italianLanguage = {
   name: "AP Italian Language and Culture",
   description: "Develop proficiency in Italian language and understanding of Italian culture through study of themes, literature, arts, and contemporary issues.",
   examFormat: {
-    duration: "Approximately 3 hours",
+    duration: "About 2 hours 30 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 65, time: "95 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "85 minutes", weight: "50%" }
+      {name: "Free Response: Project Presentation", questions: 1, time: "65-70 minutes for all three (Section I)", weight: "20%"},
+      {name: "Free Response: Project Q&A", questions: 4, time: "included above", weight: "15%"},
+      {name: "Free Response: Argumentative Essay", questions: 1, time: "included above", weight: "15%"},
+      {name: "Multiple Choice Part A: Listening", questions: 25, time: "40 minutes", weight: "25%"},
+      {name: "Multiple Choice Part B: Reading", questions: 30, time: "40 minutes", weight: "25%"}
     ]
   },
   bigIdeas: [
@@ -17,60 +20,12 @@ const italianLanguage = {
     "Communities: Students participate in Italian-speaking communities at home and around the world"
   ],
   units: [
-    {
-      name: "Unit 1: Families and Communities",
-      weight: "16-17%",
-      topics: [
-        "Family structure and values",
-        "Community celebrations and traditions",
-        "Childhood and adolescence",
-        "Family relationships",
-        "Community service and social responsibility",
-        "Education and literacy"
-      ],
-      keyConcepts: [
-        "La struttura familiare tradizionale e moderna",
-        "Le celebrazioni e tradizioni culturali",
-        "L'importanza dell'istruzione",
-        "Le relazioni intergenerazionali",
-        "Il servizio comunitario",
-        "I valori familiari e sociali"
-      ],
-      essentialKnowledge: [
-        "Family remains central to Italian society",
-        "Regional traditions vary throughout Italy",
-        "Education emphasizes cultural heritage",
-        "Extended family relationships are important",
-        "Community festivals strengthen social bonds"
-      ]
-    },
-    {
-      name: "Unit 2: Science and Technology",
-      weight: "16-17%",
-      topics: [
-        "Access to technology",
-        "Effects of technology on self and society",
-        "Natural phenomena",
-        "Medical advances and health care",
-        "Environmental protection and natural disasters",
-        "Innovations and inventions"
-      ],
-      keyConcepts: [
-        "L'accesso alla tecnologia",
-        "Gli effetti della tecnologia sulla società",
-        "I fenomeni naturali e il cambiamento climatico",
-        "I progressi medici e la sanità pubblica",
-        "La protezione dell'ambiente",
-        "Le innovazioni scientifiche e tecnologiche"
-      ],
-      essentialKnowledge: [
-        "Italy balances tradition with technological advancement",
-        "Environmental challenges affect Mediterranean regions",
-        "Healthcare systems serve diverse populations",
-        "Innovation occurs in traditional and modern industries",
-        "Technology transforms cultural preservation"
-      ]
-    }
+    { name: "Unit 1: Families and Communities", weight: "no unit weighting", topics: ["Community Activities", "Family Relationships", "Social Interactions and Relationships", "Urban and Rural Communities"] },
+    { name: "Unit 2: Language and Culture", weight: "no unit weighting", topics: ["Customs and Celebrations", "Linguistics", "Italian in the World"] },
+    { name: "Unit 3: Art and Creativity", weight: "no unit weighting", topics: ["Architecture", "Artistic Heritage", "Beauty and Aesthetics", "Fashion and Design", "Literature", "Visual and Performing Arts"] },
+    { name: "Unit 4: Science and Technology", weight: "no unit weighting", topics: ["Innovations and Emerging Technologies", "Personal Technology and Communication", "Science in Everyday Life", "Societal Impacts of Science and Technology"] },
+    { name: "Unit 5: Contemporary Life", weight: "no unit weighting", topics: ["Education and Career", "Entertainment and Media", "Food and Health", "Pop Culture", "Sports and Leisure", "Travel and Tourism"] },
+    { name: "Unit 6: Global Contexts", weight: "no unit weighting", topics: ["Global Communication", "History", "Natural World", "Policy and Planning", "Transportation"] }
   ],
   keySkills: [
     "Interpretive Communication: Understand written and audio texts",

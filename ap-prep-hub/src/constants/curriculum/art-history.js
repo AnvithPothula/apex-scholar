@@ -20,7 +20,7 @@ const artHistory = {
   units: [
     {
       name: "Unit 1: Global Prehistory, 30,000–500 B.C.E.",
-      weight: "4-6%",
+      weight: "~4%",
       topics: ["Cultural Influences on Prehistoric Art", "Materials, Processes, and Techniques in Prehistoric Art", "Theories and Interpretations of Prehistoric Art"],
       keyConcepts: [
         "Hunter-gatherer societies and art-making",
@@ -41,7 +41,7 @@ const artHistory = {
     },
     {
       name: "Unit 2: Ancient Mediterranean, 3500 B.C.E.–300 C.E.",
-      weight: "22-25%",
+      weight: "~15%",
       topics: ["Interactions Within and Across Cultures in Ancient Mediterranean Art", "Purpose and Audience in Ancient Mediterranean Art", "Theories and Interpretations of Ancient Mediterranean Art"],
       keyConcepts: [
         "Development of urban civilizations",
@@ -64,7 +64,7 @@ const artHistory = {
     },
     {
       name: "Unit 3: Early Europe and Colonial Americas, 200–1750 C.E.",
-      weight: "23-25%",
+      weight: "~21%",
       topics: ["Purpose and Audience in Early European and Colonial American Art"],
       keyConcepts: [
         "Early Christian and Byzantine art traditions",
@@ -89,8 +89,8 @@ const artHistory = {
     },
     {
       name: "Unit 4: Later Europe and Americas, 1750–1980 C.E.",
-      weight: "23-25%",
-      topics: ["2.C", "Purpose and Audience in Later European and American Art", "Theories and Interpretations of Later European and American Art"],
+      weight: "~21%",
+      topics: ["Purpose and Audience in Later European and American Art", "Theories and Interpretations of Later European and American Art"],
       keyConcepts: [
         "Neoclassicism and Enlightenment ideals",
         "Romanticism and emotional expression",
@@ -114,7 +114,7 @@ const artHistory = {
     },
     {
       name: "Unit 5: Indigenous Americas, 1000 B.C.E.–1980 C.E.",
-      weight: "8-10%",
+      weight: "~6%",
       topics: ["Interactions Within and Across Cultures in Indigenous American Art", "Materials, Processes, and Techniques in Indigenous American Art", "Purpose and Audience in Indigenous American Art", "Theories and Interpretations of Indigenous American Art"],
       keyConcepts: [
         "Indigenous architectural traditions",
@@ -135,7 +135,7 @@ const artHistory = {
     },
     {
       name: "Unit 6: Africa, 1100–1980 C.E.",
-      weight: "8-10%",
+      weight: "~6%",
       topics: ["Cultural Contexts of African Art", "Purpose and Audience in African Art", "Theories and Interpretations of African Art"],
       keyConcepts: [
         "African architectural traditions",
@@ -156,7 +156,7 @@ const artHistory = {
     },
     {
       name: "Unit 7: West and Central Asia, 500 B.C.E.–1980 C.E.",
-      weight: "8-10%",
+      weight: "~4%",
       topics: ["Materials, Processes, and Techniques in West and Central Asian Art", "Purpose and Audience in West and Central Asian Art", "Interactions Within and Across Cultures in West and Central Asian Art"],
       keyConcepts: [
         "Islamic architectural principles",
@@ -177,7 +177,7 @@ const artHistory = {
     },
     {
       name: "Unit 8: South, East, and Southeast Asia, 300 B.C.E.–1980 C.E.",
-      weight: "8-10%",
+      weight: "~8%",
       topics: ["Purpose and Audience in South, East, and Southeast Asian Art", "Theories and Interpretations of South, East, and Southeast Asian Art"],
       keyConcepts: [
         "Buddhist and Hindu artistic traditions",
@@ -198,7 +198,7 @@ const artHistory = {
     },
     {
       name: "Unit 9: The Pacific, 700–1980 C.E.",
-      weight: "4-6%",
+      weight: "~4%",
       topics: ["Materials, Processes, and Techniques in Pacific Art", "Interactions Within and Across Cultures in Pacific Art", "Theories and Interpretations of Pacific Art"],
       keyConcepts: [
         "Pacific Islander artistic traditions",
@@ -219,7 +219,7 @@ const artHistory = {
     },
     {
       name: "Unit 10: Global Contemporary, 1980 C.E. to Present",
-      weight: "8-15%",
+      weight: "~11%",
       topics: ["Materials, Processes, and Techniques in Global Contemporary Art", "Purpose and Audience in Global Contemporary Art", "Interactions Within and Across Cultures in Global Contemporary Art", "Theories and Interpretations of Global Contemporary Art"],
       keyConcepts: [
         "Postmodernism and deconstruction",

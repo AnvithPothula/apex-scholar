@@ -11,10 +11,10 @@ const cybersecurity = {
   name: "AP Cybersecurity",
   description: "An introductory college-level cybersecurity course: how attacks work and how to stop them, across physical spaces, networks, devices, applications and data. Part of AP Career Kickstart, taught through hands-on risk analysis rather than memorization.",
   examFormat: {
-    duration: "2 hours",
+    duration: "2 hours 10 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 60, time: "80 minutes", weight: "70%" },
-      { name: "Free Response (Device Security Analysis)", questions: 1, time: "40 minutes", weight: "30%" }
+      {name: "Multiple Choice", questions: 60, time: "80 minutes", weight: "70%"},
+      {name: "Free Response", questions: 1, time: "50 minutes", weight: "30%"}
     ]
   },
   bigIdeas: [

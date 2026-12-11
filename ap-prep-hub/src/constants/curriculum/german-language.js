@@ -3,10 +3,13 @@ const germanLanguage = {
   name: "AP German Language and Culture",
   description: "Develop proficiency in German language and understanding of German-speaking cultures through study of themes, literature, arts, and contemporary issues.",
   examFormat: {
-    duration: "Approximately 3 hours",
+    duration: "About 2 hours 30 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 65, time: "95 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "85 minutes", weight: "50%" }
+      {name: "Free Response: Project Presentation", questions: 1, time: "65-70 minutes for all three (Section I)", weight: "20%"},
+      {name: "Free Response: Project Q&A", questions: 4, time: "included above", weight: "15%"},
+      {name: "Free Response: Argumentative Essay", questions: 1, time: "included above", weight: "15%"},
+      {name: "Multiple Choice Part A: Listening", questions: 25, time: "40 minutes", weight: "25%"},
+      {name: "Multiple Choice Part B: Reading", questions: 30, time: "40 minutes", weight: "25%"}
     ]
   },
   bigIdeas: [
@@ -17,60 +20,12 @@ const germanLanguage = {
     "Communities: Students participate in German-speaking communities at home and around the world"
   ],
   units: [
-    {
-      name: "Unit 1: Families and Communities",
-      weight: "16-17%",
-      topics: [
-        "Family structure and values",
-        "Community celebrations and traditions",
-        "Childhood and adolescence",
-        "Family relationships",
-        "Community service and social responsibility",
-        "Education and literacy"
-      ],
-      keyConcepts: [
-        "Die traditionelle und moderne Familienstruktur",
-        "Kulturelle Feiern und Traditionen",
-        "Die Bedeutung der Bildung",
-        "Beziehungen zwischen den Generationen",
-        "Gemeinnützige Arbeit",
-        "Familiäre und soziale Werte"
-      ],
-      essentialKnowledge: [
-        "Family structures vary across German-speaking cultures",
-        "Community traditions reflect cultural values and history",
-        "Education systems emphasize academic achievement",
-        "Intergenerational relationships shape family dynamics",
-        "Community service strengthens social bonds"
-      ]
-    },
-    {
-      name: "Unit 2: Science and Technology",
-      weight: "16-17%",
-      topics: [
-        "Access to technology",
-        "Effects of technology on self and society",
-        "Natural phenomena",
-        "Medical advances and health care",
-        "Environmental protection and natural disasters",
-        "Innovations and inventions"
-      ],
-      keyConcepts: [
-        "Der Zugang zur Technologie und die digitale Kluft",
-        "Die Auswirkungen der Technologie auf die Gesellschaft",
-        "Naturphänomene und der Klimawandel",
-        "Medizinische Fortschritte und öffentliche Gesundheit",
-        "Umweltschutz",
-        "Wissenschaftliche und technologische Innovationen"
-      ],
-      essentialKnowledge: [
-        "Germany is a leader in technological innovation",
-        "Environmental protection is a cultural priority",
-        "Healthcare systems reflect social values",
-        "Scientific research drives economic development",
-        "Technology shapes social interactions"
-      ]
-    }
+    { name: "Unit 1: Families and Communities", weight: "no unit weighting", topics: ["Community Activities", "Family Relationships", "Social Interactions and Relationships", "Urban and Rural Communities"] },
+    { name: "Unit 2: Language and Culture", weight: "no unit weighting", topics: ["Customs and Celebrations", "Linguistics", "German in the World"] },
+    { name: "Unit 3: Art and Creativity", weight: "no unit weighting", topics: ["Architecture", "Artistic Heritage", "Beauty and Aesthetics", "Fashion and Design", "Literature", "Visual and Performing Arts"] },
+    { name: "Unit 4: Science and Technology", weight: "no unit weighting", topics: ["Innovations and Emerging Technologies", "Personal Technology and Communication", "Science in Everyday Life", "Societal Impacts of Science and Technology"] },
+    { name: "Unit 5: Contemporary Life", weight: "no unit weighting", topics: ["Education and Career", "Entertainment and Media", "Food and Health", "Pop Culture", "Sports and Leisure", "Travel and Tourism"] },
+    { name: "Unit 6: Global Contexts", weight: "no unit weighting", topics: ["Global Communication", "History", "Natural World", "Policy and Planning", "Transportation"] }
   ],
   keySkills: [
     "Interpretive Communication: Understand written and audio texts",

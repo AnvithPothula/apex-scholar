@@ -3,10 +3,10 @@ const psychology = {
   name: "AP Psychology",
   description: "Introduce students to the systematic and scientific study of human behavior and mental processes. Students examine the major core concepts and theories of psychology.",
   examFormat: {
-    duration: "2 hours",
+    duration: "2 hours 40 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 100, time: "70 minutes", weight: "66.7%" },
-      { name: "Free Response", questions: 2, time: "50 minutes", weight: "33.3%" }
+      {name: "Multiple Choice", questions: 75, time: "90 minutes", weight: "66.7%"},
+      {name: "Free Response (Article Analysis Question, Evidence-Based Question)", questions: 2, time: "70 minutes", weight: "33.3%"}
     ]
   },
   bigIdeas: [
@@ -31,10 +31,10 @@ const psychology = {
   // Learning, Cognitive, Developmental, Personality, Abnormal and Treatment
   // units — a structure students are no longer taught or tested against.
   units: [
-    { name: "Unit 1: Biological Bases of Behavior", weight: "15-25%", topics: ["The suggested skill\u0007offers\u0007a\u0007possible\u0007skill\u0007to\u0007pair\u0007with\u0007the\u0007topic", "Interaction of Heredity and Environment", "The Neuron and Neural Firing", "1.B"] },
-    { name: "Unit 2: Cognition", weight: "15-25%", topics: ["Perception", "Thinking, ProblemSolving, Judgments, and Decision-Making", "Introduction to Memory", "Encoding Memories", "Storing Memories", "Retrieving Memories", "Forgetting and Other Memory Challenges", "Intelligence and Achievement"] },
+    { name: "Unit 1: Biological Bases of Behavior", weight: "15-25%", topics: ["Interaction of Heredity and Environment", "The Neuron and Neural Firing"] },
+    { name: "Unit 2: Cognition", weight: "15-25%", topics: ["Perception", "Thinking, Problem-Solving, Judgments, and Decision-Making", "Introduction to Memory", "Encoding Memories", "Storing Memories", "Retrieving Memories", "Forgetting and Other Memory Challenges", "Intelligence and Achievement"] },
     { name: "Unit 3: Development and Learning", weight: "15-25%", topics: ["Themes and Methods in Developmental Psychology", "Physical Development Across the Lifespan", "Gender and Sexual Orientation", "Cognitive Development Across the Lifespan", "Communication and Language Development", "Social-Emotional Development Across the Lifespan", "Classical Conditioning", "Operant Conditioning", "Social, Cognitive, and Neurological Factors in Learning"] },
-    { name: "Unit 4: Social Psychology and Personality", weight: "15-25%", topics: ["Attribution Theory and Person Perception", "Attitude Formation and Attitude Change", "1.B", "Psychodynamic and Humanistic Theories of Personality", "Social-Cognitive and Trait Theories of Personality"] },
+    { name: "Unit 4: Social Psychology and Personality", weight: "15-25%", topics: ["Attribution Theory and Person Perception", "Attitude Formation and Attitude Change", "Psychodynamic and Humanistic Theories of Personality", "Social-Cognitive and Trait Theories of Personality"] },
     { name: "Unit 5: Mental and Physical Health", weight: "15-25%", topics: ["Introduction to Health Psychology", "Positive Psychology", "Explaining and Classifying Psychological Disorders", "Treatment of Psychological Disorders"] }
   ],
   keySkills: [

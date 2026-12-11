@@ -3,10 +3,10 @@ const environmentalScience = {
   name: "AP Environmental Science",
   description: "Explore and investigate the interrelationships of the natural world and analyze environmental problems, both natural and human-made.",
   examFormat: {
-    duration: "3 hours",
+    duration: "2 hours 40 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 80, time: "90 minutes", weight: "60%" },
-      { name: "Free Response", questions: 3, time: "90 minutes", weight: "40%" }
+      {name: "Multiple Choice", questions: 80, time: "90 minutes", weight: "60%"},
+      {name: "Free Response", questions: 3, time: "70 minutes", weight: "40%"}
     ]
   },
   bigIdeas: [

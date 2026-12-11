@@ -3,10 +3,14 @@ const chineseLanguage = {
   name: "AP Chinese Language and Culture",
   description: "Develop proficiency in Chinese language and understanding of Chinese culture through study of themes, literature, arts, and contemporary issues.",
   examFormat: {
-    duration: "Approximately 2 hours 15 minutes",
+    duration: "About 1 hour 50 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 70, time: "70 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "65 minutes", weight: "50%" }
+      {name: "Free Response: Project Presentation", questions: 1, time: "40-45 minutes for all four (Section I)", weight: "20%"},
+      {name: "Free Response: Project Q&A", questions: 4, time: "included above", weight: "15%"},
+      {name: "Free Response: Story Narration", questions: 1, time: "included above", weight: "7.5%"},
+      {name: "Free Response: Email Response", questions: 1, time: "included above", weight: "7.5%"},
+      {name: "Multiple Choice Part A: Listening", questions: 25, time: "25 minutes", weight: "25%"},
+      {name: "Multiple Choice Part B: Reading", questions: 30, time: "40 minutes", weight: "25%"}
     ]
   },
   bigIdeas: [
@@ -17,60 +21,12 @@ const chineseLanguage = {
     "Communities: Students participate in Chinese-speaking communities at home and around the world"
   ],
   units: [
-    {
-      name: "Unit 1: Families and Communities",
-      weight: "16-17%",
-      topics: [
-        "Family structure and values",
-        "Community celebrations and traditions",
-        "Childhood and adolescence",
-        "Family relationships",
-        "Community service and social responsibility",
-        "Education and literacy"
-      ],
-      keyConcepts: [
-        "传统和现代家庭结构 (Traditional and modern family structure)",
-        "文化庆祝活动和传统 (Cultural celebrations and traditions)",
-        "教育的重要性 (Importance of education)",
-        "代际关系 (Intergenerational relationships)",
-        "社区服务 (Community service)",
-        "家庭和社会价值观 (Family and social values)"
-      ],
-      essentialKnowledge: [
-        "Filial piety remains central to Chinese family values",
-        "Traditional festivals reflect cultural heritage",
-        "Education is highly valued in Chinese society",
-        "Extended family relationships are important",
-        "Community harmony is a social priority"
-      ]
-    },
-    {
-      name: "Unit 2: Science and Technology",
-      weight: "16-17%",
-      topics: [
-        "Access to technology",
-        "Effects of technology on self and society",
-        "Natural phenomena",
-        "Medical advances and health care",
-        "Environmental protection and natural disasters",
-        "Innovations and inventions"
-      ],
-      keyConcepts: [
-        "技术获取和数字鸿沟 (Technology access and digital divide)",
-        "技术对社会的影响 (Effects of technology on society)",
-        "自然现象和气候变化 (Natural phenomena and climate change)",
-        "医学进步和公共健康 (Medical advances and public health)",
-        "环境保护 (Environmental protection)",
-        "科技创新 (Scientific and technological innovation)"
-      ],
-      essentialKnowledge: [
-        "China is a leader in technological advancement",
-        "Traditional medicine coexists with modern healthcare",
-        "Environmental challenges require urgent attention",
-        "Innovation drives economic development",
-        "Technology transforms daily life"
-      ]
-    }
+    { name: "Unit 1: Families and Communities", weight: "no unit weighting", topics: ["Community Activities", "Family Relationships", "Social Interactions and Relationships", "Urban and Rural Communities"] },
+    { name: "Unit 2: Language and Culture", weight: "no unit weighting", topics: ["Customs and Celebrations", "Linguistics", "Chinese in the World"] },
+    { name: "Unit 3: Art and Creativity", weight: "no unit weighting", topics: ["Architecture", "Artistic Heritage", "Beauty and Aesthetics", "Fashion and Design", "Literature", "Visual and Performing Arts"] },
+    { name: "Unit 4: Science and Technology", weight: "no unit weighting", topics: ["Innovations and Emerging Technologies", "Personal Technology and Communication", "Science in Everyday Life", "Societal Impacts of Science and Technology"] },
+    { name: "Unit 5: Contemporary Life", weight: "no unit weighting", topics: ["Education and Career", "Entertainment and Media", "Food and Health", "Pop Culture", "Sports and Leisure", "Travel and Tourism"] },
+    { name: "Unit 6: Global Contexts", weight: "no unit weighting", topics: ["Global Communication", "History", "Natural World", "Policy and Planning", "Transportation"] }
   ],
   keySkills: [
     "Interpretive Communication: Understand written and audio texts",

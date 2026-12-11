@@ -60,7 +60,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 3: Algorithms and Programming",
       weight: "30-35%",
-      topics: ["The Skills\u0007section\u0007offers\u0007one\u0007or\u0007more\u0007skills\u0007related\u0007to\u0007the\u0007topic", "Mathematical Expressions", "Strings", "SKILLS", "SKILLS", "Iteration", "Developing Algorithms", "Lists", "Calling Procedures", "SKILLS", "Libraries", "SKILLS", "Simulations", "Algorithmic Efficiency", "Undecidable Problems"],
+      topics: ["Mathematical Expressions", "Strings", "SKILLS", "SKILLS", "Iteration", "Developing Algorithms", "Lists", "Calling Procedures", "SKILLS", "Libraries", "SKILLS", "Simulations", "Algorithmic Efficiency", "Undecidable Problems"],
       keyConcepts: [
         "Variables store and manipulate data",
         "Abstraction simplifies complex problems",
@@ -81,7 +81,7 @@ const computerSciencePrinciples = {
       ]
     },
     {
-      name: "Unit 4: Computer Systems and Networks",
+      name: "Unit 4: Computing Systems and Networks",
       weight: "11-15%",
       topics: ["SKILLS 1.D", "SKILL"],
       keyConcepts: [

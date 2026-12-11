@@ -3,11 +3,12 @@ const musicTheory = {
   name: "AP Music Theory",
   description: "Develop skills in listening to, analyzing, and notating music. Students learn to recognize, understand, and describe the basic materials and processes of music.",
   examFormat: {
-    duration: "2 hours 40 minutes",
+    duration: "About 2 hours 40 minutes",
     sections: [
-      { name: "Multiple Choice", questions: 75, time: "80 minutes", weight: "45%" },
-      { name: "Free Response - Written", questions: 7, time: "80 minutes", weight: "45%" },
-      { name: "Free Response - Aural", questions: 2, time: "40 minutes", weight: "10%" }
+      {name: "Multiple Choice Part A: aural", questions: "41-43", time: "about 45 minutes", weight: "45% (both parts)"},
+      {name: "Multiple Choice Part B: nonaural", questions: "32-34", time: "35 minutes", weight: "included above"},
+      {name: "Free Response: written (2 melodic dictations, 2 harmonic dictations, 3 part-writing/harmonization)", questions: 7, time: "70 minutes", weight: "45%"},
+      {name: "Free Response: sight-singing", questions: 2, time: "about 10 minutes", weight: "10%"}
     ]
   },
   bigIdeas: [
@@ -19,7 +20,7 @@ const musicTheory = {
   units: [
     {
       name: "Unit 1: Music Fundamentals I - Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements",
-      weight: "20-25%",
+      weight: "no unit weighting",
       topics: ["Pitch and Pitch Notation", "Half Steps and Whole Steps", "Major Scales and Scale Degrees", "Major Keys and Key Signatures", "Simple and Compound Beat Division"],
       keyConcepts: [
         "Treble and bass clef notation",
@@ -40,8 +41,8 @@ const musicTheory = {
     },
     {
       name: "Unit 2: Music Fundamentals II - Minor Scales and Key Signatures, Melody, Timbre, and Texture",
-      weight: "15-20%",
-      topics: ["Minor Scales: Natural, Harmonic, and Melodic", "Other Scales: Chromatic, WholeTone, and Pentatonic", "Interval Size and Quality", "Interval Inversion and Compound Intervals", "Transposing Instruments", "Melodic Transposition", "Texture and Texture Types", "Rhythmic Devices"],
+      weight: "no unit weighting",
+      topics: ["Minor Scales: Natural, Harmonic, and Melodic", "Other Scales: Chromatic, Whole-Tone, and Pentatonic", "Interval Size and Quality", "Interval Inversion and Compound Intervals", "Transposing Instruments", "Melodic Transposition", "Texture and Texture Types", "Rhythmic Devices"],
       keyConcepts: [
         "Three forms of minor scales",
         "Relative major/minor relationships",
@@ -60,7 +61,7 @@ const musicTheory = {
     },
     {
       name: "Unit 3: Music Fundamentals III - Triads and Seventh Chords",
-      weight: "15-20%",
+      weight: "no unit weighting",
       topics: ["Triad and Chord Qualities (M, m, d, A)", "Diatonic Chords and Roman Numerals", "Chord Inversions and Figures: Introduction to Figured Bass", "Seventh Chords", "Seventh Chord Inversions and Figures"],
       keyConcepts: [
         "Major, minor, diminished, augmented triads",
@@ -79,8 +80,8 @@ const musicTheory = {
       ]
     },
     {
-      name: "Unit 4: Harmony and Voice Leading I - Chord Function, Cadences, and Phrase Harmonization",
-      weight: "15-20%",
+      name: "Unit 4: Harmony and Voice Leading I - Chord Function, Cadence, and Phrase",
+      weight: "no unit weighting",
       topics: ["Soprano-Bass Counterpoint", "SATB Voice Leading", "Harmonic Progression, Functional Harmony, and Cadences", "Voice Leading with Seventh Chords", "Voice Leading with Seventh Chords in Inversions"],
       keyConcepts: [
         "Functional harmony system",
@@ -100,7 +101,7 @@ const musicTheory = {
     },
     {
       name: "Unit 5: Harmony and Voice Leading II - Chord Progressions and Predominant Function",
-      weight: "10-15%",
+      weight: "no unit weighting",
       topics: ["Adding Predominant Function IV (iv) and ii (ii\u00b0) to a Melodic Phrase", "The vi (VI) Chord", "Predominant Seventh Chords", "The iii (III) Chord", "Cadences and Predominant Function", "Cadential 6 Chords", "Additional 6 Chords"],
       keyConcepts: [
         "Circle of fifths progressions",
@@ -120,7 +121,7 @@ const musicTheory = {
     },
     {
       name: "Unit 6: Harmony and Voice Leading III - Embellishments, Motives, and Melodic Devices",
-      weight: "5-10%",
+      weight: "no unit weighting",
       topics: ["Embellishing Tones: Identifying Passing Tones and Neighbor Tones", "Embellishing Tones: Writing Passing Tones and Neighbor Tones", "Motive and Motivic Transformation", "Harmonic Sequence"],
       keyConcepts: [
         "Appoggiaturas, escape tones, anticipations",
@@ -139,8 +140,8 @@ const musicTheory = {
       ]
     },
     {
-      name: "Unit 7: Harmony and Voice Leading IV - Secondary Function and Modulation",
-      weight: "5-10%",
+      name: "Unit 7: Harmony and Voice Leading IV - Secondary Function",
+      weight: "no unit weighting",
       topics: ["Part Writing of Secondary Dominant Chords", "Tonicization through Secondary Leading Tone Chords", "Part Writing of Secondary Leading Tone Chords"],
       keyConcepts: [
         "Secondary leading-tone chords",
@@ -160,7 +161,7 @@ const musicTheory = {
     },
     {
       name: "Unit 8: Modes and Form",
-      weight: "5-10%",
+      weight: "no unit weighting",
       topics: ["Modes", "Phrase Relationships", "Common Formal Sections"],
       keyConcepts: [
         "Dorian, Phrygian, Lydian, Mixolydian modes",

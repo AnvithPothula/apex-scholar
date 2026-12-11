@@ -5,8 +5,8 @@ const physics2 = {
   examFormat: {
     duration: "3 hours",
     sections: [
-      { name: "Multiple Choice", questions: 50, time: "90 minutes", weight: "50%" },
-      { name: "Free Response", questions: 4, time: "90 minutes", weight: "50%" }
+      {name: "Multiple Choice", questions: 42, time: "85 minutes", weight: "50%"},
+      {name: "Free Response (mathematical routines, translation between representations, experimental design and analysis, qualitative/quantitative translation)", questions: 4, time: "95 minutes", weight: "50%"}
     ]
   },
   bigIdeas: [
@@ -24,12 +24,12 @@ const physics2 = {
   // "Quantum, Atomic, and Nuclear Physics" became "Modern Physics". The old
   // seven-unit list starting at Fluids no longer matches either exam.
   units: [
-    { name: "Unit 9: Thermodynamics", weight: "15-18%", topics: ["The Ideal Gas Law", "Thermal Energy Transfer and Equilibrium", "1.C", "Specific Heat and Thermal Conductivity", "Entropy and the Second Law of Thermodynamics"] },
+    { name: "Unit 9: Thermodynamics", weight: "15-18%", topics: ["The Ideal Gas Law", "Thermal Energy Transfer and Equilibrium", "Specific Heat and Thermal Conductivity", "Entropy and the Second Law of Thermodynamics"] },
     { name: "Unit 10: Electric Force, Field, and Potential", weight: "15-18%", topics: ["Conservation of Electric Charge and the Process of Charging", "Electric Potential Energy", "Electric Potential", "Capacitors", "Conservation of Electric Energy"] },
     { name: "Unit 11: Electric Circuits", weight: "15-18%", topics: ["Electric Current", "Simple Circuits", "Resistance, Resistivity, and Ohm\u2019s Law", "Electric Power", "Kirchhoff\u2019s Loop Rule", "Kirchhoff\u2019s Junction Rule", "Resistor-Capacitor (RC) Circuits"] },
-    { name: "Unit 12: Magnetism and Electromagnetism", weight: "12-15%", topics: ["Magnetic Fields", "1.B", "1.C"] },
+    { name: "Unit 12: Magnetism and Electromagnetism", weight: "12-15%", topics: ["Magnetic Fields"] },
     { name: "Unit 13: Geometric Optics", weight: "12-15%", topics: ["Reflection", "Images Formed by Mirrors", "Refraction", "Images Formed by Lenses"] },
-    { name: "Unit 14: Waves, Sound, and Physical Optics", weight: "12-15%", topics: ["The Doppler Effect", "Properties of Wave Pulses and Waves", "Periodic Waves", "Boundary Behavior of Waves and Polarization", "Electromagnetic Waves", "1.B", "Diffraction", "Double-Slit Interference and Diffraction Gratings", "Thin-Film Interference"] },
+    { name: "Unit 14: Waves, Sound, and Physical Optics", weight: "12-15%", topics: ["The Doppler Effect", "Properties of Wave Pulses and Waves", "Periodic Waves", "Boundary Behavior of Waves and Polarization", "Electromagnetic Waves", "Diffraction", "Double-Slit Interference and Diffraction Gratings", "Thin-Film Interference"] },
     { name: "Unit 15: Modern Physics", weight: "12-15%", topics: ["Quantum Theory and Wave-Particle Duality", "The Bohr Model of Atomic Structure", "Emission and Absorption Spectra", "Blackbody Radiation", "The Photoelectric Effect", "Compton Scattering", "Fission, Fusion, and Nuclear Decay", "Types of Radioactive Decay"] }
   ],
   keySkills: [

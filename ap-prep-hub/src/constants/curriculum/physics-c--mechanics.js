@@ -3,10 +3,10 @@ const physicsC_Mechanics = {
   name: "AP Physics C: Mechanics",
   description: "Equivalent to a semester of introductory calculus-based college-level physics. Covers Newtonian mechanics including kinematics, dynamics, energy, momentum, rotation, oscillations, and gravitation.",
   examFormat: {
-    duration: "1 hour 30 minutes",
+    duration: "3 hours",
     sections: [
-      { name: "Multiple Choice", questions: 35, time: "45 minutes", weight: "50%" },
-      { name: "Free Response", questions: 3, time: "45 minutes", weight: "50%" }
+      {name: "Multiple Choice", questions: 42, time: "85 minutes", weight: "50%"},
+      {name: "Free Response (mathematical routines, translation between representations, experimental design and analysis, qualitative/quantitative translation)", questions: 4, time: "95 minutes", weight: "50%"}
     ]
   },
   bigIdeas: [
@@ -22,12 +22,12 @@ const physicsC_Mechanics = {
   // Momentum of Rotating Systems, and standalone "Gravitation" folded in.
   units: [
     { name: "Unit 1: Kinematics", weight: "10-15%", topics: ["Reference Frames and Relative Motion", "Scalars and Vectors", "Displacement, Velocity, and Acceleration", "Representing Motion", "Motion in Two or Three Dimensions"] },
-    { name: "Unit 2: Force and Translational Dynamics", weight: "20-25%", topics: ["Systems and Center of Mass", "Forces and Free-Body Diagrams", "Newton\u2019s Third Law", "Newton\u2019s First Law", "Newton\u2019s Second Law", "1.C", "1.B", "Resistive Forces", "Circular Motion"] },
-    { name: "Unit 3: Work, Energy, and Power", weight: "15-25%", topics: ["Translational Kinetic Energy", "Work", "1.C", "Conservation of Energy", "Power"] },
-    { name: "Unit 4: Linear Momentum", weight: "10-20%", topics: ["Linear Momentum", "Change in Momentum and Impulse", "1.B", "Elastic and Inelastic Collisions"] },
-    { name: "Unit 5: Torque and Rotational Dynamics", weight: "10-15%", topics: ["Rotational Kinematics", "Connecting Linear and Rotational Motion", "Torque", "Rotational Inertia", "Rotational Equilibrium and Newton\u2019s First Law in Rotational Form", "1.B"] },
-    { name: "Unit 6: Energy and Momentum of Rotating Systems", weight: "10-15%", topics: ["Rotational Kinetic Energy", "Torque and Work", "Angular Momentum and Angular Impulse", "Conservation of Angular Momentum", "1.B", "Motion of Orbiting Satellites"] },
-    { name: "Unit 7: Oscillations", weight: "10-15%", topics: ["Defining Simple Harmonic Motion (SHM)", "Frequency and Period of SHM", "1.C", "Energy of Simple Harmonic Oscillators", "Simple and Physical Pendulums"] }
+    { name: "Unit 2: Force and Translational Dynamics", weight: "20-25%", topics: ["Systems and Center of Mass", "Forces and Free-Body Diagrams", "Newton\u2019s Third Law", "Newton\u2019s First Law", "Newton\u2019s Second Law", "Resistive Forces", "Circular Motion"] },
+    { name: "Unit 3: Work, Energy, and Power", weight: "15-25%", topics: ["Translational Kinetic Energy", "Work", "Conservation of Energy", "Power"] },
+    { name: "Unit 4: Linear Momentum", weight: "10-20%", topics: ["Linear Momentum", "Change in Momentum and Impulse", "Elastic and Inelastic Collisions"] },
+    { name: "Unit 5: Torque and Rotational Dynamics", weight: "10-15%", topics: ["Rotational Kinematics", "Connecting Linear and Rotational Motion", "Torque", "Rotational Inertia", "Rotational Equilibrium and Newton\u2019s First Law in Rotational Form"] },
+    { name: "Unit 6: Energy and Momentum of Rotating Systems", weight: "10-15%", topics: ["Rotational Kinetic Energy", "Torque and Work", "Angular Momentum and Angular Impulse", "Conservation of Angular Momentum", "Motion of Orbiting Satellites"] },
+    { name: "Unit 7: Oscillations", weight: "10-15%", topics: ["Defining Simple Harmonic Motion (SHM)", "Frequency and Period of SHM", "Energy of Simple Harmonic Oscillators", "Simple and Physical Pendulums"] }
   ],
   keySkills: [
     "Mathematical Modeling: Use calculus to model physical phenomena",
