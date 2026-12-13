@@ -201,6 +201,7 @@ to that unit's pack too and re-verify that page.
 | `schedule-lab` | Cumulative records for CRF, FR 10, VR 10, FI, VI with reinforcer ticks; optional extinction phase (resistance to extinction) |
 | `implicit-lab` | Move a point on x²+y²=25, x²+xy+y²=7 or the folium; dy/dx = N/D, tangent line, horizontal/vertical tangents, quick-pick points (McCreary Calculus) |
 | `inverse-lab` | f and f⁻¹ across y = x (x³+x, eˣ, x³, sin x); reciprocal slopes at (a, f(a)) and (f(a), a), vertical tangent when f′(a) = 0 (McCreary Calculus) |
+| `revenue-lab` | One district's harvest under Ottoman tax farming, Mughal zamindars, Mexica tribute, Ming silver taxes: harvest and per-system sliders, state / collector / villagers' shares, who carries a bad year's risk (AP World 3) |
 | `password-space` | Password search space and crack time |
 | `scale-builder` | Major scales, key signatures, audio playback |
 | `meter-lab` | Simple and compound meter with an audible click track |
@@ -215,3 +216,4 @@ to that unit's pack too and re-verify that page.
 | `market-lab` | Supply and demand with ceiling, floor or per-unit tax; CS, PS, DWL, incidence (McCreary Economics) |
 | `sort-buckets` | Classification activity (props) |
 | `timeline-order` | Ordering activity (props) |
+| `speech-lab` | Free speech cases: who limits the speech (Congress, state, public school, private employer), what was said, message vs time/place/manner; imminent-action, disruption and Schenck-vs-today toggles; verdict with rule, case and incorporation note (AP Gov 3) |

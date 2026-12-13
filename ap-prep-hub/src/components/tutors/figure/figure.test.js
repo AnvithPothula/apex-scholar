@@ -6,7 +6,7 @@ import { FIGURES, figureName, figuresFor } from './figures';
 import { ART, artName } from './art';
 import FigureWidget from '../FigureWidget';
 import { LABS, labsFor } from '../labs';
-import { LAB_COMPONENTS, parseLabSpec } from '../LabWidget';
+import { LAB_COMPONENTS, parseLabPreset, parseLabSpec } from '../LabWidget';
 
 describe('chem', () => {
   it.each([
@@ -98,6 +98,11 @@ describe('library figures', () => {
 });
 
 describe('parseFigureSpec (the tutor\'s own figures)', () => {
+  it('shows a one-step figure as a still picture', () => {
+    const spec = parseFigureSpec({ items: [{ id: 'a', kind: 'box', label: 'A', x: 20, y: 20 }], steps: [{ text: 'Only', show: ['a'] }] });
+    expect(spec.steps).toEqual([]);
+  });
+
   it('reads items, arrows by id or point, and steps', () => {
     const spec = parseFigureSpec(JSON.stringify({
       title: 'Test', height: 50,
@@ -194,10 +199,14 @@ describe('labs', () => {
     expect(parseLabSpec('vsepr_explorer')).toBe('vsepr-explorer');
     expect(parseLabSpec('{"lab": "VSEPR explorer"}')).toBe('vsepr-explorer');
     expect(parseLabSpec('{"lab": "warp drive"}')).toBeNull();
+    expect(parseLabPreset('{"lab": "field-map", "preset": "Dipole"}')).toBe('dipole');
+    expect(parseLabPreset('{"lab": "field-map", "preset": "quadrupole"}')).toBeNull();
+    expect(parseLabPreset('{"lab": "tonicity", "preset": "dipole"}')).toBeNull();
+    expect(parseLabPreset('field-map')).toBeNull();
   });
 
   it('lists labs by subject', () => {
-    expect(labsFor('AP Statistics').map(([n]) => n)).toEqual(['law-large-numbers', 'clt-lab', 'outlier-pull']);
+    expect(labsFor('AP Statistics').map(([n]) => n)).toEqual(['law-large-numbers', 'clt-lab', 'ci-lab', 'power-lab', 'outlier-pull']);
     expect(labsFor('AP Physics 2').map(([n]) => n)).toEqual(['pv-process', 'field-map']);
     expect(labsFor('AP Calculus BC').map(([n]) => n)).toEqual(['implicit-lab', 'inverse-lab']);
     expect(labsFor('AP Art History')).toEqual([]);

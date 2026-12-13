@@ -17,6 +17,8 @@ import PESBuilder from '../components/study/PESBuilder';
 import OutlierPull from '../components/study/OutlierPull';
 import PVProcess from '../components/study/PVProcess';
 import FieldMap from '../components/study/FieldMap';
+import MotionGraphs from '../components/study/MotionGraphs';
+import EnergyTrack from '../components/study/EnergyTrack';
 import PPCExplorer from '../components/study/PPCExplorer';
 import TimelineOrder from '../components/study/TimelineOrder';
 import SortBuckets from '../components/study/SortBuckets';
@@ -53,6 +55,12 @@ import ConditioningLab from '../components/study/ConditioningLab';
 import ScheduleLab from '../components/study/ScheduleLab';
 import ImplicitLab from '../components/study/ImplicitLab';
 import InverseLab from '../components/study/InverseLab';
+import RevenueLab from '../components/study/RevenueLab';
+import SpeechLab from '../components/study/SpeechLab';
+import GasLab from '../components/study/GasLab';
+import BeerLambertLab from '../components/study/BeerLambertLab';
+import CILab from '../components/study/CILab';
+import PowerLab from '../components/study/PowerLab';
 import SamplingLab from '../components/study/SamplingLab';
 import CompressionLab from '../components/study/CompressionLab';
 import DataLab from '../components/study/DataLab';
@@ -85,7 +93,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'sa-volume': SAVolume, tonicity: Tonicity, 'serial-position': SerialPosition, 'projectile-launcher': ProjectileLauncher,
   'energy-pyramid': EnergyPyramid, 'mercator-distortion': MercatorDistortion,
   'pes-builder': PESBuilder, 'outlier-pull': OutlierPull,
-  'pv-process': PVProcess, 'field-map': FieldMap,
+  'pv-process': PVProcess, 'field-map': FieldMap, 'motion-graphs': MotionGraphs, 'energy-track': EnergyTrack,
   'ppc-explorer': PPCExplorer, 'timeline-order': TimelineOrder,
   'sort-buckets': SortBuckets, 'java-arithmetic': JavaArithmetic, 'string-lab': StringLab,
   'password-space': PasswordSpace, 'scale-builder': ScaleBuilder, 'meter-lab': MeterLab,
@@ -101,7 +109,10 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'government-builder': GovernmentBuilder,
   'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab,
   'conditioning-lab': ConditioningLab, 'schedule-lab': ScheduleLab,
-  'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab };
+  'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab,
+  'revenue-lab': RevenueLab,
+  'speech-lab': SpeechLab, 'gas-lab': GasLab, 'beer-lambert-lab': BeerLambertLab,
+  'ci-lab': CILab, 'power-lab': PowerLab };
 const MODE_ICONS = { quick: Gauge, full: BookOpen, precheck: ListChecks, adaptive: Target };
 const STATUS_CHIP = {
   mastered: { label: 'Known', className: 'text-success-400 border-success-500/40' },

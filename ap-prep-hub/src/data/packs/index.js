@@ -390,6 +390,36 @@ export const PACKS = {
     file: 'apCalculusAbUnit3',
     load: () => import('./apCalculusAbUnit3'),
   },
+  'ap-world-history-modern/unit-3': {
+    subject: 'AP World History: Modern',
+    title: 'Unit 3: Land-Based Empires',
+    file: 'apWorldHistoryUnit3',
+    load: () => import('./apWorldHistoryUnit3'),
+  },
+  'ap-us-government-and-politics/unit-3': {
+    subject: 'AP U.S. Government and Politics',
+    title: 'Unit 3: Civil Liberties and Civil Rights',
+    file: 'apUsGovernmentUnit3',
+    load: () => import('./apUsGovernmentUnit3'),
+  },
+  'ap-chemistry/unit-3': {
+    subject: 'AP Chemistry',
+    title: 'Unit 3: Properties of Substances and Mixtures',
+    file: 'apChemistryUnit3',
+    load: () => import('./apChemistryUnit3'),
+  },
+  'ap-statistics/unit-3': {
+    subject: 'AP Statistics',
+    title: 'Unit 3: Inference for Categorical Data: Proportions',
+    file: 'apStatisticsUnit3',
+    load: () => import('./apStatisticsUnit3'),
+  },
+  'ap-physics-1/unit-3': {
+    subject: 'AP Physics 1: Algebra-Based',
+    title: 'Unit 3: Work, Energy, and Power',
+    file: 'apPhysics1Unit3',
+    load: () => import('./apPhysics1Unit3'),
+  },
 };
 
 /** The first pack for a subject, or null. */

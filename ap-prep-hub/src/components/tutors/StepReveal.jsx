@@ -36,15 +36,19 @@ export default function StepReveal({ spec: raw, fallback, renderMarkdown }) {
             {spec.title ? md(spec.title) : 'Step by step'}
           </span>
         </div>
-        <span className="text-xs text-content-muted shrink-0" aria-live="polite">
-          Step {Math.min(shown, total)} of {total}
-        </span>
+        {total > 1 && (
+          <span className="text-xs text-content-muted shrink-0" aria-live="polite">
+            Step {Math.min(shown, total)} of {total}
+          </span>
+        )}
       </div>
 
-      {/* progress */}
-      <div className="h-1 bg-base-800" aria-hidden="true">
-        <div className="h-full bg-primary-500 transition-all duration-300" style={{ width: `${(Math.min(shown, total) / total) * 100}%` }} />
-      </div>
+      {/* progress; a single step is a still worked example, nothing to reveal */}
+      {total > 1 && (
+        <div className="h-1 bg-base-800" aria-hidden="true">
+          <div className="h-full bg-primary-500 transition-all duration-300" style={{ width: `${(Math.min(shown, total) / total) * 100}%` }} />
+        </div>
+      )}
 
       <ol className="divide-y divide-border">
         {spec.steps.slice(0, shown).map((s, i) => (
@@ -67,7 +71,7 @@ export default function StepReveal({ spec: raw, fallback, renderMarkdown }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-border bg-base-850">
+      {total > 1 && <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-border bg-base-850">
         {!done ? (
           <>
             <span className="text-xs text-content-muted">Try the next step yourself, then check it.</span>
@@ -91,18 +95,16 @@ export default function StepReveal({ spec: raw, fallback, renderMarkdown }) {
         ) : (
           <>
             <span className="text-xs text-content-muted">All {total} steps shown.</span>
-            {total > 1 && (
-              <button
-                type="button"
-                onClick={() => setShown(1)}
-                className="inline-flex items-center gap-1 text-xs text-content-muted hover:text-content-primary px-2 py-1"
-              >
-                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} /> Start over
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setShown(1)}
+              className="inline-flex items-center gap-1 text-xs text-content-muted hover:text-content-primary px-2 py-1"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} /> Start over
+            </button>
           </>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -326,6 +326,25 @@ describe('field map superposition', () => {
     const [b] = fieldAt(120, 0, [{ q: 1, x: 100, y: 0 }]);
     expect(a / b).toBeCloseTo(4, 9);
   });
+  it('gives zero potential on a dipole\'s bisector, where the field is not zero', () => {
+    // eslint-disable-next-line global-require
+    const { potentialAt } = require('../components/study/FieldMap');
+    const dipole = [{ q: 1, x: 100, y: 100 }, { q: -1, x: 200, y: 100 }];
+    expect(potentialAt(150, 40, dipole)).toBeCloseTo(0, 12);
+    expect(Math.hypot(...fieldAt(150, 40, dipole))).toBeGreaterThan(0);
+    expect(potentialAt(110, 100, [{ q: 2, x: 100, y: 100 }])).toBeCloseTo(0.2, 12); // q/r
+  });
+  it('draws a single charge\'s equipotential as a circle of radius q/V', () => {
+    // eslint-disable-next-line global-require
+    const { potentialAt, contourSegments } = require('../components/study/FieldMap');
+    const one = [{ q: 1, x: 150, y: 100 }];
+    const grid = [];
+    for (let j = 0; j <= 40; j += 1) grid.push(Array.from({ length: 61 }, (_, i) => potentialAt(i * 5, j * 5, one)));
+    const segs = contourSegments(grid, 5, 1 / 40); // r = 40
+    expect(segs.length).toBeGreaterThan(20);
+    for (const [x1, y1] of segs) expect(Math.abs(Math.hypot(x1 - 150, y1 - 100) - 40)).toBeLessThan(1);
+    expect(contourSegments(grid, 5, 10)).toEqual([]); // never that high on the grid away from r < 1
+  });
 });
 
 describe('PPC explorer', () => {
@@ -1005,5 +1024,199 @@ describe('AP Calc AB unit 3 labs', () => {
     const s = inverseAt('sin', 0.5);
     expect(s.invSlope).toBeCloseTo(1 / Math.sqrt(1 - Math.sin(0.5) ** 2), 12);
     expect(inverseAt('exp', 1).invSlope).toBeCloseTo(1 / Math.E, 12);
+  });
+});
+
+describe('AP World unit 3 revenue lab', () => {
+  const { revenue, riskNote, SYSTEMS } = require('../components/study/RevenueLab');
+
+  it('splits the harvest by each system\'s rules', () => {
+    expect(revenue('farm', 100, 40)).toMatchObject({ harvest: 100, taken: 40, state: 30, collector: 10, kept: 60 });
+    expect(revenue('farm', 50, 20)).toMatchObject({ taken: 10, state: 30, collector: -20, kept: 40 });
+    expect(revenue('farm', 150, 60)).toMatchObject({ taken: 90, collector: 60, kept: 60 });
+    expect(revenue('zamindar', 100, 10)).toMatchObject({ taken: 33, collector: 3, state: 30, kept: 67 });
+    expect(revenue('zamindar', 50, 25)).toMatchObject({ taken: 33, collector: 8, state: 25, kept: 17, hungry: true });
+    expect(revenue('tribute', 50, 40)).toMatchObject({ state: 40, collector: 0, kept: 10 });
+    expect(revenue('silver', 100, 3)).toMatchObject({ taken: 30, state: 30, kept: 70, hungry: false });
+    expect(revenue('silver', 50, 4.5)).toMatchObject({ taken: 45, kept: 5, hungry: true });
+  });
+
+  it('every slider extreme leaves villagers a non-negative share and a note', () => {
+    Object.entries(SYSTEMS).forEach(([id, s]) => [50, 150].forEach((h) => [s.knob.min, s.knob.max].forEach((k) => {
+      const r = revenue(id, h, k);
+      expect(r.kept).toBeGreaterThanOrEqual(0);
+      expect(r.state + r.collector + r.kept).toBe(r.harvest);
+      expect(riskNote(id, r, h).length).toBeGreaterThan(20);
+    })));
+    expect(riskNote('farm', revenue('farm', 50, 20), 50)).toMatch(/loses 20/);
+  });
+});
+
+describe('AP Gov unit 3 speech lab', () => {
+  const { speechRuling, ACTORS, SPEECH, LIMITS } = require('../components/study/SpeechLab');
+  const v = (o) => speechRuling({ actor: 'state', speech: 'criticism', limit: 'message', ...o }).verdict;
+
+  it('applies the doctrine for each kind of case', () => {
+    expect(v({ actor: 'employer' })).toBe('none');
+    expect(v({ limit: 'tpm' })).toBe('allowed');
+    expect(v({ speech: 'defamation' })).toBe('unprotected');
+    expect(v({})).toBe('protected');
+    expect(v({ actor: 'school' })).toBe('protected');
+    expect(v({ actor: 'school', disrupt: true })).toBe('allowed');
+    expect(v({ speech: 'advocacy' })).toBe('protected');
+    expect(v({ speech: 'advocacy', test: 'schenck' })).toBe('unprotected');
+    expect(v({ speech: 'advocacy', immediate: true })).toBe('unprotected');
+  });
+
+  it('explains every combination and says how the First Amendment reaches government', () => {
+    Object.keys(ACTORS).forEach((actor) => Object.keys(SPEECH).forEach((speech) => Object.keys(LIMITS).forEach((limit) =>
+      [false, true].forEach((flag) => ['today', 'schenck'].forEach((test) => {
+        const r = speechRuling({ actor, speech, limit, immediate: flag, disrupt: flag, test });
+        expect(r.rule.length).toBeGreaterThan(40);
+        expect(Boolean(r.reach)).toBe(actor !== 'employer');
+      })))));
+    expect(speechRuling({ actor: 'state', speech: 'criticism', limit: 'message' }).reach).toMatch(/Fourteenth/);
+  });
+
+  test('gas-lab: ideal pressure, and real gases deviate the right way', () => {
+    const { gasState, particles } = require('../components/study/GasLab');
+    const n2 = gasState({ gas: 'N2', n: 1, T: 300, V: 10 });
+    expect(n2.ideal).toBeCloseTo(2.462, 3);
+    expect(Math.abs(n2.z - 1)).toBeLessThan(0.03);
+    expect(n2.notes[0]).toMatch(/Close to ideal/);
+    // Attractions win when cold and crowded (NH3 would condense)
+    const nh3 = gasState({ gas: 'NH3', n: 3, T: 200, V: 1 });
+    expect(nh3.z).toBeLessThan(0.5);
+    expect(nh3.notes[0]).toMatch(/condense/);
+    expect(gasState({ gas: 'CO2', n: 2, T: 300, V: 2 }).z).toBeLessThan(0.97);
+    // Particle volume wins for hot helium squeezed hard
+    const he = gasState({ gas: 'He', n: 3, T: 600, V: 0.2 });
+    expect(he.z).toBeGreaterThan(1.03);
+    expect(he.notes[0]).toMatch(/HIGHER/);
+    // Every slider extreme gives a finite pressure
+    for (const gas of ['He', 'N2', 'CO2', 'NH3']) expect(Number.isFinite(gasState({ gas, n: 3, T: 100, V: 0.2 }).real)).toBe(true);
+    // 0.1 mol per dot; arrows longer for lighter or hotter gas
+    expect(particles({ n: 2, V: 10, T: 300, M: 28 }, 100, 100)).toHaveLength(20);
+    const len = (p) => Math.hypot(p[0].dx, p[0].dy);
+    expect(len(particles({ n: 1, V: 10, T: 300, M: 4 }, 100, 100))).toBeGreaterThan(len(particles({ n: 1, V: 10, T: 300, M: 28 }, 100, 100)));
+  });
+
+  test('beer-lambert-lab: A = εbc, photon energy and lab errors', () => {
+    const { absorbance, photon, sci } = require('../components/study/BeerLambertLab');
+    expect(sci(3.153e-19)).toBe('3.15 × 10⁻¹⁹');
+    expect(sci(5.996e14)).toBe('6.00 × 10¹⁴');
+    const r = absorbance({ dye: 'blue', c: 5, b: 1 });
+    expect(r.A).toBeCloseTo(0.65, 3);
+    expect(r.T).toBeCloseTo(22.4, 1);
+    expect(r.atPeak).toBe(true);
+    expect(absorbance({ dye: 'blue', c: 5, b: 2 }).A).toBeCloseTo(1.3, 3);
+    expect(absorbance({ dye: 'blue', c: 5, b: 1, nm: 580 }).A).toBeLessThan(0.65 / 2);
+    expect(absorbance({ dye: 'blue', c: 5, b: 1, errors: ['prints'] }).reported).toBeGreaterThan(5);
+    expect(absorbance({ dye: 'blue', c: 5, b: 1, errors: ['water'] }).reported).toBeCloseTo(4.5, 2);
+    expect(photon(500).J).toBeCloseTo(3.973e-19, 21);
+    expect(Math.round(photon(630).kJmol)).toBe(190);
+  });
+
+  test('ci-lab: z-intervals and their long-run capture rate', () => {
+    const { propInterval, drawIntervals } = require('../components/study/CILab');
+    const ci = propInterval(340, 500, 95);
+    expect(ci.lo).toBeCloseTo(0.639, 3);
+    expect(ci.hi).toBeCloseTo(0.721, 3);
+    expect(propInterval(340, 500, 99).me).toBeGreaterThan(ci.me);
+    // Seeded LCG so the capture rate is reproducible: about 95% of many intervals capture p
+    let seed = 7;
+    const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const big = drawIntervals({ p: 0.4, n: 100, conf: 95, reps: 2000 }, rng);
+    const rate = big.filter((c) => c.hit).length / big.length;
+    expect(rate).toBeGreaterThan(0.92);
+    expect(rate).toBeLessThan(0.98);
+    // Quadrupling n about halves the width
+    expect(propInterval(160, 400, 95).me / propInterval(40, 100, 95).me).toBeCloseTo(0.5, 5);
+    // A sample with no successes gives a zero-width interval rather than NaN
+    expect(propInterval(0, 15, 95).me).toBe(0);
+  });
+
+  test('power-lab: α, β and power for H0: p = 0.5 vs Ha: p > 0.5', () => {
+    const { normalCdf, powerCalc } = require('../components/study/PowerLab');
+    expect(normalCdf(0)).toBeCloseTo(0.5, 6);
+    expect(normalCdf(1.96)).toBeCloseTo(0.975, 3);
+    expect(normalCdf(-1.645)).toBeCloseTo(0.05, 3);
+    const r = powerCalc({ p0: 0.5, pa: 0.6, n: 100, alpha: 0.05 });
+    expect(r.cutoff).toBeCloseTo(0.58225, 5);
+    expect(r.power).toBeCloseTo(0.641, 3);
+    expect(r.beta).toBeCloseTo(0.359, 3);
+    // When H0 is true, "power" is just α
+    expect(powerCalc({ p0: 0.5, pa: 0.5, n: 100, alpha: 0.05 }).power).toBeCloseTo(0.05, 3);
+    // Power rises with n, distance from p0 and α
+    expect(powerCalc({ p0: 0.5, pa: 0.6, n: 400, alpha: 0.05 }).power).toBeGreaterThan(r.power);
+    expect(powerCalc({ p0: 0.5, pa: 0.7, n: 100, alpha: 0.05 }).power).toBeGreaterThan(r.power);
+    expect(powerCalc({ p0: 0.5, pa: 0.6, n: 100, alpha: 0.1 }).power).toBeGreaterThan(r.power);
+    expect(powerCalc({ p0: 0.5, pa: 0.8, n: 500, alpha: 0.01 }).power).toBeCloseTo(1, 6);
+  });
+});
+
+describe('motion-graphs', () => {
+  // eslint-disable-next-line global-require
+  const { motionAt, areaUnderV, niceRange, PRESETS } = require('../components/study/MotionGraphs');
+  it('matches the constant-acceleration equations within each segment', () => {
+    const m = { v0: 4, a: [-1, -1, -1, -1] };
+    expect(motionAt(4, m)).toMatchObject({ x: 8, v: 0, a: -1 }); // peak: v crosses zero at 4 s
+    expect(motionAt(8, m).x).toBeCloseTo(0, 12); // back at the start
+    expect(motionAt(8, m).v).toBeCloseTo(-4, 12);
+  });
+  it('carries x and v across segment boundaries', () => {
+    const m = { v0: 0, a: [2, 0, -1, -1] };
+    expect(motionAt(2, m)).toMatchObject({ x: 4, v: 4, a: 0 });
+    expect(motionAt(4, m)).toMatchObject({ x: 12, v: 4 });
+    expect(motionAt(8, m).x).toBeCloseTo(12 + 4 * 4 - 0.5 * 16, 12); // 20 m
+    expect(motionAt(8, m).v).toBeCloseTo(0, 12);
+  });
+  it('has v as the slope of x and x as the area under v', () => {
+    const m = { v0: -1, a: [-1, 0, 1, 0.5] };
+    for (const t of [0.7, 2.5, 5.1, 7.3]) {
+      const h = 1e-5;
+      expect((motionAt(t + h, m).x - motionAt(t - h, m).x) / (2 * h)).toBeCloseTo(motionAt(t, m).v, 6);
+      expect(areaUnderV(t, m)).toBeCloseTo(motionAt(t, m).x, 3);
+    }
+  });
+  it('picks axis ranges that include the data and zero', () => {
+    expect(niceRange(-3, 17)).toMatchObject({ min: -5, max: 20 });
+    expect(niceRange(2, 9).min).toBe(0);
+    expect(niceRange(0, 0).ticks).toContain(0);
+    for (const p of Object.values(PRESETS)) expect(p.a).toHaveLength(4);
+  });
+});
+
+describe('energy-track', () => {
+  // eslint-disable-next-line global-require
+  const { startState, stepTrack, runToRest, energies, TRACK } = require('../components/study/EnergyTrack');
+  it('slides down the smooth ramp like a 5 m/s² incline and keeps K + U constant', () => {
+    const p = { m: 1, h: 2, mu: 0, k: 200 };
+    let st = startState(p);
+    expect(st.s).toBeCloseTo(1, 10); // 4 m of ramp below the release point
+    while (st.s < TRACK.RAMP) st = stepTrack(st, p, 0.001);
+    expect(st.t).toBeCloseTo(Math.sqrt((2 * 4) / 5), 2);
+    expect(st.v).toBeCloseTo(Math.sqrt(2 * 10 * 2), 2);
+    for (let i = 0; i < 2000; i += 1) {
+      st = stepTrack(st, p, 0.01);
+      const e = energies(st, p);
+      expect(e.K + e.Ug + e.Us).toBeCloseTo(20, 6);
+    }
+    expect(st.maxX).toBeCloseTo(Math.sqrt((2 * 20) / 200), 2); // ½kx² = mgh
+  });
+  it('turns all of mgh into thermal energy over a path of h/μ on the rough patch', () => {
+    const p = { m: 1, h: 2, mu: 0.3, k: 200 };
+    const st = runToRest(p);
+    expect(st.stopped).toBe(true);
+    expect(st.eth).toBeCloseTo(20, 6);
+    expect(st.rough).toBeCloseTo(2 / 0.3, 2);
+    // 2 m + 2 m + 2 m, then 0.67 m back in from the right edge.
+    expect(st.s).toBeCloseTo(9 - (2 / 0.3 - 6), 2);
+    expect(st.maxX).toBeCloseTo(Math.sqrt((2 * (20 - 6)) / 200), 2); // first squeeze after one crossing
+  });
+  it('stops on the first crossing when friction is strong enough', () => {
+    const st = runToRest({ m: 2, h: 0.5, mu: 0.5, k: 100 });
+    expect(st.s).toBeCloseTo(7 + 1, 2); // 0.5/0.5 = 1 m into the patch
+    expect(st.maxX).toBe(0);
   });
 });

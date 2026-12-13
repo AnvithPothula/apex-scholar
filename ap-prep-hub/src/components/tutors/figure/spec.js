@@ -362,6 +362,8 @@ export function parseFigureSpec(raw) {
     text: chem(str(s && s.text, 400)),
     show: (Array.isArray(s && s.show) ? s.show : []).map((id) => String(id).trim()).filter((id) => seen.has(id)),
   })).filter((s) => s.text);
+  // One step is not a build-up: show it as a still picture.
+  if (steps.length < 2) steps.length = 0;
   const highlight = (Array.isArray(spec.highlight) ? spec.highlight : typeof spec.highlight === 'string' ? [spec.highlight] : [])
     .map((h) => String(h).trim()).filter(Boolean);
   return {

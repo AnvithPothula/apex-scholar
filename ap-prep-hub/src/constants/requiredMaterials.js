@@ -8,9 +8,9 @@
  * Only lists and one-line facts live here, never the texts themselves: the
  * models know the documents and works and can quote public-domain ones.
  * Courses not listed have no required readings (English Language and English
- * Literature, for example) or none a model needs to be told about.
- * ponytail: AP African American Studies' ~200 required sources are not here
- * yet (the CED's tables need hand-cleaning).
+ * Literature, for example) or none a model needs to be told about. The two CS
+ * courses get the reference sheet students have on the exam, which defines
+ * what exam code may use.
  */
 import { subjectName } from './subjects';
 
@@ -323,6 +323,116 @@ const ART_HISTORY = [
   '250. Kui Hua Zi (Sunflower Seeds)',
 ];
 
+const AAAS_SOURCES = [
+  '1.1: Photo of Black Student Union Strike for Black Studies at San Francisco State College, 1968 | Schedule of Courses for Black and Puerto Rican Studies, Hunter College, 1972 | Program for the First National Council for Black Studies Annual Conference, 1975',
+  '1.2: Map Showing the Major Climate Regions of Africa',
+  '1.3: Map Showing the Movement of Bantu Peoples, Languages, and Technologies',
+  '1.4: Image of Aksumite Coin Showing King Ezana, Circa 340–400 | Image of Nok Sculpture, Circa 900 BCE–200 CE',
+  '1.5: Map of Africa’s Kingdoms and Empires | Catalan Atlas by Abraham Cresques, 1375 | Image of Mali Equestrian Figure, Thirteenth to Fifteenth Century',
+  '1.6: “The Sunjata Story – Glimpse of a Mande Epic,” a Griot Performance of the Epic of Sundiata (video, 20:00) | Image of Griot Basimana with Guitar, Mali',
+  '1.7: “Osain del Monte” – by Grupo Abbilona (video, 4 minutes, 36:00–40:00) | Yoruba Oshe Shango Ceremonial Wand, Mid-Twentieth Century | Oya’s Betrayal by Harmonia Rosales, 2020',
+  '1.8: Photographs of Great Zimbabwe’s Walls and Stone Enclosures, Twelfth to Fifteenth Century | Map Showing Indian Ocean Trade Routes from the Swahili Coast',
+  '1.9: Excerpt of Letter from Nzinga Mbemba to Portuguese King João III, 1526 | Image of Triple Crucifix, Sixteenth to Nineteenth Century',
+  '1.10: Illustration of Queen Njinga, Seventeenth Century | Image of Queen Mother Pendant Mask: Iyoba, Sixteenth Century',
+  '1.11: Chafariz d’El-Rey (The King’s Fountain), 1570–1580',
+  '2.1: Juan Garrido’s Petition, 1538 | Image of Juan Garrido on a Spanish Expedition, Sixteenth Century',
+  '2.2: Map Showing an Overview of the Slave Trade Out of Africa | Map Showing the Regional Origins of Enslaved People Forcibly Transported to North America',
+  '2.3: “On Being Brought from Africa to America” by Phillis Wheatley, 1773 | Excerpt from Chapter 2 of The Interesting Narrative of the Life of Olaudah Equiano, or Gustavus Vassa, the African. Written by Himself, 1789',
+  '2.4: Stowage of the British Slave Ship Brookes, Early Nineteenth Century | Plea to the Jurisdiction of Cinque and Others, 1839 | Sketches of the Captive Survivors from the Amistad Trial, 1839 | Stowage by Willie Cole, 1997',
+  '2.5: Excerpt from Twelve Years a Slave: Narrative of Solomon Northup, a Citizen of New-York, Kidnapped in Washington City in 1841, and Rescued in 1853, 1853 | Broadside for an Auction of Enslaved Persons at the Charleston Courthouse, 1859',
+  '2.6: Sugar Cane Harvest, Antigua, West Indies 1823, 1826 | Broadside Advertising “Valuable Slaves at Auction” in New Orleans, 1859 | Rice Fanner Basket, Circa 1863',
+  '2.7: Articles 1–10 from the Louisiana Slave Code (Code Noir, or Black Code), 1724 | Excerpts from The South Carolina Slave Code, 1740 | Article I, Section 2 and Article IV, Section 2 of the United States Constitution, 1787 | Excerpts from Dred Scott’s Plea and Chief Justice Roger B. Taney’s Opinion in Dred Scott v. Sandford, 1857',
+  '2.8: Laws of Virginia, Act XII, General Assembly, 1662 | “Am I Not a Woman and a Sister?” from The Liberator, 1849',
+  '2.9: Cream and Red Appliqued Quilted Bedcover, Circa 1850 | Excerpt from Chapter 6 of My Bondage and My Freedom by Frederick Douglass, 1855 | Storage Jar by David Drake, 1858 | Gospel Performance of “Steal Away to Jesus” by Shirley Caesar and Michelle Williams (video, 0:00–2:00), 2001 | Lyrics to “Steal Away to Jesus,” Mid-Nineteenth Century',
+  '2.10: Selections of letters written to newspapers from Call and Response, 1831–1841 (pages 87–89, including letters from various named and anonymous authors that were originally published between 1831 and 1841, including Freedom’s Journal, The Liberator, The Colored American, and the “Minutes of the Fifth Annual Convention for the Improvement of the Free People of Colour in the United States”)',
+  '2.11: Letter from Governor of Florida to His Majesty, 1739 | Excerpt from An Account of the Stono Rebellion, 1739 (first paragraph)',
+  '2.12: The Preliminary Declaration from the Constitution of Haiti, 1805 | Frederick Douglass’s Lecture on Haiti at the Chicago World’s Fair, 1893 | “L’Ouverture,” 1986, “To Preserve Their Freedom,” 1988, and “Strategy,” 1994, from The Life of Toussaint L’Ouverture, a series by Jacob Lawrence',
+  '2.13: Letter from Thomas Jefferson to Rufus King, 1802',
+  '2.14: “Why Sit Here and Die” by Maria W. Stewart, 1832',
+  '2.15: Leonard Parkinson, a Captain of the Maroons by Abraham Raimbach, 1796 | The Maroons in Ambush on the Dromilly Estate in the Parish of Trelawney, Jamaica by J. Bourgoin and J. Merigot, 1801 | The Hunted Slaves by Richard Ansdell, 1862',
+  '2.16: Festival of Our Lady of the Rosary, Rio de Janeiro, Brazil by Carlos Julião, Circa 1770s | Escravo Mina and Escrava Mina by José Christiano de Freitas Henriques Junior, 1864 | Capoeira Players and Musicians on Beach in Salvador da Bahia',
+  '2.17: Diary Entry Recounting the Capture of 41 Black Seminoles by Gen. Thomas Sidney Jesup, 1836 | Abraham, a Black Seminole leader, 1863 | Gopher John, a Black Seminole leader and interpreter, 1863 | Arkansas Petition for Freedmen’s Rights, 1869',
+  '2.18: “Emigration to Mexico” by “A Colored Female of Philadelphia,” The Liberator, 1832 | Excerpt from The Condition, Elevation, Emigration, and Destiny of the Colored People of the United States, Politically Considered by Martin R. Delany, 1852 | “West India Emancipation” by Frederick Douglass, 1857',
+  '2.19: Appeal by David Walker, 1829 | “An Address to the Slaves of the United States” by Henry Highland Garnet, 1843',
+  '2.20: Harriet Tubman’s reflection in The Refugee by Benjamin Drew, 1856 (p. 30) | Excerpt from Harriet, the Moses of Her People by Sarah H. Bradford, 1886 (pp. 27–29)',
+  '2.21: Photographs of Harriet Tubman Throughout Her Life: Carte-de-Visite Portrait of Harriet Tubman, 1868–1869; Matte Collodion Print of Harriet Tubman, 1871–1876; Albumen Print of Harriet Tubman, Circa 1908 | I Go to Prepare a Place for You by Bisa Butler, 2021',
+  '2.22: Excerpt from The History of Mary Prince, a West Indian Slave by Mary Prince, 1831 | Excerpts from Incidents in the Life of a Slave Girl: Written by Herself by Harriet A. Jacobs, 1860 (sections V–VIII, XIV, XXI)',
+  '2.23: Civil War-Era Photographs: Washerwoman for the Union Army in Richmond, VA, 1860s; Photograph of Charles Remond Douglass, Circa 1864 | “The Colored Soldiers” by Paul Laurence Dunbar, 1895',
+  '2.24: General Order 3, issued by Maj. Gen. Gordon Granger, 1865 | Photographs of Juneteenth celebrations: West Philadelphia, 2019; Louisville, 2021; Galveston, 2021',
+  '3.1: The Thirteenth, Fourteenth, and Fifteenth Amendments to the United States Constitution, 1865, 1868, and 1870 (from the Thirteenth, sections 1–2; Fourteenth, sections 1, 3, and 4; Fifteenth, sections 1–2) | Engraved Portrait of Five African American Legislators from Reconstruction Congresses, Early 1880s',
+  '3.2: Elizabeth Brisco, ad in The Christian Recorder, Philadelphia, PA, 1864 | An Act to Establish a Bureau for the Relief of Freedmen and Refugees, 1865 | Circular No. 11 from the Bureau of Refugees, Freedmen, and Abandoned Lands, 1867 | Clarissa Reed, ad in the Southwestern Christian Advocate, New Orleans, LA, 1883',
+  '3.3: Land Order for Richard Brown, 1865 | Circular No. 8 from the Bureau of Refugees, Freedmen, and Abandoned Lands, 1866 | Juvenile Convicts at Work in the Fields, 1903 | Picture Postcard of a North Carolina Convict Camp, Circa 1910',
+  '3.4: Plessy v. Ferguson Supreme Court ruling, 1896',
+  '3.5: Excerpt from Chapter 1 of A Red Record by Ida B. Wells-Barnett, 1895 | Segregated Water Fountains (date unknown) | Segregated Restrooms, Circa 1960',
+  '3.6: “If We Must Die” by Claude McKay, 1919 | Photograph of the Greenwood District Burning During the Tulsa Race Massacre, 1921 | Photograph of Black Men with Hands Raised During the Tulsa Race Massacre, 1921 | Photograph of Destruction in Greenwood After the Tulsa Race Massacre, 1921',
+  '3.7: “We Wear the Mask” by Paul Laurence Dunbar, 1895 | Excerpts from The Souls of Black Folk by W.E.B. Du Bois, 1903 (selections from “The Forethought,” “Of Our Spiritual Strivings,” “Of Alexander Crummell,” and “The Afterthought”)',
+  '3.8: Excerpts from A Voice from the South: By a Black Woman of the South by Anna Julia Cooper, 1892 (“Our Raison d’Être” and “Womanhood: A Vital Element in the Regeneration and Progress of a Race”) | “The Atlanta Exposition Address” by Booker T. Washington, 1895 | “How the Sisters Are Hindered from Helping” by Nannie Helen Burroughs, 1900 | “Lift Every Voice and Sing” by James Weldon Johnson and J. Rosamond Johnson, 1900',
+  '3.9: Advertisement for Madam C.J. Walker Products, 1906–1950 | Photograph of a Convention of Madam C.J. Walker Agents at Villa Lewaro, 1924 | Clock Used by the Citizens Savings and Trust Company, 1920–2013',
+  '3.10: Jubilee Singers of Fisk University, 1875 | Botanist George Washington Carver with Students in his Laboratory at Tuskegee Institute, 1902 | Omega Psi Phi Members with Baskets of Canned Food for Charity, 1964 | Professor Gail Hansberry with Art History Student at North Carolina Central University, 1965',
+  '3.11: Excerpt from The New Negro: An Interpretation by Alain Locke, 1925 | “The Negro Artist and the Racial Mountain” by Langston Hughes, 1926',
+  '3.12: Photographs from James Van Der Zee’s Portfolio of Eighteen Photographs, 1905–38: “Miss Suzie Porter, Harlem,” 1915; “Garveyite Family, Harlem,” 1924; “Swimming Team, Harlem,” 1925; “Couple, Harlem,” 1932',
+  '3.13: “Heritage” by Gwendolyn Bennett, 1922 | “Heritage” by Countee Cullen, 1925',
+  '3.14: Duke Ellington – “It Don’t Mean a Thing” (1943) (video, 2:45) | Katherine Dunham, Cabin in the Sky, 1940 | Ethel Waters in Cabin in the Sky, 1943 | Cast of Cabin in the Sky, 1943',
+  '3.15: “The Negro Digs Up His Past” by Arturo A. Schomburg, in The New Negro: An Interpretation edited by Alain Locke, 1925 | The Mis-Education of the Negro by Carter Godwin Woodson, 1933',
+  '3.16: Anonymous Letter Beckoning African Americans to leave the South, published in The Messenger, March 1920, in Call and Response, 258 | The Migration Series by Jacob Lawrence, 1940–1941 (various panels, in particular Panel No. 1) | Map of The Great Migration',
+  '3.17: “Restricted West Indian Immigration and the American Negro” by Wilfred A. Domingo, 1924 (published in Opportunity, Oct. 1924, pp. 298–299)',
+  '3.18: “Address to the Second UNIA Convention” by Marcus Garvey, 1921 | Marcus Garvey at His Desk, 1924 | Marcus Garvey in Harlem, 1924',
+  '4.1: Les Fétiches by Loïs Mailou Jones, 1938 | The Jungle (La Jungla) by Wifredo Lam, 1943 | Excerpt from Discourse on Colonialism by Aimé Césaire, 1955',
+  '4.2: Martin Luther King Jr. Interview During Visit to Newly Independent Ghana on Invitation from Kwame Nkrumah, 1957 | Joe Louis During Visit of Black Business and Media Leaders to Havana, Cuba, 1960 | Maya Angelou, Julian Mayfield, and Others Petition Outside the United States Embassy in Accra, Ghana, 1963',
+  '4.3: James G. Thompson, “Should I Sacrifice to Live ‘Half-American’?,” Pittsburgh Courier, 1942 | Major Charity E. Adams and Captain Mary Kearney Inspect Members of the 6888th Central Postal Directory Battalion in England, 1945 | The Flight Instructor Staff of Tuskegee Army Airfield, Late in the Second World War, 1945',
+  '4.4: Clark Doll Test, Harlem by Gordon Parks, 1947 | Kenneth Clark and Child During the Clark Doll Test, Harlem by Gordon Parks, 1947 | Brown v. Board of Education of Topeka, Opinion, May 17, 1954',
+  '4.5: Home Owners’ Loan Corporation “Residential Security” Map of Philadelphia and Camden, 1937 | Excerpt from A Raisin in the Sun by Lorraine Hansberry, 1959',
+  '4.6: “Nonviolence and Racial Justice” by Martin Luther King Jr., 1957 | John Lewis and Colleagues, Prayer Demonstration at a Segregated Swimming Pool, Cairo, Illinois by Danny Lyon, 1962 | “The Revolution Is at Hand” by John Lewis, 1963',
+  '4.7: SNCC Position Paper: Women in the Movement, 1964 | “Boycott Cripples City Schools; Absences 360,000 Above Normal, Negroes and Puerto Ricans Unite,” The New York Times, 1964',
+  '4.8: “Little Rock” by Nicolás Guillén, 1958 | “Original Faubus Fables” by Charles Mingus, 1960 (video, 9:13) | Why We Can’t Wait by Martin Luther King Jr., 1964 (Excerpt from Chapter 4, “A New Day in Birmingham,” p. 48) | “Can’t Turn Me Around” (video, 3:18)',
+  '4.9: “The Ballot or the Bullet” by Malcolm X, 1964 | Malcolm X and Martin Luther King Jr. After Press Conference at United States Capitol, 1964 | Muhammad Speaks Newspaper Salesmen, 1965 | Elijah Muhammad Addressing Black Muslims at Convention, 1966',
+  '4.10: Negro es Bello II by Elizabeth Catlett, 1969',
+  '4.11: The Black Panther Party’s Ten-Point Program, 1966 | Black Panther Women in Oakland, CA, 1968 | Black Panther Free Food Program, 1972',
+  '4.12: Kathleen Cleaver on Natural Hair, 1968 (video, 0:57) | Naturally ‘68 Photo Shoot in the Apollo Theater Featuring Grandassa Models and AJASS Members in Dashikis, 1968 | “Still I Rise” by Maya Angelou, 1978',
+  '4.13: “The Combahee River Collective Statement,” 1977',
+  '4.14: “We’re the Only Colored People Here” by Gwendolyn Brooks, from Maud Martha, 1953',
+  '4.15: Commencement Address of General Colin Powell at Howard University, 1994 | Portrait of Former President Barack Obama by Kehinde Wiley, 2018 | Portrait of Former First Lady Michelle Obama by Amy Sherald, 2018 | Charts from “The Black Middle Class Needs Political Attention, Too,” Brookings Institution Report by Andre M. Perry and Carl Romer, 2020',
+  '4.16: “The Growing Diversity of Black America” by Christine Tamir, Pew Research Center, 2021 | “Young Black Adults Less Protestant than Their Elders,” Pew Research Center, 2021',
+  '4.17: Early R&B: “Ruth Brown – Hey Mama, He Treats Your Daughter Mean (Live)” (video, 2:01) | “The Evolution of African American Music” by Portia K. Maultsby, in Africanisms in African American Music, 1980 | “Breakdancers in New York,” 1984',
+  '4.18: Lobby Card for The Betrayal, by Oscar Micheaux, 1948 | Photograph of Soul Train, Circa 1970 | “Soul Train It’s a Vibe: The Best Soul Train Line Dances” (video, 4:31) | Playbill for Fences, by August Wilson, 1987',
+  '4.19: Jockeys Compete at the Washington Races, 1840 | Tommie Smith and John Carlos Raise Clenched Fists During XIX Summer Olympics, 1968 | Seattle Seahawks Versus San Francisco 49ers, 2017',
+  '4.20: Mary Jackson at Work, 1977 | Mae Jemison Works at Zero Gravity, 1992 | Henrietta Lacks (HeLa): The Mother of Modern Medicine by Kadir Nelson, 2017',
+  '4.21: “Let’s Talk About Black Panther and Afrofuturism” (video, 2:17) | Photograph of Nichelle Nichols as Uhura in the Star Trek Episode “A Piece of the Action,” 1968 | Poster for the Film Space Is the Place, Circa 1974 | “Culture Zone; Black to the Future” by Walter Mosley, The New York Times, 1998',
+];
+
+const COMP_GOV = [
+  'The six required course countries: China, Iran, Mexico, Nigeria, Russia and the United Kingdom.',
+  'Exam answers must use evidence from these six countries (FRQs ask for specific, relevant evidence from a course country). Other countries may illustrate a concept but never replace them.',
+];
+
+const CSA_JAVA = [
+  'String: String(String str), length(), substring(int from, int to), substring(int from), indexOf(String str), equals(Object other), compareTo(String other), split(String del)',
+  'Integer: Integer.MIN_VALUE, Integer.MAX_VALUE, static parseInt(String s); Double: static parseDouble(String s)',
+  'Math: abs(int), abs(double), pow(double, double), sqrt(double), random()',
+  'ArrayList<E>: size(), add(E obj), add(int index, E obj), get(int index), set(int index, E obj), remove(int index)',
+  'File: File(String pathname); Scanner: Scanner(File f), nextInt(), nextDouble(), nextBoolean(), nextLine(), next(), hasNext(), close()',
+  'Object: equals(Object other), toString()',
+];
+
+const CSA_OUT = [
+  'Designing and implementing inheritance relationships (students only need that a subclass draws on a superclass and that every class is a subclass of Object)',
+  'Overriding toString or equals; using String equals with a non-String argument',
+  'The primitive types long, short, byte, float and char; infinities and NaN; dividing by zero with a double; other decimal types',
+  'Prefix ++x / --x, and ++ or -- or assignment used inside other expressions (a = b = 4; a[i += 5])',
+  'Keyboard or any other user input; mixing nextLine with other Scanner methods on the same source; special regular-expression characters in split',
+];
+
+const CSP_REF = [
+  'Assignment a ← expression; DISPLAY(expression) prints the value followed by a space; INPUT()',
+  'Arithmetic + - * /, with 17 / 5 = 3.4 (no integer division); a MOD b; RANDOM(a, b) includes both a and b',
+  'Relational = ≠ > < ≥ ≤; Boolean NOT, AND, OR',
+  'IF(condition) { } and IF(condition) { } ELSE { }; REPEAT n TIMES { }; REPEAT UNTIL(condition) { } (runs until the condition is true)',
+  'Lists start at index 1; an index below 1 or above LENGTH(aList) is an error that ends the program. aList ← [v1, v2], aList ← [], aList ← bList (copies), aList[i], INSERT(aList, i, value), APPEND(aList, value), REMOVE(aList, i), LENGTH(aList), FOR EACH item IN aList { }',
+  'PROCEDURE procName(parameter1, parameter2) { }, called as procName(arg1, arg2); RETURN(expression) leaves the procedure at once, and result ← procName(arg1, arg2) stores what it returns',
+  'Robot on a grid: MOVE_FORWARD(), ROTATE_LEFT() (90° counterclockwise), ROTATE_RIGHT() (90° clockwise), CAN_MOVE(direction) with direction left, right, forward or backward, relative to where the robot faces. Moving into a blocked square or off the grid leaves the robot in place and ends the program.',
+  'Exam code is written in this pseudocode (text and block forms), not Python or JavaScript; trace it by these rules.',
+];
+
 const MATERIALS = {
   'AP U.S. Government and Politics': [
     ['Required foundational documents', GOV_DOCS],
@@ -332,6 +442,13 @@ const MATERIALS = {
   'AP Latin': [['Required readings', LATIN]],
   'AP Spanish Literature and Culture': [['The 38 required texts', SPANISH_LIT]],
   'AP Art History': [['The 250 required works (numbered as in the CED)', ART_HISTORY]],
+  'AP African American Studies': [['Required sources by topic (from the CED; exam stimuli are drawn from them)', AAAS_SOURCES]],
+  'AP Comparative Government and Politics': [['Required course countries', COMP_GOV]],
+  'AP Computer Science A': [
+    ['Java Quick Reference (the library methods the exam may use; it is given to students on the exam)', CSA_JAVA],
+    ['Outside the course and exam (CED exclusion statements, 2025 course)', CSA_OUT],
+  ],
+  'AP Computer Science Principles': [['Exam Reference Sheet (the pseudocode exam questions use; given to students on the exam)', CSP_REF]],
 };
 
 /** True when this course has a required list. */

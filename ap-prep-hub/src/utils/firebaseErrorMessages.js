@@ -26,7 +26,8 @@ export const getFirebaseErrorMessage = (error) => {
     'auth/invalid-email': 'Please enter a valid email address.',
     'auth/user-disabled': 'This account has been disabled. Please contact support for assistance.',
     'auth/email-already-in-use': 'An account with this email already exists. Please sign in instead or use a different email.',
-    'auth/weak-password': 'Password should be at least 6 characters long. Please choose a stronger password.',
+    'auth/weak-password': 'That password is too short. Use at least 6 characters.',
+    'auth/password-does-not-meet-requirements': 'That password is missing something. Check the password rules under the box.',
     'auth/operation-not-allowed': 'This sign-in method is not enabled. Please contact support.',
     'auth/invalid-credential': 'Invalid login credentials. Please check your email and password.',
     'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method. Please use the original sign-in method.',
@@ -107,4 +108,23 @@ export const getFirebaseErrorMessage = (error) => {
   
   // Default fallback message
   return 'Something went wrong. Please try again or contact support if the problem persists.';
+};
+
+/**
+ * The project's password rules as a checklist, from the status Firebase's
+ * validatePassword() returns. Only the rules the policy turns on are listed;
+ * a rule a status leaves out counts as met.
+ */
+export const passwordChecklist = (status) => {
+  const need = status?.passwordPolicy?.customStrengthOptions || {};
+  const rules = [
+    ['minPasswordLength', 'meetsMinPasswordLength', `At least ${need.minPasswordLength} characters`],
+    ['containsLowercaseLetter', 'containsLowercaseLetter', 'A lowercase letter'],
+    ['containsUppercaseLetter', 'containsUppercaseLetter', 'An uppercase letter'],
+    ['containsNumericCharacter', 'containsNumericCharacter', 'A number'],
+    ['containsNonAlphanumericCharacter', 'containsNonAlphanumericCharacter', 'A symbol (like ! or #)'],
+  ];
+  return rules
+    .filter(([rule]) => need[rule])
+    .map(([, met, label]) => ({ label, ok: status[met] !== false }));
 };

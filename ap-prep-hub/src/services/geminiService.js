@@ -1387,7 +1387,8 @@ class GeminiService {
     // Translate payload.contents into a single prompt string for Puter
     // Flatten all contents into a single prompt string for Puter
     const contents = Array.isArray(payload?.contents) ? payload.contents : [];
-    let prompt = '';
+    // The tutor's rules come in systemInstruction; Puter takes one prompt string.
+    let prompt = (payload?.systemInstruction?.parts || []).map((p) => `System: ${p?.text || ''}\n`).join('');
     const imageParts = [];
     let hasUserContent = false;
     

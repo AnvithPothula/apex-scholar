@@ -3,7 +3,8 @@
  * {"lab": "tonicity"}). Each is a hand-built, tested component already used in
  * a study pack; `subjects` are matched against the tutor's subject name (lower
  * case) so each tutor only hears about labs for its course; `about` is the one
- * line the prompt shows. Labs that need props (sort-buckets, timeline-order)
+ * line the prompt shows; optional `presets` are starting layouts the tutor may
+ * pass as {"lab": ..., "preset": ...}. Labs that need props (sort-buckets, timeline-order)
  * are left out: they are activities built for one pack's content.
  */
 
@@ -16,9 +17,11 @@ export const LABS = {
   'serial-position': { title: 'Serial position effect', subjects: ['psychology'], about: 'memorize and recall a word list to see primacy and recency' },
   'energy-pyramid': { title: 'Energy pyramid', subjects: ['environmental', 'biology'], about: 'producer energy and transfer efficiency (~10%) through trophic levels' },
   'projectile-launcher': { title: 'Projectile launcher', subjects: ['physics 1', 'mechanics'], about: 'launch speed, angle and height → flight time, range and peak height' },
+  'motion-graphs': { title: 'Motion graphs', subjects: ['physics 1', 'mechanics'], presets: ['turnaround', 'constant', 'speed-up-slow-down', 'negative-direction'], about: 'a cart on a track driven by a starting velocity and four 2 s segments of constant acceleration (−2 to +2 m/s²): motion diagram with v and a arrows, linked x–t, v–t and a–t graphs, the x–t tangent (slope = v) and shaded v–t area (= Δx) at a time cursor, speeding up vs slowing down from the signs of v and a, and a match-the-position-graph challenge with feedback per segment' },
+  'energy-track': { title: 'Energy on a track', subjects: ['physics 1', 'mechanics'], presets: ['frictionless', 'friction'], about: 'release a 0.5–2 kg cart from 0.5–2.5 m down a smooth 30° ramp, across a 2 m rough patch (μ 0–0.5) into a spring (k 100–800 N/m), g = 10: live K, U_g, U_s, thermal and total energy bars; switch the system to the cart alone to see the same run as work by gravity, spring and friction (W_net = ΔK), and move the zero of U_g; with friction it stops after h/μ of rough track' },
   'incline-lab': { title: 'Incline lab', subjects: ['physics 1', 'mechanics'], about: 'a block on a ramp: angle and friction coefficients decide whether it slides; forces shown' },
   'pv-process': { title: 'Gas processes on a PV diagram', subjects: ['physics 2'], about: 'isobaric, isothermal, isovolumetric and adiabatic processes with Q, W and ΔU (first law)' },
-  'field-map': { title: 'Electric field map', subjects: ['physics 2', 'electricity'], about: 'set a second charge beside a +1 charge and see the field they make by superposition' },
+  'field-map': { title: 'Electric field and potential', subjects: ['physics 2', 'electricity'], presets: ['single', 'dipole', 'like', 'unequal', 'three'], about: 'drag up to three point charges (−3 to +3 nC) and a probe in a 30 cm × 20 cm box: field-direction arrows, optional equipotentials (±50 to 800 V and V = 0), and |E|, its direction, V and the force on a ±1 nC test charge at the probe; shows zero-field points and that V = 0 does not mean E = 0' },
   'pes-builder': { title: 'PES builder', subjects: ['chemistry'], about: 'pick an element (Z = 1–36) for its electron configuration and photoelectron spectrum' },
   'vsepr-explorer': { title: 'VSEPR explorer', subjects: ['chemistry'], about: 'electron domains and lone pairs → molecular shape, bond angle, hybridization' },
   'mercator-distortion': { title: 'Mercator distortion', subjects: ['human geography'], about: 'how the Mercator projection inflates area with latitude' },
@@ -28,6 +31,8 @@ export const LABS = {
   'market-lab': { title: 'Market lab', subjects: ['microeconomics', 'macroeconomics'], about: 'supply and demand with a price ceiling, price floor or per-unit tax: equilibrium, surplus, deadweight loss' },
   'law-large-numbers': { title: 'Law of large numbers', subjects: ['statistics'], about: 'run more trials and watch the proportion settle toward p' },
   'clt-lab': { title: 'Central limit theorem lab', subjects: ['statistics'], about: 'sample means from any population become approximately normal as n grows' },
+  'ci-lab': { title: 'Confidence interval simulator', subjects: ['statistics'], about: 'set the true proportion p, n (15–400) and 90/95/99% confidence; draw 50 random samples and see which z-intervals capture p, the running capture rate, z*, average width, and what happens when np or n(1 − p) is under 10' },
+  'power-lab': { title: 'Type I/II errors and power', subjects: ['statistics'], about: 'H0: p = 0.50 vs Ha: p > 0.50 with sliders for n and the true p and a choice of α; draws both sampling distributions of p-hat with the rejection cutoff and shows α, β and power' },
   'outlier-pull': { title: 'Outlier pull', subjects: ['statistics'], about: 'slide the largest score and watch mean vs median, SD vs IQR, and the 1.5×IQR outlier rule' },
   'java-arithmetic': { title: 'Java arithmetic', subjects: ['computer science a'], about: '+ - * / % on int and double values, including integer division and how Java prints doubles' },
   'string-lab': { title: 'String lab', subjects: ['computer science a'], about: 'substring, indexOf and length() on a string, including out-of-range exceptions' },
@@ -48,6 +53,10 @@ export const LABS = {
   'schedule-lab': { title: 'Reinforcement schedules', subjects: ['psychology'], about: 'cumulative records for continuous, FR, VR, FI and VI schedules with reinforcer ticks; optional extinction phase shows resistance to extinction' },
   'implicit-lab': { title: 'Implicit tangent lines', subjects: ['calculus'], about: 'move a point on x²+y²=25, x²+xy+y²=7 or the folium x³+y³=6xy; dy/dx as N/D, the tangent line, horizontal and vertical tangents' },
   'inverse-lab': { title: 'Inverse function slopes', subjects: ['calculus'], about: 'f and f⁻¹ reflected across y = x for x³+x, eˣ, x³, sin x; slopes f\'(a) and 1/f\'(a) at (a, f(a)) and (f(a), a); vertical tangent when f\'(a) = 0' },
+  'revenue-lab': { title: 'How empires raised revenue', subjects: ['world history'], about: 'one district\'s harvest under Ottoman tax farming, Mughal zamindars, Mexica tribute and Ming silver taxes; harvest slider plus each system\'s rate shows what the state, the collector and the villagers get, and who carries the risk of a bad year' },
+  'speech-lab': { title: 'Is this speech protected?', subjects: ['u.s. government'], about: 'pick who limits the speech (Congress, a state, a public school, a private employer), what was said (protest, urging law-breaking, defamation) and how (for its message, or time/place/manner); toggles for imminent action, school disruption and Schenck vs today\'s test; verdict with the rule, case and how incorporation reaches that government' },
+  'gas-lab': { title: 'Ideal and real gases', subjects: ['chemistry'], about: 'He, N₂, CO₂ or NH₃ with n, T and V sliders: particle picture, ideal pressure (PV = nRT), real pressure and PV/nRT, and why real gases deviate (attractions near condensation, molecular volume at high pressure)' },
+  'beer-lambert-lab': { title: 'Spectrophotometer (Beer–Lambert)', subjects: ['chemistry'], about: 'blue or red dye: concentration, path length and wavelength set A = εbc and % transmitted; absorption spectrum with λmax, photon energy, and lab errors (fingerprints, wet cuvette, bubble) that push the reported concentration high or low' },
   'binary-lab': { title: 'Binary lab', subjects: ['computer science principles', 'computer science a'], about: 'bits and place values, decimal to binary, overflow with a fixed number of bits, and one byte read as a number, a character and a shade' },
   'sampling-lab': { title: 'Sampling lab', subjects: ['computer science principles'], about: 'an analog wave sampled at adjustable samples and bits per sample: closer approximation costs more bits' },
   'compression-lab': { title: 'Compression lab', subjects: ['computer science principles'], about: 'run-length encoding on a row of pixels, lossless vs. lossy (fewer shades), and why data without repeats can grow' },

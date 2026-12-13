@@ -557,6 +557,31 @@ export const ROUTE_META = {
     description:
       'Study AP Calculus AB Unit 3: the chain rule, implicit differentiation, inverse and inverse trig derivatives, and higher-order derivatives, with two simulations.',
   },
+  '/study/ap-world-history-modern/unit-3': {
+    title: 'AP World History Unit 3: Land-Based Empires, 1450–1750',
+    description:
+      'Free AP World History Unit 3 review: Ottoman, Safavid, Mughal and Qing expansion, how rulers held power, tax systems, and the religious splits of 1450–1750.',
+  },
+  '/study/ap-us-government-and-politics/unit-3': {
+    title: 'AP Gov Unit 3: Civil Liberties and Civil Rights Review',
+    description:
+      'Free AP Gov Unit 3 review: the Bill of Rights, speech and religion, selective incorporation, rights of the accused, privacy, and the eight required Supreme Court cases.',
+  },
+  '/study/ap-chemistry/unit-3': {
+    title: 'AP Chemistry Unit 3: IMFs, Gases and Solutions Study Guide',
+    description:
+      'Free AP Chemistry Unit 3 review: intermolecular forces, PV = nRT, kinetic molecular theory, real gases, solutions, chromatography and Beer–Lambert, with simulations.',
+  },
+  '/study/ap-statistics/unit-3': {
+    title: 'AP Statistics Unit 3: Inference for Proportions Study Guide',
+    description:
+      'Confidence intervals and significance tests for one and two proportions, Type I and II errors, power, and chi-square tests, with simulations and worked examples.',
+  },
+  '/study/ap-physics-1/unit-3': {
+    title: 'AP Physics 1 Unit 3: Work, Energy & Power Study Pack',
+    description:
+      'Free AP Physics 1 Unit 3 review: kinetic energy, work, potential energy, conservation of energy and power, with an energy-track simulation and practice questions.',
+  },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js
     // fails if the two drift.

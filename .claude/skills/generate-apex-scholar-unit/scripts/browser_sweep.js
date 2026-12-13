@@ -18,7 +18,7 @@
 // at the page and use every activity by hand.
 
 { // block scope, so the snippet can be pasted again without "already declared" errors
-const SLUGS = ['ap-chemistry/unit-3'];
+const SLUGS = ['ap-physics-1/unit-3'];
 const WIDTHS = [360, 375, 768, 1280];
 
 window.__sweep = [];

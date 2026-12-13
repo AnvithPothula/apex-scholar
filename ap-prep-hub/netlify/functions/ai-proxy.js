@@ -411,12 +411,20 @@ exports.handler = async (event) => {
     };
   }
 
-  const { contents, generationConfig, safetySettings } = payload;
+  const { contents, generationConfig, safetySettings, systemInstruction } = payload;
   if (!Array.isArray(contents) || contents.length === 0) {
     return {
       statusCode: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       body: JSON.stringify({ error: '"contents" must be a non-empty array' }),
+    };
+  }
+  if (systemInstruction !== undefined && !(systemInstruction && Array.isArray(systemInstruction.parts)
+    && systemInstruction.parts.length && systemInstruction.parts.every((p) => p && typeof p.text === 'string'))) {
+    return {
+      statusCode: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ error: '"systemInstruction" must be { parts: [{ text }] }' }),
     };
   }
 
@@ -524,7 +532,7 @@ exports.handler = async (event) => {
   // on a 20-RPD -flash model.
   // Gemma tops out at 16K TPM against flash-lite's 250K, so an oversized prompt
   // is a guaranteed 429 there. Don't spend a round trip discovering that.
-  const payloadChars = JSON.stringify(contents).length;
+  const payloadChars = JSON.stringify(contents).length + JSON.stringify(systemInstruction || '').length;
   const usableModels = models.filter((m) => !(m.startsWith('gemma-') && payloadChars > 48_000));
   if (usableModels.length) models = usableModels;
 
@@ -544,7 +552,7 @@ exports.handler = async (event) => {
         const resp = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents, generationConfig, safetySettings }),
+          body: JSON.stringify({ systemInstruction, contents, generationConfig, safetySettings }),
           // One slow project (measured: 61 s for a five-token reply while nine
           // other keys answered in under 2 s) must not eat the function's whole
           // time limit. A timeout lands in the catch below, which rests the pair

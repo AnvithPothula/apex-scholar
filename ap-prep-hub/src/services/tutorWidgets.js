@@ -27,7 +27,7 @@ const STEPS = `apex-steps — a worked solution revealed one step at a time, so 
 \`\`\`apex-steps
 {"title": "Differentiate $y = \\\\sin(3x^2)$", "steps": [{"title": "Spot the chain rule", "body": "Outer $\\\\sin(u)$, inner $u = 3x^2$."}, {"title": "Differentiate each part", "body": "$\\\\frac{d}{du}\\\\sin u = \\\\cos u$ and $u' = 6x$."}], "answer": "$y' = 6x\\\\cos(3x^2)$"}
 \`\`\`
-"steps": 2-8 items, each {"title", "body"}, bodies may use Markdown and $LaTeX$. Optional "answer".`;
+"steps": 2-8 items (never one; a one-step answer needs no block), each {"title", "body"}, bodies may use Markdown and $LaTeX$. Optional "answer".`;
 
 const SIM = `apex-sim — a playable simulation: the student makes decisions in a realistic scenario, meters move, and each choice explains what happened. ALWAYS use it when the student asks for a sim, simulation, role-play, or "let me try it". Also use it for processes where choices have consequences (checks and balances, how a bill becomes law, a court case, a central bank responding to inflation, a firm choosing output, an ecosystem disturbance). For a relationship between quantities, use apex-graph; for a thing that moves, apex-scene. Introduce it in one or two sentences, then put the whole sim in ONE block; never describe a "simulation" in prose without the block.
 \`\`\`apex-sim
@@ -76,7 +76,7 @@ Canvas 100 wide, "height" 30-100 (default 60). x and y are always the CENTRE of 
 "items" (up to 36): {"id", "kind", "label", "x", "y", optional "color", "note" (one sentence on what it does), "w", "h"}. Kinds: box (a structure or process, sized to its text), molecule (a pill: H2O, CO2, NADH), burst (ATP, energy released), cycle (a ring with arrows: Krebs, Calvin; "w" is its diameter), text (a plain label; "size": small | large), art (a drawing: "art" name, "w" its width; "labels": true or a list of its parts to label with leader lines, which need about 22 units free on each side; "label" with "labelAt": over | above | below for a caption).
 "regions" (drawn behind, for compartments): {"id", "label", "shape": box | blob | any drawing name, "x", "y", "w", "h", "color"}.
 "arrows": {"from", "to" (item ids, or [x, y] points), optional "label" (a few words), "color", "flow": true (dots travel along it), "curve" (-1 to 1 bends it), "dashed": true, "head": false (a plain line), "both": true}. An arrow's id is "from>to" unless you give "id".
-"steps" (optional, 2-8): [{"text", "show": [ids of the items and arrows that appear at this step]}]; anything in no step is always shown.
+"steps" (optional, 2-8): [{"text", "show": [ids of the items and arrows that appear at this step]}]; anything in no step is always shown. Never write just one step: if the figure has no stages to build up, leave "steps" out and it is a still picture.
 Colours: green, blue, red, orange, yellow, purple, teal, pink, brown, gray. Write formulas plainly (CO2, NADP+, Ca2+); the app sets subscripts and charges.
 ${drawings}`;
 }
@@ -89,7 +89,7 @@ function labDoc(subject) {
 {"lab": "${labs[0][0]}"}
 \`\`\`
 Labs for this course:
-${labs.map(([name, l]) => `- ${name}: ${l.about}`).join('\n')}`;
+${labs.map(([name, l]) => `- ${name}: ${l.about}${l.presets ? ` (to open it set up for the question, add "preset": ${l.presets.map((x) => `"${x}"`).join(' | ')})` : ''}`).join('\n')}`;
 }
 
 const SCENE = `apex-scene — a moving or adjustable picture: a pendulum swinging, a wave travelling, a projectile in flight, orbits, particles spreading by diffusion, a lever balancing. Use it when watching the thing move teaches more than a curve does.

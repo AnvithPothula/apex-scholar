@@ -209,8 +209,11 @@ ${graph({
     { expr: '3*x^2 - 12*x + 9', label: 'velocity v(t)' },
   ],
   params: { a: { min: 0, max: 4.5, value: 2, step: 0.1, label: 'time a (s)' } },
-})}`,
-      blocks: [],
+})}
+
+### Reading one graph from another
+The lab below builds motion from four pieces of constant acceleration, so $v_x(t)$ is piecewise linear and $x(t)$ is piecewise parabolic. At every time the $x$–$t$ tangent's slope equals $v_x$, and the signed area under $v_x$–$t$ from 0 equals $x$. **Match a graph** asks you to recover $a_x$ in each piece from the target's curvature alone.`,
+      blocks: [{ type: 'sim', sim: 'motion-graphs' }],
       precheck: {
         question: 'The area under a velocity-versus-time graph over an interval equals the object\'s:',
         choices: ['Displacement', 'Acceleration', 'Average velocity', 'Speed'],

@@ -36,3 +36,10 @@ assert.equal(hasImage([{ parts: [{ inline_data: { data: 'x' } }] }]), true);
 assert.equal(hasImage([{ parts: [{ text: 'hi' }] }]), false);
 
 console.log('ai-router selfcheck OK');
+// The tutor's rules ride in systemInstruction; a malformed one is refused.
+{
+  const { validSystem } = await import('./src/index.js');
+  assert.ok(validSystem(undefined) && validSystem({ parts: [{ text: 'RULES' }] }));
+  assert.ok(!validSystem({ parts: [] }) && !validSystem('RULES') && !validSystem({ parts: [{ text: 5 }] }));
+  console.log('systemInstruction: ok');
+}

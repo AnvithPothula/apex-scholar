@@ -19,3 +19,15 @@ test('the Art History list has all 250 works in order', () => {
   expect(lines).toHaveLength(250);
   lines.forEach((l, i) => expect(l.startsWith(`- ${i + 1}. `)).toBe(true));
 });
+
+test('every course whose CED names required material gets it', () => {
+  const aaas = requiredMaterialsFor('AP African American Studies').split('\n').filter((l) => /^- \d\.\d+: /.test(l));
+  expect(aaas).toHaveLength(74);
+  expect(aaas[0]).toMatch(/^- 1\.1: Photo of Black Student Union Strike/);
+  expect(aaas[73]).toMatch(/^- 4\.21: .*Walter Mosley/);
+  expect(requiredMaterialsFor('AP African American Studies')).not.toMatch(/◆/);
+  expect(requiredMaterialsFor('AP Government and Politics: Comparative')).toMatch(/China, Iran, Mexico, Nigeria, Russia and the United Kingdom/);
+  expect(requiredMaterialsFor('AP CSA')).toMatch(/Scanner\(File f\)/);
+  expect(requiredMaterialsFor('AP CSA')).toMatch(/Designing and implementing inheritance/);
+  expect(requiredMaterialsFor('AP CSP')).toMatch(/Lists start at index 1/);
+});

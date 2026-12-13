@@ -18,6 +18,8 @@ const COMPONENTS = {
   'incline-lab': lazy(() => import('../study/InclineLab')),
   'pv-process': lazy(() => import('../study/PVProcess')),
   'field-map': lazy(() => import('../study/FieldMap')),
+  'motion-graphs': lazy(() => import('../study/MotionGraphs')),
+  'energy-track': lazy(() => import('../study/EnergyTrack')),
   'pes-builder': lazy(() => import('../study/PESBuilder')),
   'vsepr-explorer': lazy(() => import('../study/VSEPRExplorer')),
   'mercator-distortion': lazy(() => import('../study/MercatorDistortion')),
@@ -48,6 +50,12 @@ const COMPONENTS = {
   'schedule-lab': lazy(() => import('../study/ScheduleLab')),
   'implicit-lab': lazy(() => import('../study/ImplicitLab')),
   'inverse-lab': lazy(() => import('../study/InverseLab')),
+  'revenue-lab': lazy(() => import('../study/RevenueLab')),
+  'speech-lab': lazy(() => import('../study/SpeechLab')),
+  'gas-lab': lazy(() => import('../study/GasLab')),
+  'beer-lambert-lab': lazy(() => import('../study/BeerLambertLab')),
+  'ci-lab': lazy(() => import('../study/CILab')),
+  'power-lab': lazy(() => import('../study/PowerLab')),
   'sampling-lab': lazy(() => import('../study/SamplingLab')),
   'compression-lab': lazy(() => import('../study/CompressionLab')),
   'data-lab': lazy(() => import('../study/DataLab')),
@@ -65,8 +73,18 @@ export function parseLabSpec(raw) {
   return labName(spec && (spec.lab || spec.use || spec.name));
 }
 
+/** The starting layout the tutor asked for ({"lab": "field-map", "preset": "dipole"}), if that lab has it. */
+export function parseLabPreset(raw) {
+  const text = String(raw ?? '').trim();
+  const spec = text.startsWith('{') ? parseModelJson(text) : null;
+  const id = parseLabSpec(raw);
+  const preset = String(spec?.preset ?? '').trim().toLowerCase();
+  return id && LABS[id].presets?.includes(preset) ? preset : null;
+}
+
 export default function LabWidget({ spec: raw }) {
   const id = useMemo(() => parseLabSpec(raw), [raw]);
+  const preset = useMemo(() => parseLabPreset(raw), [raw]);
   const Lab = id && COMPONENTS[id];
   if (!Lab) {
     return <p className="not-prose my-2 text-xs text-content-muted italic">(The tutor tried to open a lab here, but there is no lab by that name.)</p>;
@@ -74,7 +92,7 @@ export default function LabWidget({ spec: raw }) {
   return (
     <div className="not-prose w-[40rem] max-w-full">
       <Suspense fallback={<p className="my-5 p-4 rounded-lg border border-border-strong bg-base-850 text-sm text-content-muted">Loading {LABS[id].title}…</p>}>
-        <Lab />
+        {preset ? <Lab preset={preset} /> : <Lab />}
       </Suspense>
     </div>
   );

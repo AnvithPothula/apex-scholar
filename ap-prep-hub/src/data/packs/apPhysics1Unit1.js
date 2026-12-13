@@ -255,8 +255,12 @@ ${graph({
 
 With $v_0 = 4$ m/s and $a = -2$ m/s²: the velocity line crosses zero at $t = 2$ s, and that is exactly where the position graph peaks at 4 m (its slope is zero). By $t = 4$ s the object is back at $x = 0$, moving at $-4$ m/s.
 
-**Non-uniform acceleration** (a curved $v$–$t$ graph) only needs to be described and sketched, not calculated.`,
+**Non-uniform acceleration** (a curved $v$–$t$ graph) only needs to be described and sketched, not calculated.
+
+### All three graphs at once
+Build a trip from four 2-second pieces of constant acceleration and watch the cart act it out. The dots are a motion diagram: one dot per second, so wider spacing means faster. Then try **Match a graph**: read the target's starting slope and whether each piece curves up or down.`,
       blocks: [
+        { type: 'sim', sim: 'motion-graphs' },
         {
           type: 'flashcards',
           cards: [

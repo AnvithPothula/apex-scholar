@@ -1606,17 +1606,15 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
   const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may use their name once in this first reply, but answer their message in full; never reply with only a greeting.` : ''}
 ${personalDirective ? `\n${personalDirective}` : ''}
 
-${curriculumBlock}
-${requiredMaterialsFor(subjectName, { compact: true })}
-${scoringBrief && budget.scoringBrief ? `\n${scoringBrief}\n` : ''}
+<course_reference>
+Course reference for looking things up: the curriculum, required materials, scoring and CED pages. How to answer comes after it.
+${[curriculumBlock, requiredMaterialsFor(subjectName, { compact: true }), scoringBrief && budget.scoringBrief ? scoringBrief : '', citationsBlock]
+    .map((x) => String(x || '').trim()).filter(Boolean).join('\n\n')}
+</course_reference>
+
 ${budget.siteBrief ? siteBrief : ''}
 ${langDirective ? `\n${langDirective}\n` : ''}
 ${calculatorDirective}
-
-${modeDirective}
-${widgetDirective({ mode, subject: subjectName })}
-${critiqueDirective}
-${citationsBlock}
 
 ATTACHMENTS: ${hasFiles ? 'Files attached — analyze them first, describe contents, then answer.' : 'None.'}
 - Only reference files if attached. Never ask user to upload unless they request it.
@@ -1644,7 +1642,18 @@ SCOPE: be generous about what counts as ${subjectName}. Help with anything a ${s
 Only redirect when a request has nothing to do with this course (e.g. a calculus problem in an English tutor): then say "${boundaryLine}"
 If ambiguous: give a brief best-effort answer, then ask one clarifying question.
 
-RESPONSE STRUCTURE (default, when the student hasn't asked for a length or format): Direct analysis → 2-3 key concepts → AP application → One follow-up question.`;
+RESPONSE STRUCTURE (default, when the student hasn't asked for a length or format): Direct analysis → 2-3 key concepts → AP application → One follow-up question.
+
+${widgetDirective({ mode, subject: subjectName })}
+${critiqueDirective}
+
+${modeDirective}
+
+BEFORE YOU REPLY, CHECK:
+- You followed the MODE section${mode === 'Practice MCQ' ? ': a JSON array and nothing else' : ''}.
+- You answered only the newest message, and gave exactly the length or format it asked for, if it asked.
+- Every $ you opened is closed on the same line; math uses only $...$ or $$...$$.
+- Course facts, units, required documents, cases and works match the course reference; you invented none.${personalDirective ? `\n- You followed the student's style instructions at the top.` : ''}`;
 
     try {
   // API request with resilient Gemini service (handles retries, rotation, and discovery)
@@ -1687,11 +1696,11 @@ RESPONSE STRUCTURE (default, when the student hasn't asked for a length or forma
       }
       
       const payload = {
+        // The rules go in Gemini's own system slot, not as the first chat
+        // message, so they keep their weight as the thread grows. The router
+        // and the Netlify proxy pass it through; Puter gets it as a prefix.
+        systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: [
-          {
-            role: "user",
-            parts: [{ text: systemPrompt }]
-          },
           ...conversationHistory,
           {
             role: "user",

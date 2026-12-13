@@ -66,6 +66,12 @@ export const MODEL_CHAINS = {
 const GEMMA_MAX_CHARS = 48_000; // ~12k tokens, leaving headroom for the reply
 const isGemma = (m) => m.startsWith('gemma-');
 
+// A long prompt's rules come as systemInstruction, apart from the conversation,
+// so they keep their weight as a chat grows. Every model in the chains takes
+// it, Gemma 4 included (checked against the live API, 2026-12).
+export const validSystem = (s) => s === undefined
+  || (s && Array.isArray(s.parts) && s.parts.length > 0 && s.parts.every((p) => p && typeof p.text === 'string'));
+
 /**
  * Cache-key normalization.
  *
@@ -942,11 +948,14 @@ export default {
 
     let payload;
     try { payload = await req.json(); } catch { return json({ error: 'Invalid JSON' }, 400, headers); }
-    const { contents, generationConfig, safetySettings, task = '' } = payload;
+    const { contents, generationConfig, safetySettings, systemInstruction, task = '' } = payload;
     // The tutor asks for the answer as it is written (server-sent events).
     const wantStream = payload.stream === true;
     if (!Array.isArray(contents) || contents.length === 0) {
       return json({ error: '"contents" must be a non-empty array' }, 400, headers);
+    }
+    if (!validSystem(systemInstruction)) {
+      return json({ error: '"systemInstruction" must be { parts: [{ text }] }' }, 400, headers);
     }
 
     const API_KEYS = keysFrom(env);
@@ -978,7 +987,9 @@ export default {
     // stop at 100,000 a day and writes at 1,000, and running out must cost
     // the cache, never the answer.
     let cacheKey = null;
-    if (!hasImage && env.CACHE && isCacheable(task, contents)) {
+    // A chat that carries its own rules is a conversation, not a repeatable
+    // one-liner, so it stays out of the cache.
+    if (!hasImage && env.CACHE && !systemInstruction && isCacheable(task, contents)) {
       try {
         cacheKey = await sha256(JSON.stringify({ contents: normalizeForCache(contents), generationConfig, task }));
         const hit = await env.CACHE.get(cacheKey);
@@ -1023,7 +1034,7 @@ export default {
     const perModelKeys = Math.min(5, API_KEYS.length);
     // Drop models that cannot serve this request at all rather than discovering
     // it one failed round trip at a time.
-    const payloadChars = JSON.stringify(contents).length;
+    const payloadChars = JSON.stringify(contents).length + JSON.stringify(systemInstruction || '').length;
     const usable = models.filter((m) => !(isGemma(m) && payloadChars > GEMMA_MAX_CHARS));
     if (usable.length) models = usable;
 
@@ -1077,7 +1088,7 @@ export default {
           resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents, generationConfig, safetySettings }),
+            body: JSON.stringify({ systemInstruction, contents, generationConfig, safetySettings }),
             signal: attemptAbort.signal,
           });
           if (wantStream) releaseCap();

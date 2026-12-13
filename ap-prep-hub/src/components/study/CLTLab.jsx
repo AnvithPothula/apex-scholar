@@ -108,7 +108,7 @@ export default function CLTLab() {
         <span className="text-body-sm text-content-secondary" aria-live="polite">Mean of the means {m.toFixed(2)} (μ = {mu.toFixed(2)}); their spread {sd.toFixed(2)} (σ = {sigma.toFixed(2)})</span>
       </div>
       <p className="text-caption text-content-muted mt-2">
-        With n = 1 the means just copy the population. As n grows, the means pile up around μ in a more and more normal, bell shape, and their spread shrinks, whatever the population looks like. Unit 3 gives the formula for that spread.
+        With n = 1 the means just copy the population. As n grows, the means pile up around μ in a more and more normal, bell shape, and their spread shrinks, whatever the population looks like. Unit 4 gives the formula for that spread.
       </p>
     </div>
   );
