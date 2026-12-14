@@ -12,6 +12,8 @@
  *     missed or haven't been yet) and a pre-check that skips what they've shown.
  */
 
+import { shuffleChoices, seededRandom } from './choiceOrder';
+
 export const MODES = {
   quick: { label: 'Key ideas', hint: 'Summaries and checkpoints only' },
   full: { label: 'Full lessons', hint: 'Everything, in order' },
@@ -39,26 +41,11 @@ export function planMinutes(pack, plan) {
 
 /**
  * Shuffle a question's choices (and their explanations) with a fixed seed, so
- * the order is stable for one student and the key isn't always in the same
- * place. Packs are authored with the key first; this is what hides it.
+ * the order is stable while the page is open. Packs are authored with the key
+ * first; StudyPack salts the seed at random per visit, so the order is random.
  */
 export function shuffleQuestion(q, seed = 1) {
-  let s = (Number(seed) >>> 0) || 1;
-  const rand = () => {
-    s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0;
-    return s / 4294967296;
-  };
-  const order = q.choices.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return {
-    ...q,
-    choices: order.map((i) => q.choices[i]),
-    explanations: order.map((i) => q.explanations[i]),
-    answer: order.indexOf(q.answer),
-  };
+  return { ...q, ...shuffleChoices(q, seededRandom(seed)) };
 }
 
 /** Small stable hash for seeding per question. */

@@ -155,12 +155,12 @@ export default function GuestGate({ feature, children }) {
             </Button>
           </div>
 
-          {/* Learn and the score calculator are public too; the only way out
+          {/* Study packs and the score calculator are public too; the only way out
               used to be AI Tutors, so guests never found them. */}
           <p className="mt-5 text-xs text-content-muted">
             Keep exploring as a guest:{' '}
             {/* Real links, so crawlers can follow them too. */}
-            {[['AI Tutors', createPageUrl('AITutors')], ['Learn', '/study'], ['Score calculator', createPageUrl('ApScoreCalculator')]].map(([label, to], i) => (
+            {[['AI Tutors', createPageUrl('AITutors')], ['Study packs', '/study'], ['Score calculator', createPageUrl('ApScoreCalculator')]].map(([label, to], i) => (
               <React.Fragment key={to}>
                 {i > 0 && ' · '}
                 <Link to={to} className="underline hover:text-content-primary transition-colors">

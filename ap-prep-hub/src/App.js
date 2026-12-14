@@ -4,8 +4,7 @@ import { retryingImport, clearChunkReloadFlag } from './utils/lazyWithRetry';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import AnimatedOutlet from './components/ui/AnimatedOutlet';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { homePath, FIRST_RUN_DONE_KEY } from './utils/firstRun';
+import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Layout } from './components/Layout.jsx';
@@ -41,7 +40,6 @@ const Grader = lazy(retryingImport(() => import('./pages/Grader')));
 // eslint-disable-next-line import/first
 const Diagnostics = lazy(retryingImport(() => import('./pages/Diagnostics')));
 // eslint-disable-next-line import/first
-const Start = lazy(retryingImport(() => import('./pages/Start')));
 // eslint-disable-next-line import/first
 const StudyPack = lazy(retryingImport(() => import('./pages/StudyPack')));
 // eslint-disable-next-line import/first
@@ -69,6 +67,12 @@ const NotFound = lazy(retryingImport(() => import('./pages/NotFound')));
 import { createPageUrl } from './utils/helpers';
 import { initializeBackgroundSync } from './services/backgroundSync';
 import { initAnalytics, trackPageView } from './utils/analytics';
+
+/** ErrorBoundary that starts fresh on every new path. */
+function PageBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
 
 /**
  * Sets title / description / canonical for routes that do not manage their own.
@@ -238,24 +242,6 @@ function AnalyticsRouteTracker() {
   return null;
 }
 
-/**
- * "/" shows the first-run check to anyone who hasn't done it, and sends
- * everyone else to the tutors. Renders nothing until that's known, so a
- * returning student is never shown the check while their profile loads.
- *
- * The check renders IN PLACE rather than redirecting to /start: Google renders
- * "/" as a new visitor, and a redirect made it index the homepage under the
- * /start title and description. Staying on "/" keeps the homepage's own meta.
- */
-function HomeRedirect() {
-  const { user, isGuest } = useAuth();
-  let localDone = false;
-  try { localDone = localStorage.getItem(FIRST_RUN_DONE_KEY) === 'true'; } catch { /* private window */ }
-  const to = homePath({ user, isGuest, localDone });
-  if (to === '/start') return <Start />;
-  return to ? <Navigate to={to} replace /> : null;
-}
-
 function LegacyRedirect({ to }) {
   const params = useParams();
   const splat = params['*'] || '';
@@ -268,9 +254,11 @@ function MainApp() {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Routes>
-        <Route element={<Layout><ErrorBoundary><Suspense fallback={<PageSkeleton />}><AnimatedOutlet /></Suspense></ErrorBoundary></Layout>}>
-          <Route index element={<HomeRedirect />} />
-          <Route path="/start" element={<Start />} />
+        <Route element={<Layout><PageBoundary><Suspense fallback={<PageSkeleton />}><AnimatedOutlet /></Suspense></PageBoundary></Layout>}>
+          {/* "/" used to open the 10-question first-run check for new
+              visitors; everyone now lands on the tutors. /start stays as a page. */}
+          <Route index element={<Navigate to="/ai-tutors" replace />} />
+          <Route path="/start" element={<Navigate to="/ai-tutors" replace />} />
           <Route path="/study" element={<StudyIndex />} />
           <Route path="/study/:subject" element={<StudyIndex />} />
           <Route path="/study/timelines/:subject" element={<Timeline />} />

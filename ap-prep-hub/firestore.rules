@@ -62,7 +62,15 @@ service cloud.firestore {
     // User documents - only accessible by the owner (path-scoped, so userId is
     // taken from the path and cannot be spoofed via document data).
     match /users/{userId} {
-      allow read, write: if signedIn() && request.auth.uid == userId;
+      // `email` is where the weekly digest and announcements are sent, so it may
+      // only be the caller's own sign-in email (or stay as it is). Otherwise one
+      // console line points our mail at a stranger's inbox.
+      function ownEmailOnly() {
+        return request.resource.data.get('email', null) == request.auth.token.get('email', null)
+          || (resource != null && request.resource.data.get('email', null) == resource.data.get('email', null));
+      }
+      allow read, delete: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId && ownEmailOnly();
 
       // User's test history
       match /testHistory/{testId} {
@@ -113,11 +121,6 @@ service cloud.firestore {
       // are fully denied so tokens can never reach the browser (Codex P1-4).
       match /private/{docId} {
         allow read, write: if false;
-      }
-
-      // User's Schoology tokens - extra sensitive
-      match /schoologyTokens/{tokenId} {
-        allow read, write: if signedIn() && request.auth.uid == userId;
       }
 
       // User's settings and preferences
@@ -184,13 +187,9 @@ service cloud.firestore {
       allow delete: if ownsExisting();
     }
 
-    // Schoology tokens at root level - accessible by owner
-    match /schoologyTokens/{tokenId} {
-      allow read: if ownsExisting();
-      allow create: if ownsIncoming();
-      allow update: if ownsExisting() && ownsIncoming();
-      allow delete: if ownsExisting();
-    }
+    // Old Schoology token collections (/schoologyTokens and
+    // users/{uid}/schoologyTokens) have no rule: tokens now live in
+    // users/{uid}/private/schoology, which no client can read.
 
     // User progress at root level - accessible by owner
     match /userProgress/{progressId} {

@@ -23,3 +23,15 @@ test('a streaming answer holds back an unfinished block', () => {
   expect(streamingView('Intro\n```apex-chart\n{"title": "GD')).toEqual({ text: 'Intro', pendingBlock: 'apex-chart' });
   expect(streamingView('Intro\n```js\nx\n```\nMore')).toEqual({ text: 'Intro\n```js\nx\n```\nMore', pendingBlock: null });
 });
+
+describe('suggestSubject', () => {
+  const { suggestSubject } = require('./chatText');
+  it('matches keywords at word starts, not inside other words', () => {
+    expect(suggestSubject('AP Physics 1', 'That was excellent, thanks')).toBeNull();
+    expect(suggestSubject('AP Physics 1', 'How do I query a database?')).toBeNull();
+    expect(suggestSubject('AP Physics 1', 'What do cells use ATP for?')).toBe('Biology');
+  });
+  it('stays quiet when a keyword belongs to the current course', () => {
+    expect(suggestSubject('AP Biology', 'cell membrane')).toBeNull();
+  });
+});

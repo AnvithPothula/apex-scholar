@@ -198,6 +198,19 @@ export async function getMyClasses(uid) {
 }
 
 /**
+ * Put a new name on this user's row in every class. Rows copied the name at
+ * join time, so a rename in Settings never reached the leaderboard or the
+ * teacher's roster. Best-effort: a class that refuses is skipped.
+ */
+export async function renameInClasses(uid, displayName) {
+  const name = sanitizeDisplayName(displayName);
+  if (!uid || !name) return;
+  const { db, doc, updateDoc } = await loadFirestore();
+  const classes = await getMyClasses(uid);
+  await Promise.all(classes.map((c) => updateDoc(doc(db, 'classes', c.id, 'members', uid), { displayName: name }).catch(() => {})));
+}
+
+/**
  * Same as getMyClasses, but drops (and cleans up) pointers to classes that no
  * longer exist. This is how a deleted class disappears from a student's list:
  * the owner can't reach their pointer doc, so the student's own client prunes it

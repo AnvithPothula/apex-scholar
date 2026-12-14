@@ -11,6 +11,8 @@
 
 import geminiService from '../geminiService';
 import JSONParser from './jsonParser';
+import { shuffleChoices } from '../../utils/choiceOrder';
+import { hasRepeatedChoices } from '../questionBank';
 
 const parser = new JSONParser();
 
@@ -24,23 +26,21 @@ export function coerceMcq(mcq) {
   if (!mcq || !mcq.question || !Array.isArray(mcq.choices) || mcq.choices.length < 2) {
     return null;
   }
-  let ci = mcq.correctIndex;
-  if (ci !== undefined && ci !== null) {
-    ci = parseInt(ci, 10);
-    if (Number.isNaN(ci)) ci = 0;
-  } else {
-    ci = 0;
-  }
-  if (ci < 0 || ci >= mcq.choices.length) ci = 0;
+  // No usable key means no question: defaulting to 0 graded A as right.
+  const ci = parseInt(mcq.correctIndex, 10);
+  if (Number.isNaN(ci) || ci < 0 || ci >= mcq.choices.length) return null;
+  if (hasRepeatedChoices(mcq.choices)) return null;
   const explanations = Array.isArray(mcq.explanations)
     ? mcq.explanations.map((e) => String(e ?? ''))
     : mcq.choices.map(() => '');
   const topic = typeof mcq.topic === 'string' ? mcq.topic.trim().slice(0, 60) : '';
+  // Gemini gives the choices and which is right; the order is ours (random).
+  const shuffled = shuffleChoices({ choices: mcq.choices.map((c) => String(c)), explanations, answer: ci });
   return {
     question: String(mcq.question),
-    choices: mcq.choices.map((c) => String(c)),
-    correctIndex: ci,
-    explanations,
+    choices: shuffled.choices,
+    correctIndex: shuffled.answer,
+    explanations: shuffled.explanations,
     ...(topic ? { topic } : {}),
   };
 }
@@ -113,6 +113,7 @@ Each element is an object with EXACTLY these keys:
 Rules:
 - "choices" has exactly 4 strings. "correctIndex" is the 0-based index of the correct choice per the source's answer key.
 - "explanations" has 4 strings, one per choice, explaining why each is right/wrong (use the source's rationale when present).
+- The choices are shown in a random order, so never refer to a choice by its letter or position ("B", "the first option", "none of the above").
 - Produce at most ${count} questions. If the source has fewer, return only those.
 - Output MUST be valid JSON. No trailing commas. No text outside the array.
 
@@ -222,16 +223,26 @@ ${roster}`;
  * answer stimulus-based items and would drop them as "not confident".
  */
 export async function verifyOptionMcqs({ subjectName, questions = [], avoidModel = null, verify = verifyMcqs }) {
+  // Check the key that will be graded: the numeric correctAnswer when there is
+  // one, else the option flagged correct. Reading only the flags gave -1 for
+  // string options, so a checker that agreed with the key still dropped them.
+  const keyOf = (q) => (Number.isInteger(q.correctAnswer) && q.correctAnswer >= 0 && q.correctAnswer < q.options.length
+    ? q.correctAnswer
+    : q.options.findIndex((o) => o && o.correct === true));
   const mcqs = questions
     .map((q, i) => (q && q.type === 'mcq' && Array.isArray(q.options) ? {
       i,
       question: `${q.stimulus ? `Source: ${String(q.stimulus).slice(0, 1200)}\n\n` : ''}${q.question}`,
       choices: q.options.map((o) => String(o?.text ?? o)),
-      correctIndex: q.options.findIndex((o) => o && o.correct === true),
+      correctIndex: keyOf(q),
     } : null))
     .filter(Boolean);
   if (!mcqs.length) return questions;
-  const kept = new Set((await verify({ subjectName, mcqs, avoidModel })).map((m) => m.i));
+  // No key at all: nothing to grade against, so never keep it (the checker
+  // keeps everything when it fails, which used to let these through).
+  const keyless = new Set(mcqs.filter((m) => m.correctIndex < 0).map((m) => m.i));
+  const kept = new Set((await verify({ subjectName, mcqs: mcqs.filter((m) => !keyless.has(m.i)), avoidModel }))
+    .map((m) => m.i).filter((i) => !keyless.has(i)));
   return questions.filter((q, i) => !(q && q.type === 'mcq' && Array.isArray(q.options)) || kept.has(i));
 }
 

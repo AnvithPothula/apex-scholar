@@ -7,7 +7,7 @@ const ROUTES = [
   ['/practice', 'Practice', false], ['/flashcards', 'Flashcards', false], ['/review', 'Review', false],
   ['/grader', 'Grader', false], ['/smart-scheduler', 'Study scheduler', false], ['/diagnostics', 'Diagnostics', true],
   ['/ap-score-calculator', 'AP score calculator', true], ['/progress', 'Progress', false], ['/classes', 'Classes', true],
-  ['/settings', 'Settings', false], ['/privacy', 'Privacy', false], ['/terms', 'Terms', false], ['/start', 'Get started', false],
+  ['/settings', 'Settings', false], ['/privacy', 'Privacy', false], ['/terms', 'Terms', false],
 ];
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');

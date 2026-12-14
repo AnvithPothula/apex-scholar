@@ -10,7 +10,7 @@ import {
     sendPasswordResetEmail,
     sendEmailVerification,
     updatePassword as firebaseUpdatePassword,
-    updateEmail as firebaseUpdateEmail,
+    verifyBeforeUpdateEmail,
     EmailAuthProvider,
     reauthenticateWithCredential
 } from "firebase/auth";
@@ -26,7 +26,7 @@ import aiUsageLimiter from '../services/aiUsageLimiter';
 import { readPendingConsent, clearPendingConsent } from '../constants/consent';
 import { trackEvent } from '../utils/analytics';
 import { claimGuestChats } from '../services/guestStore';
-import { FIRST_RUN_DONE_KEY, FIRST_RUN_PENDING_KEY } from '../utils/firstRun';
+import { sendWithReturnLink } from '../utils/authLinks';
 
 const HumanCheckGate = lazy(() => import('../components/auth/HumanCheckGate'));
 
@@ -200,7 +200,14 @@ export const AuthProvider = ({ children }) => {
 
                         if (userDocSnap.exists()) {
                             const userData = userDocSnap.data();
-                            setUser(prev => ({ ...prev, ...userData, profileLoaded: true }));
+                            // Auth owns the sign-in email. The doc's copy (where
+                            // weekly mail goes) follows it after a change, and
+                            // must not replace it in the app.
+                            if (firebaseUser.email && userData.email !== firebaseUser.email) {
+                                updateDoc(userDocRef, { email: firebaseUser.email })
+                                    .catch((e) => console.error('Failed to sync email:', e));
+                            }
+                            setUser(prev => ({ ...prev, ...userData, email: firebaseUser.email || userData.email, profileLoaded: true }));
                             // Backfill avatarGradient for existing users who don't have one
                             if (!userData.avatarGradient) {
                                 const gradient = generateAvatarGradient();
@@ -400,7 +407,7 @@ export const AuthProvider = ({ children }) => {
             reportSignUp(userCredential.user.uid, 'email');
             // Ask them to confirm the address. Not awaited: a mail hiccup must
             // not fail the signup, and the banner offers a resend.
-            sendEmailVerification(userCredential.user).catch((e) => errorLogger.warn('verification email failed', e));
+            sendWithReturnLink((s) => sendEmailVerification(userCredential.user, s)).catch((e) => errorLogger.warn('verification email failed', e));
 
             return userCredential;
         } catch (error) {
@@ -425,7 +432,8 @@ export const AuthProvider = ({ children }) => {
     const sendVerificationEmail = async () => {
         if (!auth.currentUser) return;
         try {
-            await sendEmailVerification(auth.currentUser);
+            const current = auth.currentUser;
+            await sendWithReturnLink((s) => sendEmailVerification(current, s));
         } catch (error) {
             throw new Error(getFirebaseErrorMessage(error));
         }
@@ -444,7 +452,7 @@ export const AuthProvider = ({ children }) => {
 
     const resetPassword = async (email) => {
         try {
-            await sendPasswordResetEmail(auth, email);
+            await sendWithReturnLink((s) => sendPasswordResetEmail(auth, email, s), '/login');
         } catch (error) {
             console.error("❌ Password reset error:", error);
             throw new Error(getFirebaseErrorMessage(error));
@@ -457,7 +465,12 @@ export const AuthProvider = ({ children }) => {
             throw new Error("No authenticated user found. Please sign in again.");
         }
         const credential = EmailAuthProvider.credential(firebaseUser.email, currentPassword);
-        await reauthenticateWithCredential(firebaseUser, credential);
+        await reauthenticateWithCredential(firebaseUser, credential).catch((e) => {
+            // Firebase reports a wrong password as invalid-credential, whose
+            // message is about signing in ("check your email and password").
+            // Here only the current password can be wrong.
+            throw e?.code === 'auth/invalid-credential' ? Object.assign(new Error(e.message), { code: 'auth/wrong-password' }) : e;
+        });
     };
 
     const changePassword = async (currentPassword, newPassword) => {
@@ -473,12 +486,13 @@ export const AuthProvider = ({ children }) => {
     const changeEmail = async (currentPassword, newEmail) => {
         try {
             await reauthenticate(currentPassword);
-            await firebaseUpdateEmail(auth.currentUser, newEmail);
-            // Update Firestore user doc too
-            const { db, doc, updateDoc } = await loadFirestore();
-            const userRef = doc(db, "users", auth.currentUser.uid);
-            await updateDoc(userRef, { email: newEmail });
-            setUser(prev => ({ ...prev, email: newEmail }));
+            // updateEmail is deprecated and throws auth/operation-not-allowed
+            // under Email Enumeration Protection (on by default), so this
+            // never worked. The account switches once the student opens the
+            // link sent to the new address; the user doc follows on the next
+            // sign-in (see the email sync in onAuthStateChanged).
+            const current = auth.currentUser;
+            await sendWithReturnLink((s) => verifyBeforeUpdateEmail(current, newEmail, s), '/login');
         } catch (error) {
             console.error("❌ Change email error:", error);
             throw new Error(getFirebaseErrorMessage(error));
@@ -494,22 +508,12 @@ export const AuthProvider = ({ children }) => {
         aiUsageLimiter.setBypass(hasUnlimitedUsage(user?.uid));
     }, [user]);
 
-    // Carry what someone did as a guest into the account they signed in to:
-    // their tutor chats, and a skipped (or finished) first-run check, so the
-    // check doesn't come back on their other devices. A finished check that's
-    // still pending is saved by Start.jsx instead, with its score.
+    // Carry a guest's tutor chats into the account they signed in to.
     useEffect(() => {
         if (!user?.uid || !user.profileLoaded || user.humanCheckRequired || user.needsHumanCheck === true) return;
         claimGuestChats(user.uid)
             .then((n) => { if (n) trackEvent('guest_chats_claimed', { count: n }); })
             .catch((e) => errorLogger.warn('Guest chats not claimed', e));
-        let localDone = false;
-        try {
-            localDone = localStorage.getItem(FIRST_RUN_DONE_KEY) === 'true' && !localStorage.getItem(FIRST_RUN_PENDING_KEY);
-        } catch { /* private window */ }
-        if (localDone && !user.firstRunAt && !user.firstRunSkippedAt) {
-            updateUserProfile({ firstRunSkippedAt: new Date().toISOString() }).catch(() => {});
-        }
     }, [user?.uid, user?.profileLoaded, user?.humanCheckRequired, user?.needsHumanCheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // A "guest" is someone who finished auth init with no signed-in user and

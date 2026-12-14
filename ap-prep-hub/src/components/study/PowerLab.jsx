@@ -80,7 +80,7 @@ export default function PowerLab() {
         </div>
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block mt-3" role="img"
+      <svg viewBox={`0 0 ${W} ${H + 3}`} className="w-full max-w-md mx-auto block mt-3" role="img"
         aria-label={`Sampling distributions of p-hat if H0 is true and at p = ${pa.toFixed(2)}; reject when p-hat is at least ${cutoff.toFixed(3)}; power ${power.toFixed(2)}`}>
         {!nullTrue && <path d={area(pa, sea, X0, cutoff, top)} className="fill-warning-400" opacity="0.35" />}
         {!nullTrue && <path d={area(pa, sea, cutoff, X1, top)} className="fill-primary-500" opacity="0.45" />}

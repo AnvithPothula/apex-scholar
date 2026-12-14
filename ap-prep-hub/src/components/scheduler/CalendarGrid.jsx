@@ -201,10 +201,11 @@ export default function CalendarGrid({
     // 4rem per hour, header is ~5rem. Use rough rem-to-px (assume 16px/rem).
     const remToPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     container.scrollTop = targetHour * 4 * remToPx;
-    // Narrow screens show two or three days; bring today's column into view.
-    const today = container.querySelector('[data-today="true"]');
+    // Narrow screens show two or three days; bring the chosen day (today
+    // unless a day was picked in the month view) into view.
+    const day = container.querySelector('[data-selected="true"]');
     const timeCol = container.querySelector('[data-time-col]');
-    if (today) container.scrollLeft = Math.max(0, today.offsetLeft - (timeCol?.offsetWidth || 0));
+    if (day) container.scrollLeft = Math.max(0, day.offsetLeft - (timeCol?.offsetWidth || 0));
   }, [viewMode, currentDate, getTasksForDate]);
 
   // Task deadlines by day. The calendar only ever drew planned sessions, so a
@@ -221,12 +222,11 @@ export default function CalendarGrid({
   }, [tasks]);
   const getDeadlinesForDate = (date) => deadlinesByDay[format(date, 'yyyy-MM-dd')] || [];
 
-  // Helper function to get exam for a specific date
-  const getExamForDate = (date) => {
-    return upcomingExams.find(exam => 
-      exam.examDate && isSameDay(exam.examDate, date)
-    );
-  };
+  // Every exam on a date: .find() showed only one, so Biology and Human
+  // Geography on the same Monday lost one of them.
+  const getExamsForDate = (date) => upcomingExams.filter((exam) => exam.examDate && isSameDay(exam.examDate, date));
+  const getSubmissionsForDate = (date) => upcomingExams.filter((exam) => exam.submission && isSameDay(exam.submission.dueDate, date));
+  const examTitle = (exams) => exams.map((e) => `AP Exam: ${e.subject}`).join(', ');
 
   // Helper function to get review schedule items for a date
   const getReviewItemsForDate = (date) => {
@@ -267,14 +267,15 @@ export default function CalendarGrid({
           <div className="sticky left-0 top-0 z-50 bg-base-900 border-b border-r border-border-subtle p-2"></div>
           {/* Days Header */}
           {days.map((d) => {
-            const exam = getExamForDate(d);
+            const exams = getExamsForDate(d);
+            const submissions = getSubmissionsForDate(d);
             const reviewItems = getReviewItemsForDate(d);
             
             return (
-              <div key={d.toISOString()} data-today={isTodayDateFns(d) || undefined} className="p-4 text-center border-b border-border-subtle bg-base-900 sticky top-0 z-40">
+              <div key={d.toISOString()} data-today={isTodayDateFns(d) || undefined} data-selected={isSameDay(d, currentDate) || undefined} className="p-4 text-center border-b border-border-subtle bg-base-900 sticky top-0 z-40">
                 <div className="font-semibold text-content-primary flex items-center justify-center gap-2">
                   {format(d, "EEE")}
-                  {exam && <div className="w-2 h-2 bg-error-500 rounded-full animate-pulse" title={`AP Exam: ${exam.subject}`}></div>}
+                  {exams.length > 0 && <div className="w-2 h-2 bg-error-500 rounded-full animate-pulse" title={examTitle(exams)}></div>}
                 </div>
                 <div
                   className={`text-lg mt-1 w-8 h-8 rounded-full flex items-center justify-center mx-auto ${
@@ -284,12 +285,17 @@ export default function CalendarGrid({
                   {format(d, "d")}
                 </div>
                 {/* Show exam or review info */}
-                {exam && (
-                  <div className="text-xs text-error-400 mt-1 font-medium">
+                {exams.map((exam) => (
+                  <div key={exam.subject} className="text-xs text-error-400 mt-1 font-medium">
                     📝 {exam.subject.replace('AP ', '')}
                   </div>
-                )}
-                {reviewItems.length > 0 && !exam && (
+                ))}
+                {submissions.map((exam) => (
+                  <div key={exam.subject} className="text-xs text-warning-400 mt-1 font-medium" title={`${exam.submission.label} due ${exam.submission.time} ET`}>
+                    📤 {exam.subject.replace('AP ', '')} due
+                  </div>
+                ))}
+                {reviewItems.length > 0 && exams.length === 0 && (
                   <div className="text-xs text-info-400 mt-1">
                     📚 {reviewItems.length} review{reviewItems.length > 1 ? 's' : ''}
                   </div>
@@ -320,7 +326,7 @@ export default function CalendarGrid({
           </div>
           {/* Calendar Body */}
           {days.map((day) => {
-            const exam = getExamForDate(day);
+            const exams = getExamsForDate(day);
             const reviewItems = getReviewItemsForDate(day);
             
             return (
@@ -341,8 +347,9 @@ export default function CalendarGrid({
                       rather than throwing — `exam.time.split(...)` used to crash
                       the whole calendar if `time` was absent, and silently
                       dropped AM/PM so an 8 PM exam drew at 8 AM. */}
-                  {exam && examTopRem(exam.time, 4) !== null && (
+                  {exams.filter((exam) => examTopRem(exam.time, 4) !== null).map((exam) => (
                     <div
+                      key={exam.subject}
                       style={{
                         position: 'absolute',
                         top: `${examTopRem(exam.time, 4)}rem`,
@@ -356,7 +363,7 @@ export default function CalendarGrid({
                       📝 {exam.subject.replace('AP ', '')} Exam
                       <div className="text-content-secondary text-xs">{exam.time}</div>
                     </div>
-                  )}
+                  ))}
 
                   {/* Review items displayed at 8 AM */}
                   {reviewItems.map((item, index) => (
@@ -407,14 +414,16 @@ export default function CalendarGrid({
           </div>
         ))}
         {days.map((day) => {
-          const exam = getExamForDate(day);
+          const exams = getExamsForDate(day);
+          const submissions = getSubmissionsForDate(day);
           const reviewItems = getReviewItemsForDate(day);
           const dayTasks = getTasksForDate(day);
+          const dueCount = getDeadlinesForDate(day).length;
           
           return (
             <div
               key={day.toISOString()}
-              className={`min-h-[120px] p-2 border-b border-r border-border-subtle hover:bg-base-850 transition-colors duration-200 relative ${format(day, 'M') !== format(currentDate, 'M') ? 'opacity-50' : ''}`}
+              className={`min-h-[64px] sm:min-h-[120px] p-1 sm:p-2 border-b border-r border-border-subtle hover:bg-base-850 transition-colors duration-200 relative ${format(day, 'M') !== format(currentDate, 'M') ? 'opacity-50' : ''}`}
               onClick={() => onDateClick && onDateClick(day)}
             >
               <div className="font-semibold text-sm mb-2 flex items-center justify-between text-content-secondary">
@@ -425,19 +434,32 @@ export default function CalendarGrid({
                   className={`w-7 h-7 rounded-full flex items-center justify-center hover:bg-base-750 ${
                     isTodayDateFns(day) ? 'bg-content-primary text-base-950 hover:bg-content-primary' : ''
                   }`}
-                  aria-label={`Open the week of ${format(day, 'MMMM d')}`}
+                  aria-label={`Open the week of ${format(day, 'MMMM d')}${dayTasks.length ? `, ${dayTasks.length} session${dayTasks.length === 1 ? '' : 's'}` : ''}${exams.length ? `, ${exams.length} AP exam${exams.length === 1 ? '' : 's'}` : ''}${submissions.length + dueCount ? `, ${submissions.length + dueCount} due` : ''}`}
                 >
                   {format(day, 'd')}
                 </button>
-                {exam && (
-                  <div className="w-2 h-2 bg-error-500 rounded-full animate-pulse" title={`AP Exam: ${exam.subject}`}></div>
+                {exams.length > 0 && (
+                  <div className="hidden sm:block w-2 h-2 bg-error-500 rounded-full animate-pulse" title={examTitle(exams)}></div>
                 )}
               </div>
-              
-              <div className="space-y-1">
+
+              {/* Phones: a seventh of the width truncates every chip to one
+                  letter, so show coloured dots and the session count instead;
+                  tapping the day opens it in the week view. */}
+              <div className="sm:hidden flex flex-wrap items-center gap-1 text-xs text-content-secondary" aria-hidden="true">
+                {exams.length > 0 && <span className="w-2 h-2 rounded-full bg-error-500" />}
+                {submissions.length + dueCount > 0 && <span className="w-2 h-2 rounded-full bg-warning-500" />}
+                {reviewItems.length > 0 && <span className="w-2 h-2 rounded-full bg-info-400" />}
+                {dayTasks.length > 0 && (
+                  <span className="flex items-center gap-0.5"><span className="w-2 h-2 rounded-full bg-primary-500" />{dayTasks.length}</span>
+                )}
+              </div>
+
+              <div className="hidden sm:block space-y-1">
                 {/* AP Exam Indicator */}
-                {exam && (
+                {exams.map((exam) => (
                   <motion.div
+                    key={exam.subject}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     className="bg-error-900 border-l-4 border-error-500 p-1 rounded-sm text-xs text-content-primary font-semibold"
@@ -445,7 +467,16 @@ export default function CalendarGrid({
                   >
                     📝 {exam.subject.replace('AP ', '')} Exam
                   </motion.div>
-                )}
+                ))}
+                {submissions.map((exam) => (
+                  <div
+                    key={`sub-${exam.subject}`}
+                    className="bg-warning-900 border-l-4 border-warning-500 p-1 rounded-sm text-xs text-content-primary truncate"
+                    title={`${exam.subject}: ${exam.submission.label} due ${exam.submission.time} ET`}
+                  >
+                    📤 {exam.subject.replace('AP ', '')}: {exam.submission.label}
+                  </div>
+                ))}
                 
                 {/* Review Schedule Items */}
                 {reviewItems.map((item, index) => (

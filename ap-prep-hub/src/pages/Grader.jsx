@@ -48,7 +48,7 @@ function McqResult({ result }) {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-content-muted">Without an answer key the grader works out each answer itself, so check any surprises.</p>
+      {!result.keyed && <p className="text-xs text-content-muted">Without an answer key the grader works out each answer itself, so check any surprises.</p>}
     </Card>
   );
 }
@@ -81,7 +81,9 @@ export default function Grader({ initialSubject = '' }) {
   const [mcqKey, setMcqKey] = useState('');
   const [mcqResult, setMcqResult] = useState(null);
 
-  useEffect(() => { setExam(null); }, [subject]);
+  // A new subject starts clean: the last subject's grade stayed on screen
+  // under the new one.
+  useEffect(() => { setExam(null); setFrqResult(null); setMcqResult(null); }, [subject]);
   const pastOnly = tab === 'frq' && source === 'past';
   useEffect(() => { if (pastOnly && subject && !pastExamsFor(subject).length) setSubject(''); }, [pastOnly, subject]);
 
@@ -152,7 +154,8 @@ export default function Grader({ initialSubject = '' }) {
 
   const onGradeMcq = () => run('mcq', async () => {
     setMcqResult(null);
-    setMcqResult(await gradeMcq({ subject, questions: mcqQuestions, answers: mcqAnswers, key: mcqKey, photos: mcqPhotos }));
+    const r = await gradeMcq({ subject, questions: mcqQuestions, answers: mcqAnswers, key: mcqKey, photos: mcqPhotos });
+    setMcqResult({ ...r, keyed: Boolean(mcqKey.trim()) });
   });
 
   return (

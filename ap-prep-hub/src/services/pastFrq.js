@@ -223,7 +223,12 @@ const BOOKLET_MAX = 60000; // ~15k tokens; a DBQ booklet with all its documents 
 export function loadQuestionBooklet(frqUrl) {
   if (!frqUrl) return Promise.resolve('');
   if (!bookletCache.has(frqUrl)) {
-    bookletCache.set(frqUrl, pdfLines(frqUrl).then((lines) => lines.join('\n').slice(0, BOOKLET_MAX)).catch(() => ''));
+    // A failed read isn't kept: caching '' meant one network blip left every
+    // later grade this session without the question booklet.
+    bookletCache.set(frqUrl, pdfLines(frqUrl).then((lines) => lines.join('\n').slice(0, BOOKLET_MAX)).catch(() => {
+      bookletCache.delete(frqUrl);
+      return '';
+    }));
   }
   return bookletCache.get(frqUrl);
 }

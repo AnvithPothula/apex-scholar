@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   User,
   Sparkles,
@@ -105,6 +105,18 @@ const SettingsSidebar = ({ isSaving = false, onResetAll }) => {
   }, []);
 
   const activeParentId = PARENT_OF[activeId] || activeId;
+
+  // On phones the pill bar scrolls sideways; past "AI Usage" the current
+  // section's pill was off screen, so nothing looked selected. Scroll the bar
+  // only (scrollIntoView would also move the page).
+  const pillBarRef = useRef(null);
+  useEffect(() => {
+    const bar = pillBarRef.current;
+    const pill = bar?.querySelector('[aria-current="true"]');
+    if (bar && pill && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollTo({ left: Math.max(0, pill.offsetLeft - bar.clientWidth / 2 + pill.offsetWidth / 2), behavior: 'smooth' });
+    }
+  }, [activeParentId]);
 
   const handleClick = useCallback((id) => (e) => {
     e.preventDefault();
@@ -224,6 +236,7 @@ const SettingsSidebar = ({ isSaving = false, onResetAll }) => {
         aria-label="Settings sections"
       >
         <ul
+          ref={pillBarRef}
           className="flex gap-1 overflow-x-auto pl-3 sm:pl-4 pr-10 py-2 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >

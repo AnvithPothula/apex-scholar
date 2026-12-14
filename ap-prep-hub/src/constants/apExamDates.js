@@ -132,6 +132,25 @@ export const AP_EXAM_DATES_2027 = {
   "AP Research":                                 { date: "2027-04-30", time: "11:59 PM", type: "presentation" },
 };
 
+// Work submitted as final in the AP Digital Portfolio before the exam itself,
+// 11:59 p.m. ET (same College Board page, "AP Digital Portfolio Submission
+// Deadlines"). Courses with no exam (Art and Design, Research) are above.
+// The page names "AP World Languages and Cultures" without listing languages;
+// that is the six "Language and Culture" courses, not Spanish Literature.
+const PPR = { date: "2027-04-30", time: "11:59 PM", label: "Personalized Project Reference" };
+export const AP_SUBMISSIONS_2027 = {
+  "AP Computer Science Principles":   { date: "2027-04-30", time: "11:59 PM", label: "Create performance task" },
+  "AP Seminar":                       { date: "2027-04-30", time: "11:59 PM", label: "Performance tasks" },
+  "AP Chinese Language and Culture":  PPR,
+  "AP French Language and Culture":   PPR,
+  "AP German Language and Culture":   PPR,
+  "AP Italian Language and Culture":  PPR,
+  "AP Japanese Language and Culture": PPR,
+  "AP Spanish Language and Culture":  PPR,
+};
+// One entry per VERIFIED_EXAM_YEARS year (apExamDates.test.js checks).
+export const AP_SUBMISSIONS_BY_YEAR = { 2027: AP_SUBMISSIONS_2027 };
+
 /**
  * Exam years with a hand-verified table above.
  *
@@ -332,9 +351,15 @@ export const getUpcomingExamsSync = (userSubjects = [], lateTestingSubjects = []
         }
       ];
 
+      // A year without a verified table gets no submission date, not a guess.
+      const submission = AP_SUBMISSIONS_BY_YEAR[getTargetExamYear(today)]?.[examName] || null;
+      const [sy, sm, sd] = (submission?.date || '').split('-').map(Number);
+      const submissionDate = submission ? new Date(sy, sm - 1, sd) : null;
+
       return {
         subject: examName,
         subjectKey,
+        submission: submissionDate && submissionDate >= startOfToday ? { ...submission, dueDate: submissionDate } : null,
         date: dateStr,
         time: timeStr,
         type: examInfo.type,

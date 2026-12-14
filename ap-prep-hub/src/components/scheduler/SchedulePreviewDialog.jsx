@@ -135,7 +135,7 @@ export default function SchedulePreviewDialog({
                   );
                 })}
                 {diff.unchanged.length > 5 && (
-                  <p className="text-xs text-content-disabled pl-2">
+                  <p className="text-xs text-content-muted pl-2">
                     ...and {diff.unchanged.length - 5} more unchanged sessions
                   </p>
                 )}

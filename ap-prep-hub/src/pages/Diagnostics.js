@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import useScrollTopOn from '../hooks/useScrollTopOn';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { motion } from 'framer-motion';
-import { Brain, Target, TrendingUp, Clock, Play, ArrowRight, Search, CheckCircle, BarChart3, Award, Zap, X, AlertCircle, Lightbulb, BookOpen, ChevronDown } from 'lucide-react';
+import { Brain, Target, TrendingUp, Clock, Play, ArrowRight, Search, CheckCircle, BarChart3, Award, X, AlertCircle, Lightbulb, BookOpen, ChevronDown } from 'lucide-react';
 import { Button, Card, Badge, Input } from '../components/ui/UIComponents';
 import ProgressIndicator from '../components/ui/ProgressIndicator';
 import { useAuth } from '../contexts/AuthContext';
@@ -40,12 +40,13 @@ const SUBJECT_CATEGORIES = {
     'AP Biology', 'AP Chemistry', 'AP Physics 1: Algebra-Based', 'AP Physics 2: Algebra-Based',
     'AP Physics C: Mechanics', 'AP Physics C: Electricity and Magnetism', 'AP Environmental Science',
     'AP Calculus AB', 'AP Calculus BC', 'AP Statistics', 'AP Precalculus',
-    'AP Computer Science A', 'AP Computer Science Principles'
+    'AP Computer Science A', 'AP Computer Science Principles', 'AP Cybersecurity'
   ],
   'History & Social Sciences': [
     'AP U.S. History', 'AP World History: Modern', 'AP European History',
     'AP U.S. Government and Politics', 'AP Comparative Government and Politics',
-    'AP Human Geography', 'AP Psychology', 'AP Macroeconomics', 'AP Microeconomics'
+    'AP Human Geography', 'AP Psychology', 'AP Macroeconomics', 'AP Microeconomics',
+    'AP Business with Personal Finance'
   ],
   'English & Literature': [
     'AP English Language and Composition', 'AP English Literature and Composition'
@@ -724,96 +725,6 @@ const DiagnosticTypes = () => {
           </p>
         </motion.div>
 
-        {/* Features Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-8"
-        >
-          <Card className="p-6 bg-base-850 border-border">
-            <div className="grid md:grid-cols-4 gap-6">
-              <div className="text-center">
-                <div className="p-3 bg-base-800 rounded-lg w-fit mx-auto mb-3">
-                  <Target className="w-6 h-6 text-content-secondary" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Every Topic Covered</h3>
-                <p className="text-sm text-content-muted">
-                  Questions are spread across the whole course
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="p-3 bg-base-800 rounded-lg w-fit mx-auto mb-3">
-                  <BarChart3 className="w-6 h-6 text-content-secondary" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Detailed Analysis</h3>
-                <p className="text-sm text-content-muted">
-                  Comprehensive breakdown of strengths and weaknesses
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="p-3 bg-success-500/20 rounded-lg w-fit mx-auto mb-3">
-                  <Clock className="w-6 h-6 text-success-400" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Quick Results</h3>
-                <p className="text-sm text-content-muted">
-                  Get instant feedback and personalized recommendations
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="p-3 bg-warning-500/20 rounded-lg w-fit mx-auto mb-3">
-                  <Zap className="w-6 h-6 text-warning-400" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Study Plan</h3>
-                <p className="text-sm text-content-muted">
-                  Receive a customized study plan based on results
-                </p>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-
-        {/* How It Works */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <Card className="p-6">
-            <h2 className="text-xl font-bold text-content-primary mb-6 text-center">How AI Diagnostics Work</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-base-750 rounded-full flex items-center justify-center text-content-primary font-bold text-lg mx-auto mb-4">
-                  1
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Take Assessment</h3>
-                <p className="text-sm text-content-muted">
-                  Answer 15 questions spread across the course's topics
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-base-750 rounded-full flex items-center justify-center text-content-primary font-bold text-lg mx-auto mb-4">
-                  2
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Scored by Topic</h3>
-                <p className="text-sm text-content-muted">
-                  Your answers are scored topic by topic, so you can see exactly where the gaps are
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-success-600 rounded-full flex items-center justify-center text-base-950 font-bold text-lg mx-auto mb-4">
-                  3
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Get Results</h3>
-                <p className="text-sm text-content-muted">
-                  Receive detailed insights and personalized study recommendations
-                </p>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-
         {/* Search and Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -839,10 +750,11 @@ const DiagnosticTypes = () => {
                 {['All', ...Object.keys(SUBJECT_CATEGORIES)].map((category) => (
                   <Button
                     key={category}
-                    variant={selectedCategory === category ? 'default' : 'outline'}
+                    // 'default' isn't a Button variant, so the chosen category had no style at all.
+                    variant={selectedCategory === category ? 'primary' : 'outline'}
                     size="sm"
+                    aria-pressed={selectedCategory === category}
                     onClick={() => setSelectedCategory(category)}
-                    className={selectedCategory === category ? '' : ''}
                   >
                     {category}
                   </Button>

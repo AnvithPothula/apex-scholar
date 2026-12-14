@@ -64,6 +64,10 @@ export const MODEL_CHAINS = {
 // Gemma's TPM ceiling is 16K against flash-lite's 250K. A prompt over roughly
 // that size is a guaranteed 429 on Gemma, so trying it just burns a round trip.
 const GEMMA_MAX_CHARS = 48_000; // ~12k tokens, leaving headroom for the reply
+// A guest's whole request (tutor prompt + last six messages is well under 100k).
+// Without a cap one anonymous ~1M-token message, retried down the key list,
+// spent every project's per-minute token quota at once.
+const GUEST_MAX_CHARS = 300_000;
 const isGemma = (m) => m.startsWith('gemma-');
 
 // A long prompt's rules come as systemInstruction, apart from the conversation,
@@ -961,6 +965,7 @@ export default {
     const API_KEYS = keysFrom(env);
     if (!API_KEYS.length) return json({ error: 'No API keys configured on the server.' }, 503, headers);
 
+    const payloadChars = JSON.stringify(contents).length + JSON.stringify(systemInstruction || '').length;
     const hasImage = contents.some(
       (c) => Array.isArray(c && c.parts) && c.parts.some((p) => p && (p.inline_data || p.inlineData))
     );
@@ -977,6 +982,9 @@ export default {
       // chain regardless of task, which is the expensive pool), smaller share.
       if (!GUEST_TASKS.has(task) || hasImage) {
         return json({ error: 'Sign in to use this feature.' }, 403, headers);
+      }
+      if (payloadChars > GUEST_MAX_CHARS) {
+        return json({ error: 'That message is too long. Sign in to send longer ones.' }, 413, headers);
       }
     }
     headers['X-Apex-Tier'] = uid ? 'user' : 'guest';
@@ -1034,7 +1042,6 @@ export default {
     const perModelKeys = Math.min(5, API_KEYS.length);
     // Drop models that cannot serve this request at all rather than discovering
     // it one failed round trip at a time.
-    const payloadChars = JSON.stringify(contents).length + JSON.stringify(systemInstruction || '').length;
     const usable = models.filter((m) => !(isGemma(m) && payloadChars > GEMMA_MAX_CHARS));
     if (usable.length) models = usable;
 

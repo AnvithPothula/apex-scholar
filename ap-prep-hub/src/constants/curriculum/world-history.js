@@ -23,7 +23,7 @@ const worldHistory = {
     {
       name: "Unit 1: The Global Tapestry, c. 1200 to c. 1450",
       weight: "8-10%",
-      topics: ["Developments in East Asia from c. 1200 to c. 1450", "Developments in South and Southeast Asia from c. 1200 to c. 1450", "State Building in the Americas", "State Building in Africa", "Developments and Processes"],
+      topics: ["Developments in East Asia from c. 1200 to c. 1450", "Developments in Dar al-Islam from c. 1200 to c. 1450", "Developments in South and Southeast Asia from c. 1200 to c. 1450", "State Building in the Americas", "State Building in Africa", "Developments in Europe from c. 1200 to c. 1450", "Comparison in the Period from c. 1200 to c. 1450"],
       keyConcepts: [
         "Song Dynasty innovations and Neo-Confucianism",
         "Islamic Golden Age and scholarly achievements",
@@ -45,7 +45,7 @@ const worldHistory = {
     {
       name: "Unit 2: Networks of Exchange, c. 1200 to c. 1450",
       weight: "8-10%",
-      topics: ["The Silk Roads", "The Mongol Empire and the Making of the Modern World", "Making Connections", "Developments and Processes", "Cultural Consequences of Connectivity", "Environmental Consequences of Connectivity"],
+      topics: ["The Silk Roads", "The Mongol Empire and the Making of the Modern World", "Exchange in the Indian Ocean", "Trans-Saharan Trade Routes", "Cultural Consequences of Connectivity", "Environmental Consequences of Connectivity", "Comparison of Economic Exchange"],
       keyConcepts: [
         "Silk Road revival and decline",
         "Monsoon winds and Indian Ocean maritime trade",
@@ -88,7 +88,7 @@ const worldHistory = {
     {
       name: "Unit 4: Transoceanic Interconnections, c. 1450 to c. 1750",
       weight: "12-15%",
-      topics: ["Technological Innovations from 1450 to 1750", "Making Connections", "Sourcing and Situation", "Internal and External Challenges to State Power from 1450 to 1750", "Changing Social Hierarchies from 1450 to 1750"],
+      topics: ["Technological Innovations from 1450 to 1750", "Exploration: Causes and Events from 1450 to 1750", "Columbian Exchange", "Maritime Empires Established", "Maritime Empires Maintained and Developed", "Internal and External Challenges to State Power from 1450 to 1750", "Changing Social Hierarchies from 1450 to 1750", "Continuity and Change from 1450 to 1750"],
       keyConcepts: [
         "Caravel, compass, and navigational improvements",
         "Portuguese and Spanish exploration",
@@ -133,7 +133,7 @@ const worldHistory = {
     {
       name: "Unit 6: Consequences of Industrialization, c. 1750 to c. 1900",
       weight: "12-15%",
-      topics: ["Rationales for Imperialism from 1750 to 1900", "State Expansion from 1750 to 1900", "Indigenous Responses to State Expansion from 1750 to 1900", "Sourcing and Situation", "Economic Imperialism from 1750 to 1900", "Causes of Migration in an Interconnected World", "Effects of Migration"],
+      topics: ["Rationales for Imperialism from 1750 to 1900", "State Expansion from 1750 to 1900", "Indigenous Responses to State Expansion from 1750 to 1900", "Global Economic Development from 1750 to 1900", "Economic Imperialism from 1750 to 1900", "Causes of Migration in an Interconnected World", "Effects of Migration", "Causation in the Imperial Age"],
       keyConcepts: [
         "New imperialism and scramble for Africa",
         "Economic and cultural justifications for empire",
@@ -178,7 +178,7 @@ const worldHistory = {
     {
       name: "Unit 8: Cold War and Decolonization, c. 1900 to the present",
       weight: "8-10%",
-      topics: ["Setting the Stage for the Cold War and Decolonization", "The Cold War", "Effects of the Cold War", "Spread of Communism After 1900", "Decolonization After 1900", "Newly Independent States", "Sourcing and Situation", "End of the Cold War"],
+      topics: ["Setting the Stage for the Cold War and Decolonization", "The Cold War", "Effects of the Cold War", "Spread of Communism After 1900", "Decolonization After 1900", "Newly Independent States", "Global Resistance to Established Power Structures After 1900", "End of the Cold War", "Causation in the Age of the Cold War and Decolonization"],
       keyConcepts: [
         "Origins of Cold War rivalry",
         "Marshall Plan and NATO vs. Warsaw Pact",

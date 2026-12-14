@@ -20,7 +20,7 @@ const usGovernmentPolitics = {
     {
       name: "Unit 1: Foundations of American Democracy",
       weight: "15-22%",
-      topics: ["Relationship Between the States and National Government", "Ideals of Democracy", "Types of Democracy", "Government Power and Individual Rights", "Concept Application", "Principles of American Government", "Constitutional Interpretations of Federalism", "Federalism in Action"],
+      topics: ["Ideals of Democracy", "Types of Democracy", "Government Power and Individual Rights", "Challenges of the Articles of Confederation", "Ratification of the U.S. Constitution", "Principles of American Government", "Relationship Between the States and National Government", "Constitutional Interpretations of Federalism", "Federalism in Action"],
       keyConcepts: [
         "Democratic ideals: liberty, equality, justice",
         "Participatory, pluralist, and elite democracy",

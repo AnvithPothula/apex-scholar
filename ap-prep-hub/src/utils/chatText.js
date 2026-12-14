@@ -64,3 +64,39 @@ export function streamingView(text) {
   const open = fences[fences.length - 1];
   return { text: s.slice(0, open.index).trimEnd(), pendingBlock: open[1] || '' };
 }
+
+/**
+ * Which tutor to point an off-topic question at (the tutor's boundary line).
+ * Keywords match at word starts: as substrings "excellent" read as cell and
+ * "database" as base, so the line named the wrong tutor.
+ */
+export function suggestSubject(current, text) {
+  const t = (text || '').toLowerCase();
+  const mapping = [
+    { name: 'Biology', kws: ['cell', 'photosynthesis', 'mitosis', 'dna', 'genetics', 'evolution', 'ecology'] },
+    { name: 'Chemistry', kws: ['mole', 'stoichiometry', 'acid', 'base', 'equilibrium', 'bond', 'organic', 'enthalpy', 'redox'] },
+    { name: 'Physics', kws: ['force', 'velocity', 'acceleration', 'electric', 'magnetic', 'momentum', 'energy', 'wave', 'optics', 'quantum'] },
+    { name: 'Calculus', kws: ['derivative', 'integral', 'limit', 'series', 'differential', 'optimization'] },
+    { name: 'Statistics', kws: ['probability', 'regression', 'confidence', 'p-value', 'hypothesis', 'normal distribution', 'anova'] },
+    { name: 'Computer Science', kws: ['algorithm', 'data structure', 'runtime', 'recursion', 'binary', 'sorting', 'coding', 'program', 'compile'] },
+    { name: 'English Language', kws: ['rhetoric', 'argument', 'syntax', 'diction', 'tone', 'appeal'] },
+    { name: 'English Literature', kws: ['poem', 'novel', 'iambic', 'sonnet'] },
+    { name: 'World History', kws: ['empire', 'revolution', 'industrial', 'imperialism', 'silk road'] },
+    { name: 'US History', own: /u\.s\. history|united states history/, kws: ['constitution', 'civil war', 'new deal', 'reconstruction', 'federalist'] },
+    { name: 'Government & Politics', own: /government and politics/, kws: ['congress', 'executive', 'judicial', 'federalism', 'policy'] },
+    { name: 'Macroeconomics', kws: ['gdp', 'inflation', 'unemployment', 'fiscal', 'monetary', 'aggregate'] },
+    { name: 'Microeconomics', kws: ['supply', 'demand', 'elasticity', 'utility', 'market', 'oligopoly'] },
+    { name: 'Environmental Science', kws: ['ecosystem', 'biodiversity', 'sustainability', 'pollution', 'climate'] },
+    { name: 'Psychology', kws: ['cognition', 'behavior', 'conditioning', 'memory', 'perception', 'personality'] },
+    { name: 'Art History', kws: ['renaissance', 'baroque', 'impressionism', 'sculpture', 'architecture'] },
+    { name: 'Music Theory', kws: ['chord', 'scale', 'harmony', 'interval', 'cadence', 'notation'] }
+  ];
+  const currentL = (current || '').toLowerCase();
+  const has = (k) => new RegExp(`\\b${k}`).test(t); // the keywords hold no regex characters
+  const hits = mapping.filter(m => m.kws.some(has));
+  // A keyword from this tutor's own course means the question is on topic.
+  if (hits.some(m => (m.own ? m.own.test(currentL) : currentL.includes(m.name.toLowerCase())))) return null;
+  // Both English tutors discuss any text; never point one at the other.
+  if (/english/.test(currentL)) return hits.find(m => !/^English/.test(m.name))?.name || null;
+  return hits[0]?.name || null;
+}

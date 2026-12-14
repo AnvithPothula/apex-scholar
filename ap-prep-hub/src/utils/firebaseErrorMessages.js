@@ -128,3 +128,11 @@ export const passwordChecklist = (status) => {
     .filter(([rule]) => need[rule])
     .map(([, met, label]) => ({ label, ok: status[met] !== false }));
 };
+
+/** "Your password needs a number and a symbol (like ! or #).", or '' when every rule is met. */
+export const missingRulesMessage = (rules) => {
+  const missing = rules.filter((r) => !r.ok).map((r) => r.label.toLowerCase());
+  if (!missing.length) return '';
+  const list = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0];
+  return `Your password needs ${list}.`;
+};

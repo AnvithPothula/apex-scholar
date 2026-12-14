@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState, useId } from 'react';
 import { LineChart } from 'lucide-react';
 import { parseGraphSpec, riemannPieces, integrate } from '../../utils/widgetSpec';
+import useMobile from '../../hooks/useMobile';
 
 /**
  * Interactive graph embedded in a tutor answer (```apex-graph).
@@ -14,8 +15,6 @@ import { parseGraphSpec, riemannPieces, integrate } from '../../utils/widgetSpec
  * fails validation renders a one-line note instead of a wrong-looking graph.
  */
 
-const W = 480;
-const H = 280;
 const PAD = { l: 44, r: 14, t: 14, b: 34 };
 const SAMPLES = 240;
 const CURVE_CLASSES = ['text-primary-400', 'text-info-400', 'text-warning-400', 'text-error-400'];
@@ -72,6 +71,25 @@ function fitY(spec, scope) {
   return [lo, hi];
 }
 
+/**
+ * One y-range for every slider setting: the start's fit, widened to cover each
+ * slider at its min and max, but never past 3x the start's span (a steep
+ * exponential at its largest rate would flatten everything else).
+ */
+export function fixedY(spec) {
+  const start = Object.fromEntries(spec.params.map((p) => [p.name, p.value]));
+  const [l0, h0] = fitY(spec, start);
+  const span = h0 - l0;
+  let lo = l0;
+  let hi = h0;
+  spec.params.forEach((p) => [p.min, p.max].forEach((v) => {
+    const [a, b] = fitY(spec, { ...start, [p.name]: v });
+    lo = Math.min(lo, a);
+    hi = Math.max(hi, b);
+  }));
+  return [Math.max(lo, l0 - span), Math.min(hi, h0 + span)];
+}
+
 export default function GraphWidget({ spec: raw }) {
   const spec = useMemo(() => parseGraphSpec(raw), [raw]);
   const uid = useId();
@@ -80,13 +98,16 @@ export default function GraphWidget({ spec: raw }) {
     Object.fromEntries((spec?.params || []).map((p) => [p.name, p.value]))
   );
   const [hoverX, setHoverX] = useState(null);
+  // Text is sized in viewBox units, so a 480-wide box squeezed into a phone's
+  // ~240px bubble drew 5px tick labels. A narrower box keeps them ~11px.
+  const narrow = useMobile(480);
+  const W = narrow ? 240 : 480;
+  const H = narrow ? 240 : 280;
 
-  // Fixed once from the starting parameters, so moving a slider visibly moves
-  // the curve instead of the axes re-fitting around it.
-  const yRange = useMemo(
-    () => (spec ? spec.yRange || fitY(spec, Object.fromEntries(spec.params.map((p) => [p.name, p.value]))) : [0, 1]),
-    [spec]
-  );
+  // Fixed once, so moving a slider visibly moves the curve instead of the
+  // axes re-fitting around it. Fitted to each slider's ends too: fitted to the
+  // start alone, a logistic curve's plateau left the top at the largest K.
+  const yRange = useMemo(() => (spec ? spec.yRange || fixedY(spec) : [0, 1]), [spec]);
 
   if (!spec) {
     return (

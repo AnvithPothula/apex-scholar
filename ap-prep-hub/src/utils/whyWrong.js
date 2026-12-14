@@ -89,6 +89,9 @@ export function buildWhyWrongPrompt(miss = {}) {
       ? "Don't just restate the correct answer — tell me what misconception would lead someone to pick my answer, then how to recognise this question type next time."
       : "Walk me through how to approach this question type from scratch, then tell me the one thing to check so I don't get stuck on it again."
   );
+  // The key is AI-written and sometimes wrong; the tutor defended a wrong one
+  // with made-up chemistry when nothing invited it to check.
+  lines.push('If the correct answer or the explanation above is actually wrong, tell me that first.');
 
   return lines.join('\n');
 }

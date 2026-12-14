@@ -430,13 +430,14 @@ function ClassDetail({ code }) {
                     {owners.includes(r.uid) ? 'Remove owner' : 'Make owner'}
                   </Button>
                 )}
-                <span className="text-body-sm text-content-secondary shrink-0">
+                <span className="text-body-sm text-content-secondary shrink-0 text-right">
                   {/* Not having started is not the same as scoring zero (A18). */}
                   {r.accuracy === null
                     ? <span className="text-content-muted">No practice yet</span>
                     : `${r.accuracy}% of ${r.questionsAnswered}`}
                   {r.accuracy !== null && r.questionsAnswered < MIN_RANKED_ANSWERS && (
-                    <span className="text-content-muted"> · ranked after {MIN_RANKED_ANSWERS} answers</span>
+                    // On phones the note gets its own line; inline, it squeezed the name to "Jorda...".
+                    <span className="block sm:inline text-content-muted"><span className="hidden sm:inline"> · </span>ranked after {MIN_RANKED_ANSWERS} answers</span>
                   )}
                 </span>
               </div>

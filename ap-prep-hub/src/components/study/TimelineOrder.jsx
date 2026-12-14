@@ -52,7 +52,7 @@ export default function TimelineOrder({ title = 'Put these in order', events = [
       )}
       <div className="flex flex-wrap gap-2 mt-3">
         {!checked && picked.length === events.length && events.length > 0 && (
-          <button type="button" onClick={() => setChecked(true)} className="px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm">Check order</button>
+          <button type="button" onClick={() => setChecked(true)} className="px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm">Check order</button>
         )}
         {picked.length > 0 && (
           <button type="button" onClick={reset} className="px-3 py-1.5 rounded-md border border-border-strong text-content-secondary text-body-sm">Start over</button>

@@ -56,6 +56,11 @@ export function interpretProbe({ status, contentType, payload }, healthy, key) {
     return { ok: false, detail: 'Not running — use `netlify dev` or the deployed site.' };
   }
   if (healthy.includes(status)) return { ok: true, detail: `HTTP ${status}` };
+  // ai-proxy is switched off when deployed (its own JSON 404) because the
+  // Cloudflare router serves AI there. That is the intended state, not an outage.
+  if (key === 'ai-proxy' && status === 404 && payload && payload.error === 'Not found') {
+    return { ok: true, detail: 'Off when deployed (AI goes through the Cloudflare router)' };
+  }
   const reason = payload && (payload.error || payload.message);
   const diagnosis = diagnose(key, status, reason);
   return { ok: false, detail: reason || `HTTP ${status}`, ...(diagnosis ? { diagnosis } : {}) };

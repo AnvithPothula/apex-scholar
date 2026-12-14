@@ -245,22 +245,18 @@ const FlashcardsPage = () => {
     setStudySession({
       startTime: new Date(),
       deckId: collection.id,
-      cardsStudied: 0,
-      correctAnswers: 0
+      results: {}, // card index -> 1 (got it) or 0 (didn't know); skipped cards stay out
     });
   };
 
-  // `correct` is 1 when this advance comes from "Got It Right". Computing the
-  // next session from one value (instead of a functional update in
-  // handleCardAnswer plus a stale-closure copy here) is what stops the LAST
-  // card's "Got It Right" being dropped — a 1-card deck answered correctly
-  // used to report "Accuracy: 0%".
-  const handleNextCard = (correct = 0) => {
-    const next = {
-      ...studySession,
-      cardsStudied: studySession.cardsStudied + 1,
-      correctAnswers: studySession.correctAnswers + correct,
-    };
+  // `result` is 1 for "Got It Right", 0 for "Didn't Know", undefined for Next
+  // (a skip). Keyed by card, so going back and answering again replaces the
+  // first answer instead of counting the card twice, and a skip isn't a miss.
+  // Computing the next session from one value is what stops the LAST card's
+  // answer being dropped (a 1-card deck used to report "Accuracy: 0%").
+  const handleNextCard = (result) => {
+    const next = result === undefined ? studySession
+      : { ...studySession, results: { ...studySession.results, [currentCardIndex]: result } };
     setStudySession(next);
     if (currentCardIndex < studyingDeck.cards.length - 1) {
       setCurrentCardIndex(currentCardIndex + 1);
@@ -292,15 +288,16 @@ const FlashcardsPage = () => {
       const session = sessionOverride || studySession;
       const endTime = new Date();
       const duration = Math.round((endTime - session.startTime) / 1000 / 60); // minutes
-      const accuracy = session.cardsStudied > 0
-        ? Math.round((session.correctAnswers / session.cardsStudied) * 100)
-        : 0;
+      const marks = Object.values(session.results || {});
+      const cardsStudied = marks.length;
+      const accuracy = cardsStudied > 0 ? Math.round((marks.filter(Boolean).length / cardsStudied) * 100) : 0;
 
       // Deck progress lives on the deck doc, which only its owner may write.
       // Studying someone else's PUBLIC deck used to attempt it anyway, hit
       // permission-denied, and skip everything below (the study log and the
       // success toast).
-      const ownsDeck = studyingDeck.userId === user.uid;
+      // By membership, not userId: a deck made this visit has no userId locally.
+      const ownsDeck = userCollections.some((d) => d.id === studyingDeck.id);
       const newProgress = Math.min(100, (Number(studyingDeck.progress) || 0) + 10);
       if (ownsDeck) {
         await dataService.updateFlashcardProgress(studyingDeck.id, {
@@ -318,15 +315,17 @@ const FlashcardsPage = () => {
       // (duration 0), so every run counted twice.
       await recordFlashcardStudy(user.uid, {
         subject: studyingDeck?.subject || '',
-        cardsStudied: session.cardsStudied,
+        cardsStudied,
         durationMinutes: duration,
-        accuracy,
+        // All skipped: no accuracy, or it would drag the subject's average to 0.
+        accuracy: cardsStudied ? accuracy : undefined,
         deckId: session.deckId,
       });
 
-      toast.success(`Study session complete! Accuracy: ${accuracy}%`);
+      toast.success(cardsStudied ? `Study session complete! Accuracy: ${accuracy}%` : 'Study session complete.');
     } catch (error) {
       console.error('Error finishing study session:', error);
+      toast.error("Couldn't save this session's progress.");
     }
 
     setStudyingDeck(null);
@@ -553,8 +552,8 @@ const FlashcardsPage = () => {
 
   const filteredUserCollections = userCollections.filter(collection =>
     (activeFolder === null || (collection.folder || '') === activeFolder) && (
-      collection.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      collection.subject.toLowerCase().includes(searchQuery.toLowerCase())
+      (collection.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (collection.subject || '').toLowerCase().includes(searchQuery.toLowerCase())
     )
   );
 
@@ -1209,6 +1208,7 @@ const FlashcardsPage = () => {
                           size="sm"
                           variant="outline"
                           onClick={() => startEditingDeck(collection)}
+                          aria-label={`Edit ${collection.title}`}
                           className="hover:bg-content-primary/20 hover:border-content-primary"
                         >
                           <Edit3 className="w-4 h-4" strokeWidth={1.5} />
@@ -1217,6 +1217,7 @@ const FlashcardsPage = () => {
                           size="sm"
                           variant="outline"
                           onClick={() => deleteDeck(collection.id)}
+                          aria-label={`Delete ${collection.title}`}
                           className="hover:bg-error-500/20 hover:border-error-500"
                         >
                           <Trash2 className="w-4 h-4" strokeWidth={1.5} />
@@ -1451,6 +1452,7 @@ const FlashcardsPage = () => {
                         <span className="text-sm font-medium text-content-secondary">Card {index + 1}</span>
                         <Button
                           onClick={() => startEditingCard(editingDeck.originalId, index)}
+                          aria-label={`Edit card ${index + 1}`}
                           variant="ghost"
                           size="sm"
                         >

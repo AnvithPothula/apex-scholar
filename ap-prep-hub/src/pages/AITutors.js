@@ -53,7 +53,7 @@ import CalculatorPad from '../components/tools/CalculatorPad.jsx';
 import { cedSearch } from '../services/cedSearch';
 import { extractPdfTextFromBase64 } from '../services/pdfUtils';
 import SubjectSelector from '../components/tutors/SubjectSelector.jsx';
-import MarkdownRenderer from '../components/MarkdownRenderer.jsx';
+import MarkdownRenderer from '../components/LazyMarkdown.jsx';
 import ModelSelector, { getDefaultModel, saveSelectedModel, getModelLabel } from '../components/ui/ModelSelector.jsx';
 import { scoringBriefFor, dropStrayScoreBlock } from '../utils/apScore';
 import { dragWidth, releaseSidebar, SIDEBAR_MIN, SIDEBAR_DEFAULT, SIDEBAR_HIDE_AT } from '../utils/sidebarDrag';
@@ -99,7 +99,8 @@ import useAiUsage from '../hooks/useAiUsage';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { canonicalFor, tutorTitle, tutorDescription, INDEX_ROBOTS } from '../utils/pageMeta';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
-import { titleFromMessage, isDefaultName, previewText, streamingView } from '../utils/chatText';
+import { titleFromMessage, isDefaultName, previewText, streamingView, suggestSubject } from '../utils/chatText';
+import { MCQ_RULES } from '../services/questionBank';
 
 // A new chat that exists only on screen. It is saved (and named after the first
 // question) when the first message is sent, so opening the tutor or pressing
@@ -491,8 +492,15 @@ const AITutors = () => {
       return;
     }
 
-    // Guests have a single thread per subject — "new chat" just clears it.
+    setShowMobileSidebar(false);
+    // Guests have a single thread per subject — "new chat" just clears it,
+    // which deletes it for good, so ask first.
     if (!user) {
+      if (activeMessages.some((m) => m.type === 'user') && !(await confirm({
+        title: 'Start a fresh chat?',
+        message: 'Guests keep one chat per subject, so this deletes the current one. Sign in to keep every chat.',
+        confirmText: 'Start fresh',
+      }))) return;
       clearGuestConversation(selectedSubject);
       setMessages([]);
       await initGuestConversation(selectedSubject);
@@ -591,6 +599,8 @@ const AITutors = () => {
   const visibleMessages = activeMessages.filter((m) => !isWelcome(m));
   const lastVisible = visibleMessages[visibleMessages.length - 1];
   // The streaming answer, minus any half-written block (shown as a status instead).
+  // Switching chats mid-answer must not show that answer in the other chat.
+  const typingHere = isTyping && (!streaming?.conv || streaming.conv === activeConversationId);
   const liveView = streaming?.text && streaming.mode !== 'Practice MCQ' ? streamingView(streaming.text) : null;
   const liveQuestions = streaming?.mode === 'Practice MCQ' ? (streaming.text.match(/"question"\s*:/g) || []).length : 0;
   const liveStatus = liveQuestions
@@ -663,13 +673,18 @@ const AITutors = () => {
     const atBottom = () => el.scrollHeight - el.scrollTop - el.clientHeight < 200;
     let stick = atBottom();
 
-    const onScroll = () => { stick = atBottom(); };
+    // A scroll fired by the page growing (a lazy widget loading below) is not
+    // the student scrolling up; letting it unstick left a freshly opened chat
+    // stranded mid-history. Only scrolls with the height unchanged count.
+    let seenHeight = el.scrollHeight;
+    const onScroll = () => { if (el.scrollHeight === seenHeight) stick = atBottom(); };
     el.addEventListener('scroll', onScroll, { passive: true });
 
     // A reply taller than the pane opens at its first line: pinned to the
     // bottom, a Practice MCQ showed only its options with the stem scrolled
     // off. Then it stops following so later reflows (KaTeX) don't drag it.
     const ro = new ResizeObserver(() => {
+      seenHeight = el.scrollHeight;
       if (awaitingReplyRef.current) stick = true;
       if (!stick) return;
       const last = content.lastElementChild;
@@ -687,7 +702,9 @@ const AITutors = () => {
       ro.disconnect();
       el.removeEventListener('scroll', onScroll);
     };
-  }, [selectedSubject]);
+    // `loading`: on a direct visit the chat box only mounts after auth loads,
+    // and selectedSubject doesn't change then, so the observer never attached.
+  }, [selectedSubject, loading]);
 
   // Opening a conversation lands on the newest message, like every chat app.
   // The stick-to-bottom observer cannot do this on its own: a freshly loaded
@@ -701,7 +718,9 @@ const AITutors = () => {
       const c = chatContainerRef.current;
       if (c) c.scrollTop = c.scrollHeight;
     });
-  }, [activeConversationId]);
+    // `loading`: a guest's chat opens while auth is still loading, before the
+    // chat box exists, so a direct visit landed mid-history.
+  }, [activeConversationId, loading]);
 
   // A mode that requires an attachment must not survive the attachment going
   // away — otherwise removing the file strands the user in a mode whose button
@@ -1180,13 +1199,6 @@ const AITutors = () => {
   };
 
   const confirmDeleteConversation = async (conversationId) => {
-    // Check if this is the last conversation
-    if (conversations.length <= 1) {
-      toast.warning('You must have at least one conversation. This is the last conversation for this subject.');
-      setShowConversationMenu(null);
-      return;
-    }
-
     setShowConversationMenu(null);
     const ok = await confirm({
       title: 'Delete conversation?',
@@ -1222,10 +1234,10 @@ const AITutors = () => {
         awaitingReplyRef.current = false;
         streamedAny = true;
         pending = text;
-        if (!frame) frame = setTimeout(() => { frame = 0; setStreaming({ mode: turnMode, text: pending }); }, 60);
+        if (!frame) frame = setTimeout(() => { frame = 0; setStreaming({ mode: turnMode, text: pending, conv: convId }); }, 60);
       },
     };
-    setStreaming({ mode: turnMode, text: '' });
+    setStreaming({ mode: turnMode, text: '', conv: convId });
     console.log('generateAIResponse called with:', userMessage, 'and files:', uploadedFiles);
     setIsTyping(true);
     
@@ -1386,7 +1398,12 @@ const AITutors = () => {
     // over, and crowded real context out of the 6-message window.
     const isAppNotice = (msg) =>
       msg.responseType === 'error' || /```apex-retry/.test(String(msg.content || ''));
-    const conversationHistory = activeMessages.filter((m) => !isAppNotice(m)).slice(-6).map((msg, idx, arr) => {
+    const history = activeMessages.filter((m) => !isAppNotice(m));
+    // "Try again" re-asks a question that is already saved in the thread; it
+    // goes last below, so drop the saved copy instead of sending it twice.
+    const lastSaved = history[history.length - 1];
+    if (lastSaved?.type === 'user' && lastSaved.content === (userMessage || '[Files attached]')) history.pop();
+    const conversationHistory = history.slice(-6).map((msg, idx, arr) => {
       const sanitizedContent = msg.type === 'user' ? sanitizeUserInput(msg.content) : msg.content;
       // Truncate older assistant responses to save input tokens
       const isOldMessage = idx < arr.length - 2;
@@ -1474,36 +1491,6 @@ have no number for. Use the section ids exactly as listed in the scoring model
 above. Emit at most one such block per reply, and never describe it as anything
 other than an estimate.` : '';
 
-    // Subject suggestion for boundary messaging
-    const suggestSubject = (current, text) => {
-      const t = (text || '').toLowerCase();
-      const mapping = [
-        { name: 'Biology', kws: ['cell', 'photosynthesis', 'mitosis', 'dna', 'genetics', 'evolution', 'ecology'] },
-        { name: 'Chemistry', kws: ['mole', 'stoichiometry', 'acid', 'base', 'equilibrium', 'bond', 'organic', 'enthalpy', 'redox'] },
-        { name: 'Physics', kws: ['force', 'velocity', 'acceleration', 'electric', 'magnetic', 'momentum', 'energy', 'wave', 'optics', 'quantum'] },
-        { name: 'Calculus', kws: ['derivative', 'integral', 'limit', 'series', 'differential', 'optimization'] },
-        { name: 'Statistics', kws: ['probability', 'regression', 'confidence', 'p-value', 'hypothesis', 'normal distribution', 'anova'] },
-        { name: 'Computer Science', kws: ['algorithm', 'data structure', 'runtime', 'recursion', 'binary', 'sorting', 'coding', 'program', 'compile'] },
-        { name: 'English Language', kws: ['rhetoric', 'argument', 'syntax', 'diction', 'tone', 'appeal'] },
-        { name: 'English Literature', kws: ['poem', 'novel', 'iambic', 'sonnet'] },
-        { name: 'World History', kws: ['empire', 'revolution', 'industrial', 'imperialism', 'silk road'] },
-        { name: 'US History', own: /u\.s\. history|united states history/, kws: ['constitution', 'civil war', 'new deal', 'reconstruction', 'federalist'] },
-        { name: 'Government & Politics', own: /government and politics/, kws: ['congress', 'executive', 'judicial', 'federalism', 'policy'] },
-        { name: 'Macroeconomics', kws: ['gdp', 'inflation', 'unemployment', 'fiscal', 'monetary', 'aggregate'] },
-        { name: 'Microeconomics', kws: ['supply', 'demand', 'elasticity', 'utility', 'market', 'oligopoly'] },
-        { name: 'Environmental Science', kws: ['ecosystem', 'biodiversity', 'sustainability', 'pollution', 'climate'] },
-        { name: 'Psychology', kws: ['cognition', 'behavior', 'conditioning', 'memory', 'perception', 'personality'] },
-        { name: 'Art History', kws: ['renaissance', 'baroque', 'impressionism', 'sculpture', 'architecture'] },
-        { name: 'Music Theory', kws: ['chord', 'scale', 'harmony', 'interval', 'cadence', 'notation'] }
-      ];
-      const currentL = (current || '').toLowerCase();
-      const hits = mapping.filter(m => m.kws.some(k => t.includes(k)));
-      // A keyword from this tutor's own course means the question is on topic.
-      if (hits.some(m => (m.own ? m.own.test(currentL) : currentL.includes(m.name.toLowerCase())))) return null;
-      // Both English tutors discuss any text; never point one at the other.
-      if (/english/.test(currentL)) return hits.find(m => !/^English/.test(m.name))?.name || null;
-      return hits[0]?.name || null;
-    };
     const recommendedSubject = suggestSubject(subjectName, userMessage);
     const boundaryLine = recommendedSubject
       ? `I don't know about that topic, but the ${recommendedSubject} tutor might be able to help you with that question.`
@@ -1541,8 +1528,8 @@ Write exactly ${mcqN} question${mcqN === 1 ? '' : 's'}, each testing a different
 RESPOND WITH ONLY A JSON ARRAY of ${mcqN} question object${mcqN === 1 ? '' : 's'}. Start your response with [ and end with ]. No greetings, no markdown, no code fences, no explanation.
 Example format (one object shown):
 [{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"], "topic": "Intermolecular forces"}]
-Rules: "choices" must have exactly 4 strings. "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
-Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions.${mcqAsked}
+Rules: "choices" must have exactly 4 strings. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above"). "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
+Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions. ${MCQ_RULES}${mcqAsked}
 NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, rubisco, CAM, 3-PGA), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
 LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab, \\n → newline), which corrupts LaTeX.
 YOUR ENTIRE RESPONSE MUST BE VALID JSON. NO OTHER TEXT.`
@@ -1744,8 +1731,9 @@ BEFORE YOU REPLY, CHECK:
         // attempts fit it, the chat chain's 15 s don't. Guests may only chat.
         task: think ? 'tutorThink' : mcqSet ? 'mcqGenerate' : 'tutorChat',
         // A Practice MCQ set is charged per question, so 10 cost more than 1.
-        usageCategory: think ? (hasFiles ? 'tutorThinkFile' : 'tutorThink') : mode === 'Practice MCQ' ? 'mcqQuestion' : (hasFiles ? 'tutorFile' : 'tutor'),
-        usageUnits: !think && mode === 'Practice MCQ' ? mcqN : 1,
+        // Thinking doubles it, as the Thinking switch promises.
+        usageCategory: mode === 'Practice MCQ' ? 'mcqQuestion' : think ? (hasFiles ? 'tutorThinkFile' : 'tutorThink') : (hasFiles ? 'tutorFile' : 'tutor'),
+        usageUnits: mode === 'Practice MCQ' ? mcqN * (think ? 2 : 1) : 1,
       };
       console.log("Calling enhanced Gemini API with curriculum focus and file analysis...", {
         messagePartsCount: messageParts.length,
@@ -1798,6 +1786,7 @@ ${retrySpec}
 
   const handleConversationSelect = async (conversationId) => {
     console.log('Switching to conversation:', conversationId);
+    setShowMobileSidebar(false);
     
     // Don't cleanup if we're switching subjects
     if (isSwitchingSubjects) {
@@ -2438,7 +2427,7 @@ ${retrySpec}
               </h1>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-1.5 w-full lg:w-auto lg:ml-auto overflow-x-auto no-scrollbar" role="group" aria-label="Tutor modes">
+            <div className="flex items-center gap-1 sm:gap-1.5 w-full lg:w-auto lg:ml-auto [@media(max-height:500px)]:w-auto overflow-x-auto no-scrollbar" role="group" aria-label="Tutor modes">
               {TUTOR_MODES.map((mode, i) => {
                 // Summarize only works on an attached file, so it only shows
                 // once there is one (it used to sit greyed out all the time).
@@ -2480,7 +2469,7 @@ ${retrySpec}
       <div ref={chatContainerRef} className="relative flex-1 overflow-y-auto scroll-touch">
         <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6`}>
           {/* A blank chat: starter cards built from the course's units. */}
-          {visibleMessages.length === 0 && !isTyping && activeConversationId && (
+          {visibleMessages.length === 0 && !typingHere && activeConversationId && (
             <TutorEmptyState
               course={course}
               subjectName={getSubjectName(selectedSubject)}
@@ -2560,6 +2549,7 @@ ${retrySpec}
                           message.responseType === 'mcq' && message.mcq ? (
                             <MCQSet
                               mcqs={message.mcqs || [message.mcq]}
+                              saveKey={message.id}
                               onPractice={(topics) => { setSelectedMode('Practice MCQ'); handleSuggestionClick(`5 questions on ${topics.join(', ')}`); }}
                               onSelect={async (mcq, choiceIdx) => {
                                 try {
@@ -2687,7 +2677,7 @@ ${retrySpec}
           {/* Typing indicator / the answer as it streams. No exit fade: the
               saved answer appears in the same frame, and a fading copy showed
               the answer twice for a moment. */}
-            {isTyping && (
+            {typingHere && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -2730,7 +2720,9 @@ ${retrySpec}
 
       {/* Enhanced Input Area */}
       <div className="bg-base-850 border-t border-border shadow-raised pb-16 md:pb-0">
-        <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6`}>
+        {/* Short screens (a phone on its side): header, modes and composer
+            left 56px for the chat itself. */}
+        <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6 [@media(max-height:500px)]:!p-2`}>
           {/* Display uploaded files */}
           {/* Persistent, ref'd file input. Must stay mounted — see handleFileSelect. */}
           <input

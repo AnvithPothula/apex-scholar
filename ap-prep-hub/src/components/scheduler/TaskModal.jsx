@@ -232,6 +232,9 @@ export function TaskModal({ task, onClose, onSave, isOpen }) {
               type="datetime-local" 
               value={formData.deadline} 
               onChange={(e) => setFormData({...formData, deadline: e.target.value})} 
+              // A new task due in the past is overdue at once, and overdue
+              // tasks stop the schedule from generating. Edits may keep theirs.
+              min={task ? undefined : toLocalDateTimeString(new Date())}
               required 
               className="text-sm"
             />

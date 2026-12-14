@@ -31,10 +31,17 @@ export default function MeterLab() {
   const [on, setOn] = useState(false);
   const ctx = useRef(null);
   const timers = useRef([]);
+  const oscs = useRef([]);
   const m = meterType(top, bottom);
   const divisions = m.beats * m.divisionsPerBeat;
 
-  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setOn(false); setPulse(-1); };
+  // Stopping also silences the clicks already scheduled; it used to clear only
+  // the highlights while the old meter kept ticking for up to two measures.
+  const stop = () => {
+    timers.current.forEach(clearTimeout); timers.current = [];
+    oscs.current.forEach((o) => { try { o.stop(); } catch { /* already stopped */ } }); oscs.current = [];
+    setOn(false); setPulse(-1);
+  };
   // stop only touches refs and state setters, so it is safe to omit from deps.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => stop, []);
@@ -62,6 +69,7 @@ export default function MeterLab() {
       osc.connect(gain).connect(ac.destination);
       osc.start(t0);
       osc.stop(t0 + 0.07);
+      oscs.current.push(osc);
       timers.current.push(setTimeout(() => setPulse(d), (0.05 + i * step) * 1000));
     }
     timers.current.push(setTimeout(stop, (0.05 + total * step) * 1000 + 150));
@@ -101,7 +109,7 @@ export default function MeterLab() {
         <strong>{m.kind} {m.grouping}</strong>: {m.beats} beats per measure, each a <strong>{m.beatValue}</strong>, divided into{' '}
         {m.divisionsPerBeat} {m.divisionValue}s.
       </p>
-      <button type="button" onClick={on ? stop : play} className="mt-3 px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm">
+      <button type="button" onClick={on ? stop : play} className="mt-3 px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm">
         {on ? '■ Stop' : '▶ Play two measures'}
       </button>
     </div>

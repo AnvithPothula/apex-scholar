@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const NATURAL = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -41,14 +41,30 @@ export default function ScaleBuilder() {
   const [tonic, setTonic] = useState('D');
   const [playing, setPlaying] = useState(-1);
   const ctx = useRef(null);
+  const timers = useRef([]);
+  const oscs = useRef([]);
   const notes = majorScale(tonic);
   const sig = keySignature(tonic);
+
+  // Playing again, changing key mid-scale, or leaving the page used to leave
+  // the old scale sounding and its highlights running over the new key.
+  const stop = () => {
+    timers.current.forEach(clearTimeout); timers.current = [];
+    oscs.current.forEach((o) => { try { o.stop(); } catch { /* already stopped */ } }); oscs.current = [];
+    setPlaying(-1);
+  };
+  // stop only touches refs and state setters, so it is safe to omit from deps.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => stop, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { stop(); }, [tonic]);
 
   const play = () => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx.current = ctx.current || new AC();
     const ac = ctx.current;
+    stop();
     let midi = 60 + pcOf(tonic); // tonic near middle C
     if (midi > 66) midi -= 12;
     const pitches = [...STEPS, 12].map((s) => midi + s);
@@ -64,9 +80,10 @@ export default function ScaleBuilder() {
       osc.connect(gain).connect(ac.destination);
       osc.start(t0);
       osc.stop(t0 + 0.4);
-      setTimeout(() => setPlaying(i), (0.05 + i * 0.4) * 1000);
+      oscs.current.push(osc);
+      timers.current.push(setTimeout(() => setPlaying(i), (0.05 + i * 0.4) * 1000));
     });
-    setTimeout(() => setPlaying(-1), (0.05 + pitches.length * 0.4) * 1000);
+    timers.current.push(setTimeout(stop, (0.05 + pitches.length * 0.4) * 1000));
   };
 
   return (
@@ -97,7 +114,7 @@ export default function ScaleBuilder() {
           Key signature: <strong>{sig.count === 0 ? 'no sharps or flats' : `${sig.count} ${sig.type}`}</strong>
           {sig.count > 0 && <span className="text-content-secondary"> ({sig.list.join(' ')})</span>}
         </p>
-        <button type="button" onClick={play} className="px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm">▶ Play scale</button>
+        <button type="button" onClick={play} className="px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm">▶ Play scale</button>
       </div>
     </div>
   );

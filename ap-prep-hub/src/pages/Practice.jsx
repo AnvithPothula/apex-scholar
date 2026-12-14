@@ -15,13 +15,15 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { FileQuestion, Zap, RotateCcw, ChevronRight, Target, Users, Calculator, Stethoscope, BookOpen } from 'lucide-react';
-import { Card, Badge } from '../components/ui/UIComponents';
+import { Card, Badge, Button } from '../components/ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
 import { createPageUrl } from '../utils/helpers';
 import { PACKS } from '../data/packs';
 import srs, { dueCards } from '../services/srs';
 import dataService from '../services/dataService';
-import { masteryBySubject, weakestArea } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink, focusArea } from '../services/mastery';
+import { getMyResponses } from '../services/responseLog';
+import { resolveSubjectKey } from '../constants/curriculum';
 import { currentWorkOnly } from '../services/academicYear';
 
 export default function Practice() {
@@ -38,11 +40,12 @@ export default function Practice() {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const [queue, decks, tests, mySubjects] = await Promise.all([
+      const [queue, decks, tests, mySubjects, responses] = await Promise.all([
         srs.getQueue(user.uid),
         dataService.getUserFlashcardDecks(user.uid).catch(() => []),
         dataService.getUserPracticeTests(user.uid).catch(() => []),
         dataService.getUserSubjects(user.uid).catch(() => []),
+        getMyResponses(user.uid).catch(() => []),
       ]);
       if (cancelled) return;
       setDueCount(dueCards(queue, Date.now(), 999).length);
@@ -55,7 +58,12 @@ export default function Practice() {
       const enrolledSubjects = (mySubjects || [])
         .map((x) => x?.name || x?.subject || x)
         .filter((x) => typeof x === 'string');
-      setFocus(weakestArea(masteryBySubject(currentWorkOnly(tests, { enrolledSubjects }))));
+      // Same subjects Progress shows: the ones picked in Settings, else all.
+      const enrolled = (name) => !enrolledSubjects.length || enrolledSubjects.includes(name) || enrolledSubjects.includes(resolveSubjectKey(name));
+      const subjects = [...topicsFromResponses(responses)]
+        .filter(([name]) => enrolled(name))
+        .map(([name, topics]) => ({ name, topics: topics.slice(0, 4) }));
+      setFocus(focusArea(masteryBySubject(currentWorkOnly(tests, { enrolledSubjects })), subjects));
     })();
     return () => { cancelled = true; };
   }, [user]);
@@ -148,9 +156,11 @@ export default function Practice() {
                 <p className="text-h4 font-display text-content-primary">{focus.label}</p>
                 <p className="text-body-sm text-content-secondary mt-0.5">
                   {focus.subject} — {focus.accuracy}% correct across {focus.count}{' '}
-                  {focus.count === 1 ? 'question' : 'questions'}.
+                  {focus.count === 1 ? 'question' : 'questions'}{focus.early ? ' so far' : ''}.
                 </p>
               </div>
+              {/* Naming the weak spot with nothing to click left the student to find it again in the setup. */}
+              <Button variant="primary" className="shrink-0" onClick={() => navigate(practiceLink(focus))}>Practice this</Button>
             </Card>
           </motion.div>
         )}

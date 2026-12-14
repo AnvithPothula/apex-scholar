@@ -104,7 +104,7 @@ export default function CLTLab() {
         {[0, 3, 6, 9].map((t) => <text key={t} x={sx(t)} y={H - 5} fontSize="9" textAnchor="middle" className="fill-content-muted">{t}</text>)}
       </svg>
       <div className="flex flex-wrap items-center gap-3 mt-2">
-        <button type="button" onClick={() => redraw(pop, n)} className="px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm">Draw new samples</button>
+        <button type="button" onClick={() => redraw(pop, n)} className="px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm">Draw new samples</button>
         <span className="text-body-sm text-content-secondary" aria-live="polite">Mean of the means {m.toFixed(2)} (μ = {mu.toFixed(2)}); their spread {sd.toFixed(2)} (σ = {sigma.toFixed(2)})</span>
       </div>
       <p className="text-caption text-content-muted mt-2">

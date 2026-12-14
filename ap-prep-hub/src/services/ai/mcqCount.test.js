@@ -26,3 +26,9 @@ test('a finished set is scored and its weakest concept comes first', () => {
   expect(s.weak.map((t) => [t.name, t.missed])).toEqual([['ETC', [1]]]);
   expect(s.topics[0].name).toBe('ETC');
 });
+
+test('a question listing the same choice twice is dropped, not served with half its key', () => {
+  const dup = '{"question":"k?","choices":["-3/2","-2/3","3/2","3/2 "],"correctIndex":2,"explanations":["a","b","c","d"]}';
+  const ok = '{"question":"k?","choices":["-3/2","-2/3","3/2","2/3"],"correctIndex":2,"explanations":["a","b","c","d"]}';
+  expect(parseMcqArray(`[${dup},${ok}]`)).toHaveLength(1);
+});

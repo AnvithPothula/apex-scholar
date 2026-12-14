@@ -81,7 +81,6 @@ const EXPLORE = [
   ['/study', 'Free AP unit lessons'],
   ['/ap-score-calculator', 'AP score calculators'],
   ['/study/timelines/ap-us-history', 'APUSH timeline'],
-  ['/start', 'Free AP score check'],
   ['/ai-tutors', 'AI tutors for every AP subject'],
   ['/grader', 'AP FRQ grader'],
   ['/about', 'About Apex Scholar'],
@@ -161,7 +160,7 @@ export function buildBody(subject, model, description, allSubjects, slugFor, cur
   const sections = model.sections
     .map(
       (s) =>
-        `<li>${esc(s.label)} — ${s.maxRaw} raw points, worth ${s.weight} of ${model.compositeMax} composite points.</li>`
+        `<li>${esc(s.label)} — ${s.maxRaw} raw points${s.items ? ` (${esc(s.items.map((i) => `${i.label}: ${i.max}`).join('; '))})` : ''}, worth ${s.weight} of ${model.compositeMax} composite points.</li>`
     )
     .join('');
   const others = allSubjects

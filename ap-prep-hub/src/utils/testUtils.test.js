@@ -328,3 +328,16 @@ describe('fixLaTeXInText — bare-word rescue must not re-escape', () => {
     expect(fixLaTeXInText('$\\sin(x)$')).not.toContain('\\\\sin(');
   });
 });
+
+describe('writtenMaxPoints', () => {
+  const { writtenMaxPoints } = require('./testUtils');
+  it('scores each written type on its own scale', () => {
+    expect(writtenMaxPoints({ type: 'saq' })).toBe(3);
+    expect(writtenMaxPoints({ type: 'dbq' })).toBe(7);
+    expect(writtenMaxPoints({ type: 'leq' })).toBe(6);
+    expect(writtenMaxPoints({ type: 'synthesis' })).toBe(6);
+    expect(writtenMaxPoints({ type: 'calculator-frq' })).toBe(9);
+    expect(writtenMaxPoints({ type: 'short-frq', rubric: { totalPoints: 4 } })).toBe(4);
+    expect(writtenMaxPoints({ type: 'other' })).toBe(6);
+  });
+});

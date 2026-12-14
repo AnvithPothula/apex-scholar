@@ -88,7 +88,7 @@ const ResultsPanel = ({
         >
           <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
             <div className="p-2 sm:p-3 md:p-4 bg-success-500 rounded-sm md:rounded-md shadow-raised">
-              <Trophy strokeWidth={1.5} className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-content-primary" />
+              <Trophy strokeWidth={1.5} className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-base-950" />
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-success-400">
               Test Results
@@ -300,7 +300,7 @@ const ResultsPanel = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <Card className="p-8">
+          <Card className="p-4 sm:p-8">
             <h2 className="text-2xl font-bold text-content-primary mb-6 flex items-center gap-3">
               <FileQuestion className="w-6 h-6 text-content-primary" />
               Question Review
@@ -567,8 +567,12 @@ const ResultsPanel = ({
                             <div className="space-y-3">
                               <Input
                                 placeholder="Ask the AP tutor about this question..."
+                                aria-label={`Ask the tutor about question ${index + 1}`}
                                 value={tutorQuestion}
                                 onChange={(e) => setTutorQuestion(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' && tutorQuestion.trim() && tutorProcessing !== question.id) askTutorAboutQuestion(question.id, tutorQuestion);
+                                }}
                               />
                               <div className="flex gap-2">
                                 <Button

@@ -51,6 +51,9 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
   const exams = useMemo(() => pastExamsFor(subject), [subject]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // The error says "Try again", but picking the same year again changes no
+  // state, so nothing re-ran. This counter is the retry.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     setQuestions([]); setPicked(null); setError('');
@@ -62,7 +65,7 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
       .catch((e) => { if (live) setError(e.message); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [exam, setQuestions, setPicked]);
+  }, [exam, attempt, setQuestions, setPicked]);
 
   // Hand-written subtitles where the guideline's first line is rubric, an answer or garbled maths.
   const titles = exam?.sg && picked != null
@@ -80,7 +83,12 @@ export default function PastQuestionPicker({ subject, exam, setExam, questions, 
         placeholder="Exam year"
       />
       {loading && <p className="flex items-center gap-2 text-sm text-content-muted"><Loader2 className="w-4 h-4 animate-spin" /> Reading the official scoring guidelines…</p>}
-      {error && <p role="alert" className="text-sm text-error-400">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-error-400">
+          {error}{' '}
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="underline font-medium">Try again</button>
+        </p>
+      )}
       {questions.length > 0 && (
         <CustomDropdown
           options={questions.map((q, i) => ({ value: String(i), label: `${q.label} (${q.points} pts)` }))}

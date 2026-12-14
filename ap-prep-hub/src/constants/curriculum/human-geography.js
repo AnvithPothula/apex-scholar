@@ -38,7 +38,7 @@ const humanGeography = {
     {
       name: "Unit 2: Population and Migration Patterns and Processes",
       weight: "12-17%",
-      topics: ["Population Distribution", "Consequences of Population Distribution", "Population Composition", "The Demographic Transition Model", "Malthusian Theory", "Population Policies", "Women and Demographic Change", "Aging Populations", "Spatial Relationships", "Forced and Voluntary Migration", "Spatial Relationships"],
+      topics: ["Population Distribution", "Consequences of Population Distribution", "Population Composition", "Population Dynamics", "The Demographic Transition Model", "Malthusian Theory", "Population Policies", "Women and Demographic Change", "Aging Populations", "Causes of Migration", "Forced and Voluntary Migration", "Effects of Migration"],
       keyConcepts: [
         "Population density and distribution patterns",
         "Demographic transition model",
@@ -59,7 +59,7 @@ const humanGeography = {
     {
       name: "Unit 3: Cultural Patterns and Processes",
       weight: "12-17%",
-      topics: ["Introduction to Culture", "Cultural Landscapes", "Cultural Patterns", "Concepts and Processes", "Historical Causes of Diffusion", "Contemporary Causes of Diffusion", "Diffusion of Religion and Language", "Spatial Relationships"],
+      topics: ["Introduction to Culture", "Cultural Landscapes", "Cultural Patterns", "Types of Diffusion", "Historical Causes of Diffusion", "Contemporary Causes of Diffusion", "Diffusion of Religion and Language", "Effects of Diffusion"],
       keyConcepts: [
         "Cultural traits, complexes, and regions",
         "Cultural diffusion: relocation, expansion, hierarchical, contagious",

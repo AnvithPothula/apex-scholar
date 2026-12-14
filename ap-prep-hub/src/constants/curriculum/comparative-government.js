@@ -39,7 +39,7 @@ const comparativeGovernment = {
     {
       name: "Political Institutions",
       weight: "22-33%",
-      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and Semi-Presidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Concept Application", "Independent Judiciaries"],
+      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and Semi-Presidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Judicial Systems", "Independent Judiciaries"],
       keyConcepts: [
         "Separation of powers",
         "Checks and balances",
@@ -57,7 +57,7 @@ const comparativeGovernment = {
     {
       name: "Political Culture and Participation",
       weight: "11-18%",
-      topics: ["Civil Society", "Political Culture", "Political Ideologies", "Nature and Role of Political Participation", "Forces that Impact Political Participation", "Country Comparison", "Challenges from Political and Social Cleavages"],
+      topics: ["Civil Society", "Political Culture", "Political Ideologies", "Political Values and Beliefs", "Nature and Role of Political Participation", "Forces that Impact Political Participation", "Civil Rights and Civil Liberties", "Political and Social Cleavages", "Challenges from Political and Social Cleavages"],
       keyConcepts: [
         "Political culture variations",
         "Civic engagement patterns",
@@ -75,7 +75,7 @@ const comparativeGovernment = {
     {
       name: "Party and Electoral Systems and Citizen Organizations",
       weight: "13-18%",
-      topics: ["Electoral Systems and Rules", "Objectives of Election Rules", "Political Party Systems", "Country Comparison", "Pluralist and Corporatist Interests"],
+      topics: ["Electoral Systems and Rules", "Objectives of Election Rules", "Political Party Systems", "Role of Political Party Systems", "Impact of Social Movements and Interest Groups", "Pluralist and Corporatist Interests"],
       keyConcepts: [
         "Proportional vs. majoritarian systems",
         "Political party institutionalization",

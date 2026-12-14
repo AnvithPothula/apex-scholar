@@ -60,7 +60,7 @@ const macroeconomics = {
     {
       name: "Unit 3: National Income and Price Determination",
       weight: "17-27%",
-      topics: ["Aggregate Demand (AD)", "Manipulation", "Short-Run Aggregate Supply (SRAS)", "Long-Run Aggregate Supply (LRAS)", "Equilibrium in the Aggregate Demand\u2013 Aggregate Supply (AD\u2013AS) Model", "Changes in the AD\u2013AS Model in the Short Run", "Long-Run Self-Adjustment", "Interpretation", "Automatic Stabilizers"],
+      topics: ["Aggregate Demand (AD)", "Multipliers", "Short-Run Aggregate Supply (SRAS)", "Long-Run Aggregate Supply (LRAS)", "Equilibrium in the Aggregate Demand–Aggregate Supply (AD–AS) Model", "Changes in the AD–AS Model in the Short Run", "Long-Run Self-Adjustment", "Fiscal Policy", "Automatic Stabilizers"],
       keyConcepts: [
         "Components of aggregate demand: C + I + G + (X-M)",
         "Spending multiplier and tax multiplier",

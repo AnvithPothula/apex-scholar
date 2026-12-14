@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Brain, Calendar, FileQuestion, Zap, ClipboardCheck, Settings, ArrowRight, Command, GraduationCap } from 'lucide-react';
+import { Search, Brain, Calendar, FileQuestion, Zap, ClipboardCheck, Settings, ArrowRight, Command, GraduationCap, Layers, RotateCcw, Users, LineChart, Calculator, Target } from 'lucide-react';
 import { createPageUrl } from '../../utils/helpers';
 import { getAvailableSubjects, getSubjectName } from '../../constants/comprehensiveCurriculum';
 import { overlayVariants, modalVariants } from '../../utils/animations';
@@ -9,11 +9,17 @@ import { subjectSlug } from '../../constants/subjects';
 
 const PAGES = [
   { id: 'ai-tutors', name: 'AI Tutors', icon: Brain, path: createPageUrl('AITutors'), category: 'Pages' },
-  { id: 'learn', name: 'Learn', icon: GraduationCap, path: '/study', category: 'Pages' },
-  { id: 'scheduler', name: 'Smart Scheduler', icon: Calendar, path: createPageUrl('SmartScheduler'), category: 'Pages' },
-  { id: 'practice', name: 'Practice Tests', icon: FileQuestion, path: createPageUrl('PracticeTests'), category: 'Pages' },
+  { id: 'study', name: 'Study packs', icon: GraduationCap, path: '/study', category: 'Pages' },
+  { id: 'practice-hub', name: 'Practice', icon: Layers, path: createPageUrl('Practice'), category: 'Pages' },
+  { id: 'practice-tests', name: 'Practice Tests', icon: FileQuestion, path: createPageUrl('PracticeTests'), category: 'Pages' },
   { id: 'flashcards', name: 'Flashcards', icon: Zap, path: createPageUrl('Flashcards'), category: 'Pages' },
+  { id: 'review', name: 'Review', icon: RotateCcw, path: createPageUrl('Review'), category: 'Pages' },
   { id: 'grader', name: 'Grader', icon: ClipboardCheck, path: createPageUrl('Grader'), category: 'Pages' },
+  { id: 'scheduler', name: 'Smart Scheduler', icon: Calendar, path: createPageUrl('SmartScheduler'), category: 'Pages' },
+  { id: 'diagnostics', name: 'Diagnostics', icon: Target, path: createPageUrl('Diagnostics'), category: 'Pages' },
+  { id: 'score-calculator', name: 'Score Calculators', icon: Calculator, path: createPageUrl('ApScoreCalculator'), category: 'Pages' },
+  { id: 'progress', name: 'Progress', icon: LineChart, path: createPageUrl('Progress'), category: 'Pages' },
+  { id: 'classes', name: 'Classes', icon: Users, path: createPageUrl('Classes'), category: 'Pages' },
   { id: 'settings', name: 'Settings', icon: Settings, path: createPageUrl('Settings'), category: 'Pages' },
 ];
 
@@ -49,7 +55,7 @@ export default function CommandPalette() {
   // Keyboard shortcut: Cmd+K / Ctrl+K
   useEffect(() => {
     const handler = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen(prev => !prev);
       }
@@ -95,8 +101,10 @@ export default function CommandPalette() {
 
   // Scroll selected item into view
   useEffect(() => {
-    listRef.current?.children[selectedIndex]?.scrollIntoView({ block: 'nearest' });
-  }, [selectedIndex]);
+    // By id: the list's children are category groups, not items.
+    const item = filtered[selectedIndex];
+    if (item) listRef.current?.querySelector(`#cmd-${item.id}`)?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex, filtered]);
 
   // Group by category
   const grouped = useMemo(() => {
@@ -125,6 +133,9 @@ export default function CommandPalette() {
             animate="visible"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search pages and subjects"
             className="w-full max-w-lg bg-base-850 border border-border rounded-xl shadow-floating overflow-hidden"
           >
             {/* Search input */}
@@ -136,6 +147,11 @@ export default function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="command-palette-list"
+                aria-activedescendant={filtered[selectedIndex] ? `cmd-${filtered[selectedIndex].id}` : undefined}
+                aria-label="Search pages and subjects"
                 placeholder="Search pages, subjects..."
                 className="flex-1 bg-transparent text-sm text-content-primary placeholder:text-content-muted focus:outline-none"
               />
@@ -145,7 +161,7 @@ export default function CommandPalette() {
             </div>
 
             {/* Results */}
-            <div ref={listRef} className="max-h-72 overflow-y-auto py-2">
+            <div ref={listRef} id="command-palette-list" role="listbox" className="max-h-72 overflow-y-auto py-2">
               {filtered.length === 0 ? (
                 <p className="px-4 py-6 text-sm text-content-muted text-center">No results found</p>
               ) : (
@@ -158,6 +174,9 @@ export default function CommandPalette() {
                       return (
                         <div
                           key={item.id}
+                          id={`cmd-${item.id}`}
+                          role="option"
+                          aria-selected={globalIdx === selectedIndex}
                           onClick={() => select(item)}
                           className={`flex items-center gap-3 px-4 py-2 cursor-pointer text-sm transition-colors ${
                             globalIdx === selectedIndex

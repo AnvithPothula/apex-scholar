@@ -37,7 +37,7 @@ accent-400/500          # Slate-blue secondary accent
 success/warning/error/info-400/500/900  # Semantic colors
 ```
 
-**Opacity and shades:** opacity modifiers work on every token (`bg-warning-900/30`, `border-primary-500/40`) via `tok()` in `tailwind.config.js` (they generated no CSS before). Semantic colours (accent/success/warning/error/info) have three roles: 400 text, 500 solid, 900 tint, which flips with the theme. 200/300 alias to 400, 600/700 to 500, 800 to 900. Put dark text (`text-base-950`) on solid 500 fills, never `text-content-primary`.
+**Opacity and shades:** opacity modifiers work on every token (`bg-warning-900/30`, `border-primary-500/40`) via `tok()` in `tailwind.config.js` (they generated no CSS before). Semantic colours (accent/success/warning/error/info) have three roles: 400 text, 500 solid, 900 tint, which flips with the theme. 200/300 alias to 400, 600/700 to 500, 800 to 900. Put `text-base-950` on solid 500 fills, never `text-content-primary` (it is dark text in dark mode and near-white in light mode). Light mode's 400s and 500s are picked for at least 4.5:1 (400 text on base-950..850, base-950 text on 500), so keep that when changing them; `text-content-disabled` is for disabled controls only, not for dates or captions.
 
 **Typography tokens:** `text-display`, `text-h1`..`text-h4`, `text-body`, `text-body-sm`, `text-caption`, `text-label`, `text-overline`
 
@@ -97,9 +97,9 @@ All user data is scoped under `users/{userId}/`:
 - `userProgress/` — Learning progress per subject
 - `diagnosticResults/` — Diagnostic assessment results
 - `solverHistory/` — Old Solver history (Solver replaced by the Grader, 2026-11)
-- `schoologyTokens/` — Schoology OAuth tokens (sensitive)
+- `private/schoology` — Schoology OAuth tokens, server-only (the old `schoologyTokens/` collections are closed in the rules)
 
-Guest tutor chats live in localStorage (`services/guestStore.js`); `AuthContext` moves them into `conversations/` on sign-in (`claimGuestChats`) and copies a guest's skipped first-run check to the profile (`firstRunSkippedAt`).
+Guest tutor chats live in localStorage (`services/guestStore.js`); `AuthContext` moves them into `conversations/` on sign-in (`claimGuestChats`). `/` and the old `/start` check redirect to `/ai-tutors`.
 
 **Security rules:** `firestore.rules` — user-scoped access, default deny-all.
 
@@ -107,7 +107,6 @@ Guest tutor chats live in localStorage (`services/guestStore.js`); `AuthContext`
 
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/start` | `Start.jsx` | First-run 10-question check → predicted score + today's plan (`/` routes here until done) |
 | `/study` | `StudyIndex.jsx` | Study packs grouped by class, the student's subjects first |
 | `/study/:subject` | `StudyIndex.jsx` | One class's units with saved progress (`services/packProgress.js`) and the next unit |
 | `/study/:subject/:unit` | `StudyPack.jsx` | Authored study packs (`src/data/packs/`, validated by `utils/studyPack.validatePack` in tests) |

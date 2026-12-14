@@ -7,6 +7,7 @@ import ModelSelector, { saveSelectedModel } from '../ui/ModelSelector';
 import { TEST_CONFIGURATIONS, DEFAULT_CONFIG } from '../../constants/testConfigurations';
 import { clampCount, planFullTest } from '../../utils/testUtils';
 import GenerationProgress from './GenerationProgress';
+import { estimateForSavedTest } from '../../utils/testToScore';
 
 const SetupPanel = ({
   selectedSubject,
@@ -88,7 +89,7 @@ const SetupPanel = ({
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card className="p-8">
+            <Card className="p-4 sm:p-8">
               <h2 className="text-2xl font-bold text-content-primary mb-6 flex items-center gap-3">
                 <Settings strokeWidth={1.5} className="w-6 h-6 text-content-primary" />
                 Test Configuration
@@ -238,7 +239,7 @@ const SetupPanel = ({
                           {...cardA11yProps({ onClick: () => toggleUnit(unit.name) })}
                           aria-pressed={selectedUnits.includes(unit.name)}
                           onClick={() => toggleUnit(unit.name)}
-                          className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                          className={`p-3 rounded-lg border cursor-pointer transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 ${
                             selectedUnits.includes(unit.name)
                               ? 'border-success-500 bg-success-900'
                               : 'border-border-strong hover:border-border-strong bg-base-800'
@@ -511,7 +512,7 @@ const SetupPanel = ({
                 </div>
                 <div className="space-y-3">
                   {testHistory.slice(0, 3).map((test) => (
-                    <div key={test.id} className="p-3 bg-base-800 rounded-lg hover:bg-base-800 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    <div key={test.id} className="p-3 bg-base-800 rounded-lg hover:bg-base-750 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
                          aria-label={`View results for your ${test.subject} test`}
                          {...cardA11yProps({ onClick: () => openHistoricTest(test) })}
                          onClick={() => openHistoricTest(test)}>
@@ -528,7 +529,9 @@ const SetupPanel = ({
                         </div>
                         <div className="text-right">
                           <div className="text-lg font-bold text-content-primary">
-                            {test.results?.apScore}
+                            {/* Same estimate as History and Results; the stored
+                                apScore is the retired one-size curve on old tests. */}
+                            {estimateForSavedTest(test.subject, test.results, test.questions)?.score ?? test.results?.apScore ?? 'N/A'}
                           </div>
                           <p className="text-xs text-content-muted">AP Score</p>
                           <p className="text-xs text-content-muted">

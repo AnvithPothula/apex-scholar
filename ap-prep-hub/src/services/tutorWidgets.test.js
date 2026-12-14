@@ -2,6 +2,7 @@ import { widgetDirective, WALKTHROUGH_DIRECTIVE } from './tutorWidgets';
 import { parseGraphSpec, parseStepsSpec, parseChartSpec, parseDiagramSpec, parseSceneSpec } from '../utils/widgetSpec';
 import { parseFigureSpec } from '../components/tutors/figure/spec';
 import { parseLabSpec } from '../components/tutors/LabWidget';
+import { compileExpression } from '../utils/mathExpr';
 
 const fenced = (text, lang) => {
   const m = new RegExp('```' + lang + '\\n([\\s\\S]*?)\\n```').exec(text);
@@ -49,6 +50,19 @@ describe('widgetDirective', () => {
     const scene = parseSceneSpec('{"shapes": [{"type": "art", "art": "Mitochondria", "x": 50, "y": 50, "w": 30}, {"type": "art", "art": "spaceship", "x": 1, "y": 1, "w": 5}]}');
     expect(scene.shapes).toHaveLength(1);
     expect(scene.shapes[0].art).toBe('mitochondrion');
+  });
+
+  // The tutor drew a titration curve that sloped downward, then one that
+  // stopped at the equivalence point; the prompt's worked example must be right.
+  it("gives a titration example that is pKa at half-equivalence and basic past it", () => {
+    const doc = widgetDirective({ subject: 'AP Chemistry' });
+    const spec = JSON.parse(/titration[^{]*(\{"x".*?\]\})/.exec(doc)[1]);
+    expect(parseGraphSpec(JSON.stringify({ ...spec, params: { pKa: { min: 3, max: 6, value: 4.74 } } }))).toBeTruthy();
+    const [buffer, excess] = spec.curves.map((c) => compileExpression(c.expr, ['x', 'pKa']));
+    expect(buffer({ x: 12.5, pKa: 4.74 })).toBeCloseTo(4.74);
+    expect(buffer({ x: 20, pKa: 4.74 })).toBeGreaterThan(buffer({ x: 5, pKa: 4.74 }));
+    expect(excess({ x: 30, pKa: 4.74 })).toBeCloseTo(11.96, 1);
+    expect(Number.isNaN(excess({ x: 10, pKa: 4.74 }))).toBe(true);
   });
 
   it('tells walkthroughs to use the step-reveal block', () => {

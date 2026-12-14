@@ -12,9 +12,13 @@ import {
   where, 
   orderBy, 
   limit as firestoreLimit,
+  startAfter,
   onSnapshot,
   serverTimestamp 
 } from 'firebase/firestore';
+
+// How many public decks a search looks through (read 50 at a time, once per visit).
+const PUBLIC_DECK_SEARCH_CAP = 500;
 
 class DataService {
   constructor() {
@@ -58,6 +62,7 @@ class DataService {
   // Flashcards Management
   async saveFlashcardDeck(userId, deckData) {
     try {
+      if (deckData.isPublic) this._publicPool = null;
       const deckRef = await addDoc(collection(this.db, 'flashcardDecks'), {
         userId,
         ...deckData,
@@ -105,6 +110,7 @@ class DataService {
   async deleteFlashcardDeck(deckId) {
     try {
       await deleteDoc(doc(this.db, 'flashcardDecks', deckId));
+      this._publicPool = null;
     } catch (error) {
       console.error('Error deleting flashcard deck:', error);
       throw error;
@@ -120,6 +126,7 @@ class DataService {
         ...updateData,
         lastUpdated: serverTimestamp()
       });
+      this._publicPool = null; // its title or visibility may have changed
     } catch (error) {
       console.error('Error updating flashcard deck:', error);
       throw error;
@@ -161,45 +168,61 @@ class DataService {
     try {
       const deckRef = doc(this.db, 'flashcardDecks', deckId);
       await updateDoc(deckRef, { isPublic, lastUpdated: serverTimestamp() });
+      this._publicPool = null;
     } catch (error) {
       console.error('Error toggling flashcard visibility:', error);
       throw error;
     }
   }
 
+  /**
+   * Public decks, newest first, read 50 at a time and kept for the visit, so
+   * typing in the search box filters what's loaded instead of re-reading.
+   * Resolves once at least `min` are loaded or there are no more.
+   */
+  async _publicDecks(min) {
+    const pool = this._publicPool || (this._publicPool = { decks: [], last: null, done: false, busy: null });
+    while (pool.decks.length < min && !pool.done) {
+      pool.busy = pool.busy || (async () => {
+        const q = query(
+          collection(this.db, 'flashcardDecks'),
+          where('isPublic', '==', true),
+          orderBy('createdAt', 'desc'),
+          ...(pool.last ? [startAfter(pool.last)] : []),
+          firestoreLimit(50)
+        );
+        const snap = await getDocs(q);
+        pool.decks.push(...snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        pool.last = snap.docs[snap.docs.length - 1] || pool.last;
+        pool.done = snap.docs.length < 50;
+      })().finally(() => { pool.busy = null; });
+      await pool.busy;
+    }
+    return pool.decks;
+  }
+
+  /**
+   * Search public decks. Browsing shows the newest 50; a search or subject
+   * filter looks through up to PUBLIC_DECK_SEARCH_CAP of them (it used to see
+   * only the newest 50, so older decks could never be found).
+   * ponytail: Firestore has no text search, so matching is client-side over a
+   * capped pool. Past the cap, store lowercase search tokens on each deck and
+   * query them with array-contains.
+   */
   async searchPublicFlashcardDecks(searchTerm = '', subjectFilter = '') {
     try {
-      // Query all public decks
-      const q = query(
-        collection(this.db, 'flashcardDecks'),
-        where('isPublic', '==', true),
-        orderBy('createdAt', 'desc'),
-        firestoreLimit(50)
-      );
-      const snapshot = await getDocs(q);
-      let decks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
+      const searching = Boolean(searchTerm || subjectFilter);
+      let decks = (await this._publicDecks(searching ? PUBLIC_DECK_SEARCH_CAP : 50))
+        .map((d) => ({ ...d, creatorName: d.creatorName || 'Anonymous' }));
       // Other users' profiles are not readable (firestore.rules), so a deck
-      // without a stored creatorName stays anonymous. This used to query the
-      // users collection for them, which was always permission-denied.
-      decks = decks.map(d => ({ ...d, creatorName: d.creatorName || 'Anonymous' }));
-
-      // Client-side filtering for search term and subject
+      // without a stored creatorName stays anonymous.
       if (searchTerm) {
         const lower = searchTerm.toLowerCase();
-        decks = decks.filter(d =>
-          (d.title || '').toLowerCase().includes(lower) ||
-          (d.topic || '').toLowerCase().includes(lower) ||
-          (d.description || '').toLowerCase().includes(lower) ||
-          (d.subject || '').toLowerCase().includes(lower) ||
-          (d.creatorName || '').toLowerCase().includes(lower)
-        );
+        decks = decks.filter((d) => [d.title, d.topic, d.description, d.subject, d.creatorName]
+          .some((f) => (f || '').toLowerCase().includes(lower)));
       }
-      if (subjectFilter) {
-        decks = decks.filter(d => d.subject === subjectFilter);
-      }
-
-      return decks;
+      if (subjectFilter) decks = decks.filter((d) => d.subject === subjectFilter);
+      return decks.slice(0, 50);
     } catch (error) {
       console.error('Error searching public flashcard decks:', error);
       return [];

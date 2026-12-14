@@ -1,7 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bug, X, Send } from 'lucide-react';
-import { overlayVariants, modalVariants } from '../utils/animations';
 import errorLogger from '../utils/errorLogger';
 import { CONTACT_EMAIL } from '../constants/contact';
 import { FREQUENCY, SEVERITY, collectDiagnostics, formatBugReport } from '../utils/bugReport';
@@ -20,6 +18,10 @@ export default function BugReportModal({ user, page, onClose }) {
   const [status, setStatus] = useState(null); // null | sending | sent | failed | missing
   const diag = useMemo(() => collectDiagnostics({ errors: errorLogger.recentErrors() }), []);
   const set = (k) => (e) => setF((prev) => ({ ...prev, [k]: e.target.value }));
+
+  // Same native modal <dialog> as FeedbackModal: focus stays inside, Escape closes.
+  const ref = useRef(null);
+  useEffect(() => { const d = ref.current; if (d && !d.open && d.showModal) d.showModal(); }, []);
 
   const body = formatBugReport(f, includeDetails ? diag : null);
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Bug: ${f.title}`)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
@@ -41,9 +43,13 @@ export default function BugReportModal({ user, page, onClose }) {
   };
 
   return (
-    <motion.div variants={overlayVariants} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-      <motion.div variants={modalVariants} initial="hidden" animate="visible" exit="exit" role="dialog" aria-modal="true" aria-labelledby="bug-title"
-        className="bg-base-850 rounded-md p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto border border-border shadow-floating">
+    <dialog
+      ref={ref}
+      aria-labelledby="bug-title"
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      className="bg-transparent p-4 w-full max-w-lg max-h-full backdrop:bg-black/60"
+    >
+      <div className="bg-base-850 rounded-md p-6 w-full max-h-[90vh] overflow-y-auto border border-border shadow-floating">
         <div className="flex items-center justify-between mb-4">
           <h2 id="bug-title" className="flex items-center gap-2 text-base font-display font-semibold text-content-primary">
             <Bug strokeWidth={1.5} className="w-5 h-5 text-error-400" /> Report a bug
@@ -128,7 +134,7 @@ export default function BugReportModal({ user, page, onClose }) {
             </button>
           </div>
         </form>
-      </motion.div>
-    </motion.div>
+      </div>
+    </dialog>
   );
 }

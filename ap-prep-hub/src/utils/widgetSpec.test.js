@@ -161,3 +161,25 @@ describe('apex-graph sliders that move something', () => {
     expect(integrate(f, 0, 2)).toBeCloseTo(8 / 3);
   });
 });
+
+describe('graph y-range covers the sliders', () => {
+  const { fixedY } = require('../components/tutors/GraphWidget');
+  const spec = parseGraphSpec(JSON.stringify({
+    x: [0, 50],
+    curves: [{ expr: 'K/(1+((K-10)/10)*exp(-0.3*x))', label: 'N' }],
+    params: { K: { min: 100, max: 1000, value: 500, step: 50 } },
+  }));
+  it('shows the plateau at the largest K', () => {
+    const [lo, hi] = fixedY(spec);
+    expect(lo).toBeLessThanOrEqual(10);
+    expect(hi).toBeGreaterThanOrEqual(1000);
+  });
+  it('never grows past 3x the starting span', () => {
+    const steep = parseGraphSpec(JSON.stringify({
+      x: [0, 10], curves: [{ expr: 'exp(r*x)', label: 'y' }],
+      params: { r: { min: 0.1, max: 3, value: 0.2, step: 0.1 } },
+    }));
+    const [lo, hi] = fixedY(steep);
+    expect(hi - lo).toBeLessThan(25);
+  });
+});

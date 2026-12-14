@@ -41,7 +41,7 @@ function localKeys() {
   const shaped = (k) => /^AIza[\w-]{35}$/.test(k) || /^AQ\.[\w.-]{40,}$/.test(k);
   const bad = keys.filter((k) => !shaped(k));
   if (!keys.length) throw new Error('GEMINI_API_KEYS is empty in .env');
-  if (bad.length) throw new Error(`${bad.length} entr(y|ies) in GEMINI_API_KEYS are not AIza-shaped`);
+  if (bad.length) throw new Error(`${bad.length} entr(y|ies) in GEMINI_API_KEYS don't look like Gemini keys (AIza… or AQ.…)`);
   if (new Set(keys).size !== keys.length) throw new Error('GEMINI_API_KEYS contains duplicates');
   return keys;
 }

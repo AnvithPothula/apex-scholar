@@ -28,6 +28,14 @@ class ErrorBoundary extends React.Component {
     });
   }
 
+  // It wraps every page once (App.js), so a crash on one page used to stay on
+  // screen after the student tapped another tab. A new path is a fresh start.
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null, errorInfo: null });
+    }
+  }
+
   handleRetry = () => {
     this.setState({ hasError: false, error: null, errorInfo: null });
   }

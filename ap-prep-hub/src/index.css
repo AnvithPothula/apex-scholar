@@ -119,15 +119,16 @@
     /* ---- Text ---- */
     --color-text-primary: #1a1a1a;
     --color-text-secondary: #525252;
-    --color-text-muted: #737373;
+    --color-text-muted: #636363; /* #737373 was 3.8–4.5:1 on cards */
     --color-text-disabled: #a3a3a3;
     --color-content-primary: var(--color-text-primary);
     --color-content-secondary: var(--color-text-secondary);
     --color-content-muted: var(--color-text-muted);
     --color-content-disabled: var(--color-text-disabled);
 
-    /* ---- Primary Accent: Teal (adjusted for light bg contrast) ---- */
-    --color-primary-400: #0d9488;
+    /* ---- Primary Accent: Teal (adjusted for light bg contrast) ----
+       400s are the text role: each is at least 4.5:1 on base-950..850. */
+    --color-primary-400: #0e6f67; /* text role: #0d9488 was ~3.4:1 */
     --color-primary-500: #0f766e;
     --color-primary-600: #0d9488;
     --color-primary-700: #0f766e;
@@ -135,28 +136,28 @@
     --color-primary-950: #f0fdfa;
 
     /* ---- Secondary Accent: Slate-blue ---- */
-    --color-accent-400: #6366f1;
+    --color-accent-400: #4f46e5;
     --color-accent-500: #4f46e5;
     --color-accent-900: #eef2ff;
 
     /* ---- Semantic: Success ---- */
-    --color-success-400: #16a34a;
-    --color-success-500: #22c55e;
+    --color-success-400: #147a3a;
+    --color-success-500: #15803d; /* solid role: near-white text sits on it */
     --color-success-900: #dcfce7;
 
     /* ---- Semantic: Warning ---- */
-    --color-warning-400: #ca8a04;
-    --color-warning-500: #eab308;
+    --color-warning-400: #8a5a00;
+    --color-warning-500: #b45309;
     --color-warning-900: #fef9c3;
 
     /* ---- Semantic: Error ---- */
-    --color-error-400: #dc2626;
-    --color-error-500: #ef4444;
+    --color-error-400: #b91c1c;
+    --color-error-500: #dc2626;
     --color-error-900: #fef2f2;
 
     /* ---- Semantic: Info ---- */
-    --color-info-400: #2563eb;
-    --color-info-500: #3b82f6;
+    --color-info-400: #1d4ed8;
+    --color-info-500: #2563eb;
     --color-info-900: #dbeafe;
 
     /* ---- Interactive States ---- */

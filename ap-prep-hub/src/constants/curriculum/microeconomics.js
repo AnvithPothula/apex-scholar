@@ -40,7 +40,7 @@ const microeconomics = {
     {
       name: "Unit 2: Supply and Demand",
       weight: "20-25%",
-      topics: ["Demand", "Supply", "Manipulation", "Price Elasticity of Supply", "Other Elasticities", "Market Equilibrium and Consumer and Producer Surplus", "Market Disequilibrium and Changes in Equilibrium", "The Effects of Government Intervention in Markets", "International Trade and Public Policy"],
+      topics: ["Demand", "Supply", "Price Elasticity of Demand", "Price Elasticity of Supply", "Other Elasticities", "Market Equilibrium and Consumer and Producer Surplus", "Market Disequilibrium and Changes in Equilibrium", "The Effects of Government Intervention in Markets", "International Trade and Public Policy"],
       keyConcepts: [
         "Price elasticity of demand and determinants",
         "Income elasticity and cross-price elasticity",

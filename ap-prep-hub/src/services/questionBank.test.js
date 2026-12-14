@@ -95,6 +95,11 @@ describe('isUsableQuestion', () => {
     expect(isUsableQuestion(q({ choices: ['a', '', 'c', 'd'] }))).toBe(false);
   });
 
+  it('rejects repeated choices', () => {
+    expect(isUsableQuestion(q({ choices: ['-3/2', '-2/3', '3/2', '3/2'] }))).toBe(false);
+    expect(isUsableQuestion(q({ choices: ['Mitosis', 'meiosis', ' mitosis ', 'Fission'] }))).toBe(false);
+  });
+
   it('rejects junk', () => {
     expect(isUsableQuestion(null)).toBe(false);
     expect(isUsableQuestion({})).toBe(false);

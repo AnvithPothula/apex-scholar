@@ -203,13 +203,12 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
           {/* All Other Subjects Section */}
           {filteredOtherSubjects.length > 0 && (
             <div>
-              {hasUserSubjects && (
-                <div className="mb-5">
-                  <h2 className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-content-primary">
-                    All Subjects
-                  </h2>
-                </div>
-              )}
+              {/* Always present so the cards' h3s sit under an h2; only shown beside "Your Subjects". */}
+              <div className={hasUserSubjects ? 'mb-5' : 'sr-only'}>
+                <h2 className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-content-primary">
+                  All Subjects
+                </h2>
+              </div>
 
               <motion.div
                 className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5"

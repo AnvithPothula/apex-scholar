@@ -73,11 +73,11 @@ describe('buildDigest', () => {
     expect(pickTryCard([{ question: 'The graph shows', options: ['a', 'b'] }])).toBeNull();
   });
 
-  it('points an inactive student at the 10-question check', () => {
+  it('points an inactive student at a practice test', () => {
     const d = buildDigest({ user: {}, now: SUNDAY });
     expect(d.subject).toBe('What would you score on your AP?');
     expect(d.heading).toBe('Where do you stand?');
-    expect(d.body).toContain('Take the 10-question check: https://apex-scholar.com/start');
+    expect(d.body).toContain('Take a practice test for a predicted score: https://apex-scholar.com/practice-tests');
   });
 
   it('shows the latest predicted score per subject', () => {

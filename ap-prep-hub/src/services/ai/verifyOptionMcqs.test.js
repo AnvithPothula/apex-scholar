@@ -25,4 +25,16 @@ describe('verifyOptionMcqs', () => {
     expect(await verifyOptionMcqs({ subjectName: 's', questions: qs, verify })).toBe(qs);
     expect(verify).not.toHaveBeenCalled();
   });
+
+  it('checks the numeric key on string options and drops a question with no key', async () => {
+    const qs = [
+      { type: 'mcq', question: 'Q', options: ['a', 'b', 'c', 'd'], correctAnswer: 2 },
+      { type: 'mcq', question: 'R', options: ['a', 'b', 'c', 'd'], correctAnswer: -1 },
+    ];
+    let seen;
+    const verify = async ({ mcqs }) => { seen = mcqs; return mcqs; };
+    const out = await verifyOptionMcqs({ subjectName: 'AP Biology', questions: qs, verify });
+    expect(seen.map((m) => m.correctIndex)).toEqual([2]);
+    expect(out).toEqual([qs[0]]);
+  });
 });

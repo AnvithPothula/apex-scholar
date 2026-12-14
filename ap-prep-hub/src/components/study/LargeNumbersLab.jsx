@@ -59,7 +59,7 @@ export default function LargeNumbersLab() {
             className={`px-2.5 py-1 rounded border text-body-sm ${ev === i ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary'}`}>{e.label}</button>
         ))}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block mt-3" role="img"
+      <svg viewBox={`0 0 ${W} ${H + 3}`} className="w-full max-w-md mx-auto block mt-3" role="img"
         aria-label={n ? `After ${n} trials the relative frequency is ${last.toFixed(3)}; the true probability is ${p.toFixed(3)}` : 'No trials yet'}>
         {[0, 0.5, 1].map((v) => (
           <g key={v}>

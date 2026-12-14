@@ -6,10 +6,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn, createPageUrl } from '../utils/helpers';
 import dataService from '../services/dataService';
-import { buildActivityMap, totalStudyMinutes, daysActiveSince } from '../services/activityMap';
+import { buildActivityMap, totalStudyMinutes, daysActiveSince, sessionsNotInTests } from '../services/activityMap';
 import { currentWorkOnly } from '../services/academicYear';
 import geminiService from '../services/geminiService';
-import { masteryBySubject, weakestArea, topicsFromResponses } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink, focusArea } from '../services/mastery';
 import { getMyResponses } from '../services/responseLog';
 import srs, { dueCards } from '../services/srs';
 import ActivityCalendar from '../components/ui/ActivityCalendar';
@@ -35,10 +35,13 @@ const EXAM_NAME_TO_KEY = {
 };
 
 // Pure data transforms — extracted to module level to avoid re-creation on every render
-const formatStudyTime = (minutes) => {
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  return hours > 0 ? `${hours}.${Math.round(mins/6)} hours` : `${mins} minutes`;
+// "1 hr 57 min". It printed `${hours}.${mins / 6}`, so 1 h 57 min read "1.10 hours".
+export const formatStudyTime = (minutes) => {
+  const total = Math.round(Number(minutes) || 0);
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+  if (!hours) return `${mins} min`;
+  return mins ? `${hours} hr ${mins} min` : `${hours} hr`;
 };
 
 const processSubjectProgress = (progressData, studySessions, practiceTests = [], mySubjects = [], topicsBySubject = new Map()) => {
@@ -79,7 +82,7 @@ const processSubjectProgress = (progressData, studySessions, practiceTests = [],
       : 0;
 
     const m = masteryMap.get(subject.name);
-    const sessionQuestions = allSessions.reduce((sum, s) => sum + (s.questionsAnswered || 0), 0);
+    const sessionQuestions = sessionsNotInTests(allSessions, practiceTests).reduce((sum, s) => sum + (s.questionsAnswered || 0), 0);
 
     return {
       name: subject.name,
@@ -98,8 +101,8 @@ const processSubjectProgress = (progressData, studySessions, practiceTests = [],
     // Show only the subjects the user actually picked in Settings. If they
     // haven't chosen any yet, fall back to everything rather than an empty page.
     // mySubjects are curriculum keys; card names are display names.
-    .filter((s) => (mySubjects.length ? mySubjects.includes(s.name) || mySubjects.includes(resolveSubjectKey(s.name)) : true))
-    .slice(0, 5);
+    // No cap: a sixth AP class was silently left off.
+    .filter((s) => (mySubjects.length ? mySubjects.includes(s.name) || mySubjects.includes(resolveSubjectKey(s.name)) : true));
 };
 
 // Module level (takes uid explicitly) so it is stable across renders and can sit
@@ -114,7 +117,8 @@ const processSubjectProgress = (progressData, studySessions, practiceTests = [],
 const recTarget = (rec) => {
   if (rec?.type === 'review') return createPageUrl('Review');
   if (rec?.type === 'start') return createPageUrl('Practice');
-  return createPageUrl('PracticeTests');
+  // Subject only: the topic is the AI's free text, not a unit name.
+  return practiceLink({ subject: rec?.subject });
 };
 
 const EmptySection = ({ children }) => (
@@ -123,23 +127,26 @@ const EmptySection = ({ children }) => (
   </Card>
 );
 
-const processWeeklyActivity = (studySessions) => {
+// The seven calendar days ending today, oldest first. Fixed Sun..Sat columns
+// put last Thursday after this Wednesday, so the line ran backwards in time.
+export const processWeeklyActivity = (studySessions, now = new Date()) => {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const weekData = days.map(day => ({ day, questions: 0, time: 0 }));
-
-  // Seven calendar days including today, from midnight. "Now minus 7 days"
-  // spanned 8 weekdays, so today and the same weekday last week shared a bar.
-  const oneWeekAgo = new Date();
-  oneWeekAgo.setHours(0, 0, 0, 0);
-  oneWeekAgo.setDate(oneWeekAgo.getDate() - 6);
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - 6);
+  const weekData = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    return { day: days[d.getDay()], questions: 0, time: 0 };
+  });
 
   studySessions.forEach(session => {
-    const sessionDate = session.timestamp?.toDate() || new Date();
-    if (sessionDate >= oneWeekAgo) {
-      const dayIndex = sessionDate.getDay();
-      weekData[dayIndex].questions += session.questionsAnswered || session.cardsStudied || 0;
-      weekData[dayIndex].time += session.duration || 0;
-    }
+    const sessionDate = session.timestamp?.toDate?.();
+    if (!sessionDate || sessionDate < start || sessionDate > now) return;
+    const i = Math.floor((new Date(sessionDate).setHours(0, 0, 0, 0) - start) / 864e5 + 0.5);
+    if (!weekData[i]) return;
+    weekData[i].questions += session.questionsAnswered || session.cardsStudied || 0;
+    weekData[i].time += session.duration || 0;
   });
 
   return weekData;
@@ -166,19 +173,10 @@ const ProgressPage = () => {
   // Falls back to the lowest topic in "By Subject" (shown from 3 answers, while
   // a weak area needs more evidence) so this card never says "no weak spots"
   // next to a list of 0-of-4 topics.
-  const focus = useMemo(() => {
-    if (!progressData) return null;
-    const measured = weakestArea(progressData.masteries || []);
-    // A measured unit wins; a measured question type only when no topic is weak.
-    if (measured && !String(measured.key || '').startsWith('type:')) return measured;
-    const early = (progressData.subjects || [])
-      .flatMap((sub) => (sub.topics || []).map((t) => ({ ...t, subject: sub.name })))
-      .filter((t) => t.total && t.right / t.total < 0.6)
-      .sort((x, y) => x.right / x.total - y.right / y.total || y.total - x.total)[0];
-    return early ? {
-      label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100), count: early.total, early: true,
-    } : measured;
-  }, [progressData]);
+  const focus = useMemo(
+    () => (progressData ? focusArea(progressData.masteries || [], progressData.subjects || []) : null),
+    [progressData],
+  );
 
   // The review queue drives the primary CTA, so it loads alongside the page.
   useEffect(() => {
@@ -263,7 +261,6 @@ const ProgressPage = () => {
       const [
         overallProgress,
         studySessions,
-        flashcardDecks,
         practiceTests,
         mySubjects,
         lateSubjects,
@@ -271,7 +268,6 @@ const ProgressPage = () => {
       ] = await Promise.all([
         dataService.getUserProgress(user.uid),
         dataService.getUserStudySessions(user.uid, 30),
-        dataService.getUserFlashcardDecks(user.uid),
         dataService.getUserPracticeTests(user.uid),
         dataService.getUserSubjects(user.uid),
         dataService.getLateTestingSubjects(user.uid).catch(() => []),
@@ -301,8 +297,8 @@ const ProgressPage = () => {
         overall: {
           activeDays30: daysActiveSince(activityMap, 30),
           totalStudyTime: formatStudyTime(totalStudyMinutes({ studySessions, practiceTests })),
-          questionsAnswered: calculateTotalQuestions(studySessions, flashcardDecks, masteries),
-          accuracy: calculateOverallAccuracy(studySessions, flashcardDecks, masteries),
+          questionsAnswered: calculateTotalQuestions(studySessions, practiceTests, masteries),
+          accuracy: calculateOverallAccuracy(studySessions, masteries),
           improvement: calculateImprovement(studySessions),
         },
         subjects: processSubjectProgress(overallProgress, studySessions, practiceTests, mySubjects, topicsFromResponses(responses)),
@@ -342,23 +338,21 @@ const ProgressPage = () => {
 
   // Practice-test questions must be counted here too, or "At a Glance" reports
   // 0 questions while the subject card right below it says 66.
-  const calculateTotalQuestions = (studySessions, flashcardDecks, masteries = []) => {
-    const sessionQuestions = studySessions.reduce((total, session) => {
+  const calculateTotalQuestions = (studySessions, practiceTests, masteries = []) => {
+    const sessionQuestions = sessionsNotInTests(studySessions, practiceTests).reduce((total, session) => {
       return total + (session.questionsAnswered || session.cardsStudied || 0);
     }, 0);
 
-    const flashcardQuestions = flashcardDecks.reduce((total, deck) => {
-      return total + (deck.totalCards || 0);
-    }, 0);
-
+    // Cards studied are in the sessions above. Deck sizes were added here too,
+    // so making a 200-card deck counted as 200 questions answered.
     const gradedQuestions = masteries.reduce((total, m) => total + m.questionsAnswered, 0);
 
-    return sessionQuestions + flashcardQuestions + gradedQuestions;
+    return sessionQuestions + gradedQuestions;
   };
 
   // Graded practice questions are the only hard accuracy signal we have, so
   // they win outright when present; self-reported session accuracy is a fallback.
-  const calculateOverallAccuracy = (studySessions, flashcardDecks, masteries = []) => {
+  const calculateOverallAccuracy = (studySessions, masteries = []) => {
     const graded = masteries.reduce(
       (acc, m) => {
         acc.correct += Math.round((m.accuracy / 100) * m.questionsAnswered);
@@ -397,7 +391,7 @@ const ProgressPage = () => {
   const getDefaultProgressData = () => ({
     overall: {
       activeDays30: 0,
-      totalStudyTime: '0 minutes',
+      totalStudyTime: '0 min',
       questionsAnswered: 0,
       accuracy: 0,
       improvement: null
@@ -701,7 +695,7 @@ const ProgressPage = () => {
                         )}
                         <Button
                           variant={dueCount > 0 ? 'outline' : 'primary'}
-                          onClick={() => navigate(createPageUrl('PracticeTests'))}
+                          onClick={() => navigate(focus ? practiceLink(focus) : createPageUrl('PracticeTests'))}
                         >
                           {focus ? 'Practice this' : 'Take a practice test'}
                         </Button>
@@ -845,7 +839,7 @@ const ProgressPage = () => {
                                 <Button
                                   size="sm"
                                   className="flex-shrink-0 ml-4 print:hidden"
-                                  onClick={() => navigate(createPageUrl('PracticeTests'))}
+                                  onClick={() => navigate(practiceLink({ subject: subject.name }))}
                                 >
                                   Continue
                                 </Button>

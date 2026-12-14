@@ -23,22 +23,37 @@ export function summarizeSet(mcqs, picked) {
   return { correct, total: mcqs.length, topics, weak: topics.filter((t) => t.missed.length) };
 }
 
+// Picks per set, so a reload doesn't wipe a half-done set.
+// ponytail: one localStorage entry per set, never pruned; each is a few bytes.
+const pickKey = (id) => `apex.mcqPicks.${id}`;
+export function loadPicks(id) {
+  try { return (id && JSON.parse(localStorage.getItem(pickKey(id)))) || {}; } catch { return {}; }
+}
+
 /**
  * A Practice MCQ set, one question at a time, then a results page. Every card
  * stays mounted (only hidden), so going back shows the answer already picked.
- * Answers live in this component only; a reload starts the set fresh.
+ * With a saveKey (the message id) answers survive a reload, and the set
+ * reopens at the first unanswered question.
  */
-export default function MCQSet({ mcqs, onSelect, onPractice }) {
-  const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState({});
+export default function MCQSet({ mcqs, onSelect, onPractice, saveKey }) {
   const n = mcqs.length;
+  const [picked, setPicked] = useState(() => loadPicks(saveKey));
+  const [idx, setIdx] = useState(() => {
+    const first = mcqs.findIndex((_, i) => picked[i] === undefined);
+    return first === -1 ? (n > 1 ? n : 0) : first;
+  });
   const answered = Object.keys(picked).length;
   const done = answered === n;
   const showResults = n > 1 && idx === n;
-  const nav = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-sm text-sm border border-border bg-base-800 hover:bg-base-750 text-content-primary disabled:opacity-40 disabled:cursor-default';
+  const nav = 'inline-flex items-center whitespace-nowrap gap-1 px-3 py-1.5 rounded-sm text-sm border border-border bg-base-800 hover:bg-base-750 text-content-primary disabled:opacity-40 disabled:cursor-default';
 
   const choose = (i, mcq, choice) => {
-    setPicked((p) => ({ ...p, [i]: choice }));
+    setPicked((p) => {
+      const next = { ...p, [i]: choice };
+      try { if (saveKey) localStorage.setItem(pickKey(saveKey), JSON.stringify(next)); } catch { /* storage full or blocked */ }
+      return next;
+    });
     onSelect?.(mcq, choice);
   };
 
@@ -48,19 +63,21 @@ export default function MCQSet({ mcqs, onSelect, onPractice }) {
     <div className="w-[36rem] max-w-full">
       {mcqs.map((mcq, i) => (
         <div key={i} hidden={i !== idx}>
-          <MCQCard mcq={mcq} onSelect={(choice) => choose(i, mcq, choice)} />
+          <MCQCard mcq={mcq} initial={picked[i] ?? null} onSelect={(choice) => choose(i, mcq, choice)} />
         </div>
       ))}
       {showResults && <Results summary={summarizeSet(mcqs, picked)} goTo={setIdx} onPractice={onPractice} />}
       {n > 1 && (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <button type="button" className={nav} disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
-            <ChevronLeft strokeWidth={1.5} className="w-4 h-4" /> Previous
+          <button type="button" className={nav} disabled={idx === 0} onClick={() => setIdx(idx - 1)} aria-label="Previous">
+            <ChevronLeft strokeWidth={1.5} className="w-4 h-4" /> <span className="hidden sm:inline">Previous</span>
           </button>
           <span className="text-sm text-content-muted text-center whitespace-nowrap">
-            {showResults ? 'Results' : `Question ${idx + 1} of ${n}`}
+            {/* "Question" drops on phones: with Previous and "1/2 answered"
+                the row was wider than the card and the button spilled out. */}
+            {showResults ? 'Results' : <><span className="hidden sm:inline">Question </span>{idx + 1} of {n}</>}
           </span>
-          {showResults ? <span className="w-[88px]" aria-hidden="true" /> : idx < n - 1 ? (
+          {showResults ? <span className="w-9 sm:w-[88px]" aria-hidden="true" /> : idx < n - 1 ? (
             <button type="button" className={nav} onClick={() => setIdx(idx + 1)}>
               Next <ChevronRight strokeWidth={1.5} className="w-4 h-4" />
             </button>

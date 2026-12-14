@@ -89,7 +89,7 @@ export function scoringBriefFor(subject) {
   if (!model || model.generic) return null;
 
   const sections = model.sections
-    .map((sec) => `${sec.label}: ${sec.maxRaw} raw points, weighted to ${sec.weight} of the composite`)
+    .map((sec) => `${sec.label}: ${sec.maxRaw} raw points${sec.items ? ` (${sec.items.map((i) => `${i.label}: ${i.max}`).join('; ')})` : ''}, weighted to ${sec.weight} of the composite`)
     .join('\n  ');
 
   const rows = curveRows(model)
@@ -121,6 +121,47 @@ export function clampRawsForModel(model, input = {}) {
     const v = Number(input[sec.id]);
     if (Number.isFinite(v)) out[sec.id] = Math.max(0, Math.min(sec.maxRaw, Math.round(v)));
   });
+  return out;
+}
+
+/**
+ * Per-question sliders. A section with `items` (one per FRQ) keeps its
+ * section total for the model, the tutor widget and practice-test links;
+ * the calculator edits the items under keys like "frq.0".
+ *
+ * expandItems spreads a section total (from a practice-test link) across its
+ * questions in proportion to their points; sumItems turns item values back
+ * into section totals.
+ */
+export const itemKey = (sectionId, i) => `${sectionId}.${i}`;
+
+export function expandItems(model, raws = {}) {
+  const out = { ...raws };
+  for (const sec of model?.sections || []) {
+    if (!sec.items || out[sec.id] === undefined || out[sec.id] === '') continue;
+    const total = Math.max(0, Math.min(sec.maxRaw, Math.round(Number(out[sec.id]) || 0)));
+    const vals = sec.items.map((item) => Math.floor((total * item.max) / sec.maxRaw));
+    // Hand the rounding remainder to questions with room, so the total is exact.
+    let rem = total - vals.reduce((n, v) => n + v, 0);
+    sec.items.forEach((item, i) => {
+      const add = Math.min(rem, item.max - vals[i]);
+      vals[i] += add; rem -= add;
+      out[itemKey(sec.id, i)] = vals[i];
+    });
+    delete out[sec.id];
+  }
+  return out;
+}
+
+export function sumItems(model, raws = {}) {
+  const out = { ...raws };
+  for (const sec of model?.sections || []) {
+    if (!sec.items) continue;
+    const keys = sec.items.map((_, i) => itemKey(sec.id, i));
+    if (keys.some((k) => raws[k] !== undefined && raws[k] !== '')) {
+      out[sec.id] = keys.reduce((n, k) => n + (Number(raws[k]) || 0), 0);
+    }
+  }
   return out;
 }
 

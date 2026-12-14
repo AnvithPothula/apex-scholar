@@ -64,6 +64,8 @@ export default function PuterAuthPrompt() {
       if (isPuterAuthenticated() && visibleRef.current) {
         visibleRef.current = false;
         setAuthState('success');
+        // Same as a button sign-in: the model menu reloads to list Puter models.
+        window.dispatchEvent(new CustomEvent('apex:puterAuthComplete'));
         setTimeout(() => setVisible(false), 1200);
       }
     }, 1000);

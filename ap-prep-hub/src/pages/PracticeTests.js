@@ -13,12 +13,12 @@ import { recordTestForClasses } from '../services/classes';
 import { getAssignment, saveMySubmission } from '../services/classAssignments';
 import { recordPracticeTest } from '../services/activityTracker';
 import { logResponses, stableItemId } from '../services/responseLog';
-import { bankMcqsForTest, bankShare } from '../services/questionBank';
+import { bankMcqsForTest, bankShare, MCQ_RULES, hasRepeatedChoices } from '../services/questionBank';
 import { wasSkipped, missFromResult, optionText, resultStatus, questionWithParts } from '../utils/whyWrong';
 import { getDefaultModel } from '../components/ui/ModelSelector';
 import { Button } from '../components/ui/UIComponents';
 import { TEST_CONFIGURATIONS, DEFAULT_CONFIG, getTestConfig } from '../constants/testConfigurations';
-import { parseAIResponse, fixLaTeXInQuestions, isQuestionDuplicate, splitFrqParts, clampCount, clampMinutes, planFullTest, subsectionType, examFormatNote } from '../utils/testUtils';
+import { parseAIResponse, fixLaTeXInQuestions, isQuestionDuplicate, splitFrqParts, clampCount, clampMinutes, planFullTest, subsectionType, examFormatNote, writtenMaxPoints, ESSAY_TYPES, STEM_FRQ_TYPES } from '../utils/testUtils';
 import { estimateFromTest } from '../utils/testToScore';
 import { trackEvent } from '../utils/analytics';
 import useMobile from '../hooks/useMobile';
@@ -30,6 +30,7 @@ import ResultsPanel from '../components/practice/ResultsPanel';
 import { toImageParts, saveAnswerImages, loadAnswerImages, clearAnswerImages } from '../utils/answerImages';
 import { saveLocalProgress, loadLocalProgress, clearLocalProgress, pickNewerProgress, cloudSaveDue } from '../services/testProgressStore';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
+import { choiceOrder } from '../utils/choiceOrder';
 
 // TEST_CONFIGURATIONS and DEFAULT_CONFIG are now imported from ../constants/testConfigurations
 // Points per short free-response question on the real exams that have them.
@@ -53,9 +54,21 @@ const PracticeTests = () => {
   // settings are filled in, and the result goes to their gradebook.
   const [assignment, setAssignment] = useState(null);
   useEffect(() => {
-    const ref = new URLSearchParams(window.location.search).get('assignment') || '';
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('assignment') || '';
     const [code, id] = ref.split('/');
-    if (!code || !id) return;
+    if (!code || !id) {
+      // "Practice this" (?subject=&unit=) opens on the weak unit. A unit the
+      // course doesn't list is dropped: it would be ticked but never shown.
+      const subj = params.get('subject') ? subjectName(params.get('subject')) : '';
+      if (!TEST_CONFIGURATIONS[subj]) return;
+      setSelectedSubject(subj);
+      // The weak area may be a topic ("Carbohydrates"): tick the unit it's in.
+      const unit = params.get('unit');
+      const match = unit && (getTestConfig(subj).units || []).find((u) => u.name === unit || (u.topics || []).includes(unit));
+      if (match) setSelectedUnits([match.name]);
+      return;
+    }
     getAssignment(code, id).then((a) => {
       if (!a || a.type !== 'practiceTest') return;
       const c = a.config || {};
@@ -91,6 +104,10 @@ const PracticeTests = () => {
   const [testHistory, setTestHistory] = useState([]);
   const [isGeneratingTest, setIsGeneratingTest] = useState(false);
   const [askingTutor, setAskingTutor] = useState(null);
+  // The question whose tutor box is open now. A late answer for a box the
+  // student closed or left used to appear under the next question opened.
+  const askingTutorRef = useRef(null);
+  askingTutorRef.current = askingTutor;
   const [tutorProcessing, setTutorProcessing] = useState(null);
   const [tutorQuestion, setTutorQuestion] = useState('');
   const [tutorResponse, setTutorResponse] = useState('');
@@ -174,8 +191,9 @@ const PracticeTests = () => {
   // Timer effect
   // The limit the test actually started with (custom or scaled), so "Minutes
   // Used" isn't computed against the section default (it read 71 after resume).
+  // Whole minutes, rounded: floor(remaining) counted 10 s used as a minute.
   const getTimeSpent = useCallback(
-    () => Math.max(0, timeLimitMinutes - Math.floor(timeRemaining / 60)),
+    () => Math.max(0, Math.round(timeLimitMinutes - timeRemaining / 60)),
     [timeLimitMinutes, timeRemaining]
   );
 
@@ -403,12 +421,15 @@ const PracticeTests = () => {
   const scoreWrittenResponse = useCallback(async (question, userAnswer, images = []) => {
     const photos = Array.isArray(images) ? images : [];
     userAnswer = typeof userAnswer === 'string' ? userAnswer : '';
+    const maxPoints = writtenMaxPoints(question);
     // A photo of handwritten work is a full answer even with no typed text.
-    if (!photos.length && userAnswer.trim().length < 10) {
+    // Only a blank answer skips the grader: "x = 3" can be a right answer,
+    // and anything under 10 characters used to be marked wrong unread.
+    if (!photos.length && !userAnswer.trim()) {
       return {
         score: 0,
-        maxPoints: question.rubric?.totalPoints || 6,
-        feedback: "Response is too brief or missing. Please provide a more detailed answer.",
+        maxPoints,
+        feedback: "No response given.",
         breakdown: {}
       };
     }
@@ -439,7 +460,7 @@ const PracticeTests = () => {
     if (containsSuspiciousContent) {
       return {
         score: 0,
-        maxPoints: question.rubric?.totalPoints || 6,
+        maxPoints,
         feedback: "Invalid response detected. Please provide a genuine academic answer addressing the question content.",
         breakdown: {},
         flagged: true
@@ -449,12 +470,10 @@ const PracticeTests = () => {
     
     // Enhanced scoring instructions for different question types
     let questionTypeInstructions = '';
-    let maxPoints = question.rubric?.totalPoints || 6;
 
     const type = question.type;
 
     if (type === 'dbq') {
-      maxPoints = 7;
       questionTypeInstructions = `
 DBQ SCORING CRITERIA (7 points total):
 - Thesis/Claim (1 point): Clear, historically defensible thesis responding to the prompt.
@@ -463,7 +482,6 @@ DBQ SCORING CRITERIA (7 points total):
 - Evidence Beyond the Documents (1 point): Uses at least one additional piece of specific historical evidence.
 - Analysis and Reasoning (2 points): Explains how or why the document’s point of view, purpose, historical situation, and/or audience is relevant to an argument for at least three documents. Demonstrates a complex understanding of the historical development that is the focus of the prompt.`;
     } else if (type === 'leq') {
-      maxPoints = 6;
       questionTypeInstructions = `
 LEQ SCORING CRITERIA (6 points total):
 - Thesis/Claim (1 point): Responds to the prompt with a historically defensible thesis/claim that establishes a line of reasoning.
@@ -471,22 +489,19 @@ LEQ SCORING CRITERIA (6 points total):
 - Evidence (2 points): Provides specific examples of evidence relevant to the topic of the prompt and supports an argument in response to the prompt using specific and relevant examples of evidence.
 - Analysis and Reasoning (2 points): Uses historical reasoning (e.g., comparison, causation, CCOT) to frame or structure an argument that addresses the prompt. Demonstrates a complex understanding.`;
     } else if (type === 'saq') {
-      maxPoints = 3;
       questionTypeInstructions = `
 SAQ SCORING CRITERIA (3 points total):
 - Part A (1 point): Responds to the prompt with an accurate and specific historical claim.
 - Part B (1 point): Responds to the prompt with an accurate and specific historical claim.
 - Part C (1 point): Responds to the prompt with an accurate and specific historical claim.
 Each point requires a direct answer to the prompt part with supporting evidence.`;
-    } else if (type === 'synthesis' || type === 'argumentative' || type === 'open-question' || type === 'poetry-analysis' || type === 'prose-analysis') {
-        maxPoints = 6;
+    } else if (ESSAY_TYPES.has(type)) {
         questionTypeInstructions = `
 AP ENGLISH ESSAY SCORING (6 points total):
 - Thesis (1 point): Responds to the prompt with a defensible thesis that presents an interpretation and may establish a line of reasoning.
 - Evidence and Commentary (4 points): Provides specific evidence from the provided text(s) to support all claims in a line of reasoning. Consistently explains how the evidence supports a line of reasoning.
 - Sophistication (1 point): Demonstrates sophistication of thought and/or a complex understanding of the rhetorical situation.`;
-    } else if (type === 'calculator-frq' || type === 'no-calculator-frq' || type === 'long-frq' || type === 'short-frq') {
-        maxPoints = question.rubric?.totalPoints || question.points || 9;
+    } else if (STEM_FRQ_TYPES.has(type)) {
         questionTypeInstructions = `
 STEM FRQ SCORING:
 - Evaluate based on the correctness of the method and the final answer for each part.
@@ -668,142 +683,182 @@ Format as JSON:
     const questionResults = [];
     
     setIsGeneratingTest(true); // Show loading while scoring
+    // finally: a throw here used to leave the setup form greyed out and
+    // inert until a reload, and "Grade them now" silently dead.
+    try {
+      for (const question of questions) {
+        const userAnswer = userAnswers[question.id];
+        const kept = prior.find((r) => r.questionId === question.id && !r.ungraded);
+        if (kept) {
+          score += kept.score;
+          totalPoints += kept.maxPoints;
+          questionResults.push(kept);
+          continue;
+        }
 
-    for (const question of questions) {
-      const userAnswer = userAnswers[question.id];
-      const kept = prior.find((r) => r.questionId === question.id && !r.ungraded);
-      if (kept) {
-        score += kept.score;
-        totalPoints += kept.maxPoints;
-        questionResults.push(kept);
-        continue;
-      }
-
-      try {
-  const photos = answerImages[question.id] || [];
-  const result = await scoreQuestion(question, userAnswer, photos);
-        score += result.score;
-        totalPoints += result.maxPoints;
+        try {
+          const photos = answerImages[question.id] || [];
+          const result = await scoreQuestion(question, userAnswer, photos);
+          score += result.score;
+          totalPoints += result.maxPoints;
         
-        questionResults.push({
-          questionId: question.id,
-          // An ungraded response is 0/0; without this guard 0 === 0 would
-          // record it as a perfect answer.
-          correct: !result.ungraded && result.score === result.maxPoints,
-          ungraded: Boolean(result.ungraded),
-          // Not answered at all: shown as skipped and kept out of Review.
-          skipped: wasSkipped(userAnswer) && !photos.length,
-          score: result.score,
-          maxPoints: result.maxPoints,
-          userAnswer: userAnswer,
-          correctAnswer: question.correctAnswer || question.sampleAnswer,
-          feedback: result.feedback || question.explanation,
-          breakdown: result.breakdown ? cleanBreakdownObject(result.breakdown) : {},
-          strengths: result.strengths || [],
-          improvements: result.improvements || [],
-          // What the grader read from the photos; the photos themselves stay on the device.
-          ...(photos.length ? { photoCount: photos.length, transcript: result.transcript || '' } : {})
-        });
-      } catch (error) {
-        console.error('Error scoring question:', error);
-        // MCQs can still be scored locally. A written response that couldn't be
-        // graded is reported as ungraded — this branch used to hand out a flat
-        // 60% for any non-empty text.
-        const isMcq = question.type === 'mcq';
-        const questionScore = isMcq && userAnswer === question.correctAnswer ? 1 : 0;
-        const maxPoints = isMcq ? 1 : 0;
+          questionResults.push({
+            questionId: question.id,
+            // An ungraded response is 0/0; without this guard 0 === 0 would
+            // record it as a perfect answer.
+            correct: !result.ungraded && result.score === result.maxPoints,
+            ungraded: Boolean(result.ungraded),
+            // Not answered at all: shown as skipped and kept out of Review.
+            skipped: wasSkipped(userAnswer) && !photos.length,
+            score: result.score,
+            maxPoints: result.maxPoints,
+            userAnswer: userAnswer,
+            // `||` turned an answer of A (index 0) into the sample answer: undefined.
+            correctAnswer: question.type === 'mcq' ? question.correctAnswer : question.sampleAnswer,
+            feedback: result.feedback || question.explanation,
+            breakdown: result.breakdown ? cleanBreakdownObject(result.breakdown) : {},
+            strengths: result.strengths || [],
+            improvements: result.improvements || [],
+            // What the grader read from the photos; the photos themselves stay on the device.
+            ...(photos.length ? { photoCount: photos.length, transcript: result.transcript || '' } : {})
+          });
+        } catch (error) {
+          console.error('Error scoring question:', error);
+          // MCQs can still be scored locally. A written response that couldn't be
+          // graded is reported as ungraded — this branch used to hand out a flat
+          // 60% for any non-empty text.
+          const isMcq = question.type === 'mcq';
+          const questionScore = isMcq && userAnswer === question.correctAnswer ? 1 : 0;
+          const maxPoints = isMcq ? 1 : 0;
 
-        score += questionScore;
-        totalPoints += maxPoints;
+          score += questionScore;
+          totalPoints += maxPoints;
 
-        questionResults.push({
-          questionId: question.id,
-          correct: isMcq && questionScore === 1,
-          ungraded: !isMcq,
-          score: questionScore,
-          maxPoints: maxPoints,
-          userAnswer: userAnswer,
-          correctAnswer: question.correctAnswer || question.sampleAnswer,
-          feedback: isMcq
-            ? (question.explanation || '')
-            : '**Not graded.** Scoring failed for this response, so it was left out of your score rather than marked wrong.',
-          breakdown: {},
-          strengths: [],
-          improvements: []
-        });
-      }
-    }
-
-    const rawPercentage = totalPoints > 0 ? (score / totalPoints) * 100 : 0;
-
-    // The estimated AP score comes from the SAME per-exam model as the score
-    // calculator (section weights + estimated cut points), not one universal
-    // 75/50/40/30 curve. Exam sections this test didn't cover are predicted
-    // from the parts it did — see utils/testToScore.
-    const typeById = new Map(questions.map((q) => [q.id, q.type]));
-    const estimate = estimateFromTest(
-      selectedSubject,
-      questionResults.map((r) => ({ ...r, type: typeById.get(r.questionId) }))
-    );
-    const apScore = estimate ? estimate.score : null;
-
-    // Calculate breakdown by question type with weighted scores
-    const breakdown = {
-      mcq: { correct: 0, total: 0, percentage: 0 },
-      frq: { correct: 0, total: 0, percentage: 0 },
-      saq: { correct: 0, total: 0, percentage: 0 },
-      dbq: { correct: 0, total: 0, percentage: 0 },
-      leq: { correct: 0, total: 0, percentage: 0 },
-      writing: { correct: 0, total: 0, percentage: 0 }
-    };
-
-    // STEM free-response types all count as Free Response; they used to fall
-    // into "writing" (a Calculus FRQ test showed "writing 28%").
-    const STEM_FRQ = new Set(['calculator-frq', 'no-calculator-frq', 'long-frq', 'short-frq', 'short-answer']);
-    questionResults.forEach(result => {
-      const question = questions.find(q => q.id === result.questionId);
-      if (question) {
-        const type = STEM_FRQ.has(question.type) ? 'frq' : question.type;
-        if (breakdown[type]) {
-          breakdown[type].total += result.maxPoints;
-          breakdown[type].correct += result.score;
-        } else if (type !== 'mcq') {
-          // Group other types under writing
-          breakdown.writing.total += result.maxPoints;
-          breakdown.writing.correct += result.score;
+          questionResults.push({
+            questionId: question.id,
+            correct: isMcq && questionScore === 1,
+            ungraded: !isMcq,
+            score: questionScore,
+            maxPoints: maxPoints,
+            userAnswer: userAnswer,
+            correctAnswer: isMcq ? question.correctAnswer : question.sampleAnswer,
+            feedback: isMcq
+              ? (question.explanation || '')
+              : '**Not graded.** Scoring failed for this response, so it was left out of your score rather than marked wrong.',
+            breakdown: {},
+            strengths: [],
+            improvements: []
+          });
         }
       }
-    });
 
-    // Calculate percentages for each section
-    Object.keys(breakdown).forEach(type => {
-      if (breakdown[type].total > 0) {
-        breakdown[type].percentage = Math.round((breakdown[type].correct / breakdown[type].total) * 100);
-      }
-    });
+      const rawPercentage = totalPoints > 0 ? (score / totalPoints) * 100 : 0;
 
-    setIsGeneratingTest(false);
+      // The estimated AP score comes from the SAME per-exam model as the score
+      // calculator (section weights + estimated cut points), not one universal
+      // 75/50/40/30 curve. Exam sections this test didn't cover are predicted
+      // from the parts it did — see utils/testToScore.
+      const typeById = new Map(questions.map((q) => [q.id, q.type]));
+      const estimate = estimateFromTest(
+        selectedSubject,
+        questionResults.map((r) => ({ ...r, type: typeById.get(r.questionId) }))
+      );
+      const apScore = estimate ? estimate.score : null;
 
-    return {
-      score,
-      totalPoints,
-      percentage: Math.round(rawPercentage),
-      apScore,
-      // Composite on the real exam scale, plus which sections were predicted,
-      // so the results page can link into the calculator with these sliders.
-      scoreEstimate: estimate ? {
-        raws: estimate.raws,
-        predicted: estimate.predicted,
-        composite: estimate.composite,
-        compositeMax: estimate.compositeMax,
-      } : null,
-      questionResults,
-      timeSpent: getTimeSpent(),
-      // Same basis as timeSpent, so "Minutes Used" and "N min over" always agree.
-      overtimeMinutes: Math.max(0, getTimeSpent() - timeLimitMinutes),
-      breakdown
-    };
+      // Calculate breakdown by question type with weighted scores
+      const breakdown = {
+        mcq: { correct: 0, total: 0, percentage: 0 },
+        frq: { correct: 0, total: 0, percentage: 0 },
+        saq: { correct: 0, total: 0, percentage: 0 },
+        dbq: { correct: 0, total: 0, percentage: 0 },
+        leq: { correct: 0, total: 0, percentage: 0 },
+        writing: { correct: 0, total: 0, percentage: 0 }
+      };
+
+      // STEM free-response types all count as Free Response; they used to fall
+      // into "writing" (a Calculus FRQ test showed "writing 28%").
+      const STEM_FRQ = new Set(['calculator-frq', 'no-calculator-frq', 'long-frq', 'short-frq', 'short-answer']);
+      questionResults.forEach(result => {
+        const question = questions.find(q => q.id === result.questionId);
+        if (question) {
+          const type = STEM_FRQ.has(question.type) ? 'frq' : question.type;
+          if (breakdown[type]) {
+            breakdown[type].total += result.maxPoints;
+            breakdown[type].correct += result.score;
+          } else if (type !== 'mcq') {
+            // Group other types under writing
+            breakdown.writing.total += result.maxPoints;
+            breakdown.writing.correct += result.score;
+          }
+        }
+      });
+
+      // Calculate percentages for each section
+      Object.keys(breakdown).forEach(type => {
+        if (breakdown[type].total > 0) {
+          breakdown[type].percentage = Math.round((breakdown[type].correct / breakdown[type].total) * 100);
+        }
+      });
+
+      return {
+        score,
+        totalPoints,
+        percentage: Math.round(rawPercentage),
+        apScore,
+        // Composite on the real exam scale, plus which sections were predicted,
+        // so the results page can link into the calculator with these sliders.
+        scoreEstimate: estimate ? {
+          raws: estimate.raws,
+          predicted: estimate.predicted,
+          composite: estimate.composite,
+          compositeMax: estimate.compositeMax,
+        } : null,
+        questionResults,
+        timeSpent: getTimeSpent(),
+        // Same basis as timeSpent, so "Minutes Used" and "N min over" always agree.
+        overtimeMinutes: Math.max(0, getTimeSpent() - timeLimitMinutes),
+        breakdown
+      };
+    } finally {
+      setIsGeneratingTest(false);
+    }
   }, [questions, userAnswers, answerImages, getTimeSpent, scoreQuestion, selectedSubject, cleanBreakdownObject, timeLimitMinutes]);
+
+  // Every miss becomes a spaced-repetition card. Shared by submit and the
+  // regrade, whose newly graded misses the results banner already counts.
+  const queueMisses = useCallback(async (questionResults) => {
+    if (!user) return;
+    try {
+      const qById = new Map((questions || []).map((q) => [q.id, q]));
+      // Wrong or partial credit; skipping is not answering wrong.
+      const misses = questionResults
+        .filter((r) => ['wrong', 'partial'].includes(resultStatus(r)))
+        .map((r) => {
+          const q = qById.get(r.questionId) || {};
+          // missFromResult resolves MCQ option *indices* into "C) text".
+          // Passing r.userAnswer straight through used to store a bare
+          // number, so Review rendered "You answered 2" and the tutor
+          // handoff asked about answer "1". Options are carried too, so
+          // Review can show the question as a question.
+          // A photo-only answer has no typed text; Review shows what the grader read.
+          const normalized = missFromResult(q, r.photoCount && !r.userAnswer ? { ...r, userAnswer: r.transcript } : r, selectedSubject);
+          const rawCorrect = r.correctAnswer !== undefined && r.correctAnswer !== null
+            ? r.correctAnswer
+            : q.correctAnswer;
+          return {
+            ...normalized,
+            unit: (selectedUnits || []).length === 1 ? selectedUnits[0] : null,
+            options: Array.isArray(q.options) ? q.options.map(optionText) : null,
+            correctIndex: Number.isInteger(rawCorrect) ? rawCorrect : null,
+            stimulus: q.stimulus || '',
+            explanation: r.feedback || q.explanation || normalized.explanation,
+          };
+        });
+      await srs.addMisses(user.uid, misses);
+    } catch (error) {
+      console.error('Error queueing missed questions for review:', error);
+    }
+  }, [user, questions, selectedUnits, selectedSubject]);
 
   const handleSubmitTest = useCallback(async () => {
     setTestStarted(false);
@@ -951,38 +1006,7 @@ Format as JSON:
               };
             }));
 
-          // Every miss becomes a spaced-repetition card, so a wrong answer
-          // comes back on a schedule instead of being forgotten.
-          try {
-            const qById = new Map((questions || []).map((q) => [q.id, q]));
-            // Wrong or partial credit; skipping is not answering wrong.
-            const misses = (emergencyCleanedResults?.questionResults || [])
-              .filter((r) => ['wrong', 'partial'].includes(resultStatus(r)))
-              .map((r) => {
-                const q = qById.get(r.questionId) || {};
-                // missFromResult resolves MCQ option *indices* into "C) text".
-                // Passing r.userAnswer straight through used to store a bare
-                // number, so Review rendered "You answered 2" and the tutor
-                // handoff asked about answer "1". Options are carried too, so
-                // Review can show the question as a question.
-                // A photo-only answer has no typed text; Review shows what the grader read.
-                const normalized = missFromResult(q, r.photoCount && !r.userAnswer ? { ...r, userAnswer: r.transcript } : r, selectedSubject);
-                const rawCorrect = r.correctAnswer !== undefined && r.correctAnswer !== null
-                  ? r.correctAnswer
-                  : q.correctAnswer;
-                return {
-                  ...normalized,
-                  unit: (selectedUnits || []).length === 1 ? selectedUnits[0] : null,
-                  options: Array.isArray(q.options) ? q.options.map(optionText) : null,
-                  correctIndex: Number.isInteger(rawCorrect) ? rawCorrect : null,
-                  stimulus: q.stimulus || '',
-                  explanation: r.feedback || q.explanation || normalized.explanation,
-                };
-              });
-            await srs.addMisses(user.uid, misses);
-          } catch (error) {
-            console.error('Error queueing missed questions for review:', error);
-          }
+          await queueMisses(emergencyCleanedResults?.questionResults || []);
 
           // Roll this test into the leaderboard of every class the student is
           // in. The server re-scores the saved test (attempted questions only —
@@ -1059,7 +1083,7 @@ Format as JSON:
       setTestResults(cleaned);
       setCurrentView('results');
     }
-  }, [user, selectedSubject, selectedSection, selectedSubSection, selectedUnits, questions, userAnswers, calculateResults, getTimeSpent, sanitizeResultsData, emergencyCleanResults, assignment]);
+  }, [user, selectedSubject, selectedSection, selectedSubSection, selectedUnits, questions, userAnswers, calculateResults, getTimeSpent, sanitizeResultsData, emergencyCleanResults, assignment, queueMisses]);
 
   // Open a saved test's results (History and Recent Tests both use this).
   // docId lets "Grade it now" save back; this session's photos belong to
@@ -1076,10 +1100,14 @@ Format as JSON:
 
   // Grade the written responses the AI couldn't reach at submit time, then
   // update both this screen and the saved test (history and class boards read
-  // that). ponytail: misses found by a regrade aren't queued for Review.
+  // that), and queue any misses it finds for Review.
   const regradeUngraded = useCallback(async () => {
-    const results = await calculateResults(testResults?.questionResults || []);
+    const before = testResults?.questionResults || [];
+    const results = await calculateResults(before);
+    // Time is the original attempt's: the page's clock may belong to another
+    // test by now (a regrade opened from History).
     results.timeSpent = testResults?.timeSpent ?? results.timeSpent;
+    results.overtimeMinutes = testResults?.overtimeMinutes ?? results.overtimeMinutes;
     const docId = testResults?.docId;
     setTestResults({ ...emergencyCleanResults(sanitizeResultsData(results)), docId, fromHistory: testResults?.fromHistory });
     if (user && docId) {
@@ -1090,8 +1118,10 @@ Format as JSON:
         console.error('Error saving regraded results:', error);
       }
     }
+    const wasUngraded = new Set(before.filter((r) => r.ungraded).map((r) => r.questionId));
+    await queueMisses(results.questionResults.filter((r) => wasUngraded.has(r.questionId) && !r.ungraded));
     return results.questionResults.filter((r) => r.ungraded).length;
-  }, [user, testResults, calculateResults, sanitizeResultsData, emergencyCleanResults]);
+  }, [user, testResults, calculateResults, sanitizeResultsData, emergencyCleanResults, queueMisses]);
 
   const handleTimeUp = useCallback(() => {
     setTestStarted(false);
@@ -1919,9 +1949,9 @@ ${unitContext}`;
 
 CRITICAL REQUIREMENTS - FOLLOW EXACTLY:
 1. STIMULUS MATERIAL: Each group of 2-4 questions must have stimulus material (primary source text, graph, chart, image description, scenario, etc.)
-2. EXPLANATIONS: Every question must include a detailed explanation of why the correct answer is right and why others are wrong
+2. EXPLANATIONS: Every question must include a detailed explanation of why the correct answer is right and why others are wrong. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above").
 3. STRUCTURE: Group questions that share the same stimulus together
-4. EXACTLY 4 OPTIONS: Each question MUST have exactly 4 answer options (A, B, C, D)
+4. EXACTLY 4 OPTIONS: Each question MUST have exactly 4 answer options (A, B, C, D). ${MCQ_RULES}
 5. ONE CORRECT ANSWER: Mark exactly one option as correct: true, others as false
 
 Each question must include:
@@ -1973,8 +2003,8 @@ CRITICAL REQUIREMENTS - FOLLOW EXACTLY:
    - Greek letters: $\\pi$, $\\theta$, $\\alpha$, $\\beta$
    - Arrows: $\\to$, $\\rightarrow$
    - Infinity: $\\infty$
-3. EXPLANATIONS: Every question must include a detailed explanation
-4. EXACTLY 4 OPTIONS: Each question MUST have exactly 4 answer options (A, B, C, D)
+3. EXPLANATIONS: Every question must include a detailed explanation. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above").
+4. EXACTLY 4 OPTIONS: Each question MUST have exactly 4 answer options (A, B, C, D). ${MCQ_RULES}
 5. ONE CORRECT ANSWER: Mark exactly one option as correct: true, others as false
 6. UNIQUE QUESTIONS: Ensure each question is substantially different from others
 
@@ -1991,7 +2021,7 @@ VALIDATION REQUIREMENTS:
 - MUST have exactly 4 options per question
 - MUST have exactly one correct answer per question
 - MUST use proper JSON formatting
-- MUST include detailed explanations
+- MUST include detailed explanations. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above").
 
 JSON FORMAT EXAMPLE:
 [
@@ -2639,7 +2669,7 @@ CRITICAL INSTRUCTIONS - FOLLOW EXACTLY:
 5. Ensure all JSON objects are properly closed with }
 6. End the response with ] to close the array
 7. Use proper LaTeX formatting: \\frac{}{}, \\sin(), \\cos(), \\lim_{}, etc.
-8. Each MCQ MUST have exactly 4 options with exactly one marked "correct": true (boolean, not string). The other 3 must have "correct": false. Randomize which option is correct.
+8. Each MCQ MUST have exactly 4 options with exactly one marked "correct": true (boolean, not string). The other 3 must have "correct": false. Randomize which option is correct. ${MCQ_RULES}
 9. Avoid invalid escape characters that break JSON parsing
 10. Give every question a "unit" field naming the course unit it tests${(getTestConfig(subject).units || []).length ? `, copied exactly from this list: ${(getTestConfig(subject).units || []).map((u) => `"${u.name}"`).join(', ')}` : ''}, and a "concept" field naming the specific idea or skill tested (a few words)
 
@@ -2779,13 +2809,11 @@ Generate ${numQuestions} questions now:`;
             if (!opt.hasOwnProperty('correct')) opt.correct = false;
           });
 
-          // Shuffle options so correct answer isn't always A
+          // Gemini gives the options and which is right; the order is ours (random).
           const correctIdx = q.options.findIndex(opt => opt.correct === true);
           if (correctIdx >= 0 && q.options.length > 1) {
-            for (let i = q.options.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              [q.options[i], q.options[j]] = [q.options[j], q.options[i]];
-            }
+            const order = choiceOrder(q.options.length, [...q.options.map(o => o.text), q.explanation]);
+            q.options = order.map(i => q.options[i]);
             q.correctAnswer = q.options.findIndex(opt => opt.correct === true);
           }
         }
@@ -2828,7 +2856,7 @@ Generate ${numQuestions} questions now:`;
           const hasPlaceholderOption = hasValidOptions && q.options.some(opt =>
             /^(Option [A-E]|Option text)$/i.test(String(opt?.text ?? opt).trim())
           );
-          const isValid = hasValidOptions && hasOneCorrectAnswer && hasValidAnswerFields && !hasPlaceholderOption;
+          const isValid = hasValidOptions && hasOneCorrectAnswer && hasValidAnswerFields && !hasPlaceholderOption && !hasRepeatedChoices(q.options);
           
           if (!isValid) {
             console.log('Invalid MCQ detected:', {
@@ -2974,9 +3002,9 @@ Generate ${numQuestions} questions now:`;
         } else if (typeof q.correct_answer === 'string' && letterToIndex[String(q.correct_answer).toUpperCase()] !== undefined) {
           correctAnswer = letterToIndex[String(q.correct_answer).toUpperCase()];
         } else {
-          // Last resort: check which option is marked correct
-          const correctIdx = (q.options || []).findIndex(opt => opt && opt.correct === true);
-          correctAnswer = correctIdx >= 0 ? correctIdx : 0;
+          // Last resort: the option marked correct. With none, there is no key
+          // (it used to default to A); verifyOptionMcqs drops a keyless MCQ.
+          correctAnswer = (q.options || []).findIndex(opt => opt && opt.correct === true);
         }
         return {
           ...q,
@@ -3061,12 +3089,12 @@ Generate ${numQuestions} questions now:`;
     try {
       const question = questions.find(q => q.id === questionId);
       const response = await getTutorResponse(selectedSubject, question, userQuestion);
-      setTutorResponse(response);
+      if (askingTutorRef.current === questionId) setTutorResponse(response);
     } catch (error) {
       console.error('Error getting tutor response:', error);
-      setTutorResponse('Sorry, I encountered an error. Please try asking your question again.');
+      if (askingTutorRef.current === questionId) setTutorResponse('Sorry, I encountered an error. Please try asking your question again.');
     } finally {
-      setTutorProcessing(null);
+      setTutorProcessing((p) => (p === questionId ? null : p));
     }
   };
 
@@ -3100,7 +3128,7 @@ ${question.explanation ? `EXPLANATION: ${question.explanation}` : ''}
 
 STUDENT'S QUESTION: ${userQuestion}
 
-Explain why ${letter(key)} is correct using ${subject} principles, and if the student chose another option, why that one is wrong. Keep it encouraging and under 300 words.`;
+Work the question yourself before reading the key: it was written by an AI and is sometimes wrong. If your answer differs from the key, or the keyed option says something false, begin with "I think the answer key is wrong here." and explain the correct reasoning. If the key is right, answer the student's question and explain why ${letter(key)} is correct using ${subject} principles, and if the student chose another option, why that one is wrong. If the key or the explanation is wrong, or two options could be right, say so plainly first and give the correct reasoning; never defend a wrong key. No opening praise. Keep it encouraging and under 300 words.`;
     } else {
       // Written response: there are no options and no single "correct answer"
       // (the old prompt told the tutor "A) undefined is correct"). Send the
@@ -3129,7 +3157,10 @@ Answer the student's question about the specific parts it asks about. Refer to p
     }
   };
 
-  const resetTest = () => {
+  // `discard`: also drop the saved unfinished test. Exit and Restart mean
+  // that; leaving a results page doesn't, and used to wipe an unfinished test
+  // when the result was an old one opened from History.
+  const resetTest = (discard = true) => {
     setCurrentView('setup');
     setSelectedSubject('');
     setSelectedSection('');
@@ -3143,7 +3174,7 @@ Answer the student's question about the specific parts it asks about. Refer to p
     setCurrentQuestionIndex(0);
     setUserAnswers({});
     setAnswerImages({});
-    clearAnswerImages(photoKey);
+    if (discard) clearAnswerImages(photoKey);
     setTestMarks({ marked: {}, crossed: {} });
     setTimeRemaining(0);
     setTimeLimitMinutes(0);
@@ -3151,7 +3182,7 @@ Answer the student's question about the specific parts it asks about. Refer to p
     setTestPaused(false);
     // "Exit" says the answers will be lost, so drop the auto-save too; it was
     // offered straight back as a resume.
-    clearSavedProgress();
+    if (discard) clearSavedProgress();
     setTestResults(null);
     setAskingTutor(null);
     setTutorProcessing(null);
@@ -3292,7 +3323,7 @@ Answer the student's question about the specific parts it asks about. Refer to p
         userAnswers={userAnswers}
         selectedSubject={selectedSubject}
         selectedSection={selectedSection}
-        resetTest={resetTest}
+        resetTest={() => resetTest(false)}
         renderSafeValue={renderSafeValue}
         renderBreakdownSafely={renderBreakdownSafely}
         onRegrade={regradeUngraded}

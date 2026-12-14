@@ -101,6 +101,29 @@ export const hasSelfTalk = (q) =>
   [q.question, ...q.explanations].some((t) => SELF_TALK.some((re) => re.test(String(t || ''))));
 
 /**
+ * Choice-length rule for every prompt that writes multiple-choice questions.
+ * The 2026-12-13 sweep of 8,622 banked items: picking the longest choice was
+ * right 51% of the time (chance is 25%), and in several language and history
+ * subjects a clearly longer choice was the key over 90% of the time. No prompt
+ * asked for anything else, so the models padded the right answer.
+ */
+// The scope sentence: a 2026-12-14 Bio Unit 3 test served a Calvin-cycle
+// intermediate and a Vmax/Km kinetics item, both of which the CED's exclusion
+// statements put outside the exam.
+export const MCQ_RULES =
+  'Write the wrong choices at the same length and level of detail as the correct one, so the answer never stands out as the longest, most specific or most qualified choice. ' +
+  'Test only what the current Course and Exam Description requires: nothing its exclusion statements put beyond the scope of the exam, such as memorized pathway intermediates, enzyme names or college-level formulas.';
+
+/**
+ * Two identical choices mean one copy of the right answer is marked wrong (a
+ * banked precalculus item had "3/2" twice). Every MCQ path checks this.
+ */
+export const hasRepeatedChoices = (choices) => {
+  const keys = choices.map((c) => String(c?.text ?? c ?? '').trim().toLowerCase().replace(/\s+/g, ' '));
+  return new Set(keys).size !== keys.length;
+};
+
+/**
  * Reject anything the UI would render wrongly, or whose key can't be trusted.
  *
  * Bank content is shared and long-lived, so a malformed question written months
@@ -110,6 +133,7 @@ export function isUsableQuestion(q) {
   if (!q || typeof q.question !== 'string' || !q.question.trim()) return false;
   if (!Array.isArray(q.choices) || q.choices.length !== 4) return false;
   if (q.choices.some((c) => typeof c !== 'string' || !c.trim())) return false;
+  if (hasRepeatedChoices(q.choices)) return false;
   if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer > 3) return false;
   if (!Array.isArray(q.explanations) || q.explanations.length !== 4) return false;
   if (hasSelfTalk(q)) return false;
@@ -264,7 +288,12 @@ export async function getBankQuestions(subject, { unit = GENERAL_UNIT, count = 1
       picks.map((i) => getDoc(doc(db, 'questionBank', bundleId(subject, unit, i))))
     ));
     const bundles = snaps.filter((s) => s.exists()).map((s) => ({ ...s.data(), id: s.id }));
-    return sampleQuestions(bundles, count);
+    // The bank keeps whatever order Gemini wrote; students get a random one.
+    const { shuffleChoices } = await import('../utils/choiceOrder');
+    return sampleQuestions(bundles, count).map((q) => {
+      const s = shuffleChoices({ choices: q.choices, explanations: q.explanations, answer: q.correctAnswer });
+      return { ...q, choices: s.choices, explanations: s.explanations, correctAnswer: s.answer };
+    });
   } catch (err) {
     // Offline also reports 'unavailable'; only a reachable-internet failure means
     // Firestore itself is blocked.
@@ -277,15 +306,12 @@ export async function getBankQuestions(subject, { unit = GENERAL_UNIT, count = 1
 
 /**
  * A banked question in the practice-test shape: options as {text, correct},
- * shuffled, with correctAnswer as the index. `bankId` survives so the response
+ * with correctAnswer as the index. `bankId` survives so the response
  * log and the nightly rollup can tie every answer to this exact item.
  */
-export function toPracticeMcq(q, id, { unit = null, rand = Math.random } = {}) {
+export function toPracticeMcq(q, id, { unit = null } = {}) {
+  // Already in a random order: getBankQuestions shuffles every question it serves.
   const options = q.choices.map((text, i) => ({ text: String(text), correct: i === q.correctAnswer }));
-  for (let i = options.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    [options[i], options[j]] = [options[j], options[i]];
-  }
   const right = Array.isArray(q.explanations) ? q.explanations[q.correctAnswer] : '';
   return {
     id,

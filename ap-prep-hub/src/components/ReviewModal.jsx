@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Star, X, Send } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../config/firestore';
@@ -11,6 +11,9 @@ export default function ReviewModal({ onClose }) {
     const [reviewText, setReviewText] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState('');
+    // Same native modal <dialog> as FeedbackModal: focus stays inside, Escape closes.
+    const ref = useRef(null);
+    useEffect(() => { const d = ref.current; if (d && !d.open && d.showModal) d.showModal(); }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -44,15 +47,22 @@ export default function ReviewModal({ onClose }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-            <div className="bg-base-850 rounded-md p-6 max-w-md w-full border border-border shadow-floating">
+        <dialog
+            ref={ref}
+            aria-labelledby="review-title"
+            onCancel={(e) => { e.preventDefault(); onClose(); }}
+            className="bg-transparent p-4 w-full max-w-md max-h-full backdrop:bg-black/60"
+        >
+            <div className="bg-base-850 rounded-md p-6 w-full border border-border shadow-floating">
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-content-primary flex items-center">
+                    <h2 id="review-title" className="text-xl font-bold text-content-primary flex items-center">
                         <Star className="w-5 h-5 mr-2 text-warning-500" strokeWidth={1.5} />
                         Rate Apex Scholar
                     </h2>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close"
                         className="text-content-muted hover:text-content-primary transition-colors"
                     >
                         <X className="w-5 h-5" strokeWidth={1.5} />
@@ -154,6 +164,6 @@ export default function ReviewModal({ onClose }) {
                     </div>
                 </form>
             </div>
-        </div>
+        </dialog>
     );
 }

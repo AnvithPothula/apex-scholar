@@ -24,10 +24,16 @@ function SaveToSet({ cards, defaultName, subject }) {
   const start = async () => {
     setOpen(true); setDone(null); setError('');
     if (!user || decks) return;
-    const { default: dataService } = await import('../../services/dataService');
-    const mine = await dataService.getUserFlashcardDecks(user.uid);
-    setDecks(mine);
-    if (mine.length) setDeckId(mine[0].id);
+    // A failed read left "Loading your sets…" on screen for good.
+    try {
+      const { default: dataService } = await import('../../services/dataService');
+      const mine = await dataService.getUserFlashcardDecks(user.uid);
+      setDecks(mine);
+      if (mine.length) setDeckId(mine[0].id);
+    } catch {
+      setDecks([]);
+      setError('Couldn\'t load your sets. You can still make a new one.');
+    }
   };
 
   const save = async () => {

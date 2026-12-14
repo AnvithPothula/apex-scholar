@@ -36,7 +36,7 @@ export const AREAS = [
   { value: 'flashcards', label: 'Flashcards', paths: ['/flashcards'] },
   { value: 'scheduler', label: 'Scheduler', paths: ['/smart-scheduler'] },
   { value: 'grader', label: 'Grader', paths: ['/grader'] },
-  { value: 'diagnostics', label: 'Diagnostics', paths: ['/diagnostics', '/start'] },
+  { value: 'diagnostics', label: 'Diagnostics', paths: ['/diagnostics'] },
   { value: 'score-calculator', label: 'Score calculator', paths: ['/ap-score-calculator'] },
   { value: 'classes', label: 'Classes', paths: ['/classes', '/join'] },
   { value: 'progress', label: 'Progress', paths: ['/progress'] },

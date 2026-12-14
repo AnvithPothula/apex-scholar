@@ -103,6 +103,20 @@ export function totalStudyMinutes({ studySessions = [], practiceTests = [] } = {
   return Math.round(minutes);
 }
 
+/**
+ * Study sessions minus the practice-test sessions a saved practice test (same
+ * subject, same day) already counts. Every graded test also logs a session
+ * with its question count, so Progress counted those questions twice.
+ */
+export function sessionsNotInTests(studySessions = [], practiceTests = []) {
+  const keyOf = (x) => {
+    const d = firstDate(x, DATE_FIELDS);
+    return d ? `${x?.subject || ''}|${dateKey(d)}` : null;
+  };
+  const tested = new Set(practiceTests.map(keyOf).filter(Boolean));
+  return studySessions.filter((s) => s?.type !== 'practice_test' || !tested.has(keyOf(s)));
+}
+
 /** Days with any activity in the last `days` days, today included. */
 export function daysActiveSince(map = {}, days = 30, now = new Date()) {
   let n = 0;

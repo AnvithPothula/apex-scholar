@@ -6,6 +6,7 @@ import {
   SUBJECT_KEY_TO_EXAM_NAME,
   sittingFor,
   getUpcomingExamsSync,
+  AP_SUBMISSIONS_BY_YEAR,
 } from './apExamDates';
 
 describe('exam-date freshness', () => {
@@ -143,5 +144,31 @@ describe('getUpcomingExamsSync on exam day', () => {
   it('drops it the day after', () => {
     jest.useFakeTimers().setSystemTime(new Date(2027, 4, 4, 7, 0));
     expect(getUpcomingExamsSync(['biology'])).toEqual([]);
+  });
+});
+
+describe('portfolio submission deadlines', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('have a table for every verified exam year', () => {
+    // Forces the April deadlines to be re-transcribed with the exam dates.
+    expect(Object.keys(AP_SUBMISSIONS_BY_YEAR).map(Number)).toEqual(VERIFIED_EXAM_YEARS);
+    for (const name of Object.keys(AP_SUBMISSIONS_BY_YEAR[2027])) expect(AP_EXAM_DATES_2027[name]).toBeDefined();
+  });
+
+  it('attach to the exam row until the day after they pass', () => {
+    jest.useFakeTimers().setSystemTime(new Date(2027, 0, 15, 9, 0));
+    const rows = getUpcomingExamsSync(['computerSciencePrinciples', 'seminar', 'spanishLanguage', 'spanishLiterature', 'biology']);
+    const by = Object.fromEntries(rows.map((r) => [r.subject, r.submission]));
+    expect(by['AP Computer Science Principles']).toMatchObject({ label: 'Create performance task', time: '11:59 PM' });
+    expect(by['AP Computer Science Principles'].dueDate).toEqual(new Date(2027, 3, 30));
+    expect(by['AP Seminar'].label).toBe('Performance tasks');
+    expect(by['AP Spanish Language and Culture'].label).toBe('Personalized Project Reference');
+    expect(by['AP Spanish Literature and Culture']).toBeNull();
+    expect(by['AP Biology']).toBeNull();
+    expect(rows).toHaveLength(5); // a deadline is not another exam
+
+    jest.setSystemTime(new Date(2027, 4, 1, 9, 0));
+    expect(getUpcomingExamsSync(['computerSciencePrinciples'])[0].submission).toBeNull();
   });
 });

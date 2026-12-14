@@ -117,6 +117,26 @@ export default function Review() {
     setWhyLoading(false);
   }, []);
 
+  // Cards reviewed per subject, written to Progress as one session per subject
+  // when the run ends (finished, "change", or leaving the page). One session
+  // per card meant a heavy reviewer's Progress page read hundreds of documents.
+  // ponytail: closing the tab mid-run drops that run's count; add a pagehide flush if it matters.
+  const reviewedRef = useRef(new Map());
+  const flushReviewed = useCallback(() => {
+    if (user) reviewedRef.current.forEach((n, subject) => recordReviewSession(user.uid, { cardsReviewed: n, subject }));
+    reviewedRef.current = new Map();
+  }, [user]);
+  useEffect(() => flushReviewed, [flushReviewed]);
+  useEffect(() => { if (started && !card) flushReviewed(); }, [started, card, flushReviewed]);
+  // Back to the subject picker with the queue as graded. `cards` was only read
+  // on load, so the picker kept counting reviewed cards as due and a second run
+  // served them again (and never reached past the first 30).
+  const backToStart = useCallback(() => {
+    flushReviewed();
+    setCards((prev) => named(srs.peekQueue(user?.uid) || prev));
+    setStarted(false);
+  }, [flushReviewed, user]);
+
   // One grade per card. Key-repeat or a double click used to grade the same
   // card twice (compounding its interval) and then skip the next card.
   const gradingRef = useRef(false);
@@ -146,9 +166,9 @@ export default function Review() {
       correct,
       msToAnswer: Date.now() - shownAtRef.current,
     });
-    // Reviewing is studying: log it for Progress. Fire-and-forget so a logging
-    // hiccup never blocks the next card.
-    recordReviewSession(user.uid, { cardsReviewed: 1, subject: card.subject || '' });
+    // Reviewing is studying: counted for Progress, written when the run ends.
+    const subj = card.subject || '';
+    reviewedRef.current.set(subj, (reviewedRef.current.get(subj) || 0) + 1);
     if (!correct) setReordered(easeAfterMiss(session, index + 1));
     setCompleted((n) => n + 1);
     setIndex((i) => i + 1);
@@ -246,12 +266,14 @@ export default function Review() {
     const next = cards.map((c) => c.due).filter(Boolean).sort((a, b) => a - b)[0];
     return (
       <Shell>
-        {completed > 0 ? (
+        {/* A queue with nothing due is "caught up", not "nothing yet": the
+            practice-test pitch below is for an empty queue only. */}
+        {completed > 0 || cards.length > 0 ? (
           <>
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle className="w-5 h-5 text-success-400" strokeWidth={1.5} />
               <span className="text-body text-content-primary">
-                Done — {completed} {completed === 1 ? 'card' : 'cards'} reviewed.
+                {completed > 0 ? `Done — ${completed} ${completed === 1 ? 'card' : 'cards'} reviewed.` : 'All caught up.'}
               </span>
             </div>
             <p className="text-content-secondary flex items-center gap-2">
@@ -312,7 +334,7 @@ export default function Review() {
             </span>
           </div>
           <p className="text-body-sm text-content-secondary mb-3">Change what you are reviewing and go again.</p>
-          <Button variant="outline" onClick={() => { setStarted(false); setCompleted(0); }}>
+          <Button variant="outline" onClick={() => { backToStart(); setCompleted(0); }}>
             Choose subjects
           </Button>
         </Card>
@@ -332,7 +354,7 @@ export default function Review() {
             <Badge variant="secondary">{card.subject ? shortSubjectName(card.subject) : 'Practice'}</Badge>
             <button
               type="button"
-              onClick={() => { setStarted(false); resetCardState(); }}
+              onClick={() => { backToStart(); resetCardState(); }}
               className="text-caption text-content-muted hover:text-content-primary underline underline-offset-2"
             >
               change

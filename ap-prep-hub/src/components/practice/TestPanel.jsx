@@ -115,12 +115,16 @@ const TestPanel = ({
       if (e.key === 'ArrowLeft' && currentQuestionIndex > 0) setCurrentQuestionIndex(currentQuestionIndex - 1);
       else if (e.key === 'ArrowRight' && currentQuestionIndex < questions.length - 1) setCurrentQuestionIndex(currentQuestionIndex + 1);
       else if (/^[1-4]$/.test(e.key) && currentQuestion?.type === 'mcq' && Number(e.key) <= (currentQuestion.options?.length || 0)) {
-        handleAnswerSelect(currentQuestion.id, Number(e.key) - 1);
+        const i = Number(e.key) - 1;
+        // Same as clicking: picking a crossed-out answer un-crosses it (it
+        // stayed struck through while selected).
+        setTestMarks((t) => ({ ...t, crossed: { ...(t.crossed || {}), [currentQuestion.id]: (t.crossed?.[currentQuestion.id] || []).filter((x) => x !== i) } }));
+        handleAnswerSelect(currentQuestion.id, i);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [reviewing, menu, showSettings, testPaused, currentQuestionIndex, questions, currentQuestion, setCurrentQuestionIndex, handleAnswerSelect]);
+  }, [reviewing, menu, showSettings, testPaused, currentQuestionIndex, questions, currentQuestion, setCurrentQuestionIndex, handleAnswerSelect, setTestMarks]);
   // Only split when there's source material; a lone question beside an empty
   // column looks broken. Bluebook centres single-column questions the same way.
   const splitLayout = hasSourceMaterial(currentQuestion);
@@ -456,7 +460,6 @@ const TestPanel = ({
                           type="button"
                           role="radio"
                           aria-checked={selected}
-                          aria-label={`Answer ${letter(i)}${out ? ', crossed out' : ''}`}
                           onClick={() => choose(i)}
                           className={`relative flex-1 min-w-0 text-left flex items-start gap-3 rounded-lg px-3 py-2.5 bg-white transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bb-blue)] focus-visible:ring-offset-1 ${
                             selected ? 'border-[3px] border-[var(--bb-blue)] -m-px' : 'border border-[var(--bb-ink)] hover:shadow-[0_0_0_1px_var(--bb-ink)]'
@@ -468,6 +471,9 @@ const TestPanel = ({
                           <span className="bb-serif flex-1 min-w-0 pt-0.5 text-[16px] leading-relaxed">
                             <LaTeXRenderer content={optionText(option)} />
                           </span>
+                          {/* No aria-label: it would replace the choice text, so a screen
+                              reader heard "Answer A" and never the answer itself. */}
+                          {out && <span className="sr-only">, crossed out</span>}
                           {out && <span aria-hidden="true" className="absolute -left-1 -right-1 top-1/2 h-0.5 bg-[var(--bb-ink)]" />}
                         </button>
                         {crossOutMode && (

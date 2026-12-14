@@ -60,6 +60,13 @@ describe('diagnose', () => {
     expect(diagnose('ai-proxy', 401, 'Unauthorized')).toMatch(/REACT_APP_AI_PROXY_APP_TOKEN/);
   });
 
+  it('treats the deployed ai-proxy being switched off as healthy', () => {
+    const v = interpretProbe({ status: 404, contentType: 'application/json', payload: { error: 'Not found' } }, [400], 'ai-proxy');
+    expect(v.ok).toBe(true);
+    expect(v.detail).toMatch(/Cloudflare router/);
+    expect(interpretProbe({ status: 404, contentType: 'application/json', payload: { error: 'Not found' } }, [200], 'admin-stats').ok).toBe(false);
+  });
+
   it('names a 404 as an undeployed function', () => {
     expect(diagnose('admin-stats', 404)).toMatch(/not deployed/);
   });

@@ -71,11 +71,12 @@ const HistoryPanel = ({
                 aria-label={`View results for your ${test.subject} test`}
                 onClick={() => openSavedTest(test)}
               >
-                <Card className="p-6 hover:bg-base-850/50 transition-colors">
+                <Card className="p-4 sm:p-6 hover:bg-base-850/50 transition-colors">
                   <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-4 mb-3">
-                        <h3 className="text-xl font-bold text-content-primary">{test.subject}</h3>
+                    <div className="flex-1 min-w-0">
+                      {/* Wraps: long course names pushed the badge off a phone. */}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+                        <h3 className="text-xl font-bold text-content-primary min-w-0">{test.subject}</h3>
                         <Badge variant="secondary">
                           {test.section === 'mcq' ? 'Multiple Choice' :
                            test.section === 'frq' ? 'Free Response' :
@@ -113,7 +114,8 @@ const HistoryPanel = ({
                         </div>
                       </div>
                     </div>
-                    <div className="text-center ml-6">
+                    {/* The grid already shows it on phones, where this column crowded the card. */}
+                    <div className="text-center ml-6 hidden sm:block">
                       <div className="text-3xl font-bold text-content-primary mb-1">
                         {apScore}
                       </div>

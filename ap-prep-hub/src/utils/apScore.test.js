@@ -1,4 +1,4 @@
-import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, scoringBriefFor, clampRawsForModel } from './apScore';
+import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, scoringBriefFor, clampRawsForModel, expandItems, sumItems } from './apScore';
 import { getScoreModel, AP_SCORE_MODELS } from '../constants/apScoreModels';
 
 describe('computeComposite', () => {
@@ -122,6 +122,27 @@ describe('model integrity', () => {
       expect(m.cutoffs[3]).toBeGreaterThan(m.cutoffs[2]);
       expect({ name, ok: m.cutoffs[5] <= m.compositeMax }).toEqual({ name, ok: true });
     });
+  });
+});
+
+describe('per-question items', () => {
+  it('every section with items has question points summing to its raw maximum', () => {
+    Object.entries(AP_SCORE_MODELS).forEach(([name, m]) => {
+      m.sections.filter((s) => s.items).forEach((s) => {
+        expect({ name, id: s.id, sum: s.items.reduce((n, i) => n + i.max, 0) }).toEqual({ name, id: s.id, sum: s.maxRaw });
+      });
+    });
+  });
+
+  it('spreads a section total across questions exactly, and sums back', () => {
+    const bio = getScoreModel('AP Biology'); // FRQ 9, 9, 4, 4, 4, 4 = 34
+    const ex = expandItems(bio, { mcq: 40, frq: 17 });
+    expect(ex.frq).toBeUndefined();
+    expect(bio.sections[1].items.map((_, i) => ex[`frq.${i}`])).toEqual([5, 4, 2, 2, 2, 2]);
+    expect(sumItems(bio, ex)).toMatchObject({ mcq: 40, frq: 17 });
+    // Full marks fills every question, and over-max totals are clamped.
+    const full = expandItems(bio, { frq: 99 });
+    expect(bio.sections[1].items.map((it, i) => full[`frq.${i}`] === it.max)).toEqual(Array(6).fill(true));
   });
 });
 

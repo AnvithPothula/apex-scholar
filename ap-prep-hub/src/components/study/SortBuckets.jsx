@@ -47,7 +47,7 @@ export default function SortBuckets({ title = 'Sort these', buckets = [], items 
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {!checked && (
           <button type="button" disabled={!done} onClick={() => setChecked(true)}
-            className="px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm disabled:opacity-50">
+            className="px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm disabled:opacity-50">
             {done ? 'Check' : `Sort all ${items.length} to check`}
           </button>
         )}

@@ -4,6 +4,8 @@ import errorLogger from '../utils/errorLogger';
 import JSONParser from './ai/jsonParser';
 import aiUsageLimiter from './aiUsageLimiter';
 import { readAnswerStream, anySignal, stoppedError, cutOffReason } from './ai/answerStream';
+import { shuffleChoices } from '../utils/choiceOrder';
+import { MCQ_RULES, hasRepeatedChoices } from './questionBank';
 
 /** Puter model used when a connected student hasn't picked one (ids: developer.puter.com/ai/models). */
 export const DEFAULT_PUTER_MODEL = 'anthropic/claude-sonnet-5-5';
@@ -1507,7 +1509,9 @@ Output ONLY a JSON array. Each object: {"question":"...","answer":"..."}. Use $L
 Cover exactly ${conceptCount} distinct concepts, with ${perConcept} questions per concept, spread across the major units of the course.
 Every question for the same concept must use the IDENTICAL "concept" string.
 Output ONLY a JSON array. Each object: {"question":"...","choices":["A","B","C","D"],"correctAnswer":0,"explanations":["...","...","...","..."],"concept":"..."}
-correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 explanations per question.`;
+correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 explanations per question.
+${MCQ_RULES}
+The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above").`;
 
     const response = await this.generateContent(prompt, { temperature: 0.6, maxTokens: Math.max(count * 300, 2000), task: 'diagnostic', usageCategory: 'diagnostic' });
 
@@ -1522,6 +1526,7 @@ correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 
         // students (and into their review queue as "misses").
         if (q.choices.length !== 4) return false;
         if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer > 3) return false;
+        if (hasRepeatedChoices(q.choices)) return false;
         // Ensure explanations array
         if (!Array.isArray(q.explanations) || q.explanations.length !== 4) {
           q.explanations = q.choices.map((_, i) => i === q.correctAnswer ? 'Correct answer' : 'Incorrect');
@@ -1530,7 +1535,11 @@ correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 
       });
       
       if (validQuestions.length >= Math.min(count * 0.5, 3)) {
-        return validQuestions;
+        // Gemini gives the choices and which is right; the order is ours (random).
+        return validQuestions.map((q) => {
+          const s = shuffleChoices({ choices: q.choices, explanations: q.explanations, answer: q.correctAnswer });
+          return { ...q, choices: s.choices, explanations: s.explanations, correctAnswer: s.answer };
+        });
       }
     }
     

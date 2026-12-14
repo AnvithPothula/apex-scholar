@@ -131,7 +131,7 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
       {exam && (
         <p className="text-caption text-content-muted mb-2">
           Until the {exam.name} exam
-          <span className="text-content-disabled"> · {formatExamDate(exam.when)}</span>
+          <span className="text-content-muted"> · {formatExamDate(exam.when)}</span>
         </p>
       )}
 
@@ -140,11 +140,10 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
           <div key={label} className="flex items-end gap-0">
             {/* Number + label pair */}
             <div className="flex flex-col items-center">
-              <span style={{ color: colors.accent }}>
-                {/* Plain number: the count-up animation waited to be scrolled
-                    into view and read as "0 days" until then. */}
-                <span className="text-display font-bold leading-none tabular-nums">{value}</span>
-              </span>
+              {/* Plain number: the count-up animation waited to be scrolled
+                  into view and read as "0 days" until then. Not in the subject
+                  colour: several (emerald, cyan, pink) are ~2:1 on light mode. */}
+              <span className="text-display font-bold leading-none tabular-nums text-content-primary">{value}</span>
               <span className="text-caption text-content-muted mt-0.5 uppercase tracking-widest">
                 {label}
               </span>

@@ -17,6 +17,7 @@
  */
 import { loadFirestore } from '../config/firestoreLazy';
 import { generateMcqs } from './ai/mcqGenerator';
+import { choiceOrder, seededRandom } from '../utils/choiceOrder';
 import geminiService from './geminiService';
 import { getMyClasses } from './classes';
 import errorLogger from '../utils/errorLogger';
@@ -59,6 +60,19 @@ export function pickItemIds(itemIds, { mode, perStudent } = {}, uid = '', assign
   return itemIds.filter((id) => chosen.has(id));
 }
 
+/**
+ * The order one student sees an MCQ's choices in: order[k] is the teacher's
+ * index shown in position k. Random per student when the teacher turned on
+ * "Shuffle answer choices", the same on every visit, and the teacher's order
+ * otherwise. Answers are saved as the teacher's index, so marking (server
+ * side) and the teacher's views don't depend on it.
+ */
+export function choiceOrderFor(a, uid, item) {
+  const n = (item.choices || []).length;
+  if (!a?.shuffleChoices) return Array.from({ length: n }, (_, i) => i);
+  return choiceOrder(n, item.choices, seededRandom(hash32(`${uid}:${a.id}:${item.id}`)));
+}
+
 /** A submission's score as the teacher and student see it: the teacher's override wins. */
 export function scoreOf(sub) {
   if (!sub) return null;
@@ -85,7 +99,8 @@ export async function listAssignments(code) {
   const { db, collection, getDocs } = await loadFirestore();
   const snap = await getDocs(collection(db, 'classes', code, 'assignments'));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => String(a.dueAt || '').localeCompare(String(b.dueAt || '')));
+    // Soonest due first; no due date last (an empty string sorted it to the top).
+    .sort((a, b) => String(a.dueAt || '\uffff').localeCompare(String(b.dueAt || '\uffff')));
 }
 
 export async function getAssignment(code, id) {
@@ -131,7 +146,11 @@ export async function saveAssignment(code, user, draft) {
     ...(it.type === 'frq' ? { rubric: it.rubric || '', sampleAnswer: it.sampleAnswer || '' } : {}),
   }]));
   const data = {
-    title: String(draft.title || '').trim().slice(0, 140) || TYPES[draft.type],
+    // Untitled, a unit or past question names itself; "Study pack unit" told
+    // students nothing until they opened it.
+    title: String(draft.title || '').trim().slice(0, 140) || draft.config?.packTitle
+      || (draft.config?.questionLabel && `${draft.config.exam?.year ? `${draft.config.exam.year} ` : ''}${draft.config.questionLabel}`)
+      || TYPES[draft.type],
     type: draft.type,
     subject: draft.subject || '',
     instructions: String(draft.instructions || '').slice(0, 2000),
@@ -141,6 +160,7 @@ export async function saveAssignment(code, user, draft) {
     items: publicItems,
     mode: draft.mode === 'bank' ? 'bank' : 'same',
     perStudent: draft.mode === 'bank' ? Math.max(1, Number(draft.perStudent) || 1) : null,
+    shuffleChoices: draft.shuffleChoices === true,
     updatedAt: serverTimestamp(),
     ...(draft.id ? {} : { createdBy: user.uid, createdByName: user.displayName || user.fullName || 'Teacher', createdAt: serverTimestamp() }),
   };
@@ -258,7 +278,7 @@ export function syncAssignmentsToTasks(uid) {
 
 async function runSync(uid) {
   try {
-    const { db, collection, getDocs, addDoc, updateDoc, query, where, serverTimestamp } = await loadFirestore();
+    const { db, collection, getDocs, addDoc, updateDoc, deleteDoc, query, where, serverTimestamp } = await loadFirestore();
     const classes = await getMyClasses(uid);
     if (!classes.length) return 0;
     const tasksRef = collection(db, 'users', uid, 'tasks');
@@ -273,13 +293,31 @@ async function runSync(uid) {
       if (klass?.exists() && (klass.data().ownerIds || []).includes(uid)) continue;
       let list = [];
       try { list = await listAssignments(c.id); } catch { continue; }
+      // An assignment the teacher deleted leaves no homework behind. Only
+      // unfinished tasks go; a finished one is the student's record.
+      const live = new Set(list.map((a) => `${c.id}/${a.id}`));
+      for (const [key, tasks] of byKey) {
+        if (key?.startsWith(`${c.id}/`) && !live.has(key)) {
+          await Promise.all(tasks.filter((t) => !t.get('is_completed')).map((t) => deleteDoc(t.ref)));
+        }
+      }
       for (const a of list) {
         const key = `${c.id}/${a.id}`;
         const sub = await getMySubmission(c.id, a.id, uid).catch(() => null);
         const done = Boolean(sub && (sub.status === 'submitted' || sub.status === 'done'));
         const tasks = byKey.get(key);
         if (tasks) {
-          if (done) await Promise.all(tasks.filter((t) => !t.get('is_completed')).map((t) => updateDoc(t.ref, { is_completed: true })));
+          const open = tasks.filter((t) => !t.get('is_completed'));
+          if (done) {
+            await Promise.all(open.map((t) => updateDoc(t.ref, { is_completed: true })));
+          } else {
+            // The task was made once and never updated, so a due date the
+            // teacher moved (or a renamed assignment) never reached the plan.
+            const due = a.dueAt ? new Date(a.dueAt) : null;
+            await Promise.all(open
+              .filter((t) => t.get('name') !== a.title || (due && t.get('deadline')?.toMillis?.() !== due.getTime()))
+              .map((t) => updateDoc(t.ref, { name: a.title, ...(due ? { deadline: due } : {}) })));
+          }
           continue;
         }
         if (done) continue;

@@ -58,7 +58,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-biology',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 60 },
-      { id: 'frq', label: 'Free response (2 x 9 + 4 x 4 points)', maxRaw: 34, weight: 60 },
+      { id: 'frq', label: 'Free response', maxRaw: 34, weight: 60, items: [{ label: 'Q1 Interpreting experimental results', max: 9 }, { label: 'Q2 Experimental results with graphing', max: 9 }, { label: 'Q3 Scientific investigation', max: 4 }, { label: 'Q4 Conceptual analysis', max: 4 }, { label: 'Q5 Analyze a model or visual', max: 4 }, { label: 'Q6 Analyze data', max: 4 }] },
     ],
     compositeMax: 120,
     cutoffs: { 5: 82, 4: 65, 3: 47, 2: 29 },
@@ -72,7 +72,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-calculus-ab',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 54 },
-      { id: 'frq', label: 'Free response (6 x 9 points)', maxRaw: 54, weight: 54 },
+      { id: 'frq', label: 'Free response', maxRaw: 54, weight: 54, items: [{ label: 'Q1 (calculator)', max: 9 }, { label: 'Q2 (calculator)', max: 9 }, { label: 'Q3 (no calculator)', max: 9 }, { label: 'Q4 (no calculator)', max: 9 }, { label: 'Q5 (no calculator)', max: 9 }, { label: 'Q6 (no calculator)', max: 9 }] },
     ],
     compositeMax: 108,
     cutoffs: { 5: 69, 4: 49, 3: 37, 2: 23 },
@@ -86,7 +86,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-calculus-bc',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 54 },
-      { id: 'frq', label: 'Free response (6 x 9 points)', maxRaw: 54, weight: 54 },
+      { id: 'frq', label: 'Free response', maxRaw: 54, weight: 54, items: [{ label: 'Q1 (calculator)', max: 9 }, { label: 'Q2 (calculator)', max: 9 }, { label: 'Q3 (no calculator)', max: 9 }, { label: 'Q4 (no calculator)', max: 9 }, { label: 'Q5 (no calculator)', max: 9 }, { label: 'Q6 (no calculator)', max: 9 }] },
     ],
     compositeMax: 108,
     cutoffs: { 5: 68, 4: 55, 3: 45, 2: 26 },
@@ -100,7 +100,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-us-history',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 55, weight: 52 },
-      { id: 'saq', label: 'Short answer (3 x 3 points)', maxRaw: 9, weight: 26 },
+      { id: 'saq', label: 'Short answer', maxRaw: 9, weight: 26, items: [{ label: 'SAQ 1 Secondary source', max: 3 }, { label: 'SAQ 2 Primary source', max: 3 }, { label: 'SAQ 3 No stimulus or non-text source', max: 3 }] },
       { id: 'dbq', label: 'Document-based question', maxRaw: 7, weight: 32.5 },
       { id: 'leq', label: 'Long essay', maxRaw: 6, weight: 19.5 },
     ],
@@ -116,7 +116,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-world-history-modern',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 55, weight: 52 },
-      { id: 'saq', label: 'Short answer (3 x 3 points)', maxRaw: 9, weight: 26 },
+      { id: 'saq', label: 'Short answer', maxRaw: 9, weight: 26, items: [{ label: 'SAQ 1 Secondary source', max: 3 }, { label: 'SAQ 2 Primary source', max: 3 }, { label: 'SAQ 3 No stimulus or non-text source', max: 3 }] },
       { id: 'dbq', label: 'Document-based question', maxRaw: 7, weight: 32.5 },
       { id: 'leq', label: 'Long essay', maxRaw: 6, weight: 19.5 },
     ],
@@ -132,7 +132,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-psychology',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 75, weight: 66.7 },
-      { id: 'frq', label: 'Free response (AAQ 7 + EBQ 7)', maxRaw: 14, weight: 33.3 },
+      { id: 'frq', label: 'Free response', maxRaw: 14, weight: 33.3, items: [{ label: 'Q1 Article analysis', max: 7 }, { label: 'Q2 Evidence-based question', max: 7 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 74, 4: 56, 3: 43, 2: 27 },
@@ -146,7 +146,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-chemistry',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 50 },
-      { id: 'frq', label: 'Free response (3 x 10 + 4 x 4 points)', maxRaw: 46, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 46, weight: 50, items: [{ label: 'Q1 Long', max: 10 }, { label: 'Q2 Long', max: 10 }, { label: 'Q3 Long', max: 10 }, { label: 'Q4 Short', max: 4 }, { label: 'Q5 Short', max: 4 }, { label: 'Q6 Short', max: 4 }, { label: 'Q7 Short', max: 4 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 72, 4: 48, 3: 29, 2: 16 },
@@ -160,7 +160,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-physics-1',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 50 },
-      { id: 'frq', label: 'Free response (4 questions, 40 points)', maxRaw: 40, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 40, weight: 50, items: [{ label: 'Q1 Mathematical routines', max: 10 }, { label: 'Q2 Translation between representations', max: 12 }, { label: 'Q3 Experimental design and analysis', max: 10 }, { label: 'Q4 Qualitative/quantitative translation', max: 8 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 58, 4: 45, 3: 34, 2: 29 },
@@ -174,7 +174,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-statistics',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 50 },
-      { id: 'frq', label: 'Free response (4 x 10 points)', maxRaw: 40, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 40, weight: 50, items: [{ label: 'Q1 Practices 1 and 2', max: 10 }, { label: 'Q2 Practices 3 and 4', max: 10 }, { label: 'Q3 Inference', max: 10 }, { label: 'Q4 Practices 2, 3 and 4', max: 10 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 68, 4: 53, 3: 42, 2: 33 },
@@ -188,7 +188,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-english-language-and-composition',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 45, weight: 45 },
-      { id: 'frq', label: 'Essays (3 x 6 points)', maxRaw: 18, weight: 55 },
+      { id: 'frq', label: 'Essays', maxRaw: 18, weight: 55, items: [{ label: 'Q1 Synthesis', max: 6 }, { label: 'Q2 Rhetorical analysis', max: 6 }, { label: 'Q3 Argument', max: 6 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 70, 4: 56, 3: 42, 2: 31 },
@@ -202,7 +202,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-environmental-science',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 80, weight: 78 },
-      { id: 'frq', label: 'Free response (3 x 10 points)', maxRaw: 30, weight: 52 },
+      { id: 'frq', label: 'Free response', maxRaw: 30, weight: 52, items: [{ label: 'Q1 Design an investigation', max: 10 }, { label: 'Q2 Analyze and interpret data', max: 10 }, { label: 'Q3 Environmental problem with calculations', max: 10 }] },
     ],
     compositeMax: 130,
     cutoffs: { 5: 92, 4: 71, 3: 54, 2: 43 },
@@ -216,7 +216,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-human-geography',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 60 },
-      { id: 'frq', label: 'Free response (3 x 7 points)', maxRaw: 21, weight: 60 },
+      { id: 'frq', label: 'Free response', maxRaw: 21, weight: 60, items: [{ label: 'Q1 No stimulus', max: 7 }, { label: 'Q2 One stimulus', max: 7 }, { label: 'Q3 Two stimuli', max: 7 }] },
     ],
     compositeMax: 120,
     cutoffs: { 5: 82, 4: 67, 3: 51, 2: 32 },
@@ -262,7 +262,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-english-literature-and-composition',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 55, weight: 45 },
-      { id: 'frq', label: 'Essays (3 x 6 points)', maxRaw: 18, weight: 55 },
+      { id: 'frq', label: 'Essays', maxRaw: 18, weight: 55, items: [{ label: 'Q1 Poetry analysis', max: 6 }, { label: 'Q2 Prose fiction analysis', max: 6 }, { label: 'Q3 Literary argument', max: 6 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 69, 4: 54, 3: 40, 2: 29 },
@@ -276,7 +276,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-european-history',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 55, weight: 52 },
-      { id: 'saq', label: 'Short answer (3 x 3 points)', maxRaw: 9, weight: 26 },
+      { id: 'saq', label: 'Short answer', maxRaw: 9, weight: 26, items: [{ label: 'SAQ 1 Secondary source', max: 3 }, { label: 'SAQ 2 Primary source', max: 3 }, { label: 'SAQ 3 No stimulus or non-text source', max: 3 }] },
       { id: 'dbq', label: 'Document-based question', maxRaw: 7, weight: 32.5 },
       { id: 'leq', label: 'Long essay', maxRaw: 6, weight: 19.5 },
     ],
@@ -309,13 +309,16 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-comparative-government-and-politics',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 55, weight: 50 },
-      { id: 'frq', label: 'Free response (4 questions, 19 points)', maxRaw: 19, weight: 50 },
+      { id: 'frq1', label: 'Q1 Conceptual analysis', maxRaw: 4, weight: 11 },
+      { id: 'frq2', label: 'Q2 Quantitative analysis', maxRaw: 5, weight: 12.5 },
+      { id: 'frq3', label: 'Q3 Comparative analysis', maxRaw: 5, weight: 12.5 },
+      { id: 'frq4', label: 'Q4 Argument essay', maxRaw: 5, weight: 14 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 69, 4: 57, 3: 41, 2: 30 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'pooled',
-    note: "55 MCQ (50%) and four FRQs (50%): conceptual analysis 4 points, quantitative, comparative and argument essay 5 each.",
+    note: "55 MCQ (50%) and four FRQs: conceptual analysis (4 points, 11%), quantitative analysis (5, 12.5%), comparative analysis (5, 12.5%) and argument essay (5, 14%).",
   },
 
   'AP Computer Science A': {
@@ -323,7 +326,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-computer-science-a',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 55 },
-      { id: 'frq', label: 'Free response (7 + 7 + 5 + 6 points)', maxRaw: 25, weight: 45 },
+      { id: 'frq', label: 'Free response', maxRaw: 25, weight: 45, items: [{ label: 'Q1 Methods and control structures', max: 7 }, { label: 'Q2 Class design', max: 7 }, { label: 'Q3 Data analysis with ArrayList', max: 5 }, { label: 'Q4 2D array', max: 6 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 63, 4: 50, 3: 43, 2: 38 },
@@ -351,7 +354,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-physics-2',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 50 },
-      { id: 'frq', label: 'Free response (4 questions, 40 points)', maxRaw: 40, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 40, weight: 50, items: [{ label: 'Q1 Mathematical routines', max: 10 }, { label: 'Q2 Translation between representations', max: 12 }, { label: 'Q3 Experimental design and analysis', max: 10 }, { label: 'Q4 Qualitative/quantitative translation', max: 8 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 66, 4: 51, 3: 40, 2: 24 },
@@ -365,7 +368,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-physics-c-mechanics',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 50 },
-      { id: 'frq', label: 'Free response (4 questions, 40 points)', maxRaw: 40, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 40, weight: 50, items: [{ label: 'Q1 Mathematical routines', max: 10 }, { label: 'Q2 Translation between representations', max: 12 }, { label: 'Q3 Experimental design and analysis', max: 10 }, { label: 'Q4 Qualitative/quantitative translation', max: 8 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 66, 4: 53, 3: 40, 2: 29 },
@@ -379,7 +382,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-physics-c-electricity-and-magnetism',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 50 },
-      { id: 'frq', label: 'Free response (4 questions, 40 points)', maxRaw: 40, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 40, weight: 50, items: [{ label: 'Q1 Mathematical routines', max: 10 }, { label: 'Q2 Translation between representations', max: 12 }, { label: 'Q3 Experimental design and analysis', max: 10 }, { label: 'Q4 Qualitative/quantitative translation', max: 8 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 63, 4: 52, 3: 39, 2: 26 },
@@ -393,7 +396,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-precalculus',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 42, weight: 62.5 },
-      { id: 'frq', label: 'Free response (4 x 6 points)', maxRaw: 24, weight: 37.5 },
+      { id: 'frq', label: 'Free response', maxRaw: 24, weight: 37.5, items: [{ label: 'Q1 (calculator)', max: 6 }, { label: 'Q2 (calculator)', max: 6 }, { label: 'Q3 (no calculator)', max: 6 }, { label: 'Q4 (no calculator)', max: 6 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 61, 4: 47, 3: 34, 2: 24 },
@@ -407,7 +410,7 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-art-history',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 80, weight: 50 },
-      { id: 'frq', label: 'Free response (8 + 6 + 4 x 5 points)', maxRaw: 34, weight: 50 },
+      { id: 'frq', label: 'Free response', maxRaw: 34, weight: 50, items: [{ label: 'Q1 Long essay: comparison', max: 8 }, { label: 'Q2 Long essay: visual/contextual analysis', max: 6 }, { label: 'Q3 Visual analysis', max: 5 }, { label: 'Q4 Contextual analysis', max: 5 }, { label: 'Q5 Attribution', max: 5 }, { label: 'Q6 Continuity and change', max: 5 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 69, 4: 55, 3: 43, 2: 27 },
@@ -421,8 +424,8 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-music-theory',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 75, weight: 45 },
-      { id: 'frq', label: 'Free response (written, 7 questions)', maxRaw: 118, weight: 45 },
-      { id: 'sight', label: 'Sight-singing (2 x 9 points)', maxRaw: 18, weight: 10 },
+      { id: 'frq', label: 'Written free response', maxRaw: 118, weight: 45, items: [{ label: 'Q1 Melodic dictation', max: 9 }, { label: 'Q2 Melodic dictation', max: 9 }, { label: 'Q3 Harmonic dictation', max: 24 }, { label: 'Q4 Harmonic dictation', max: 24 }, { label: 'Q5 Part writing from figured bass', max: 25 }, { label: 'Q6 Part writing from Roman numerals', max: 18 }, { label: 'Q7 Harmonization of a melody', max: 9 }] },
+      { id: 'sight', label: 'Sight-singing', maxRaw: 18, weight: 10, items: [{ label: 'Melody 1', max: 9 }, { label: 'Melody 2', max: 9 }] },
     ],
     compositeMax: 100,
     cutoffs: { 5: 67, 4: 58, 3: 47, 2: 32 },
@@ -535,13 +538,16 @@ export const AP_SCORE_MODELS = {
     sections: [
       { id: 'mcqAudio', label: 'Multiple choice (audio texts)', maxRaw: 15, weight: 10 },
       { id: 'mcqRead', label: 'Multiple choice (written texts)', maxRaw: 50, weight: 40 },
-      { id: 'frq', label: 'Free response (6 + 6 + 10 + 10 points)', maxRaw: 32, weight: 50 },
+      { id: 'frq1', label: 'Q1 Short answer: text explanation', maxRaw: 6, weight: 7.5 },
+      { id: 'frq2', label: 'Q2 Short answer: text and art comparison', maxRaw: 6, weight: 7.5 },
+      { id: 'frq3', label: 'Q3 Essay: analysis of a single text', maxRaw: 10, weight: 17.5 },
+      { id: 'frq4', label: 'Q4 Essay: text comparison', maxRaw: 10, weight: 17.5 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 66, 4: 54, 3: 41, 2: 27 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'pooled',
-    note: "15 audio MCQ (10%), 50 reading MCQ (40%), and four free-response questions (50%).",
+    note: "15 audio MCQ (10%), 50 reading MCQ (40%), two 6-point short answers (7.5% each) and two 10-point essays (17.5% each).",
   },
 
   'AP Latin': {
@@ -549,13 +555,18 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-latin',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 52, weight: 50 },
-      { id: 'frq', label: 'Free response (8 + 15 + 8 + 11 + 11 points)', maxRaw: 53, weight: 50 },
+      { id: 'frq1', label: 'Q1 Short answer', maxRaw: 8, weight: 10 },
+      { id: 'frq2', label: 'Q2 Translation', maxRaw: 15, weight: 10 },
+      { id: 'frq3', label: 'Q3 Short essay', maxRaw: 8, weight: 10 },
+      { id: 'frq4', label: 'Q4 Project prose passage essay', maxRaw: 11, weight: 9 },
+      { id: 'frq5', label: 'Q5 Project poetry passage essay', maxRaw: 11, weight: 9 },
+      { id: 'checkpoints', label: 'Course project checkpoints', maxRaw: 5, weight: 2 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 66, 4: 51, 3: 40, 2: 28 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'pooled',
-    note: "52 MCQ (50%) and five free-response questions including translation (48%), plus course-project checkpoints (2%, counted with free response here).",
+    note: "52 MCQ (50%); short answer, translation and short essay (10% each); two project passage essays (9% each); course-project checkpoints (2%).",
   },
 
   'AP African American Studies': {
@@ -563,15 +574,16 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-african-american-studies',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 60 },
-      { id: 'saq', label: 'Short answer (4 + 3 + 3 points)', maxRaw: 10, weight: 18 },
+      { id: 'saq', label: 'Short answer', maxRaw: 10, weight: 18, items: [{ label: 'SAQ 1 Visual source', max: 3 }, { label: 'SAQ 2 Text source', max: 4 }, { label: 'SAQ 3 No source', max: 3 }] },
       { id: 'dbq', label: 'Document-based question', maxRaw: 7, weight: 12 },
-      { id: 'project', label: 'Individual student project + exam-day validation', maxRaw: 10, weight: 10 },
+      { id: 'project', label: 'Individual student project (teacher-scored)', maxRaw: 12, weight: 8.5 },
+      { id: 'validation', label: 'Project exam-day validation question', maxRaw: 2, weight: 1.5 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 66, 4: 51, 3: 38, 2: 23 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'pooled',
-    note: "60 MCQ (60%), three short-answer questions (18%), a document-based question (12%), and the individual project with its exam-day validation question (10%).",
+    note: "60 MCQ (60%), three short-answer questions (18%), a document-based question (12%), the teacher-scored individual project (8.5%) and its exam-day validation question (1.5%).",
   },
 
   'AP Business with Personal Finance': {
@@ -579,14 +591,16 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-business-with-personal-finance',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 60 },
-      { id: 'canvas', label: 'Business Canvas Project validation', maxRaw: 6, weight: 15 },
-      { id: 'frq', label: 'Free response (3 questions)', maxRaw: 18, weight: 25 },
+      { id: 'canvas', label: 'Q1 Business Canvas Project validation', maxRaw: 10, weight: 15 },
+      { id: 'frq2', label: 'Q2 Personal finance', maxRaw: 3, weight: 5 },
+      { id: 'frq3', label: 'Q3 Business concept application', maxRaw: 3, weight: 5 },
+      { id: 'frq4', label: 'Q4 Business decision', maxRaw: 8, weight: 15 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 68, 4: 54, 3: 41, 2: 28 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'typical',
-    note: "60 MCQ (60%), the Business Canvas Project exam-day validation question (15%), and three free-response questions (25%).",
+    note: "60 MCQ (60%), the Business Canvas Project exam-day validation question (10 points, 15%), personal finance (3 points, 5%), business concept application (3 points, 5%) and business decision (8 points, 15%).",
   },
 
   'AP Cybersecurity': {
@@ -594,13 +608,13 @@ export const AP_SCORE_MODELS = {
     slug: 'ap-cybersecurity',
     sections: [
       { id: 'mcq', label: 'Multiple choice', maxRaw: 60, weight: 70 },
-      { id: 'frq', label: 'Device Security Analysis', maxRaw: 10, weight: 30 },
+      { id: 'frq', label: 'Device Security Analysis', maxRaw: 14, weight: 30 },
     ],
     compositeMax: 100,
     cutoffs: { 5: 68, 4: 54, 3: 41, 2: 28 },
     cutoffConfidence: 'extrapolated',
     cutoffBasis: 'typical',
-    note: "60 MCQ (70%) and one free-response Device Security Analysis question (30%).",
+    note: "60 MCQ (70%) and one 14-point free-response Device Security Analysis question (30%).",
   },
 };
 

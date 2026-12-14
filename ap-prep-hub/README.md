@@ -14,16 +14,12 @@ There is a tutor for every AP course (43 currently). Opening a tutor (or startin
 </p>
 <p align="center"><img src="../docs/screenshots/quiz-score.jpeg" alt="The score at the end of a tutor quiz" width="80%"></p>
 
-#### Score check, study packs, and review
-- At /start, there is a 10-question check that predicts an AP score.
+#### Study packs, diagnostics, and review
 - Study packs are unit lessons written with AI from each course's College Board framework, with sims and checkpoints (src/data/packs/), kind of like an interactive textbook.
 - Diagnostics read a shared question bank (see "Question bank" below).
 - Review is basiscally a spaced-repetition queue of all of the questions that you missed.
 
-<p align="center">
-  <img src="../docs/screenshots/score-check.jpeg" alt="The 10-question score check" width="49%">
-  <img src="../docs/screenshots/study-pack-sim.jpeg" alt="A study pack with a simulation" width="49%">
-</p>
+<p align="center"><img src="../docs/screenshots/study-pack-sim.jpeg" alt="A study pack with a simulation" width="80%"></p>
 <p align="center">
   <img src="../docs/screenshots/diagnostics.jpeg" alt="Diagnostic results by topic" width="49%">
   <img src="../docs/screenshots/review.jpeg" alt="A missed question coming back in Review" width="49%">

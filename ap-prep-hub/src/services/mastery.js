@@ -241,6 +241,32 @@ export function weakestArea(masteries = []) {
 }
 
 /**
+ * The one thing to work on next, shared by Progress and the Practice hub (they
+ * disagreed: "Proteins" on one, "Multiple choice" on the other). A measured
+ * weak unit wins; otherwise the lowest topic under 60% from the response log
+ * (shown from 3 answers, before a unit counts as measured); otherwise a weak
+ * question type. `subjects` is [{ name, topics }].
+ */
+export function focusArea(masteries = [], subjects = []) {
+  const measured = weakestArea(masteries);
+  if (measured && !String(measured.key || '').startsWith('type:')) return measured;
+  const early = subjects
+    .flatMap((sub) => (sub.topics || []).map((t) => ({ ...t, subject: sub.name })))
+    .filter((t) => t.total && t.right / t.total < 0.6)
+    .sort((x, y) => x.right / x.total - y.right / y.total || y.total - x.total)[0];
+  return early ? {
+    label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100), count: early.total, early: true,
+  } : measured;
+}
+
+/** Practice-test setup opened on a weak area: its subject, and its unit unless it's a question type. */
+export function practiceLink(area) {
+  const q = new URLSearchParams({ subject: area.subject || '' });
+  if (area.label && !String(area.key || '').startsWith('type:')) q.set('unit', area.label);
+  return `/practice-tests?${q}`;
+}
+
+/**
  * Wilson score interval for k of n. z = 1.28 is an 80% interval: wide enough to
  * be honest about a handful of answers, narrow enough to still say something.
  */

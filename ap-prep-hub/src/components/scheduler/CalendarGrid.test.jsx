@@ -2,10 +2,13 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { format } from 'date-fns';
+import { getDoc } from 'firebase/firestore';
 import CalendarGrid from './CalendarGrid';
 
+let mockUser = null;
+let mockExams = [];
 jest.mock('../../contexts/AuthContext', () => ({
-  useAuth: () => ({ user: null })
+  useAuth: () => ({ user: mockUser })
 }));
 
 jest.mock('../../config/firestore', () => ({
@@ -18,7 +21,7 @@ jest.mock('firebase/firestore', () => ({
 }));
 
 jest.mock('../../constants/apExamDates', () => ({
-  getUpcomingExamsSync: () => []
+  getUpcomingExamsSync: () => mockExams
 }));
 
 describe('CalendarGrid', () => {
@@ -164,5 +167,27 @@ describe('CalendarGrid', () => {
     expect(breakEl.getAttribute('role')).toBeNull();
     act(() => { breakEl.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(onTaskClick).not.toHaveBeenCalled();
+  });
+
+  it('shows every exam on a day, and portfolio deadlines, in the month view', async () => {
+    mockUser = { uid: 'u1' };
+    getDoc.mockResolvedValue({ exists: () => true, data: () => ({ subjects: [] }) });
+    mockExams = [
+      { subject: 'AP Biology', time: '12:00 PM', examDate: new Date(2027, 4, 3), submission: null },
+      { subject: 'AP Human Geography', time: '8:00 AM', examDate: new Date(2027, 4, 3), submission: null },
+      { subject: 'AP Computer Science Principles', time: '8:00 AM', examDate: new Date(2027, 4, 14),
+        submission: { label: 'Create performance task', time: '11:59 PM', dueDate: new Date(2027, 3, 30) } },
+    ];
+    await act(async () => {
+      root.render(
+        <CalendarGrid currentDate={new Date(2027, 4, 1)} viewMode="month" tasks={[]} onTaskClick={jest.fn()} getTasksForDate={() => []} />
+      );
+    });
+    expect(container.textContent).toContain('Biology Exam');
+    expect(container.textContent).toContain('Human Geography Exam'); // .find() used to drop one
+    expect(container.textContent).toContain('Computer Science Principles: Create performance task');
+    expect(container.querySelector('[aria-label="Open the week of May 3, 2 AP exams"]')).not.toBeNull();
+    mockUser = null;
+    mockExams = [];
   });
 });

@@ -453,6 +453,7 @@ export default function SmartScheduler() {
       await updateDoc(taskRef, { is_completed: !task.is_completed });
     } catch (error) {
       console.error("Error toggling task completion:", error);
+      toast.error("Couldn't update the task. Try again.");
     }
   };
 
@@ -481,6 +482,7 @@ export default function SmartScheduler() {
         
       } catch (error) {
         console.error("Error deleting task:", error);
+        toast.error("Couldn't delete the task. Try again.");
       } finally {
         // Reset the flag after a short delay
         setTimeout(() => {
@@ -546,6 +548,9 @@ export default function SmartScheduler() {
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push(item);
     });
+    // Sessions added after a rebuild (a new task, a reschedule) were appended,
+    // so a 7 AM session could list after 11:45 AM on the same day.
+    Object.values(grouped).forEach((day) => day.sort((x, y) => new Date(x.startTime) - new Date(y.startTime)));
     return grouped;
   }, [aiSchedule, tasks, tasksLoaded]);
 

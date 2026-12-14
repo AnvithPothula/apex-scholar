@@ -43,3 +43,8 @@ console.log('ai-router selfcheck OK');
   assert.ok(!validSystem({ parts: [] }) && !validSystem('RULES') && !validSystem({ parts: [{ text: 5 }] }));
   console.log('systemInstruction: ok');
 }
+// workerd refuses to start when a named export is a number or string
+// ("Incorrect type for map entry"), so keep constants unexported.
+for (const [name, value] of Object.entries(await import('./src/index.js'))) {
+  assert.ok(typeof value === 'function' || (value && typeof value === 'object'), `export ${name} must be a function or object`);
+}

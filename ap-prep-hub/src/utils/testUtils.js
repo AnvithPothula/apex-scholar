@@ -1032,3 +1032,15 @@ export const examFormatNote = (subject = '', type = 'mcq') => {
   }
   return '';
 };
+
+export const ESSAY_TYPES = new Set(['synthesis', 'argumentative', 'open-question', 'poetry-analysis', 'prose-analysis']);
+export const STEM_FRQ_TYPES = new Set(['calculator-frq', 'no-calculator-frq', 'long-frq', 'short-frq']);
+// What a written question is out of. A blank answer used to be scored 0/6
+// whatever its type, so a skipped SAQ (out of 3) counted double.
+export const writtenMaxPoints = (q = {}) => {
+  if (q.type === 'dbq') return 7;
+  if (q.type === 'saq') return 3;
+  if (q.type === 'leq' || ESSAY_TYPES.has(q.type)) return 6;
+  if (STEM_FRQ_TYPES.has(q.type)) return q.rubric?.totalPoints || q.points || 9;
+  return q.rubric?.totalPoints || 6;
+};

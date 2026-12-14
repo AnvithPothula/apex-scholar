@@ -13,7 +13,7 @@ const QUICK_LINKS = [
   { to: '/practice-tests', label: 'Practice tests', Icon: ClipboardList },
   { to: '/flashcards', label: 'Flashcards', Icon: Layers },
   { to: '/smart-scheduler', label: 'Schedule', Icon: CalendarDays },
-  { to: '/', label: 'Home', Icon: Home },
+  { to: '/practice', label: 'Practice hub', Icon: Home },
 ];
 
 // Each question has 4 choices — one correct funny answer, three distractors
@@ -121,17 +121,22 @@ export default function NotFound() {
   // "Back" only means something with in-app history; from an outside link it
   // would leave the site. location.key is 'default' on the first page loaded.
   const canGoBack = location.key !== 'default';
-  const [questionOrder] = useState(() => {
+  // Reshuffled on retake, so "Retake exam" isn't the same five questions again.
+  const shuffled = () => {
     const indices = QUESTIONS.map((_, i) => i);
     for (let i = indices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
     return indices;
-  });
+  };
+  const [questionOrder, setQuestionOrder] = useState(shuffled);
   const [qIndex, setQIndex] = useState(0);
   const [selected, setSelected] = useState(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  // One entry per answered question, so the result bubbles show WHICH ones
+  // were right (they used to list every ✓ first, whatever the order).
+  const [results, setResults] = useState([]);
+  const correctCount = results.filter(Boolean).length;
   const [answered, setAnswered] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const totalQuestions = Math.min(5, QUESTIONS.length);
@@ -143,9 +148,7 @@ export default function NotFound() {
     if (answered) return;
     setSelected(choiceIdx);
     setAnswered(true);
-    if (choiceIdx === currentQuestion.correct) {
-      setCorrectCount(c => c + 1);
-    }
+    setResults((r) => [...r, choiceIdx === currentQuestion.correct]);
   };
 
   const handleNext = () => {
@@ -159,10 +162,11 @@ export default function NotFound() {
   };
 
   const handleRestart = () => {
+    setQuestionOrder(shuffled());
     setQIndex(0);
     setSelected(null);
     setAnswered(false);
-    setCorrectCount(0);
+    setResults([]);
     setGameOver(false);
   };
 
@@ -402,20 +406,20 @@ export default function NotFound() {
 
                       {/* Score bubbles */}
                       <div className="flex justify-center gap-1.5 mt-4 mb-4">
-                        {Array.from({ length: totalQuestions }).map((_, i) => (
+                        {results.map((right, i) => (
                           <div key={i} className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[10px] font-bold ${
-                            i < correctCount
+                            right
                               ? 'bg-success-500/20 border-success-500/50 text-success-400'
                               : 'bg-error-500/20 border-error-500/50 text-error-400'
                           }`}>
-                            {i < correctCount ? '✓' : '✗'}
+                            {right ? '✓' : '✗'}
                           </div>
                         ))}
                       </div>
 
                       <button
                         onClick={handleRestart}
-                        className="text-xs text-content-muted hover:text-content-muted transition-colors inline-flex items-center gap-1"
+                        className="text-xs text-content-muted hover:text-content-primary transition-colors inline-flex items-center gap-1"
                       >
                         <Sparkles className="w-3 h-3" strokeWidth={1.5} />
                         Retake exam

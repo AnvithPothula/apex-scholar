@@ -286,7 +286,7 @@ On the exam, ` + "`++` and `--`" + String.raw` appear only after the variable an
       minutes: 4,
       summary:
         'Libraries are collections of classes grouped into packages, and an API specification tells you how to use them. A class ' +
-        'defines a reference type: attributes (data, in variables) and behaviors (methods). Comments (//, /* */, /** */) are ignored by ' +
+        'defines a reference type: attributes (data, in variables) and behaviors (methods). Comments (`//`, `/* */`, `/** */`) are ignored by ' +
         'the compiler. Preconditions must be true before a method runs; postconditions are true after.',
       body: String.raw`### Libraries and APIs
 - A **library** is a collection of classes; classes are grouped into **packages** (e.g., ` + "`java.lang`" + String.raw`, available by default).
@@ -343,20 +343,20 @@ public static int sumTo(int n)`),
             'They are ignored by the compiler and not executed',
             'They are checked for syntax errors',
             'They run before the main method',
-            'Only /** */ comments are allowed in Java',
+            'Only `/** */` comments are allowed in Java',
           ],
           answer: 0,
           explanations: [
             'Correct. They exist for people, not the computer.',
             'Incorrect. The compiler skips them.',
             'Incorrect. Comments never run.',
-            'Incorrect. Java has //, /* */ and /** */ comments.',
+            'Incorrect. Java has `//`, `/* */` and `/** */` comments.',
           ],
         },
       ],
       revisit:
         'Library = classes in packages; API specification = how to use them. Class: attributes (variables) + behaviors (methods). ' +
-        'Comments //, /* */, /** */ are ignored. Precondition before, postcondition after.',
+        'Comments `//`, `/* */`, `/** */` are ignored. Precondition before, postcondition after.',
     },
     {
       id: '1.9–1.10',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Star, X, Code2, Trash2, ChevronDown, ChevronUp, Users, ShieldOff, Loader2, BarChart3, Mail, Activity } from 'lucide-react';
 import EmailBroadcast from './admin/EmailBroadcast';
 import { HEALTH_PROBES, interpretProbe } from './admin/healthProbes';
@@ -123,10 +123,21 @@ export default function DeveloperSettings({ onClose }) {
     }, []);
 
     const [expandedSection, setExpandedSection] = useState('reviews');
-    const [stats, setStats] = useState({ total: 0, average: 0, distribution: [0, 0, 0, 0, 0] });
+    // Derived, so deleting a review updates the totals too.
+    const stats = useMemo(() => {
+        const rated = reviews.filter((r) => r.rating >= 1 && r.rating <= 5);
+        const distribution = [0, 0, 0, 0, 0];
+        rated.forEach((r) => { distribution[r.rating - 1]++; });
+        const sum = rated.reduce((a, r) => a + r.rating, 0);
+        return { total: rated.length, average: rated.length ? (sum / rated.length).toFixed(1) : 0, distribution };
+    }, [reviews]);
+    // A native modal <dialog>, like FeedbackModal: focus stays inside, Escape closes.
+    const dialogRef = useRef(null);
+    useEffect(() => { const d = dialogRef.current; if (d && !d.open && d.showModal) d.showModal(); }, []);
 
     useEffect(() => {
         fetchReviews();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once when the panel opens
     }, []);
 
     const fetchReviews = async () => {
@@ -136,23 +147,9 @@ export default function DeveloperSettings({ onClose }) {
             const snap = await getDocs(q);
             const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             setReviews(data);
-
-            // Calculate stats
-            if (data.length > 0) {
-                const dist = [0, 0, 0, 0, 0];
-                let sum = 0;
-                data.forEach(r => {
-                    sum += r.rating;
-                    dist[r.rating - 1]++;
-                });
-                setStats({
-                    total: data.length,
-                    average: (sum / data.length).toFixed(1),
-                    distribution: dist,
-                });
-            }
         } catch (error) {
             console.error('Error fetching reviews:', error);
+            toast.error("Couldn't load reviews.");
         } finally {
             setLoading(false);
         }
@@ -166,6 +163,7 @@ export default function DeveloperSettings({ onClose }) {
             setReviews(prev => prev.filter(r => r.id !== reviewId));
         } catch (error) {
             console.error('Error deleting review:', error);
+            toast.error("Couldn't delete that review.");
         }
     };
 
@@ -179,15 +177,22 @@ export default function DeveloperSettings({ onClose }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-            <div className="bg-base-850 rounded-lg p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto border border-border">
+        <dialog
+            ref={dialogRef}
+            aria-labelledby="dev-settings-title"
+            onCancel={(e) => { e.preventDefault(); onClose(); }}
+            className="bg-transparent p-4 w-full max-w-2xl max-h-full backdrop:bg-black/60"
+        >
+            <div className="bg-base-850 rounded-lg p-6 w-full max-h-[85vh] overflow-y-auto border border-border">
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-content-primary flex items-center">
+                    <h2 id="dev-settings-title" className="text-xl font-bold text-content-primary flex items-center">
                         <Code2 className="w-5 h-5 mr-2 text-content-primary" strokeWidth={1.5} />
                         Developer Settings
                     </h2>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close"
                         className="text-content-muted hover:text-content-primary transition-colors"
                     >
                         <X className="w-5 h-5" strokeWidth={1.5} />
@@ -517,6 +522,6 @@ export default function DeveloperSettings({ onClose }) {
 
                 
             </div>
-        </div>
+        </dialog>
     );
 }

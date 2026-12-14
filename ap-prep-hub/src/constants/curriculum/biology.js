@@ -37,7 +37,7 @@ const biology = {
     {
       name: "Unit 2: Cells",
       weight: "10-13%",
-      topics: ["Cell Size", "Plasma Membrane", "Membrane Permeability", "Membrane Transport", "Facilitated Diffusion", "Tonicity and Osmoregulation", "Mechanisms of Transport", "Cell Compartmentalization", "Origins of Cell Compartmentalization"],
+      topics: ["Cell Structure and Function", "Cell Size", "Plasma Membrane", "Membrane Permeability", "Membrane Transport", "Facilitated Diffusion", "Tonicity and Osmoregulation", "Mechanisms of Transport", "Cell Compartmentalization", "Origins of Cell Compartmentalization"],
       keyConcepts: [
         "Prokaryotic vs eukaryotic cell organization",
         "Organelle structure and function",
@@ -55,7 +55,7 @@ const biology = {
     {
       name: "Unit 3: Cellular Energetics",
       weight: "12-16%",
-      topics: ["Enzymes", "Environmental Impacts on Enzyme Function", "Cellular Respiration"],
+      topics: ["Enzymes", "Environmental Impacts on Enzyme Function", "Cellular Energy", "Photosynthesis", "Cellular Respiration"],
       keyConcepts: [
         "ATP as the universal energy currency",
         "Enzyme kinetics and regulation",
@@ -74,7 +74,7 @@ const biology = {
     {
       name: "Unit 4: Cell Communication and Cell Cycle",
       weight: "10-15%",
-      topics: ["Cell Communication", "Signal Transduction Pathways", "Feedback", "Representing and Describing Data", "Regulation of Cell Cycle"],
+      topics: ["Cell Communication", "Introduction to Signal Transduction", "Signal Transduction Pathways", "Feedback", "Cell Cycle", "Regulation of Cell Cycle"],
       keyConcepts: [
         "Reception, transduction, and response in signaling",
         "Second messenger systems",
@@ -93,7 +93,7 @@ const biology = {
     {
       name: "Unit 5: Heredity",
       weight: "8-11%",
-      topics: ["Meiosis", "Meiosis and Genetic Diversity", "Mendelian Genetics", "Statistical Tests and Data Analysis", "Environmental Effects on Phenotype"],
+      topics: ["Meiosis", "Meiosis and Genetic Diversity", "Mendelian Genetics", "Non-Mendelian Genetics", "Environmental Effects on Phenotype"],
       keyConcepts: [
         "Sexual reproduction and genetic diversity",
         "Independent assortment and crossing over",
@@ -111,7 +111,7 @@ const biology = {
     {
       name: "Unit 6: Gene Expression and Regulation",
       weight: "12-16%",
-      topics: ["DNA and RNA Structure", "DNA Replication", "Transcription and RNA Processing", "Translation", "Regulation of Gene Expression", "Gene Expression and Cell Specialization", "Visual Representations", "Biotechnology"],
+      topics: ["DNA and RNA Structure", "DNA Replication", "Transcription and RNA Processing", "Translation", "Regulation of Gene Expression", "Gene Expression and Cell Specialization", "Mutations", "Biotechnology"],
       keyConcepts: [
         "Central dogma of molecular biology",
         "DNA replication mechanisms",

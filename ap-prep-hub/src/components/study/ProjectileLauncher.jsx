@@ -82,7 +82,8 @@ export default function ProjectileLauncher() {
         <line x1={PAD} y1={sy(0)} x2={W - 4} y2={sy(0)} className="stroke-border-strong" strokeWidth="1" />
         <line x1={PAD} y1={sy(0)} x2={PAD} y2={6} className="stroke-border-strong" strokeWidth="1" />
         {[30, 60, 90, 120].map((x) => (
-          <text key={x} x={sx(x)} y={sy(0) + 12} textAnchor="middle" fontSize="9" className="fill-content-muted">{x} m</text>
+          // The last label sits at the canvas edge; centred, its "m" was cut off.
+          <text key={x} x={x === X_MAX ? sx(x) + 6 : sx(x)} y={sy(0) + 12} textAnchor={x === X_MAX ? 'end' : 'middle'} fontSize="9" className="fill-content-muted">{x} m</text>
         ))}
         {[20, 40, 60].map((y) => (
           <text key={y} x={PAD - 4} y={sy(y) + 3} textAnchor="end" fontSize="9" className="fill-content-muted">{y}</text>

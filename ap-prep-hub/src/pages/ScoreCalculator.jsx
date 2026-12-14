@@ -20,7 +20,7 @@ import ScoreCard from '../components/ui/ScoreCard';
 import { Card, Button } from '../components/ui/UIComponents';
 import { createPageUrl } from '../utils/helpers';
 import { MODELLED_SUBJECTS, getScoreModel, SUBJECT_BY_SLUG, LEGACY_SLUGS, slugFor, MODELS_CHECKED } from '../constants/apScoreModels';
-import { scoreFor, curveRows, clampRawsForModel } from '../utils/apScore';
+import { scoreFor, curveRows, clampRawsForModel, expandItems, sumItems, itemKey } from '../utils/apScore';
 
 const SCORE_COLOR = {
   5: 'text-success-400',
@@ -45,9 +45,16 @@ export default function ScoreCalculator() {
     () => SUBJECT_BY_SLUG[slug || ''] || MODELLED_SUBJECTS[0]
   );
 
+  // A subject reached by link (the list at the bottom) starts empty, like one
+  // picked from the menu: the old subject's raws kept their section ids
+  // ("mcq") and carried over, over the new section's maximum.
   useEffect(() => {
     const fromSlug = SUBJECT_BY_SLUG[slug || ''];
-    if (fromSlug && fromSlug !== subject) setSubject(fromSlug);
+    if (fromSlug && fromSlug !== subject) {
+      setSubject(fromSlug);
+      setRaws({});
+      setPredictedIds(new Set());
+    }
   }, [slug, subject]);
 
   // Per-subject title/description/canonical. Without these every calculator
@@ -82,24 +89,67 @@ export default function ScoreCalculator() {
   const [predictedIds, setPredictedIds] = useState(() =>
     new Set((searchParams.get('est') || '').split(',').filter(Boolean))
   );
-  const [raws, setRaws] = useState(() =>
-    clampRawsForModel(getScoreModel(SUBJECT_BY_SLUG[slug || ''] || MODELLED_SUBJECTS[0]),
-      Object.fromEntries(searchParams.entries()))
-  );
+  // One slider per free-response question: a practice test's section total
+  // is spread across the questions in proportion to their points.
+  const [raws, setRaws] = useState(() => {
+    const m = getScoreModel(SUBJECT_BY_SLUG[slug || ''] || MODELLED_SUBJECTS[0]);
+    return expandItems(m, clampRawsForModel(m, Object.fromEntries(searchParams.entries())));
+  });
 
   const model = useMemo(() => getScoreModel(subject), [subject]);
-  const result = useMemo(() => scoreFor(subject, raws), [subject, raws]);
+  const result = useMemo(() => scoreFor(subject, sumItems(model, raws)), [subject, model, raws]);
   const rows = useMemo(() => curveRows(model), [model]);
 
-  const setRaw = (id, value) => {
-    setRaws((prev) => ({ ...prev, [id]: value }));
+  const setRaw = (key, value, max, sectionId) => {
+    // Kept within 0..max, so the box never shows a number the score ignores.
+    const v = value === '' ? '' : String(Math.min(max, Math.max(0, Number(value) || 0)));
+    setRaws((prev) => ({ ...prev, [key]: v }));
     // Once the student sets it themselves it is no longer our prediction.
     setPredictedIds((prev) => {
-      if (!prev.has(id)) return prev;
-      const next = new Set(prev); next.delete(id); return next;
+      if (!prev.has(sectionId)) return prev;
+      const next = new Set(prev); next.delete(sectionId); return next;
     });
   };
-  const anyEntered = model.sections.some((s) => raws[s.id] !== undefined && raws[s.id] !== '');
+  const anyEntered = Object.values(raws).some((v) => v !== undefined && v !== '');
+
+  // Slider and box are two views of one value: drag to explore, type when you
+  // know the exact number.
+  const scoreRow = (key, label, max, sectionId, small = false) => (
+    <div key={key}>
+      <label htmlFor={`sc-${key}`} className="flex items-baseline justify-between gap-3 mb-1.5">
+        <span className={`${small ? 'text-body-sm text-content-secondary' : 'text-sm font-medium text-content-secondary'}`}>
+          {label}
+          {!small && predictedIds.has(sectionId) && (
+            <span className="ml-2 text-caption text-primary-400">predicted</span>
+          )}
+        </span>
+        <span className="text-caption text-content-muted shrink-0">out of {max}</span>
+      </label>
+      <div className="flex items-center gap-3">
+        <input
+          type="range"
+          min="0"
+          max={max}
+          step="1"
+          aria-label={`${label} slider`}
+          value={Number(raws[key]) || 0}
+          onChange={(e) => setRaw(key, e.target.value, max, sectionId)}
+          className="flex-1 min-w-0 accent-primary-400 cursor-pointer"
+        />
+        <input
+          id={`sc-${key}`}
+          type="number"
+          min="0"
+          max={max}
+          inputMode="numeric"
+          value={raws[key] ?? ''}
+          onChange={(e) => setRaw(key, e.target.value, max, sectionId)}
+          placeholder="0"
+          className="w-20 shrink-0 bg-base-800 border border-border-strong rounded-lg p-2 text-body-sm text-content-primary text-right focus:outline-none focus:ring-2 focus:ring-content-muted"
+        />
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-base-950 text-content-primary">
@@ -140,46 +190,26 @@ export default function ScoreCalculator() {
         </Card>
 
         <Card className="p-5 mb-4 space-y-4">
-          {model.sections.map((s) => (
-            <div key={s.id}>
-              <label htmlFor={`sc-${s.id}`} className="flex items-baseline justify-between mb-1.5">
+          {model.sections.map((s) => (s.items ? (
+            // A section scored question by question: one slider per question,
+            // with the section total shown above them.
+            <fieldset key={s.id} className="space-y-3">
+              <legend className="w-full flex items-baseline justify-between gap-3 mb-1">
                 <span className="text-sm font-medium text-content-secondary">
                   {s.label}
-                  {predictedIds.has(s.id) && (
-                    <span className="ml-2 text-caption text-primary-400">predicted</span>
-                  )}
+                  {predictedIds.has(s.id) && <span className="ml-2 text-caption text-primary-400">predicted</span>}
                 </span>
-                <span className="text-caption text-content-muted">out of {s.maxRaw}</span>
-              </label>
-              <div className="flex items-center gap-3">
-                {/* Slider and box are two views of one value — drag to explore,
-                    type when you know the exact number. */}
-                <input
-                  type="range"
-                  min="0"
-                  max={s.maxRaw}
-                  step="1"
-                  aria-label={`${s.label} slider`}
-                  value={Number(raws[s.id]) || 0}
-                  onChange={(e) => setRaw(s.id, e.target.value)}
-                  className="flex-1 accent-primary-400 cursor-pointer"
-                />
-                <input
-                  id={`sc-${s.id}`}
-                  type="number"
-                  min="0"
-                  max={s.maxRaw}
-                  inputMode="numeric"
-                  value={raws[s.id] ?? ''}
-                  onChange={(e) => setRaw(s.id, e.target.value)}
-                  placeholder="0"
-                  className="w-20 shrink-0 bg-base-800 border border-border-strong rounded-lg p-2 text-body-sm text-content-primary text-right focus:outline-none focus:ring-2 focus:ring-content-muted"
-                />
+                <span className="text-caption text-content-muted shrink-0">
+                  {result.sections.find((r) => r.id === s.id)?.raw ?? 0} / {s.maxRaw}
+                </span>
+              </legend>
+              <div className="space-y-3 pl-3 border-l-2 border-border-subtle">
+                {s.items.map((item, i) => scoreRow(itemKey(s.id, i), item.label, item.max, s.id, true))}
               </div>
-            </div>
-          ))}
+            </fieldset>
+          ) : scoreRow(s.id, s.label, s.maxRaw, s.id)))}
           {anyEntered && (
-            <Button variant="ghost" size="sm" onClick={() => setRaws({})} className="text-content-muted">
+            <Button variant="ghost" size="sm" onClick={() => { setRaws({}); setPredictedIds(new Set()); }} className="text-content-muted">
               Clear
             </Button>
           )}

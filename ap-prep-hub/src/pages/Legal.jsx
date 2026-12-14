@@ -14,7 +14,7 @@ import { Shield, FileText } from 'lucide-react';
 import { createPageUrl } from '../utils/helpers';
 import { CONTACT_EMAIL } from '../constants/contact';
 
-const LAST_UPDATED = 'December 6, 2026';
+const LAST_UPDATED = 'December 13, 2026';
 
 const Section = ({ title, children }) => (
   <section className="space-y-2">
@@ -42,7 +42,7 @@ function PrivacyPolicy() {
             <><strong>Study data:</strong> subject selections, study preferences, blocked study times, tasks, answers to practice questions, and academic progress</>,
             <><strong>Conversation history:</strong> messages exchanged with AI tutors to maintain session context</>,
             <><strong>Test results:</strong> practice test answers, scores, and performance analytics</>,
-            <><strong>Your content:</strong> flashcards, highlights, and feedback or bug reports. Bug reports include your browser, screen size, app version, and recent errors.</>,
+            <><strong>Your content:</strong> flashcards, highlights, feedback or bug reports, and any rating you leave with &ldquo;Rate Us&rdquo; (saved with your written review, display name, and email). Bug reports include your browser, screen size, app version, and recent errors.</>,
             <><strong>Technical information:</strong> your IP address, which reaches our hosting providers, and browser and device details, which also reach our error-monitoring provider</>,
           ]}
         />
@@ -98,6 +98,7 @@ function PrivacyPolicy() {
             <><strong>Google Gemini API:</strong> AI service for generating tutoring responses, practice questions, and grading (see above)</>,
             <><strong>Puter.js:</strong> optional, opt-in access to additional AI models — only used if you connect it</>,
             <><strong>Netlify and Cloudflare:</strong> website hosting, serverless functions, our AI service, and email routing</>,
+            <><strong>Cloudflare Turnstile and Google reCAPTCHA:</strong> bot checks when you sign up and when the app talks to our database; they look at browser and device signals to tell people from automated scripts</>,
             <><strong>Google Analytics 4:</strong> anonymised usage measurement — see below</>,
             <><strong>Sentry:</strong> error and performance monitoring — see below</>,
             <><strong>EmailJS:</strong> delivers a copy of feedback and bug reports to us, including your email address if you are signed in</>,
@@ -125,10 +126,11 @@ function PrivacyPolicy() {
         />
       </Section>
 
-      <Section title="What Other Students Can See">
+      <Section title="What Other People Can See">
         <Bullets
           items={[
             <><strong>Classes:</strong> if you join a class, its members can see your display name, questions answered, accuracy, and tests taken on the class leaderboard.</>,
+            <><strong>Class assignments:</strong> the teacher who runs a class can see your display name and what you submit for its assignments, including your answers, written responses and scores.</>,
             <><strong>Public flashcard decks:</strong> if you make a deck public, anyone using Apex Scholar can see and copy it, along with your display name.</>,
           ]}
         />

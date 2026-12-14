@@ -70,7 +70,7 @@ export default function StudyIndex() {
                   <Clock className="w-5 h-5 text-content-disabled shrink-0" aria-hidden="true" />
                   <span className="flex-1 min-w-0">
                     <span className="block text-body text-content-muted">{u.title}</span>
-                    <span className="block text-caption text-content-disabled mt-0.5">Coming soon</span>
+                    <span className="block text-caption text-content-muted mt-0.5">Coming soon</span>
                   </span>
                 </div>
               );

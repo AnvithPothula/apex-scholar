@@ -37,11 +37,15 @@ export function Layout({ children }) {
     // the user is inside any of them.
     const isPracticeTab = ['Practice', 'PracticeTests', 'Flashcards', 'Review'].some(isActiveTab)
         || location.pathname.startsWith('/study');
-    // The first-run check (at "/" for new visitors, and /start) is a focused
-    // flow: no navigation bars, so the only ways out are finishing or "Skip".
-    const focusMode = location.pathname === '/' || location.pathname === '/start';
     const [scrolled, setScrolled] = useState(false);
     useEffect(() => startLoadPolling(), []);
+    // Escape closes the Credits dialog, like every other dialog in the app.
+    useEffect(() => {
+        if (!showCreditsModal) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setShowCreditsModal(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [showCreditsModal]);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 10);
@@ -55,7 +59,7 @@ export function Layout({ children }) {
             <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-base-800 focus:text-content-primary focus:rounded-md focus:border focus:border-border-strong">
                 Skip to main content
             </a>
-            {!focusMode && <header className={`sticky top-0 z-50 border-b border-border transition-all duration-200 ${scrolled ? 'bg-base-900/98 backdrop-blur-md shadow-subtle' : 'bg-base-900/95 backdrop-blur-sm'}`}>
+            <header className={`sticky top-0 z-50 border-b border-border transition-all duration-200 ${scrolled ? 'bg-base-900/98 backdrop-blur-md shadow-subtle' : 'bg-base-900/95 backdrop-blur-sm'}`}>
                 <div className="max-w-screen-xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
                     <div className={`flex items-center justify-between transition-all duration-200 ${scrolled ? 'h-12 sm:h-14' : 'h-14 sm:h-16'}`}>
                                                 <Link
@@ -222,12 +226,12 @@ export function Layout({ children }) {
                         </div>
                     </div>
                 </div>
-            </header>}
-            {!focusMode && <VerifyEmailBanner />}
-            <main id="main-content" className={`relative ${focusMode ? '' : 'pb-16 md:pb-0'}`}>{children}</main>
+            </header>
+            <VerifyEmailBanner />
+            <main id="main-content" className="relative pb-16 md:pb-0">{children}</main>
 
             {/* Mobile Bottom Tab Bar */}
-            {!focusMode && <nav aria-label="Mobile navigation" className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-base-900/95 backdrop-blur-md border-t border-border">
+            <nav aria-label="Mobile navigation" className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-base-900/95 backdrop-blur-md border-t border-border">
                 <div className="flex items-stretch justify-around">
                     {[
                         // 4 destinations. Apple's HIG collapses iPhone tab bars past
@@ -238,15 +242,19 @@ export function Layout({ children }) {
                         { page: 'Practice', label: 'Practice', Icon: FileQuestion, locked: true },
                         { page: 'Grader', label: 'Grader', Icon: ClipboardCheck, locked: true },
                         { page: 'SmartScheduler', label: 'Schedule', Icon: Calendar, locked: true },
-                    ].map(({ page, label, Icon, locked }) => (
+                    ].map(({ page, label, Icon, locked }) => {
+                        // Same rule as the desktop bar: Practice stays lit on
+                        // Flashcards, Review, tests and study packs.
+                        const active = page === 'Practice' ? isPracticeTab : isActiveTab(page);
+                        return (
                         <Link
                             key={page}
                             to={createPageUrl(page)}
                             aria-label={label}
-                            aria-current={isActiveTab(page) ? 'page' : undefined}
+                            aria-current={active ? 'page' : undefined}
                             className={cn(
                                 'flex flex-col items-center justify-center gap-0.5 py-2 px-1 flex-1 transition-colors duration-200',
-                                isActiveTab(page) ? 'text-content-primary' : 'text-content-muted'
+                                active ? 'text-content-primary' : 'text-content-muted'
                             )}
                         >
                             <span className="relative">
@@ -257,9 +265,10 @@ export function Layout({ children }) {
                             </span>
                             <span className="text-[11px] leading-tight">{label}</span>
                         </Link>
-                    ))}
+                        );
+                    })}
                 </div>
-            </nav>}
+            </nav>
 
             {showFeedbackModal && (
                 <Suspense fallback={null}>
@@ -283,13 +292,16 @@ export function Layout({ children }) {
             {/* Credits Modal */}
             <AnimatePresence>
             {showCreditsModal && (
-                <motion.div variants={overlayVariants} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-                    <motion.div variants={modalVariants} initial="hidden" animate="visible" exit="exit" className="bg-base-850 rounded-md p-6 max-w-md w-full border border-border shadow-floating">
+                <motion.div variants={overlayVariants} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50" onClick={() => setShowCreditsModal(false)}>
+                    <motion.div variants={modalVariants} initial="hidden" animate="visible" exit="exit" role="dialog" aria-modal="true" aria-labelledby="credits-title" onClick={(e) => e.stopPropagation()} className="bg-base-850 rounded-md p-6 max-w-md w-full border border-border shadow-floating">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-base font-display font-semibold text-content-primary">
+                            <h2 id="credits-title" className="text-base font-display font-semibold text-content-primary">
                                 Credits
                             </h2>
                             <button
+                                type="button"
+                                autoFocus
+                                aria-label="Close"
                                 onClick={() => setShowCreditsModal(false)}
                                 className="text-content-muted hover:text-content-primary transition-colors"
                             >
@@ -331,13 +343,9 @@ export function Layout({ children }) {
 
             {/* Onboarding walkthrough — signed-in users only (it writes
                 completion state to Firestore and tours member-only pages) */}
-            {/* Not on /start: the first-run check asks for a subject itself
-                and marks onboarding done when it saves. Not on "/" either:
-                for a new account "/" renders that same check in place (see
-                HomeRedirect), and anyone else is redirected away from it.
-                Not on Settings: someone who followed a link there came to change
+            {/* Not on Settings: someone who followed a link there came to change
                 a setting. It opens on the next page they visit. */}
-            {user && location.pathname !== '/start' && location.pathname !== '/' && !location.pathname.startsWith(createPageUrl('Settings')) && (
+            {user && !location.pathname.startsWith(createPageUrl('Settings')) && (
                 <Suspense fallback={null}>
                     <OnboardingWalkthrough />
                 </Suspense>

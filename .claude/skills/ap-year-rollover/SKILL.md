@@ -202,7 +202,7 @@ Transcribe both pages, subject by subject:
 
 | Source page | What it gives |
 |---|---|
-| `…/exam-administration-ordering-scores/exam-dates` | main administration: date + 8 a.m. / 12 p.m. session, portfolio and Capstone deadlines |
+| `…/exam-administration-ordering-scores/exam-dates` | main administration: date + 8 a.m. / 12 p.m. session, and the "AP Digital Portfolio Submission Deadlines" section |
 | `…/exam-administration-ordering-scores/exam-dates/late-testing-dates` | `lateDate` / `lateTime` for every subject |
 
 Then:
@@ -221,13 +221,26 @@ Then:
 5. New courses on the schedule (pilots included) get an entry even if no
    curriculum key maps to them yet — note that in a comment.
 6. Portfolio and Capstone entries carry `type: 'portfolio'` / `'presentation'`
-   and no `lateDate`; they are deadlines, not sittings.
+   and no `lateDate`; they are deadlines, not sittings. These are the courses
+   with **no exam** (Art and Design, Research).
+7. Courses that sit an exam **and** submit work beforehand go in
+   `AP_SUBMISSIONS_<year>` instead, keyed by the same exam names, each with
+   `date`, `time` (ET) and `label` (what is submitted). For 2027 that was
+   Computer Science Principles (Create performance task), Seminar
+   (performance tasks) and "AP World Languages and Cultures" (Personalized
+   Project Reference). College Board names the world-language family without
+   listing languages; it was read as the six "… Language and Culture" courses,
+   not Spanish Literature. Re-check that reading, and look for courses added to
+   or dropped from the section. Then point `AP_SUBMISSIONS_BY_YEAR` at the new
+   table and delete the old one. The dashboard card and the calendar chip both
+   read from it through `getUpcomingExamsSync`.
 
 `src/constants/apExamDates.test.js` enforces the parts that can be checked
 mechanically: every exam falls inside the two official weeks, every late date
 inside the late-testing window, every sat exam has a late date, only the two
-official start times appear, every mappable curriculum subject has an entry —
-and, the reason the file exists, **`VERIFIED_EXAM_YEARS` covers the year
+official start times appear, every mappable curriculum subject has an entry,
+`AP_SUBMISSIONS_BY_YEAR` covers the same years with names that exist in the
+exam table — and, the reason the file exists, **`VERIFIED_EXAM_YEARS` covers the year
 students are currently counting down to.** That last assertion turns red on its
 own each June, which is what forces this section to get run.
 

@@ -27,11 +27,6 @@ export const ROUTE_META = {
     description:
       'Free AP prep for 43 courses: an AI tutor per subject, practice tests in the exam format, and an FRQ grader that uses official scoring guidelines.',
   },
-  '/start': {
-    title: 'Free AP Score Check: 10 Questions — Apex Scholar',
-    description:
-      'Answer 10 AP-style questions in your subject and get a predicted AP score, the honest range around it, and what to study today. Free, no account needed.',
-  },
   '/study/timelines/ap-us-history': {
     title: 'AP U.S. History Timeline, Every Key Event by Theme — Apex Scholar',
     description:

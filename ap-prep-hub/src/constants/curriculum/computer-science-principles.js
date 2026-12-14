@@ -20,7 +20,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 1: Creative Development",
       weight: "10-13%",
-      topics: ["Collaboration", "Program Function and Purpose", "Program Design and Development", "SKILLS 1.B"],
+      topics: ["Collaboration", "Program Function and Purpose", "Program Design and Development", "Identifying and Correcting Errors"],
       keyConcepts: [
         "Collaborative programming practices",
         "Design thinking and problem decomposition",

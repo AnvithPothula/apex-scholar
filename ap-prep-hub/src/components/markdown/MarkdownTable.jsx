@@ -202,7 +202,7 @@ export function MarkdownTr({ node, children }) {
 
 export function MarkdownTh({ style, children }) {
   return (
-    <th style={style} className="px-3 py-2 text-left text-xs font-semibold text-content-primary align-bottom">
+    <th style={style} className="px-3 max-sm:px-2 py-2 text-left text-xs font-semibold text-content-primary align-bottom">
       {children}
     </th>
   );
@@ -226,12 +226,14 @@ export function MarkdownTd({ node, style, rubricPoints, rubricRole, children }) 
     );
   }
   // On phones a sentence-long cell squeezed into a 3–4 column table wrapped one
-  // word per line. Long cells get a minimum width (7rem, capped at 28vw so three
-  // columns still fit a 360px phone; four or more scroll); short and numeric
-  // cells keep their natural width so compact tables still fit.
+  // word per line. Long cells get a minimum width (7rem, capped at 25vw); with
+  // phone padding of 0.5rem a side, three such columns fit a 360px phone
+  // (3 × 90 + 48 = 318 of 326px; 28vw and 0.75rem overflowed by 2–20px, a
+  // sliver of scroll that read as clipped text). Four or more still scroll.
+  // Short and numeric cells keep their natural width so compact tables fit.
   const long = !rubricRole && node && hastText(node).length > 24;
   return (
-    <td style={style} className={`px-3 py-2.5 text-content-secondary align-top max-sm:hyphens-auto [&_strong]:text-content-primary ${long ? 'max-sm:min-w-[min(7rem,28vw)]' : ''} ${RUBRIC_CELL[rubricRole] || ''}`}>
+    <td style={style} className={`px-3 py-2.5 text-content-secondary align-top max-sm:hyphens-auto [&_strong]:text-content-primary ${long ? 'max-sm:min-w-[min(7rem,25vw)]' : ''} ${RUBRIC_CELL[rubricRole] || 'max-sm:px-2'}`}>
       {children}
     </td>
   );

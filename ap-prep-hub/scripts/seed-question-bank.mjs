@@ -114,7 +114,7 @@ function parseArgs(argv) {
   return out;
 }
 
-function promptForUnit(subject, unit, size, avoid, materials) {
+function promptForUnit(subject, unit, size, avoid, materials, rule) {
   const avoidBlock = avoid.length
     ? `\nDo not repeat any of these already-written questions:\n${avoid.map((s) => `- ${s}`).join('\n')}\n`
     : '';
@@ -125,10 +125,11 @@ ${materials ? `\n${materials}\nWhere the exam would use a required document, cas
 Give each question exactly 4 choices and 4 explanations, in the same order, so
 explanations[i] says why choices[i] is right or wrong. correctAnswer is the
 0-based index of the correct choice. "concept" is the specific idea tested, so
-results can be grouped by it.`;
+results can be grouped by it.
+${rule}`;
 }
 
-function promptFor(subject, size, avoid) {
+function promptFor(subject, size, avoid, rule) {
   const avoidBlock = avoid.length
     ? `\nDo not repeat any of these already-written questions:\n${avoid.map((s) => `- ${s}`).join('\n')}\n`
     : '';
@@ -142,7 +143,8 @@ ${avoidBlock}
 Give each question exactly 4 choices and 4 explanations, in the same order, so
 explanations[i] says why choices[i] is right or wrong. correctAnswer is the
 0-based index of the correct choice. "concept" is the specific idea tested, so
-results can be grouped by it.`;
+results can be grouped by it.
+${rule}`;
 }
 
 /**
@@ -282,8 +284,8 @@ async function main() {
 
       try {
         const prompt = unit
-          ? promptForUnit(subject, unit, bank.BUNDLE_SIZE, [...seen].slice(-25), materials)
-          : promptFor(subject, bank.BUNDLE_SIZE, [...seen].slice(-25));
+          ? promptForUnit(subject, unit, bank.BUNDLE_SIZE, [...seen].slice(-25), materials, bank.MCQ_RULES)
+          : promptFor(subject, bank.BUNDLE_SIZE, [...seen].slice(-25), bank.MCQ_RULES);
         const { text, model } = await generate(keys, SEED_CHAIN, prompt, state);
         const parsed = bank.extractQuestionArray(text);
         if (!Array.isArray(parsed)) {

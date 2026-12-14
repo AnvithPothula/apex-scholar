@@ -37,7 +37,7 @@ export default function EnergyPyramid() {
           </div>
         ))}
       </div>
-      <p className="text-caption text-content-disabled text-center mt-1">Bar widths on a log scale</p>
+      <p className="text-caption text-content-muted text-center mt-1">Bar widths on a log scale</p>
       <div className="grid sm:grid-cols-2 gap-3 mt-3">
         <label className="block">
           <span className="text-body-sm text-content-primary">Energy captured by producers: <strong>{fmt(base)} kcal/m²/yr</strong></span>

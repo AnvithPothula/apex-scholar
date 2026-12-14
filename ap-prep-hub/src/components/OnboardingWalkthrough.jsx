@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, ArrowLeft, X, Brain, FileQuestion, Zap, Calculator,
@@ -14,6 +14,8 @@ import {
   shouldShowOnboarding, isReturningUser, existingSubjects, completionRecord,
 } from './onboarding/onboardingState';
 import SubjectStep from './onboarding/SubjectStep';
+import { ALL_COURSES } from '../constants/subjects';
+import { MODELLED_SUBJECTS } from '../constants/apScoreModels';
 
 /**
  * First-run setup.
@@ -34,7 +36,7 @@ import SubjectStep from './onboarding/SubjectStep';
  */
 const FEATURES = [
   { icon: Brain, color: 'text-accent-400', bg: 'bg-accent-500/15', name: 'AI tutors',
-    blurb: '37 AP courses, each built on its College Board framework.' },
+    blurb: `${ALL_COURSES.length} AP courses, each built on its College Board framework.` },
   { icon: FileQuestion, color: 'text-success-400', bg: 'bg-success-500/15', name: 'Practice tests',
     blurb: 'Full-length, rubric-graded FRQs, predicted 1–5.' },
   { icon: RotateCcw, color: 'text-primary-400', bg: 'bg-primary-500/15', name: 'Review',
@@ -44,7 +46,7 @@ const FEATURES = [
   { icon: Zap, color: 'text-warning-400', bg: 'bg-warning-500/15', name: 'Flashcards & Grader',
     blurb: 'Spaced repetition, and a grader that scores your FRQs against official rubrics.' },
   { icon: Calculator, color: 'text-primary-400', bg: 'bg-primary-500/15', name: 'Score calculators',
-    blurb: 'All 36 subjects, and the only one that shows you the curve.' },
+    blurb: `All ${MODELLED_SUBJECTS.length} exams, with the curve behind each score.` },
 ];
 
 /**
@@ -58,7 +60,7 @@ const WHATS_NEW = [
   { icon: RotateCcw, color: 'text-primary-400', bg: 'bg-primary-500/15', name: 'Review, rebuilt',
     blurb: 'Real spaced repetition. Miss a question and it comes back on a schedule until it sticks.' },
   { icon: Calculator, color: 'text-info-400', bg: 'bg-info-500/15', name: 'Score calculators',
-    blurb: 'All 36 subjects, no account needed, and the only ones that show you the curve.' },
+    blurb: `All ${MODELLED_SUBJECTS.length} exams, no account needed, with the curve behind each score.` },
   { icon: Calendar, color: 'text-success-400', bg: 'bg-success-500/15', name: '2027 exam dates',
     blurb: 'May 3–14, late testing May 17–21. Your countdown knows which day you sit.' },
   { icon: Zap, color: 'text-warning-400', bg: 'bg-warning-500/15', name: 'Faster practice',
@@ -81,6 +83,9 @@ export default function OnboardingWalkthrough() {
   // Frozen at load: the step's framing must not change as they edit.
   const [initialSubjects, setInitialSubjects] = useState([]);
   const [saved, setSaved] = useState(false);
+  // A native modal <dialog>, like FeedbackModal: focus stays inside, Escape skips.
+  const dialogRef = useRef(null);
+  useEffect(() => { const d = dialogRef.current; if (visible && d && !d.open && d.showModal) d.showModal(); }, [visible]);
 
   useEffect(() => {
     let localVersion = 0;
@@ -220,13 +225,13 @@ export default function OnboardingWalkthrough() {
   if (!visible) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-label="Set up Apex Scholar"
-      className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[70] animate-in fade-in duration-300"
+      onCancel={(e) => { e.preventDefault(); finish(); }}
+      className="bg-transparent p-4 w-full max-w-lg max-h-full backdrop:bg-black/60 animate-in fade-in duration-300"
     >
-      <div className="bg-base-850 rounded-md max-w-lg w-full border border-border shadow-floating overflow-hidden">
+      <div className="bg-base-850 rounded-md w-full border border-border shadow-floating overflow-hidden">
         <div className="h-1 bg-base-800">
           <motion.div
             className="h-full bg-primary-500"
@@ -327,6 +332,6 @@ export default function OnboardingWalkthrough() {
           </p>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

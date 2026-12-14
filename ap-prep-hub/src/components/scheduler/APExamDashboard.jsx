@@ -204,6 +204,12 @@ const APExamDashboard = () => {
                             </div>
                           </div>
 
+                          {exam.submission && (
+                            <p className="mb-3 text-sm text-warning-400">
+                              {exam.submission.label} due {format(exam.submission.dueDate, 'MMM d')}, {exam.submission.time} ET, submitted as final in the AP Digital Portfolio
+                            </p>
+                          )}
+
                           {/* Late testing toggle */}
                           {exam.lateDate && (
                             <label className="flex items-center gap-2 mb-3 cursor-pointer">

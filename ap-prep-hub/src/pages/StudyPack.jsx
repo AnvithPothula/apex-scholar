@@ -30,7 +30,7 @@ import MeterLab from '../components/study/MeterLab';
 import CaseLab from '../components/study/CaseLab';
 import BooleanSearch from '../components/study/BooleanSearch';
 import InclineLab from '../components/study/InclineLab';
-import { shortSubjectName, subjectSlug } from '../constants/subjects';
+import { shortSubjectName, subjectSlug, courseFor } from '../constants/subjects';
 import VSEPRExplorer from '../components/study/VSEPRExplorer';
 import LargeNumbersLab from '../components/study/LargeNumbersLab';
 import CLTLab from '../components/study/CLTLab';
@@ -72,8 +72,8 @@ import { trackEvent } from '../utils/analytics';
 import { PACKS } from '../data/packs';
 import { COURSES, courseUnits } from '../data/packs/catalog';
 import { MODES, planSections, planMinutes, shuffleQuestion, seedFor, topicStatus, mergeTopics, packSummary } from '../utils/studyPack';
+import { randomUnit } from '../utils/choiceOrder';
 import { loadPackProgress, saveLocal, saveRemote } from '../services/packProgress';
-import { subjectKeyFor } from '../utils/firstRun';
 
 const FeedbackModal = lazy(() => import('../components/FeedbackModal'));
 
@@ -164,25 +164,31 @@ function StudyPackView({ slug, uid }) {
       setPack(m.default);
       setTopics(saved?.topics || {});
       const p = saved?.pass;
-      if (p && p.stage !== 'choose' && Object.keys(p.answers || {}).length) setResume({ pass: p, summary: saved.summary });
+      // A finished pass isn't "where you left off": offering it sent students
+      // back into a unit they'd completed.
+      const finished = saved?.summary?.total > 0 && saved.summary.answered >= saved.summary.total;
+      if (p && p.stage !== 'choose' && !finished && Object.keys(p.answers || {}).length) setResume({ pass: p, summary: saved.summary });
     });
     return () => { live = false; };
   }, [entry, uid, slug]);
 
-  // Shuffled once per question, stable for this student and page.
+  // A random order per visit, fixed while the page is open. Answers are saved
+  // as the choice text, so a resumed pass still matches its picks.
+  const [salt] = useState(() => Math.floor(randomUnit() * 4294967296));
   const shuffled = useMemo(() => {
     if (!pack) return {};
     const out = {};
+    const seed = (text) => (seedFor(text) ^ salt) >>> 0;
     pack.sections.forEach((s) => {
-      out[`${s.id}:pre`] = shuffleQuestion(s.precheck, seedFor(s.precheck.question));
-      out[`${s.id}:more`] = shuffleQuestion(s.precheck, seedFor(s.precheck.question) + 2);
+      out[`${s.id}:pre`] = shuffleQuestion(s.precheck, seed(s.precheck.question));
+      out[`${s.id}:more`] = shuffleQuestion(s.precheck, seed(s.precheck.question) + 2);
       s.checkpoints.forEach((q, i) => {
-        out[`${s.id}:cp${i}`] = shuffleQuestion(q, seedFor(q.question));
-        out[`${s.id}:retry${i}`] = shuffleQuestion(q, seedFor(q.question) + 1);
+        out[`${s.id}:cp${i}`] = shuffleQuestion(q, seed(q.question));
+        out[`${s.id}:retry${i}`] = shuffleQuestion(q, seed(q.question) + 1);
       });
     });
     return out;
-  }, [pack]);
+  }, [pack, salt]);
 
   // Answers are saved as the choice text, so an edited pack can't turn a saved
   // pick into a different option; a pick that no longer exists counts as unanswered.
@@ -453,11 +459,11 @@ function StudyPackView({ slug, uid }) {
   const allDone = answeredCount === cpKeys.length;
   const correctCount = cpKeys.filter((k) => results[k] === true).length;
   const knownCount = Object.keys(known).length;
-  const tutorKey = subjectKeyFor(pack.subject);
+  const tutorKey = courseFor(pack.subject)?.key || null;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="sticky top-14 z-10 -mx-4 px-4 py-2 bg-base-900/95 backdrop-blur border-b border-border-subtle mb-6">
+      <div className="sticky top-12 sm:top-14 z-10 -mx-4 px-4 py-2 bg-base-900/95 backdrop-blur border-b border-border-subtle mb-6">
         <div className="flex items-center justify-between text-body-sm">
           <span className="text-content-primary font-medium truncate min-w-0">{pack.unit}</span>
           <span className="text-content-muted shrink-0 whitespace-nowrap ml-3">{answeredCount} of {cpKeys.length} checkpoints</span>

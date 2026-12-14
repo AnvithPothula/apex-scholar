@@ -40,7 +40,7 @@ const environmentalScience = {
     {
       name: "Unit 2: The Living World: Biodiversity",
       weight: "6-8%",
-      topics: ["Introduction to Biodiversity", "Text Analysis", "Natural Disruptions to Ecosystems", "Adaptations", "Ecological Succession"],
+      topics: ["Introduction to Biodiversity", "Ecosystem Services", "Island Biogeography", "Ecological Tolerance", "Natural Disruptions to Ecosystems", "Adaptations", "Ecological Succession"],
       keyConcepts: [
         "Levels of biodiversity: genetic, species, ecosystem",
         "Ecosystem services: provisioning, regulating, cultural, supporting",
@@ -102,7 +102,7 @@ const environmentalScience = {
     {
       name: "Unit 5: Land and Water Use",
       weight: "10-15%",
-      topics: ["The Tragedy of the Commons", "Clearcutting", "Text Analysis", "Impact of Agricultural Practices", "Environmental Solutions", "Pest Control Methods", "Environmental Solutions", "Impacts of Urbanization", "Introduction to Sustainability", "Methods to Reduce Urban Runoff", "Integrated Pest Management", "Sustainable Agriculture", "Aquaculture", "Sustainable Forestry"],
+      topics: ["The Tragedy of the Commons", "Clearcutting", "The Green Revolution", "Impact of Agricultural Practices", "Irrigation Methods", "Pest Control Methods", "Meat Production Methods", "Impacts of Overfishing", "Impacts of Mining", "Impacts of Urbanization", "Ecological Footprints", "Introduction to Sustainability", "Methods to Reduce Urban Runoff", "Integrated Pest Management", "Sustainable Agriculture", "Aquaculture", "Sustainable Forestry"],
       keyConcepts: [
         "Common pool resources and management challenges",
         "Forest management practices and impacts",
@@ -124,7 +124,7 @@ const environmentalScience = {
     {
       name: "Unit 6: Energy Resources and Consumption",
       weight: "10-15%",
-      topics: ["Renewable and Nonrenewable Resources", "Global Energy Consumption", "Fuel Types and Uses", "Distribution of Natural Energy Resources", "Fossil Fuels", "Visual Representations", "Energy from Biomass", "Solar Energy", "Hydroelectric Power", "Geothermal Energy", "Wind Energy", "Energy Conservation"],
+      topics: ["Renewable and Nonrenewable Resources", "Global Energy Consumption", "Fuel Types and Uses", "Distribution of Natural Energy Resources", "Fossil Fuels", "Nuclear Power", "Energy from Biomass", "Solar Energy", "Hydroelectric Power", "Geothermal Energy", "Hydrogen Fuel Cell", "Wind Energy", "Energy Conservation"],
       keyConcepts: [
         "Energy types and sources",
         "Fossil fuel formation and extraction",
@@ -146,7 +146,7 @@ const environmentalScience = {
     {
       name: "Unit 7: Atmospheric Pollution",
       weight: "7-10%",
-      topics: ["Visual Representations", "Atmospheric CO2 and Particulates", "Reduction of Air Pollutants", "Acid Rain", "Text Analysis"],
+      topics: ["Introduction to Air Pollution", "Photochemical Smog", "Thermal Inversion", "Atmospheric CO2 and Particulates", "Indoor Air Pollutants", "Reduction of Air Pollutants", "Acid Rain", "Noise Pollution"],
       keyConcepts: [
         "Primary and secondary air pollutants",
         "Smog formation and health impacts",

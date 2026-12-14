@@ -242,7 +242,7 @@ function buildDigest({ user, cards = [], tests = [], responses = [], now = new D
   }
 
   const [ctaLabel, ctaPath] = due.length ? [`Review ${plural(due.length, 'question')}`, '/review']
-    : !week.everActive ? ['Take the 10-question check', '/start']
+    : !week.everActive ? ['Take a practice test for a predicted score', '/practice-tests']
       : ['Practice now', '/practice-tests'];
 
   const news = announcement(nowMs);

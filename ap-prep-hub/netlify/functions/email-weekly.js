@@ -78,7 +78,9 @@ exports.handler = async () => {
   // active student rather than ~60.
   const responsesByUser = new Map();
   const add = (userId, r, at) => {
-    if (!userId || !r) return;
+    // A skipped question wasn't answered: counting it as wrong told a student
+    // who submitted a mostly blank test "30 questions, 3% correct".
+    if (!userId || !r || r.skipped === true) return;
     const list = responsesByUser.get(userId) || [];
     list.push({ correct: r.correct === true, subject: r.subject, unit: r.unit, atMs: at?.toMillis?.() || 0 });
     responsesByUser.set(userId, list);
@@ -88,7 +90,7 @@ exports.handler = async () => {
     const [sets, rs] = await Promise.all([
       db.collection('responseSets').where('at', '>=', since).select('userId', 'rows', 'at').get(),
       db.collection('responses').where('at', '>=', since)
-        .select('userId', 'correct', 'subject', 'unit', 'at').get(),
+        .select('userId', 'correct', 'skipped', 'subject', 'unit', 'at').get(),
     ]);
     sets.forEach((d) => {
       const s = d.data();

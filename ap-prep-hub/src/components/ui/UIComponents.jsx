@@ -17,7 +17,7 @@ export const Button = forwardRef(({
     primary: "bg-content-primary text-base-950 hover:opacity-90 focus:ring-content-primary",
     secondary: "bg-base-800 hover:bg-base-750 text-content-primary border border-border hover:border-border-strong focus:ring-content-muted",
     ghost: "hover:bg-base-800 text-content-secondary hover:text-content-primary focus:ring-content-muted",
-    destructive: "bg-error-500 hover:bg-error-400 text-white focus:ring-error-500",
+    destructive: "bg-error-500 hover:bg-error-400 text-base-950 focus:ring-error-500",
     outline: "border border-border-strong hover:border-content-muted text-content-secondary hover:text-content-primary bg-transparent hover:bg-base-850 focus:ring-content-muted",
   };
 
@@ -136,6 +136,8 @@ export const Input = forwardRef(({
         )}
         placeholder={label}
         {...props}
+        // Firestore stores empty fields as null (perStudent, dueAt); React wants '' for a controlled input.
+        {...(props.value === null ? { value: '' } : {})}
       />
     </div>
   );

@@ -27,34 +27,36 @@ export default function OverdueTasksBanner({
   return (
     <div id="overdue-tasks" className="mb-4 rounded-lg border border-warning-500 bg-warning-900 overflow-hidden scroll-mt-24">
       {/* Collapsed header */}
-      <div
-        className="flex items-center justify-between px-4 py-3 cursor-pointer"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-warning-400" strokeWidth={1.5} />
-          <span className="text-sm font-medium text-warning-400">
-            {tasks.length} overdue task{tasks.length !== 1 ? 's' : ''}
+      {/* A real button, so the list opens from the keyboard too; the
+          dismiss button sits beside it because buttons can't nest. */}
+      <div className="flex items-center gap-2 pr-4">
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          className="flex flex-1 items-center justify-between gap-2 pl-4 py-3 text-left"
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          <span className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-warning-400" strokeWidth={1.5} />
+            <span className="text-sm font-medium text-warning-400">
+              {tasks.length} overdue task{tasks.length !== 1 ? 's' : ''}
+            </span>
+            <span className="text-xs text-content-muted">— tap to manage</span>
           </span>
-          <span className="text-xs text-content-muted">— tap to manage</span>
-        </div>
-        <div className="flex items-center gap-2">
           {isExpanded ? (
             <ChevronUp className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
           ) : (
             <ChevronDown className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
           )}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDismiss();
-            }}
-            className="text-content-muted hover:text-content-primary transition-colors"
-            aria-label="Dismiss overdue banner"
-          >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="text-content-muted hover:text-content-primary transition-colors"
+          aria-label="Dismiss overdue banner"
+        >
+          <X className="w-4 h-4" strokeWidth={1.5} />
+        </button>
       </div>
 
       {/* Expanded task list */}
@@ -77,9 +79,13 @@ export default function OverdueTasksBanner({
                     type="datetime-local"
                     className="h-7 rounded border border-border-strong bg-base-800 px-1.5 text-xs text-content-primary w-40"
                     min={formatLocalDateTimeInput()}
+                    aria-label={`New due date for ${task.name}`}
                     onClick={(e) => e.stopPropagation()}
                     onChange={(e) => {
-                      if (e.target.value) {
+                      // min only greys out the picker; a typed date (or a year
+                      // mid-edit, "0002") still arrives here, so only move the
+                      // task to a time that is actually in the future.
+                      if (e.target.value && new Date(e.target.value) > new Date()) {
                         onReschedule(task, e.target.value);
                       }
                     }}
@@ -99,6 +105,7 @@ export default function OverdueTasksBanner({
                         }, 1000);
                       }
                     }}
+                    aria-label={`Delete ${task.name}`}
                     className="text-error-400 border-error-500 hover:bg-error-900 text-xs h-7 px-2"
                   >
                     Delete

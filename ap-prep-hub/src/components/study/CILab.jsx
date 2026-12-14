@@ -93,7 +93,7 @@ export default function CILab() {
       <p className="text-caption text-content-muted text-center">Each line is one sample's interval (dot = its sample proportion). Teal captures p; red misses. Dashed line: the true p.</p>
 
       <div className="flex flex-wrap items-center gap-3 mt-3">
-        <button type="button" onClick={() => redraw()} className="px-3 py-1.5 rounded-md bg-primary-600 text-white text-body-sm">Draw 50 more</button>
+        <button type="button" onClick={() => redraw()} className="px-3 py-1.5 rounded-md bg-primary-500 text-base-950 font-medium text-body-sm">Draw 50 more</button>
       </div>
       <dl className="mt-3 p-3 rounded-md bg-base-900 text-body-sm grid grid-cols-[1fr_auto] gap-x-4 gap-y-1" aria-live="polite">
         <dt className="text-content-secondary">These 50 intervals capture p</dt><dd className="text-content-primary font-medium text-right">{hits} of {REPS}</dd>

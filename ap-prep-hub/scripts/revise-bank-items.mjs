@@ -179,7 +179,16 @@ if (!changed.size) process.exit(0);
 const backupDir = path.join(ROOT, '..', 'backups');
 fs.mkdirSync(backupDir, { recursive: true });
 const originals = {};
-for (const id of changed.keys()) originals[id] = (await db.collection('questionBank').doc(id).get()).data();
+for (const id of [...changed.keys()]) {
+  originals[id] = (await db.collection('questionBank').doc(id).get()).data();
+  // A run can take hours. A bundle edited since the start (a reseed, another
+  // revision) would be overwritten by this run's stale copy, so leave it.
+  if (JSON.stringify(originals[id]?.questions) !== JSON.stringify(snap.docs.find((d) => d.id === id).data().questions)) {
+    console.warn(`skip ${id}: changed since this run read it; re-run to revise it`);
+    changed.delete(id);
+  }
+}
+if (!changed.size) process.exit(0);
 const backup = path.join(backupDir, `questionBank-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
 fs.writeFileSync(backup, JSON.stringify(originals));
 let batchWrite = db.batch();

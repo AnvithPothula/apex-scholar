@@ -110,7 +110,7 @@ function Editor({ code, klass, initial, onDone }) {
   const [d, setD] = useState(() => initial || {
     type: 'practiceTest', title: '', subject: (klass.subjects || []).map(subjectName)[0] || '', dueAt: '', instructions: '',
     countsOnLeaderboard: false, config: { section: 'mcq', units: [], questionCount: '', timeMinutes: '', keepGoing: false },
-    items: [], mode: 'same', perStudent: 5,
+    items: [], mode: 'same', perStudent: 5, shuffleChoices: false,
   });
   const [topic, setTopic] = useState(initial?.config?.topic || '');
   // The class doc holds questions without answers; put the private key back for editing.
@@ -194,7 +194,16 @@ function Editor({ code, klass, initial, onDone }) {
           <CustomDropdown options={Object.entries(svc.TYPES).map(([value, label]) => ({ value, label }))} value={d.type} onChange={(v) => set({ type: v })} disabled={Boolean(initial)} />
         </Field>
         <Field label="Subject">
-          <CustomDropdown options={SUBJECTS} value={d.subject} onChange={(v) => { set({ subject: v }); setExam(null); }} placeholder="Choose a subject" />
+          <CustomDropdown options={SUBJECTS} value={d.subject} onChange={(v) => {
+            // Ticked units, the section and the study-pack unit belong to the old subject;
+            // kept, they were saved hidden (a Calc test limited to Bio units).
+            const sections = getTestConfig(v).sections || [];
+            setD((x) => {
+              const { pack, packTitle, ...cfg } = x.config;
+              return { ...x, subject: v, config: { ...cfg, units: [], section: sections.some((sec) => sec.id === cfg.section) ? cfg.section : sections[0]?.id } };
+            });
+            setExam(null);
+          }} placeholder="Choose a subject" />
         </Field>
         <Field label="Title"><Input value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder={svc.TYPES[d.type]} /></Field>
         <Field label="Due"><Input type="datetime-local" value={toLocalInput(d.dueAt) || d.dueAt} onChange={(e) => set({ dueAt: e.target.value })} /></Field>
@@ -262,6 +271,12 @@ function Editor({ code, klass, initial, onDone }) {
               <span>random questions from this bank</span>
             </div>
           )}
+          {d.items.some((it) => it.type === 'mcq') && (
+            <label className="flex items-start gap-2 text-sm text-content-secondary">
+              <input type="checkbox" className="accent-primary-500 mt-1" checked={d.shuffleChoices === true} onChange={(e) => set({ shuffleChoices: e.target.checked })} />
+              <span>Shuffle answer choices for each student<span className="block text-xs text-content-muted">Every student sees the choices in their own random order. You still see and edit them in the order above.</span></span>
+            </label>
+          )}
           {unapproved > 0 && <p className="text-xs text-warning-400">Approve every question before posting ({unapproved} left).</p>}
         </div>
       )}
@@ -301,9 +316,11 @@ function QuestionSetResults({ a, sub, keys }) {
             <li key={it.id} className="rounded-md border border-border p-3 text-sm">
               <div className="flex gap-2">{r.correct ? <CheckCircle2 className="w-5 h-5 text-success-400 shrink-0" /> : <XCircle className="w-5 h-5 text-error-400 shrink-0" />}
                 <div className="min-w-0"><span className="text-content-muted">{i + 1}. </span><MarkdownRenderer content={it.question} /></div></div>
-              <p className="mt-1 text-content-secondary">
-                Answered {r.chosen == null ? 'nothing' : String.fromCharCode(65 + r.chosen)}; correct {String.fromCharCode(65 + (r.correctIndex ?? k.correctIndex ?? 0))}.
-              </p>
+              <div className="mt-1 text-content-secondary">
+                {/* By text, not letter: with shuffled choices the student's B isn't the teacher's B. */}
+                Answered: {r.chosen == null ? 'nothing' : <MarkdownRenderer content={it.choices?.[r.chosen] ?? ''} className="inline [&_p]:inline" />}
+                <br />Correct: <MarkdownRenderer content={it.choices?.[r.correctIndex ?? k.correctIndex ?? 0] ?? ''} className="inline [&_p]:inline" />
+              </div>
               {k.explanations?.[r.correctIndex ?? k.correctIndex] && <div className="mt-1 text-content-muted"><MarkdownRenderer content={k.explanations[r.correctIndex ?? k.correctIndex]} /></div>}
             </li>
           );
@@ -472,10 +489,10 @@ function Work({ code, a, onBack }) {
                 <div className="text-sm text-content-primary"><span className="text-content-muted">{i + 1}. </span><MarkdownRenderer content={it.question} /></div>
                 {it.type === 'mcq' ? (
                   <div role="radiogroup" aria-label={`Question ${i + 1}`} className="space-y-1">
-                    {it.choices.map((c, j) => (
+                    {svc.choiceOrderFor(a, user.uid, it).map((j, pos) => (
                       <label key={j} className={`flex items-start gap-2 rounded-md border p-2 text-sm cursor-pointer ${answers[it.id] === j ? 'border-primary-500 bg-primary-500/10' : 'border-border'}`}>
-                        <input type="radio" name={it.id} aria-label={`Choice ${String.fromCharCode(65 + j)}`} className="mt-1 accent-primary-500" checked={answers[it.id] === j} onChange={() => setAnswers({ ...answers, [it.id]: j })} />
-                        <span className="text-content-secondary">{String.fromCharCode(65 + j)}. <MarkdownRenderer content={c} className="inline [&_p]:inline" /></span>
+                        <input type="radio" name={it.id} aria-label={`Choice ${String.fromCharCode(65 + pos)}`} className="mt-1 accent-primary-500" checked={answers[it.id] === j} onChange={() => setAnswers({ ...answers, [it.id]: j })} />
+                        <span className="text-content-secondary">{String.fromCharCode(65 + pos)}. <MarkdownRenderer content={it.choices[j]} className="inline [&_p]:inline" /></span>
                       </label>
                     ))}
                   </div>

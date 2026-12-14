@@ -115,6 +115,8 @@ export default function EmailBroadcast() {
       setError(err.message || 'Request failed.');
     } finally {
       setBusy('');
+      // Disarm after any real send, so a second click can't mail everyone twice.
+      if (mode === 'send') setConfirmText('');
     }
   };
 
@@ -242,6 +244,7 @@ export default function EmailBroadcast() {
             <Input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
+              aria-label="Type SEND to confirm"
               placeholder="SEND"
               className="flex-1 font-mono"
             />
@@ -263,6 +266,7 @@ export default function EmailBroadcast() {
         <div className="rounded-lg border border-border-strong bg-base-800 p-3">
           <p className="text-sm text-content-secondary flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+            {busy === 'preview' && 'Rendering the email…'}
             {busy === 'test' && 'Sending test email…'}
             {busy === 'dry' && 'Counting opted-in users…'}
             {busy === 'send' && 'Sending to all opted-in users…'}

@@ -22,7 +22,7 @@ const europeanHistory = {
     {
       name: "Unit 1: Renaissance and Exploration (c. 1450-1648)",
       weight: "10-15%",
-      topics: ["Italian Renaissance", "Northern Renaissance", "Developments and Processes", "New Monarchies", "Rivals on the World Stage", "The Slave Trade"],
+      topics: ["Contextualizing Renaissance and Discovery", "Italian Renaissance", "Northern Renaissance", "Printing", "New Monarchies", "Technological Advances and the Age of Exploration", "Rivals on the World Stage", "Colonial Expansion and Columbian Exchange", "The Slave Trade", "The Commercial Revolution", "Causation in the Renaissance and Age of Discovery"],
       keyConcepts: [
         "Renaissance humanism and individualism",
         "Artistic and intellectual achievements",
@@ -62,7 +62,7 @@ const europeanHistory = {
     {
       name: "Unit 3: Absolutism and Constitutionalism (c. 1648-1815)",
       weight: "10-15%",
-      topics: ["The English Civil War and the Glorious Revolution", "Making Connections", "Economic Development and Mercantilism", "The Dutch Golden Age", "Absolutist Approaches to Power"],
+      topics: ["Contextualizing State Building", "The English Civil War and the Glorious Revolution", "Continuities and Changes to Economic Practice and Development", "Economic Development and Mercantilism", "The Dutch Golden Age", "Balance of Power", "Absolutist Approaches to Power", "Comparison in the Age of Absolutism and Constitutionalism"],
       keyConcepts: [
         "Absolute monarchy and divine right",
         "Constitutional monarchy and parliamentary government",
@@ -182,7 +182,7 @@ const europeanHistory = {
     {
       name: "Unit 9: Cold War and Contemporary Europe (c. 1945-present)",
       weight: "10-15%",
-      topics: ["Contextualizing Cold War and Contemporary Europe", "Rebuilding Europe", "The Cold War", "Developments and Processes", "Postwar Nationalism, Ethnic Conflict, and Atrocities", "Contemporary Western Democracies", "The Fall of Communism", "20th-Century Feminism", "Decolonization", "The European Union", "Migration and Immigration", "Technology", "Globalization", "20th- and 21st-Century Culture, Arts, and Demographic Trends"],
+      topics: ["Contextualizing Cold War and Contemporary Europe", "Rebuilding Europe", "The Cold War", "Two Super Powers Emerge", "Postwar Nationalism, Ethnic Conflict, and Atrocities", "Contemporary Western Democracies", "The Fall of Communism", "20th-Century Feminism", "Decolonization", "The European Union", "Migration and Immigration", "Technology", "Globalization", "20th- and 21st-Century Culture, Arts, and Demographic Trends", "Continuity and Change in the 20th and 21st Centuries"],
       keyConcepts: [
         "Division of Europe and Cold War",
         "European integration and unification",

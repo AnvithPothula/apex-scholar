@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Shield, Check, X } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button, Input } from '../ui/UIComponents';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,9 +8,8 @@ import GoogleIcon from '../ui/GoogleIcon';
 import ApexScholarLogo from '../ui/ApexScholarLogo';
 import { stashPendingConsent } from '../../constants/consent';
 import HumanCheck from './HumanCheck';
-import { validatePassword } from 'firebase/auth';
-import { auth } from '../../config/firebase';
-import { passwordChecklist } from '../../utils/firebaseErrorMessages';
+import { usePasswordRules, missingRulesMessage, PasswordRules } from './PasswordRules';
+import { ALL_COURSES } from '../../constants/subjects';
 
 const RETURN_KEY = 'apex.auth.returnTo';
 
@@ -38,23 +37,15 @@ export function LoginPage() {
     const [humanOk, setHumanOk] = useState(false);
     const [error, setError] = useState('');
     // The project's password rules, checked as the student types (sign-up only).
-    const [pwRules, setPwRules] = useState([]);
-    useEffect(() => {
-        if (!isSignUp) return undefined;
-        let live = true;
-        validatePassword(auth, password)
-            .then((status) => { if (live) setPwRules(passwordChecklist(status)); })
-            .catch(() => { /* no policy reachable: Firebase still checks on submit */ });
-        return () => { live = false; };
-    }, [isSignUp, password]);
+    const pwRules = usePasswordRules(password, isSignUp);
     const [successMessage, setSuccessMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
     // Where to go after signing in. Production Google sign-in is a full-page
     // redirect that comes back to /login with fresh history state, so the
     // destination is also parked in sessionStorage before it leaves. Without
-    // that, every Google sign-in landed on "/" and the Start check's "Sign in to
-    // save the ones you missed" never got back to /start to save them.
+    // that, every Google sign-in landed on "/" instead of the page that sent
+    // the student here.
     const from = pathOf(location.state?.from) || readReturnTo() || "/";
 
     // Navigate when user is authenticated
@@ -87,12 +78,13 @@ export function LoginPage() {
     const handleAuthAction = async (e) => {
         e.preventDefault();
         setError('');
+        setSuccessMessage('');
         setIsLoading(true);
 
         try {
             if (isSignUp) {
                 if (!fullName.trim()) {
-                    setError("Please enter your full name.");
+                    setError("Please enter your name.");
                     setIsLoading(false);
                     return;
                 }
@@ -106,9 +98,9 @@ export function LoginPage() {
                     setIsLoading(false);
                     return;
                 }
-                const missing = pwRules.filter((r) => !r.ok).map((r) => r.label.toLowerCase());
-                if (missing.length) {
-                    setError(`Your password needs ${missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]}.`);
+                const missing = missingRulesMessage(pwRules);
+                if (missing) {
+                    setError(missing);
                     setIsLoading(false);
                     return;
                 }
@@ -182,13 +174,13 @@ export function LoginPage() {
                         Study for your AP exams.
                     </h2>
                     <p className="text-lg text-content-secondary leading-relaxed mb-10">
-                        AI tutors, practice tests, flashcards, and a smart study scheduler — all in one place for 37 AP courses.
+                        AI tutors, practice tests, flashcards, and a smart study scheduler — all in one place for your AP courses.
                     </p>
 
                     <div className="space-y-4 text-sm text-content-muted">
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-1 rounded-full bg-content-muted flex-shrink-0" />
-                            <span>AI tutors for 37 AP courses</span>
+                            <span>AI tutors for {ALL_COURSES.length} AP courses</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-1 rounded-full bg-content-muted flex-shrink-0" />
@@ -228,13 +220,13 @@ export function LoginPage() {
                                 exit={{ opacity: 0, height: 0 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <label htmlFor="name" className="block text-sm font-medium mb-1.5 text-content-secondary">Full name</label>
+                                <label htmlFor="name" className="block text-sm font-medium mb-1.5 text-content-secondary">Name</label>
                                 <Input
                                     id="name"
                                     value={fullName}
                                     onChange={(e) => setFullName(e.target.value)}
                                     className="h-10"
-                                    placeholder="Your full name"
+                                    placeholder="Your name"
                                     required
                                 />
                             </motion.div>
@@ -263,16 +255,7 @@ export function LoginPage() {
                                 aria-describedby={isSignUp && pwRules.length ? 'password-rules' : undefined}
                                 required
                             />
-                            {isSignUp && pwRules.length > 0 && (
-                                <ul id="password-rules" className="mt-2 space-y-1 text-xs" aria-label="Password requirements">
-                                    {pwRules.map((r) => (
-                                        <li key={r.label} className={`flex items-center gap-1.5 ${r.ok ? 'text-success-400' : 'text-content-muted'}`}>
-                                            {r.ok ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <X className="w-3.5 h-3.5" aria-hidden="true" />}
-                                            <span>{r.label}<span className="sr-only">{r.ok ? ' (done)' : ' (missing)'}</span></span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
+                            {isSignUp && <PasswordRules id="password-rules" rules={pwRules} />}
                             {/* "Forgot password?" sits below the password input on its
                                 own line so the tap target has room to breathe (Apple
                                 HIG: ≥44pt, Lighthouse flagged the prior inline placement
@@ -386,7 +369,7 @@ export function LoginPage() {
                         >
                             Continue as guest
                         </button>
-                        <p className="mt-1 text-xs text-content-disabled">
+                        <p className="mt-1 text-xs text-content-muted">
                             Try the AI Tutors without an account. Your chats stay on this device.
                         </p>
                     </div>
@@ -394,14 +377,16 @@ export function LoginPage() {
                     <p className="mt-6 text-center text-sm text-content-muted">
                         {isSignUp ? "Already have an account?" : "Don't have an account?"}
                         <button
-                            onClick={() => setIsSignUp(!isSignUp)}
+                            type="button"
+                            // A sign-up error ("accept the Terms") stayed on screen after switching to sign in.
+                            onClick={() => { setIsSignUp(!isSignUp); setError(''); setSuccessMessage(''); }}
                             className="ml-1 font-medium text-content-primary hover:underline transition-colors duration-150"
                         >
                             {isSignUp ? "Sign in" : "Sign up"}
                         </button>
                     </p>
 
-                    <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-content-disabled">
+                    <div className="mt-8 flex items-center justify-center gap-1.5 text-xs text-content-muted">
                         <Shield className="w-3 h-3" strokeWidth={1.5} />
                         <span>Secured with Firebase Authentication</span>
                     </div>

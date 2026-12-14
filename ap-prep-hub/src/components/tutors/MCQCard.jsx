@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
-import MarkdownRenderer from '../MarkdownRenderer.jsx';
+import MarkdownRenderer from '../LazyMarkdown.jsx';
 import { repairInlineMath } from '../../utils/latexPreprocess';
+import { plainText } from '../../utils/chatText';
 
-const MCQCard = ({ mcq, onSelect, disabled }) => {
-  const [selectedIdx, setSelectedIdx] = useState(null);
+const MCQCard = ({ mcq, onSelect, disabled, initial = null }) => {
+  const [selectedIdx, setSelectedIdx] = useState(initial);
   const revealed = selectedIdx !== null;
 
   if (!mcq) return null;
@@ -39,7 +40,8 @@ const MCQCard = ({ mcq, onSelect, disabled }) => {
             onClick={() => handleSelect(idx)}
             disabled={revealed || disabled}
             className={`w-full text-left px-3 py-2 rounded-sm flex items-start gap-2 transition-all ${getChoiceStyle(idx)} ${!revealed && !disabled ? 'cursor-pointer' : 'cursor-default'}`}
-            aria-label={`Choose option ${idx + 1}`}
+            // KaTeX choices give the button no readable name; spell it out.
+            aria-label={`${String.fromCharCode(65 + idx)}. ${plainText(ch)}`}
           >
             <span className="font-semibold mr-1 mt-0.5">{String.fromCharCode(65 + idx)}.</span>
             <span className="flex-1 [&>div]:mb-0">

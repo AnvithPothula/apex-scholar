@@ -12,6 +12,7 @@ import StudyPreferencesPanel from '../components/settings/StudyPreferencesPanel'
 import { SchoologyIntegration } from '../components/settings/SchoologyIntegration';
 import SettingsSidebar from '../components/settings/SettingsSidebar';
 import AiUsageCard from '../components/settings/AiUsageCard';
+import { usePasswordRules, missingRulesMessage, PasswordRules } from '../components/auth/PasswordRules';
 import { Button, Card, CardHeader, CardTitle, CardContent, Input, FloatingInput, ValidatedInput } from '../components/ui/UIComponents';
 import MultiSelectDropdown from '../components/ui/MultiSelectDropdown';
 import { clampPreferences } from '../constants/studyPreferenceBounds';
@@ -112,11 +113,21 @@ const Settings = () => {
     newEmail: '',
   });
   const [accountMessage, setAccountMessage] = useState({ text: '', type: '' });
+  // Shown at the top of the card, which is off screen on a phone by the time
+  // the student taps a button at the bottom of it.
+  const accountMessageRef = useRef(null);
+  useEffect(() => {
+    if (accountMessage.text) accountMessageRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [accountMessage]);
   const [accountLoading, setAccountLoading] = useState(false);
   const hasPasswordProvider = auth.currentUser?.providerData?.some(p => p.providerId === 'password');
+  // Same rules as sign-up; Firebase rejects a new password that misses one.
+  const pwRules = usePasswordRules(accountForm.newPassword, Boolean(hasPasswordProvider && accountForm.newPassword));
   const isGoogleOnly = auth.currentUser?.providerData?.every(p => p.providerId === 'google.com');
   const [isInitialized, setIsInitialized] = useState(false); // Track if initial load is complete
   const saveTimeoutRef = useRef(null); // For debouncing auto-save
+  const savedSnapshotRef = useRef(null); // What Firestore holds, as last loaded or saved
+  const saveNowRef = useRef(null); // The pending auto-save, run early if the page closes
   const emailOptInLoadedRef = useRef(null); // last persisted opt-in, for the consent stamp
   const AUTO_SAVE_DELAY = 1000; // 1 second debounce
 
@@ -128,6 +139,7 @@ const Settings = () => {
 
     setIsLoading(true);
     setLoadFailed(false);
+    savedSnapshotRef.current = null;
     // Only a successful load may enable auto-save. On a failed load the state
     // below is DEFAULTS, and the auto-save that fires when isInitialized flips
     // used to write them over the user's real subjects and blackouts.
@@ -281,45 +293,45 @@ const Settings = () => {
         setMessage('Settings saved!');
         setTimeout(() => setMessage(''), 2000);
       }
+      return true;
     } catch (error) {
       console.error("Error saving user settings:", error);
       setMessage('Error: Could not save your settings. Please try again.');
       setTimeout(() => setMessage(''), 5000);
+      return false;
     } finally {
       setIsSaving(false);
     }
   }, [user?.uid, studyPreferences, blackoutDates, userSubjects, aiPersonalization, emailOptIn, emailPrefs]);
 
-  // Auto-save when settings change (debounced)
+  // Auto-save when settings change (debounced). Only a real change saves:
+  // this used to write the whole user doc on every visit, because the effect
+  // fired as soon as loading finished. A change made in the last second
+  // before leaving the page is saved on the way out instead of dropped.
+  const snapshot = JSON.stringify({ userSubjects, studyPreferences, blackoutDates, aiPersonalization, emailOptIn, emailPrefs });
   useEffect(() => {
-    // Don't auto-save during initial load or if not initialized
-    if (!isInitialized || isLoading) return;
-
-    // Clear any existing timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
     }
-
-    // Set a new timeout for auto-save
-    saveTimeoutRef.current = setTimeout(() => {
-      handleSaveSettings(false); // Save without showing message
-    }, AUTO_SAVE_DELAY);
-
-    // Cleanup on unmount or when dependencies change
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
+    if (!isInitialized || isLoading) return;
+    if (savedSnapshotRef.current === null) {
+      savedSnapshotRef.current = snapshot; // just loaded: this is what's stored
+      return;
+    }
+    if (snapshot === savedSnapshotRef.current) return;
+    saveNowRef.current = async () => {
+      saveTimeoutRef.current = null;
+      if (await handleSaveSettings(false)) savedSnapshotRef.current = snapshot;
     };
-  }, [userSubjects, studyPreferences, blackoutDates, aiPersonalization, isInitialized, isLoading, handleSaveSettings]);
+    saveTimeoutRef.current = setTimeout(() => saveNowRef.current(), AUTO_SAVE_DELAY);
+  }, [snapshot, isInitialized, isLoading, handleSaveSettings]);
 
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
-    };
+  useEffect(() => () => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveNowRef.current?.();
+    }
   }, []);
 
   useEffect(() => {
@@ -369,6 +381,7 @@ const Settings = () => {
     if (!trimmed || trimmed === (user?.displayName || user?.fullName || '')) return;
     try {
       await updateUserProfile({ displayName: trimmed });
+      import('../services/classes').then((m) => m.renameInClasses(user.uid, trimmed)).catch(() => {});
       setMessage('Name updated!');
       setTimeout(() => setMessage(''), 2000);
     } catch (e) {
@@ -712,7 +725,7 @@ const Settings = () => {
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0">
               {accountMessage.text && (
-                <div className={`p-3 rounded-md mb-4 border ${
+                <div ref={accountMessageRef} role={accountMessage.type === 'success' ? 'status' : 'alert'} className={`p-3 rounded-md mb-4 border ${
                   accountMessage.type === 'success'
                     ? 'bg-success-900 border-success-500/30 text-success-400'
                     : 'bg-error-900 border-error-500/30 text-error-400'
@@ -797,8 +810,9 @@ const Settings = () => {
                       <h3 className="text-md font-semibold text-content-primary mb-3">Change Password</h3>
                       <div className="space-y-3">
                         <div>
-                          <label className="text-sm text-content-secondary mb-1 block">Current Password</label>
+                          <label htmlFor="pw-current" className="text-sm text-content-secondary mb-1 block">Current Password</label>
                           <ValidatedInput
+                            id="pw-current"
                             type="password"
                             value={accountForm.currentPassword}
                             onChange={(e) => setAccountForm(prev => ({ ...prev, currentPassword: e.target.value }))}
@@ -807,19 +821,22 @@ const Settings = () => {
                           />
                         </div>
                         <div>
-                          <label className="text-sm text-content-secondary mb-1 block">New Password</label>
+                          <label htmlFor="pw-new" className="text-sm text-content-secondary mb-1 block">New Password</label>
                           <ValidatedInput
+                            id="pw-new"
                             type="password"
                             value={accountForm.newPassword}
                             onChange={(e) => setAccountForm(prev => ({ ...prev, newPassword: e.target.value }))}
-                            placeholder="Enter new password (min 6 characters)"
-                            error={accountForm.newPassword && accountForm.newPassword.length < 6 ? 'Must be at least 6 characters' : undefined}
-                            valid={accountForm.newPassword.length >= 6}
+                            placeholder="Enter new password"
+                            aria-describedby={accountForm.newPassword ? 'new-password-rules' : undefined}
+                            valid={accountForm.newPassword.length >= 6 && !missingRulesMessage(pwRules)}
                           />
+                          {accountForm.newPassword && <PasswordRules id="new-password-rules" rules={pwRules} />}
                         </div>
                         <div>
-                          <label className="text-sm text-content-secondary mb-1 block">Confirm New Password</label>
+                          <label htmlFor="pw-confirm" className="text-sm text-content-secondary mb-1 block">Confirm New Password</label>
                           <ValidatedInput
+                            id="pw-confirm"
                             type="password"
                             value={accountForm.confirmPassword}
                             onChange={(e) => setAccountForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
@@ -832,8 +849,9 @@ const Settings = () => {
                           variant="outline"
                           disabled={accountLoading || !accountForm.currentPassword || !accountForm.newPassword}
                           onClick={async () => {
-                            if (accountForm.newPassword.length < 6) {
-                              setAccountMessage({ text: 'Password must be at least 6 characters.', type: 'error' });
+                            const missing = accountForm.newPassword.length < 6 ? 'Password must be at least 6 characters.' : missingRulesMessage(pwRules);
+                            if (missing) {
+                              setAccountMessage({ text: missing, type: 'error' });
                               return;
                             }
                             if (accountForm.newPassword !== accountForm.confirmPassword) {
@@ -866,8 +884,9 @@ const Settings = () => {
                       <p className="text-xs text-content-muted mb-3">Current email: {user?.email}</p>
                       <div className="space-y-3">
                         <div>
-                          <label className="text-sm text-content-secondary mb-1 block">Current Password</label>
+                          <label htmlFor="email-current-pw" className="text-sm text-content-secondary mb-1 block">Current Password</label>
                           <Input
+                            id="email-current-pw"
                             type="password"
                             value={accountForm.currentPassword}
                             onChange={(e) => setAccountForm(prev => ({ ...prev, currentPassword: e.target.value }))}
@@ -875,8 +894,9 @@ const Settings = () => {
                           />
                         </div>
                         <div>
-                          <label className="text-sm text-content-secondary mb-1 block">New Email</label>
+                          <label htmlFor="email-new" className="text-sm text-content-secondary mb-1 block">New Email</label>
                           <Input
+                            id="email-new"
                             type="email"
                             value={accountForm.newEmail}
                             onChange={(e) => setAccountForm(prev => ({ ...prev, newEmail: e.target.value }))}
@@ -891,7 +911,7 @@ const Settings = () => {
                             setAccountMessage({ text: '', type: '' });
                             try {
                               await changeEmail(accountForm.currentPassword, accountForm.newEmail);
-                              setAccountMessage({ text: 'Email updated successfully.', type: 'success' });
+                              setAccountMessage({ text: `We sent a link to ${accountForm.newEmail}. Your email changes when you open it; until then, sign in with ${user?.email}.`, type: 'success' });
                               setAccountForm(prev => ({ ...prev, currentPassword: '', newEmail: '' }));
                             } catch (err) {
                               setAccountMessage({ text: err.message, type: 'error' });

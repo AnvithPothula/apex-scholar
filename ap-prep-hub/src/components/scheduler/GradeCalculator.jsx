@@ -3,7 +3,7 @@
  * signed in with Schoology; reads are read-only, and edits here never leave
  * the browser.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { GraduationCap, ChevronDown, X, Plus, RotateCcw, Loader, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import schoologyAPI from '../../services/schoologyAPI';
@@ -30,6 +30,15 @@ function CourseDialog({ uid, course, onClose }) {
     return () => { live = false; };
   }, [uid, course.detailSectionId]);
 
+  // Focus moves into the dialog (it stayed on the class button behind the
+  // overlay, so Tab walked the page underneath) and back out when it closes.
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    dialogRef.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -39,7 +48,7 @@ function CourseDialog({ uid, course, onClose }) {
   const items = useMemo(() => [
     ...course.items.map((it) => (edits[it.id] === undefined ? it : {
       ...it,
-      score: edits[it.id] === '' ? null : Number(edits[it.id]),
+      score: edits[it.id] === '' ? null : Math.max(0, Number(edits[it.id]) || 0),
       // A typed score replaces "missing": it is the what-if.
       exception: edits[it.id] === '' ? it.exception : (it.exception === 3 ? 0 : it.exception),
     })),
@@ -74,17 +83,19 @@ function CourseDialog({ uid, course, onClose }) {
     e.preventDefault();
     const max = Number(draft.max);
     if (!(max > 0) || draft.score === '') return;
-    setExtra((x) => [...x, { id: `whatif-${Date.now()}`, title: 'What-if assignment', categoryId: draft.categoryId, score: Number(draft.score), max, exception: 0, whatIf: true }]);
+    setExtra((x) => [...x, { id: `whatif-${Date.now()}`, title: 'What-if assignment', categoryId: draft.categoryId, score: Math.max(0, Number(draft.score) || 0), max, exception: 0, whatIf: true }]);
     setDraft((d) => ({ ...d, score: '', max: '' }));
   };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-[70]" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={`${course.name} grade calculator`}
-        className="bg-base-850 w-full sm:max-w-lg sm:mx-4 border border-border-strong rounded-t-lg sm:rounded-lg max-h-[90dvh] flex flex-col"
+        className="bg-base-850 w-full sm:max-w-lg sm:mx-4 border border-border-strong rounded-t-lg sm:rounded-lg max-h-[90dvh] flex flex-col focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 border-b border-border flex items-start justify-between gap-3">
