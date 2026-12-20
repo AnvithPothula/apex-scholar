@@ -131,7 +131,7 @@ const usHistory = {
     {
       name: "Period 6: 1865-1898",
       weight: "10-17%",
-      topics: ["Contextualizing Period 6", "Westward Expansion: Economic Development", "Westward Expansion: Social and Cultural Development", "The “New South”", "Technological Innovation", "The Rise of Industrial Capitalism", "Labor in the Gilded Age", "Immigration and Migration in the Gilded Age", "Responses to Immigration in the Gilded Age", "Development of the Middle Class", "Reform in the Gilded Age", "Controversies over the Role of Government in the Gilded Age", "Politics in the Gilded Age", "Continuity and Change in Period 6"],
+      topics: ["Contextualizing Period 6", "Westward Expansion: Economic Development", "Westward Expansion: Social and Cultural Development", "The “New South”", "Technological Innovation", "The Rise of Industrial Capitalism", "Labor in the Gilded Age", "Immigration and Migration in the Gilded Age", "Responses to Immigration in the Gilded Age", "Development of the Middle Class", "Reform in the Gilded Age", "Controversies over the Role of Government in the Gilded Age", "Politics in the Gilded Age", "Continuity and Change Period 6"],
       keyConcepts: [
         "Second Industrial Revolution",
         "Corporate consolidation and monopolies",
@@ -176,7 +176,7 @@ const usHistory = {
     {
       name: "Period 8: 1945-1980",
       weight: "10-17%",
-      topics: ["Contextualizing Period 8", "The Cold War from 1945 to 1980", "The Red Scare", "Economy After 1945", "Culture After 1945", "Early Steps in the Civil Rights Movement (1940s and 1950s)", "America as a World Power", "The Vietnam War", "The Great Society", "The African American Civil Rights Movement (1960s)", "The Civil Rights Movement Expands", "Youth Culture of the 1960s", "The Environment and Natural Resources from 1968 to 1980", "Society in Transition", "Continuity and Change in Period 8"],
+      topics: ["Contextualizing Period 8", "The Cold War from 1945 to 1980", "The Red Scare", "Economy After 1945", "Culture after 1945", "Early Steps in the Civil Rights Movement (1940s and 1950s)", "America as a World Power", "The Vietnam War", "The Great Society", "The African American Civil Rights Movement (1960s)", "The Civil Rights Movement Expands", "Youth Culture of the 1960s", "The Environment and Natural Resources from 1968 to 1980", "Society in Transition", "Continuity and Change in Period 8"],
       keyConcepts: [
         "Containment policy and Marshall Plan",
         "Suburban growth and consumer culture",
@@ -199,13 +199,7 @@ const usHistory = {
     {
       name: "Period 9: 1980-Present",
       weight: "4-6%",
-      topics: [
-        "Conservative resurgence",
-        "End of Cold War",
-        "Technology and globalization",
-        "9/11 and War on Terror",
-        "Economic challenges"
-      ],
+      topics: ["Contextualizing Period 9", "Reagan and Conservatism", "The End of the Cold War", "A Changing Economy", "Migration and Immigration in the 1990s and 2000s", "Challenges of the 21st Century", "Causation in Period 9"],
       keyConcepts: [
         "Reagan Revolution and conservative policies",
         "Fall of Berlin Wall and Soviet collapse",

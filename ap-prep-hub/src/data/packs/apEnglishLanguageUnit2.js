@@ -371,7 +371,7 @@ Below, pick a claim and choose its evidence. Watch the same evidence get weaker 
           ],
         },
         {
-          question: 'Which is the best way to strengthen the student\'s argument in the previous question?',
+          question: 'A student argues that a four-day school week would raise test scores nationwide, and the only support is one friend\'s experience. Which is the best way to strengthen the argument?',
           choices: [
             'Add data from several schools that adopted four-day weeks, or narrow the claim to what the evidence shows',
             'Repeat the friend\'s story in more detail',

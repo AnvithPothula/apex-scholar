@@ -42,7 +42,7 @@ const artHistory = {
     {
       name: "Unit 2: Ancient Mediterranean, 3500 B.C.E.–300 C.E.",
       weight: "~15%",
-      topics: ["Interactions Within and Across Cultures in Ancient Mediterranean Art", "Purpose and Audience in Ancient Mediterranean Art", "Theories and Interpretations of Ancient Mediterranean Art"],
+      topics: ["Cultural Contexts of Ancient Mediterranean Art", "Interactions Within and Across Cultures in Ancient Mediterranean Art", "Purpose and Audience in Ancient Mediterranean Art", "Theories and Interpretations of Ancient Mediterranean Art"],
       keyConcepts: [
         "Development of urban civilizations",
         "Religious architecture and sculpture",
@@ -65,7 +65,7 @@ const artHistory = {
     {
       name: "Unit 3: Early Europe and Colonial Americas, 200–1750 C.E.",
       weight: "~21%",
-      topics: ["Purpose and Audience in Early European and Colonial American Art"],
+      topics: ["Cultural Contexts of Early European and Colonial American Art", "Interactions Within and Across Cultures in Early European and Colonial American Art", "Materials, Processes, and Techniques in Early European and Colonial American Art", "Purpose and Audience in Early European and Colonial American Art", "Theories and Interpretations of Early European and Colonial American Art"],
       keyConcepts: [
         "Early Christian and Byzantine art traditions",
         "Islamic artistic influence in Europe",
@@ -90,7 +90,7 @@ const artHistory = {
     {
       name: "Unit 4: Later Europe and Americas, 1750–1980 C.E.",
       weight: "~21%",
-      topics: ["Purpose and Audience in Later European and American Art", "Theories and Interpretations of Later European and American Art"],
+      topics: ["Interactions Within and Across Cultures in Later European and American Art", "Purpose and Audience in Later European and American Art", "Materials, Processes, and Techniques in Later European and American Art", "Theories and Interpretations of Later European and American Art"],
       keyConcepts: [
         "Neoclassicism and Enlightenment ideals",
         "Romanticism and emotional expression",
@@ -178,7 +178,7 @@ const artHistory = {
     {
       name: "Unit 8: South, East, and Southeast Asia, 300 B.C.E.–1980 C.E.",
       weight: "~8%",
-      topics: ["Purpose and Audience in South, East, and Southeast Asian Art", "Theories and Interpretations of South, East, and Southeast Asian Art"],
+      topics: ["Materials, Processes, and Techniques in South, East, and Southeast Asian Art", "Purpose and Audience in South, East, and Southeast Asian Art", "Interactions Within and Across Cultures in South, East, and Southeast Asian Art", "Theories and Interpretations of South, East, and Southeast Asian Art"],
       keyConcepts: [
         "Buddhist and Hindu artistic traditions",
         "Temple architecture and sculpture",

@@ -30,6 +30,7 @@ import ResultsPanel from '../components/practice/ResultsPanel';
 import { toImageParts, saveAnswerImages, loadAnswerImages, clearAnswerImages } from '../utils/answerImages';
 import { saveLocalProgress, loadLocalProgress, clearLocalProgress, pickNewerProgress, cloudSaveDue } from '../services/testProgressStore';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
+import { cedExclusionsFor } from '../constants/cedExclusions';
 import { choiceOrder } from '../utils/choiceOrder';
 
 // TEST_CONFIGURATIONS and DEFAULT_CONFIG are now imported from ../constants/testConfigurations
@@ -2660,7 +2661,7 @@ Generate EXACTLY ${mcqCount + frqCount} questions - no extras!`;
     // Use the API to generate questions based on the section instructions
     const prompt = `[Batch starting at ID ${startId}, seed: ${Date.now()}]
 You are an expert ${subject} question generator. ${sectionInstructions}
-${requiredMaterialsFor(subject) ? `\n${requiredMaterialsFor(subject)}\nWhere the exam would use a required document, case, text or work, use one from this list.\n` : ''}
+${requiredMaterialsFor(subject) ? `\n${requiredMaterialsFor(subject)}\nWhere the exam would use a required document, case, text or work, use one from this list.\n` : ''}${cedExclusionsFor(subject) ? `\n${cedExclusionsFor(subject)}\n` : ''}
 CRITICAL INSTRUCTIONS - FOLLOW EXACTLY:
 1. Return ONLY valid JSON array starting with [ and ending with ]
 2. Generate EXACTLY ${numQuestions} complete, UNIQUE questions (different from any previous batch)

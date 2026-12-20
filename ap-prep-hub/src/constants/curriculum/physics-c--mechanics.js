@@ -21,13 +21,13 @@ const physicsC_Mechanics = {
   // "Rotation" split into Torque and Rotational Dynamics plus Energy and
   // Momentum of Rotating Systems, and standalone "Gravitation" folded in.
   units: [
-    { name: "Unit 1: Kinematics", weight: "10-15%", topics: ["Reference Frames and Relative Motion", "Scalars and Vectors", "Displacement, Velocity, and Acceleration", "Representing Motion", "Motion in Two or Three Dimensions"] },
-    { name: "Unit 2: Force and Translational Dynamics", weight: "20-25%", topics: ["Systems and Center of Mass", "Forces and Free-Body Diagrams", "Newton\u2019s Third Law", "Newton\u2019s First Law", "Newton\u2019s Second Law", "Resistive Forces", "Circular Motion"] },
-    { name: "Unit 3: Work, Energy, and Power", weight: "15-25%", topics: ["Translational Kinetic Energy", "Work", "Conservation of Energy", "Power"] },
-    { name: "Unit 4: Linear Momentum", weight: "10-20%", topics: ["Linear Momentum", "Change in Momentum and Impulse", "Elastic and Inelastic Collisions"] },
-    { name: "Unit 5: Torque and Rotational Dynamics", weight: "10-15%", topics: ["Rotational Kinematics", "Connecting Linear and Rotational Motion", "Torque", "Rotational Inertia", "Rotational Equilibrium and Newton\u2019s First Law in Rotational Form"] },
-    { name: "Unit 6: Energy and Momentum of Rotating Systems", weight: "10-15%", topics: ["Rotational Kinetic Energy", "Torque and Work", "Angular Momentum and Angular Impulse", "Conservation of Angular Momentum", "Motion of Orbiting Satellites"] },
-    { name: "Unit 7: Oscillations", weight: "10-15%", topics: ["Defining Simple Harmonic Motion (SHM)", "Frequency and Period of SHM", "Energy of Simple Harmonic Oscillators", "Simple and Physical Pendulums"] }
+    { name: "Unit 1: Kinematics", weight: "10-15%", topics: ["Scalars and Vectors", "Displacement, Velocity, and Acceleration", "Representing Motion", "Reference Frames and Relative Motion", "Motion in Two or Three Dimensions"] },
+    { name: "Unit 2: Force and Translational Dynamics", weight: "20-25%", topics: ["Systems and Center of Mass", "Forces and Free-Body Diagrams", "Newton’s Third Law", "Newton’s First Law", "Newton’s Second Law", "Gravitational Force", "Kinetic and Static Friction", "Spring Forces", "Resistive Forces", "Circular Motion"] },
+    { name: "Unit 3: Work, Energy, and Power", weight: "15-25%", topics: ["Translational Kinetic Energy", "Work", "Potential Energy", "Conservation of Energy", "Power"] },
+    { name: "Unit 4: Linear Momentum", weight: "10-20%", topics: ["Linear Momentum", "Change in Momentum and Impulse", "Conservation of Linear Momentum", "Elastic and Inelastic Collisions"] },
+    { name: "Unit 5: Torque and Rotational Dynamics", weight: "10-15%", topics: ["Rotational Kinematics", "Connecting Linear and Rotational Motion", "Torque", "Rotational Inertia", "Rotational Equilibrium and Newton’s First Law in Rotational Form", "Newton’s Second Law in Rotational Form"] },
+    { name: "Unit 6: Energy and Momentum of Rotating Systems", weight: "10-15%", topics: ["Rotational Kinetic Energy", "Torque and Work", "Angular Momentum and Angular Impulse", "Conservation of Angular Momentum", "Rolling", "Motion of Orbiting Satellites"] },
+    { name: "Unit 7: Oscillations", weight: "10-15%", topics: ["Defining Simple Harmonic Motion (SHM)", "Frequency and Period of SHM", "Representing and Analyzing SHM", "Energy of Simple Harmonic Oscillators", "Simple and Physical Pendulums"] }
   ],
   keySkills: [
     "Mathematical Modeling: Use calculus to model physical phenomena",

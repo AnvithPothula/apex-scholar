@@ -133,11 +133,12 @@ them now produces a demo that overfits seven people.
 
 ## Order
 
-1. Response log (step 0) — nothing else matters until this exists.
-2. CED prerequisite graph (4) — biggest behaviour change, no ML.
+1. Response log (step 0) — nothing else matters until this exists. **Done.**
+2. CED prerequisite graph (4) — biggest behaviour change, no ML. **Done 2026-12-19** (`src/services/studyFocus.js`).
 3. Distractor→misconception tagging (3) — multiplies every future data point.
 4. Difficulty priors (1) + cue-reliance (2) — already computed, just surface them.
-5. Honest mastery intervals (6), exam-weighted allocation (5).
+   **Cue-reliance dropped 2026-12-19:** the longest-option rewrites removed the cued items it would have measured.
+5. Honest mastery intervals (6), exam-weighted allocation (5). **Done 2026-12-19.**
 6. Elo and 80%-success selection, once the log is fat enough.
 
 And fix the funnel in parallel: three diagnostic results across 92 users means the

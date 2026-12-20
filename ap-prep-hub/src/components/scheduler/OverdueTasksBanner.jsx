@@ -77,7 +77,7 @@ export default function OverdueTasksBanner({
                 <div className="flex items-center gap-2 shrink-0">
                   <input
                     type="datetime-local"
-                    className="h-7 rounded border border-border-strong bg-base-800 px-1.5 text-xs text-content-primary w-40"
+                    className="h-7 rounded border border-border-strong invalid:border-error-500 bg-base-800 px-1.5 text-xs text-content-primary w-40"
                     min={formatLocalDateTimeInput()}
                     aria-label={`New due date for ${task.name}`}
                     onClick={(e) => e.stopPropagation()}

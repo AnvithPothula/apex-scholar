@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { parseChartSpec } from '../../utils/widgetSpec';
 import { ticks, fmt } from './GraphWidget';
+import useMobile from '../../hooks/useMobile';
 
 /**
  * A still chart of data the tutor writes (```apex-chart): bar, line or pie.
@@ -9,8 +10,6 @@ import { ticks, fmt } from './GraphWidget';
  * survey results). A spec that doesn't validate shows a one-line note.
  */
 
-const W = 480;
-const PLOT_H = 216; // the plot itself; label space below is added to it
 export const COLOR_CLASS = {
   primary: 'text-primary-400', info: 'text-info-400', warning: 'text-warning-400',
   error: 'text-error-400', success: 'text-success-400', muted: 'text-content-muted',
@@ -55,7 +54,13 @@ function wrap(label) {
 
 function Axes({ spec }) {
   const { labels, series, type } = spec;
-  const tilt = labels.length > 6;
+  // Text is sized in viewBox units, so a 480-wide box squeezed into a phone's
+  // ~250px bubble drew 6px labels. A narrower box keeps them ~10px; it fits
+  // three upright labels, so more are tilted.
+  const narrow = useMobile(480);
+  const W = narrow ? 280 : 480;
+  const PLOT_H = narrow ? 170 : 216; // the plot itself; label space below is added to it
+  const tilt = labels.length > (narrow ? 3 : 6);
   const PAD = { l: 48, r: 12, t: 16, b: tilt ? 70 : 46 };
   const H = PLOT_H + PAD.b;
   const all = series.flatMap((s) => s.values);
@@ -99,8 +104,9 @@ function Axes({ spec }) {
         ? s.values.map((v, j) => (
           <rect key={`${k}-${j}`} x={cx(j) - (band * 0.36) + k * barW} width={barW - 1} y={Math.min(sy(v), sy(0))} height={Math.abs(sy(v) - sy(0))}
             rx="1.5" fill="currentColor" className={COLOR_CLASS[s.color]}><title>{`${s.label ? `${s.label}, ` : ''}${labels[j]}: ${fmt(v)}`}</title></rect>
+        // A negative bar's value sits above the zero line: below the bar it ran into the axis labels.
         )).concat(series.length === 1 && labels.length <= 8 ? s.values.map((v, j) => (
-          <text key={`v${j}`} x={cx(j)} y={v >= 0 ? sy(v) - 4 : sy(v) + 12} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-primary">{fmt(v)}</text>
+          <text key={`v${j}`} x={cx(j)} y={(v >= 0 ? sy(v) : sy(0)) - 4} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-primary">{fmt(v)}</text>
         )) : [])
         : (
           <g key={k} className={COLOR_CLASS[s.color]}>

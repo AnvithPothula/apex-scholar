@@ -19,7 +19,7 @@ const macroeconomics = {
     {
       name: "Unit 1: Basic Economic Concepts",
       weight: "5-10%",
-      topics: ["Scarcity", "Comparative Advantage and Gains from Trade", "Graphing and Visuals", "Supply", "Market Equilibrium, Disequilibrium, and Changes in Equilibrium"],
+      topics: ["Scarcity", "Opportunity Cost and the Production Possibilities Curve (PPC)", "Comparative Advantage and Gains from Trade", "Demand", "Supply", "Market Equilibrium, Disequilibrium, and Changes in Equilibrium"],
       keyConcepts: [
         "Scarcity and trade-offs",
         "Opportunity cost and marginal analysis",
@@ -60,7 +60,7 @@ const macroeconomics = {
     {
       name: "Unit 3: National Income and Price Determination",
       weight: "17-27%",
-      topics: ["Aggregate Demand (AD)", "Multipliers", "Short-Run Aggregate Supply (SRAS)", "Long-Run Aggregate Supply (LRAS)", "Equilibrium in the Aggregate Demand–Aggregate Supply (AD–AS) Model", "Changes in the AD–AS Model in the Short Run", "Long-Run Self-Adjustment", "Fiscal Policy", "Automatic Stabilizers"],
+      topics: ["Aggregate Demand (AD)", "Multipliers", "Short-Run Aggregate Supply (SRAS)", "Long-Run Aggregate Supply (LRAS)", "Equilibrium in the Aggregate Demand– Aggregate Supply (AD–AS) Model", "Changes in the AD–AS Model in the Short Run", "Long-Run Self-Adjustment", "Fiscal Policy", "Automatic Stabilizers"],
       keyConcepts: [
         "Components of aggregate demand: C + I + G + (X-M)",
         "Spending multiplier and tax multiplier",
@@ -81,7 +81,7 @@ const macroeconomics = {
     {
       name: "Unit 4: Financial Sector",
       weight: "18-23%",
-      topics: ["Financial Assets", "Nominal v. Real Interest Rates", "Banking and the Expansion of the Money Supply", "The Money Market", "Monetary Policy", "The Loanable Funds Market"],
+      topics: ["Financial Assets", "Nominal v. Real Interest Rates", "Definition, Measurement, and Functions of Money", "Banking and the Expansion of the Money Supply", "The Money Market", "Monetary Policy", "The Loanable Funds Market"],
       keyConcepts: [
         "Functions of money: medium of exchange, unit of account, store of value",
         "Money supply: M1, M2",
@@ -101,7 +101,7 @@ const macroeconomics = {
     {
       name: "Unit 5: Long-Run Consequences of Stabilization Policies",
       weight: "20-30%",
-      topics: ["Fiscal and Monetary Policy Actions in the Short Run", "Graphing and Visuals", "Money Growth and Inflation", "Government Deficits and the National Debt", "Crowding Out", "Economic Growth", "Public Policy and Economic Growth"],
+      topics: ["Fiscal and Monetary Policy Actions in the Short Run", "The Phillips Curve", "Money Growth and Inflation", "Government Deficits and the National Debt", "Crowding Out", "Economic Growth", "Public Policy and Economic Growth"],
       keyConcepts: [
         "Expansionary and contractionary fiscal policy",
         "Automatic stabilizers: unemployment insurance, progressive taxes",
@@ -122,7 +122,7 @@ const macroeconomics = {
     {
       name: "Unit 6: Open Economy—International Trade and Finance",
       weight: "10-13%",
-      topics: ["Balance of Payments Accounts", "Exchange Rates", "The Foreign Exchange Market", "Changes in the Foreign Exchange Market and Net Exports", "Real Interest Rates and International Capital Flows"],
+      topics: ["Balance of Payments Accounts", "Exchange Rates", "The Foreign Exchange Market", "Effect of Changes in Policies and Economic Conditions on the Foreign Exchange Market", "Changes in the Foreign Exchange Market and Net Exports", "Real Interest Rates and International Capital Flows"],
       keyConcepts: [
         "Current account and capital account",
         "Trade balance and balance of payments",

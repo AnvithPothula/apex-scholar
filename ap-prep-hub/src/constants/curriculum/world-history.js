@@ -66,7 +66,7 @@ const worldHistory = {
     {
       name: "Unit 3: Land-Based Empires, c. 1450 to c. 1750",
       weight: "12-15%",
-      topics: ["Empires Expand", "Empires: Administration", "Empires: Belief Systems"],
+      topics: ["Empires Expand", "Empires: Administration", "Empires: Belief Systems", "Comparison in Land-Based Empires"],
       keyConcepts: [
         "Ottoman, Safavid, and Mughal empires",
         "Qing Dynasty expansion",
@@ -110,7 +110,7 @@ const worldHistory = {
     {
       name: "Unit 5: Revolutions, c. 1750 to c. 1900",
       weight: "12-15%",
-      topics: ["The Enlightenment", "Nationalism and Revolutions in the Period from 1750 to 1900", "Industrial Revolution Begins", "Industrialization Spreads in the Period from 1750 to 1900", "Technology of the Industrial Age", "Industrialization: Government\u2019s Role from 1750 to 1900", "Economic Developments and Innovations in the Industrial Age", "Reactions to the Industrial Economy from 1750 to 1900", "Society and the Industrial Age"],
+      topics: ["The Enlightenment", "Nationalism and Revolutions in the Period from 1750 to 1900", "Industrial Revolution Begins", "Industrialization Spreads in the Period from 1750 to 1900", "Technology of the Industrial Age", "Industrialization: Government’s Role from 1750 to 1900", "Economic Developments and Innovations in the Industrial Age", "Reactions to the Industrial Economy from 1750 to 1900", "Society and the Industrial Age", "Continuity and Change in the Industrial Age"],
       keyConcepts: [
         "American, French, and Haitian revolutions",
         "Latin American independence movements",
@@ -200,7 +200,7 @@ const worldHistory = {
     {
       name: "Unit 9: Globalization, c. 1900 to the present",
       weight: "8-10%",
-      topics: ["Advances in Technology and Exchange After 1900", "Technological Advances and Limitations After 1900: Disease", "Technological Advances: Debates About the Environment After 1900", "Economics in the Global Age", "Calls for Reform and Responses After 1900", "Globalized Culture After 1900", "Institutions Developing in a Globalized World", "Continuity and Change in a Globalized World"],
+      topics: ["Advances in Technology and Exchange After 1900", "Technological Advances and Limitations After 1900: Disease", "Technological Advances: Debates About the Environment After 1900", "Economics in the Global Age", "Calls for Reform and Responses After 1900", "Globalized Culture After 1900", "Resistance to Globalization After 1900", "Institutions Developing in a Globalized World", "Continuity and Change in a Globalized World"],
       keyConcepts: [
         "Green Revolution and population growth",
         "Medical advances and pandemic diseases",

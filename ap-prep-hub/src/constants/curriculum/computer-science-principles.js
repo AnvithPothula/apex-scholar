@@ -40,7 +40,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 2: Data",
       weight: "17-22%",
-      topics: ["Binary Numbers", "SKILL 1.D", "SKILLS", "Using Programs with Data"],
+      topics: ["Binary Numbers", "Data Compression", "Extracting Information from Data", "Using Programs with Data"],
       keyConcepts: [
         "Binary representation of data",
         "Lossless vs. lossy compression",
@@ -60,7 +60,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 3: Algorithms and Programming",
       weight: "30-35%",
-      topics: ["Mathematical Expressions", "Strings", "SKILLS", "SKILLS", "Iteration", "Developing Algorithms", "Lists", "Calling Procedures", "SKILLS", "Libraries", "SKILLS", "Simulations", "Algorithmic Efficiency", "Undecidable Problems"],
+      topics: ["Variables and Assignments", "Data Abstraction", "Mathematical Expressions", "Strings", "Boolean Expressions", "Conditionals", "Nested Conditionals", "Iteration", "Developing Algorithms", "Lists", "Binary Search", "Calling Procedures", "Developing Procedures", "Libraries", "Random Values", "Simulations", "Algorithmic Efficiency", "Undecidable Problems"],
       keyConcepts: [
         "Variables store and manipulate data",
         "Abstraction simplifies complex problems",
@@ -83,7 +83,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 4: Computing Systems and Networks",
       weight: "11-15%",
-      topics: ["SKILLS 1.D", "SKILL"],
+      topics: ["The Internet", "Fault Tolerance", "Parallel and Distributed Computing"],
       keyConcepts: [
         "Internet protocols and structure",
         "Redundancy and fault tolerance",
@@ -103,7 +103,7 @@ const computerSciencePrinciples = {
     {
       name: "Unit 5: Impact of Computing",
       weight: "21-26%",
-      topics: ["Beneficial and Harmful Effects", "SKILL 5.E", "Crowdsourcing", "SKILL 5.E", "SKILLS 5.D"],
+      topics: ["Beneficial and Harmful Effects", "Digital Divide", "Computing Bias", "Crowdsourcing", "Legal and Ethical Concerns", "Safe Computing"],
       keyConcepts: [
         "Computing innovations have global impacts",
         "Digital divide affects access to technology",

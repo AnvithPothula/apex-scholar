@@ -389,7 +389,7 @@ ${steps({
         },
       ],
       revisit:
-        'PV = nRT with T in kelvin and R = 0.08206 L·atm/(mol·K). P ∝ 1/V, P ∝ T, V ∝ n. In a mixture P_A = X_A × P_total and the partial pressures add to the total.',
+        'PV = nRT with T in kelvin and R = 0.08206 L·atm/(mol·K). P ∝ 1/V, P ∝ T, V ∝ n. In a mixture $P_A = X_A \\times P_{total}$ and the partial pressures add to the total.',
     },
     {
       id: '3.5',

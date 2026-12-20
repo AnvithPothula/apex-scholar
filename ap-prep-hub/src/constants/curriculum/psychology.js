@@ -31,11 +31,11 @@ const psychology = {
   // Learning, Cognitive, Developmental, Personality, Abnormal and Treatment
   // units — a structure students are no longer taught or tested against.
   units: [
-    { name: "Unit 1: Biological Bases of Behavior", weight: "15-25%", topics: ["Interaction of Heredity and Environment", "The Neuron and Neural Firing"] },
-    { name: "Unit 2: Cognition", weight: "15-25%", topics: ["Perception", "Thinking, Problem-Solving, Judgments, and Decision-Making", "Introduction to Memory", "Encoding Memories", "Storing Memories", "Retrieving Memories", "Forgetting and Other Memory Challenges", "Intelligence and Achievement"] },
+    { name: "Unit 1: Biological Bases of Behavior", weight: "15-25%", topics: ["Interaction of Heredity and Environment", "Overview of the Nervous System", "The Neuron and Neural Firing", "The Brain", "Sleep", "Sensation"] },
+    { name: "Unit 2: Cognition", weight: "15-25%", topics: ["Perception", "Thinking, Problem- Solving, Judgments, and Decision-Making", "Introduction to Memory", "Encoding Memories", "Storing Memories", "Retrieving Memories", "Forgetting and Other Memory Challenges", "Intelligence and Achievement"] },
     { name: "Unit 3: Development and Learning", weight: "15-25%", topics: ["Themes and Methods in Developmental Psychology", "Physical Development Across the Lifespan", "Gender and Sexual Orientation", "Cognitive Development Across the Lifespan", "Communication and Language Development", "Social-Emotional Development Across the Lifespan", "Classical Conditioning", "Operant Conditioning", "Social, Cognitive, and Neurological Factors in Learning"] },
-    { name: "Unit 4: Social Psychology and Personality", weight: "15-25%", topics: ["Attribution Theory and Person Perception", "Attitude Formation and Attitude Change", "Psychodynamic and Humanistic Theories of Personality", "Social-Cognitive and Trait Theories of Personality"] },
-    { name: "Unit 5: Mental and Physical Health", weight: "15-25%", topics: ["Introduction to Health Psychology", "Positive Psychology", "Explaining and Classifying Psychological Disorders", "Treatment of Psychological Disorders"] }
+    { name: "Unit 4: Social Psychology and Personality", weight: "15-25%", topics: ["Attribution Theory and Person Perception", "Attitude Formation and Attitude Change", "Psychology of Social Situations", "Psychodynamic and Humanistic Theories of Personality", "Social-Cognitive and Trait Theories of Personality", "Motivation", "Emotion"] },
+    { name: "Unit 5: Mental and Physical Health", weight: "15-25%", topics: ["Introduction to Health Psychology", "Positive Psychology", "Explaining and Classifying Psychological Disorders", "Selection of Categories of Psychological Disorders", "Treatment of Psychological Disorders"] }
   ],
   keySkills: [
     "Scientific Investigation: Design and analyze psychological research",

@@ -122,6 +122,7 @@ All pages are lazy-loaded via `React.lazy()` in `App.js`.
 ## Utility Modules
 
 - `utils/testUtils.js` — Pure functions extracted from PracticeTests: question sorting, AI response parsing, LaTeX repair, duplicate detection, rubric building
+- `services/studyFocus.js` — What to study next (Practice and Progress cards): accuracy gap × exam weight × time left, plus `PREREQUISITES`, the unit graph from the CEDs that says which earlier unit to fix first
 - `utils/errorLogger.js` — Centralized logging (dev: console, prod: suppressed except errors)
 - `constants/testConfigurations.js` — AP test config data (sections, units, timing) — single source of truth
 - `hooks/useMobile.js` — Reactive viewport width hook using matchMedia

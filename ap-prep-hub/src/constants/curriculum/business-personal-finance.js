@@ -31,31 +31,31 @@ const businessPersonalFinance = {
       name: "Unit 1: Businesses, Competition, and New Ideas",
       weight: "20-30%",
       classPeriods: 37,
-      topics: ["What Is a Business?", "Markets and Competitive Advantage BUSINESS CASE", "PESTEL Factors and the Business Environment BUSINESS CASE", "How Do Business Ideas Originate?", "Vision", "Business Ethics", "Organization, Roles, and Responsibilities PERSONAL FINANCE LINK", "Supply Chains"]
+      topics: ["What Is a Business?", "Markets and Competitive Advantage", "PESTEL Factors and the Business Environment", "How Do Business Ideas Originate?", "Vision", "Business Ethics", "Organization, Roles, and Responsibilities", "Supply Chains"]
     },
     {
       name: "Unit 2: Marketing",
       weight: "20-30%",
       classPeriods: 34,
-      topics: ["Marketing to Customers", "Consumer Behavior", "Market Research", "Product", "Price", "Place and Channels", "Promotion and Marketing Communications BUSINESS CASE"]
+      topics: ["Marketing to Customers", "Consumer Behavior", "Market Research", "Product", "Price", "Place and Channels", "Promotion and Marketing Communications"]
     },
     {
       name: "Unit 3: Personal Saving and Borrowing; Business Finance and Accounting",
       weight: "25-35%",
       classPeriods: 35,
-      topics: ["Part 1", "Part 1", "Part 2", "Part 2", "Part 2", "Part 2", "Part 2", "The Cash Flow Statement BUSINESS CASE", "Ethics and Financial Reporting BUSINESS CASE"]
+      topics: ["Saving for Future Purchases", "Borrowing, Credit, and Debt", "Accounting and Financial Management", "Business Expenses", "Financial Capital", "The Income Statement", "The Balance Sheet and Net Worth", "The Cash Flow Statement", "Ethics and Financial Reporting"]
     },
     {
       name: "Unit 4: Management and Strategy",
       weight: "15-20%",
       classPeriods: 30,
-      topics: ["Management and Leadership BUSINESS CASE", "Evaluating Performance Using KPIs BUSINESS CASE", "Strategy and Decision Making BUSINESS CASE"]
+      topics: ["Management and Leadership", "Evaluating Performance Using KPIs", "Strategy and Decision Making", "Strategic Frameworks: Porter’s Five Forces and SWOT Analysis"]
     },
     {
       name: "Unit 5: Personal Goals, Budgeting, and Investing",
       weight: "Not assessed on the AP Exam",
       classPeriods: 24,
-      topics: ["Taxes, Net Income, and Budgeting PERSONAL FINANCE LINK", "Managing Personal Risk PERSONAL FINANCE LINK", "Saving and Investing for Education, Housing, and Retirement Goals"]
+      topics: ["Taxes, Net Income, and Budgeting", "Managing Personal Risk", "Saving and Investing for Education, Housing, and Retirement Goals"]
     }
   ],
   studyTips: [

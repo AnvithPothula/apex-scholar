@@ -73,6 +73,16 @@ describe('itemFlaws', () => {
       .not.toContain('longest_option_correct');
   });
 
+  it('leaves bare terms alone, but still flags a longer phrase or sentence', () => {
+    const longest = (choices, stored_answer) => detectFlaws(item({ choices, stored_answer })).includes('longest_option_correct');
+    expect(longest(['Geographic', 'Demographic', 'Psychographic', 'Behavioral'], 2)).toBe(false);
+    expect(longest(['Somatic nervous system', 'Sympathetic nervous system', 'Parasympathetic nervous system', 'Central nervous system'], 2)).toBe(false);
+    // More words than any distractor is the cue.
+    expect(longest(['Radon', 'Flue gas desulfurization scrubbers', 'Catalytic converters', 'Vapor nozzles'], 1)).toBe(true);
+    // No spaces doesn't make a Chinese sentence one word.
+    expect(longest(['他们只关注物质利益', '他们将细小的个人幸福与社会的宏大进步结合在一起', '他们完全忽略社会问题', '他们追求梦想'], 1)).toBe(true);
+  });
+
   it('catches the cueing and structural flaws', () => {
     expect(detectFlaws(item({ choices: ['3', '4', '5', 'all of the above'] }))).toContain('all_of_the_above');
     expect(detectFlaws(item({ choices: ['3', '4', '5', 'None of these'] }))).toContain('none_of_the_above');

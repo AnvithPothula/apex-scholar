@@ -1,3 +1,4 @@
+import { matchesSearch } from '../../utils/subjectSearch';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Star, X, MessageCircle, BookOpen, Shuffle, Search } from 'lucide-react';
@@ -95,7 +96,7 @@ export default function TimelineExplorer({ timeline }) {
     if (activeUnit && e.unit !== activeUnit) return false;
     if (activeCat && e.cat !== activeCat) return false;
     if (savedOnly && !saved.has(keyOf(e))) return false;
-    if (search && !e.text.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !matchesSearch(search, e.text)) return false;
     return true;
   }), [EVENTS, search, activeUnit, activeCat, savedOnly, saved]);
 

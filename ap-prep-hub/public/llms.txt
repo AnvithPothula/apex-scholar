@@ -29,5 +29,7 @@ Apex Scholar is built specifically for high-school students taking AP exams. The
 
 - Home: https://apex-scholar.com/
 - About (who makes it, where content comes from): https://apex-scholar.com/about
+- Compared with Fiveable: https://apex-scholar.com/compare/fiveable
+- Compared with Knowt: https://apex-scholar.com/compare/knowt
 - Sitemap: https://apex-scholar.com/sitemap.xml
 - Detailed feature docs: https://apex-scholar.com/llms-full.txt

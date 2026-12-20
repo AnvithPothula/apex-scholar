@@ -58,6 +58,17 @@ async function countOf(db, path) {
   }
 }
 
+/** count() of the docs where field == value; null when unreadable. */
+async function countWhere(db, path, field, value) {
+  try {
+    const snap = await db.collection(path).where(field, '==', value).count().get();
+    return snap.data().count;
+  } catch (err) {
+    console.warn(`[admin-stats] count failed for ${path}.${field}:`, err.message);
+    return null;
+  }
+}
+
 /** Same, but across every subcollection with this id (e.g. every class roster). */
 async function countGroup(db, id) {
   try {
@@ -105,6 +116,8 @@ exports.handler = async (event) => {
       reviews,
       testProgress,
       studySessions,
+      guestsNow,
+      guestsConverted,
     ] = await Promise.all([
       countOf(db, 'users'),
       countOf(db, 'practiceTests'),
@@ -117,6 +130,8 @@ exports.handler = async (event) => {
       countOf(db, 'reviews'),
       countOf(db, 'testProgress'),
       countOf(db, 'studySessions'),
+      countWhere(db, 'guestDevices', 'converted', false),
+      countWhere(db, 'guestDevices', 'converted', true),
     ]);
 
     // Auth accounts and Firestore user docs can legitimately differ (a signup
@@ -157,6 +172,7 @@ exports.handler = async (event) => {
         classes: { total: classes, memberships: classMembers },
         content: { conversations, flashcardDecks, diagnosticResults, solverHistory, studySessions },
         feedback: { reviews },
+        guests: { current: guestsNow, converted: guestsConverted },
       }),
     };
   } catch (err) {

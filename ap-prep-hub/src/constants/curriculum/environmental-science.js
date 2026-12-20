@@ -19,7 +19,7 @@ const environmentalScience = {
     {
       name: "Unit 1: The Living World: Ecosystems",
       weight: "6-8%",
-      topics: ["The Carbon Cycle", "The Nitrogen Cycle", "The Phosphorus Cycle", "The Hydrologic (Water) Cycle", "Food Chains and Food Webs"],
+      topics: ["Introduction to Ecosystems", "Terrestrial Biomes", "Aquatic Biomes", "The Carbon Cycle", "The Nitrogen Cycle", "The Phosphorus Cycle", "The Hydrologic (Water) Cycle", "Primary Productivity", "Trophic Levels", "Energy Flow and the 10% Rule", "Food Chains and Food Webs"],
       keyConcepts: [
         "Ecosystem structure and function",
         "Biotic and abiotic factors",
@@ -60,7 +60,7 @@ const environmentalScience = {
     {
       name: "Unit 3: Populations",
       weight: "10-15%",
-      topics: ["Survivorship Curves", "Carrying Capacity", "Population Growth and Resource Availability", "Age Structure Diagrams", "Total Fertility Rate", "Human Population Dynamics", "Demographic Transition"],
+      topics: ["Generalist and Specialist Species", "K-Selected r-Selected Species", "Survivorship Curves", "Carrying Capacity", "Population Growth and Resource Availability", "Age Structure Diagrams", "Total Fertility Rate", "Human Population Dynamics", "Demographic Transition"],
       keyConcepts: [
         "Population growth models: exponential and logistic",
         "Reproductive strategies and life history patterns",
@@ -146,7 +146,7 @@ const environmentalScience = {
     {
       name: "Unit 7: Atmospheric Pollution",
       weight: "7-10%",
-      topics: ["Introduction to Air Pollution", "Photochemical Smog", "Thermal Inversion", "Atmospheric CO2 and Particulates", "Indoor Air Pollutants", "Reduction of Air Pollutants", "Acid Rain", "Noise Pollution"],
+      topics: ["Introduction to Air Pollution", "Photochemical Smog", "Thermal Inversion", "Atmospheric CO and Particulates", "Indoor Air Pollutants", "Reduction of Air Pollutants", "Acid Rain", "Noise Pollution"],
       keyConcepts: [
         "Primary and secondary air pollutants",
         "Smog formation and health impacts",
@@ -167,7 +167,7 @@ const environmentalScience = {
     {
       name: "Unit 8: Aquatic and Terrestrial Pollution",
       weight: "7-10%",
-      topics: ["Sources of Pollution", "Human Impacts on Ecosystems", "Endocrine Disruptors", "Human Impacts on Wetlands and Mangroves", "Eutrophication", "Persistent Organic Pollutants (POPs)", "Bioaccumulation and Biomagnification", "Solid Waste Disposal", "Waste Reduction Methods", "Sewage Treatment", "Lethal Dose 50% (LD50)", "Dose Response Curve", "Pollution and Human Health", "Pathogens and Infectious Diseases"],
+      topics: ["Sources of Pollution", "Human Impacts on Ecosystems", "Endocrine Disruptors", "Human Impacts on Wetlands and Mangroves", "Eutrophication", "Thermal Pollution", "Persistent Organic Pollutants (POPs)", "Bioaccumulation and Biomagnification", "Solid Waste Disposal", "Waste Reduction Methods", "Sewage Treatment", "Lethal Dose 50% (LD50)", "Dose Response Curve", "Pollution and Human Health", "Pathogens and Infectious Diseases"],
       keyConcepts: [
         "Point and nonpoint source pollution",
         "Chemical pollution and toxicology",
@@ -189,7 +189,7 @@ const environmentalScience = {
     {
       name: "Unit 9: Global Change",
       weight: "15-20%",
-      topics: ["Reducing Ozone Depletion", "The Greenhouse Effect", "Increases in the Greenhouse Gases", "Global Climate Change", "Ocean Warming", "Ocean Acidification", "Invasive Species", "Endangered Species", "Human Impacts on Biodiversity"],
+      topics: ["Stratospheric Ozone Depletion", "Reducing Ozone Depletion", "The Greenhouse Effect", "Increases in the Greenhouse Gases", "Global Climate Change", "Ocean Warming", "Ocean Acidification", "Invasive Species", "Endangered Species", "Human Impacts on Biodiversity"],
       keyConcepts: [
         "Ozone depletion causes and consequences",
         "Greenhouse effect and enhanced greenhouse effect",

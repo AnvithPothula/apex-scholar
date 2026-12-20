@@ -21,7 +21,9 @@ import { createPageUrl } from '../utils/helpers';
 import { PACKS } from '../data/packs';
 import srs, { dueCards } from '../services/srs';
 import dataService from '../services/dataService';
-import { masteryBySubject, topicsFromResponses, practiceLink, focusArea } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink } from '../services/mastery';
+import { studyFocus } from '../services/studyFocus';
+import StartHere from '../components/practice/StartHere';
 import { getMyResponses } from '../services/responseLog';
 import { resolveSubjectKey } from '../constants/curriculum';
 import { currentWorkOnly } from '../services/academicYear';
@@ -40,12 +42,13 @@ export default function Practice() {
     if (!user) return;
     let cancelled = false;
     (async () => {
-      const [queue, decks, tests, mySubjects, responses] = await Promise.all([
+      const [queue, decks, tests, mySubjects, responses, lateSubjects] = await Promise.all([
         srs.getQueue(user.uid),
         dataService.getUserFlashcardDecks(user.uid).catch(() => []),
         dataService.getUserPracticeTests(user.uid).catch(() => []),
         dataService.getUserSubjects(user.uid).catch(() => []),
         getMyResponses(user.uid).catch(() => []),
+        dataService.getLateTestingSubjects(user.uid).catch(() => []),
       ]);
       if (cancelled) return;
       setDueCount(dueCards(queue, Date.now(), 999).length);
@@ -63,7 +66,8 @@ export default function Practice() {
       const subjects = [...topicsFromResponses(responses)]
         .filter(([name]) => enrolled(name))
         .map(([name, topics]) => ({ name, topics: topics.slice(0, 4) }));
-      setFocus(focusArea(masteryBySubject(currentWorkOnly(tests, { enrolledSubjects })), subjects));
+      const next = await studyFocus(masteryBySubject(currentWorkOnly(tests, { enrolledSubjects })), subjects, responses, lateSubjects || []);
+      if (!cancelled) setFocus(next);
     })();
     return () => { cancelled = true; };
   }, [user]);
@@ -158,6 +162,7 @@ export default function Practice() {
                   {focus.subject} — {focus.accuracy}% correct across {focus.count}{' '}
                   {focus.count === 1 ? 'question' : 'questions'}{focus.early ? ' so far' : ''}.
                 </p>
+                <StartHere start={focus.start} />
               </div>
               {/* Naming the weak spot with nothing to click left the student to find it again in the setup. */}
               <Button variant="primary" className="shrink-0" onClick={() => navigate(practiceLink(focus))}>Practice this</Button>

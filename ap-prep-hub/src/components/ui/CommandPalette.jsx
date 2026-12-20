@@ -1,3 +1,4 @@
+import { searchItems } from '../../utils/subjectSearch';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,13 +12,13 @@ const PAGES = [
   { id: 'ai-tutors', name: 'AI Tutors', icon: Brain, path: createPageUrl('AITutors'), category: 'Pages' },
   { id: 'study', name: 'Study packs', icon: GraduationCap, path: '/study', category: 'Pages' },
   { id: 'practice-hub', name: 'Practice', icon: Layers, path: createPageUrl('Practice'), category: 'Pages' },
-  { id: 'practice-tests', name: 'Practice Tests', icon: FileQuestion, path: createPageUrl('PracticeTests'), category: 'Pages' },
+  { id: 'practice-tests', name: 'Practice Tests', keywords: 'exam mock mcq', icon: FileQuestion, path: createPageUrl('PracticeTests'), category: 'Pages' },
   { id: 'flashcards', name: 'Flashcards', icon: Zap, path: createPageUrl('Flashcards'), category: 'Pages' },
-  { id: 'review', name: 'Review', icon: RotateCcw, path: createPageUrl('Review'), category: 'Pages' },
-  { id: 'grader', name: 'Grader', icon: ClipboardCheck, path: createPageUrl('Grader'), category: 'Pages' },
-  { id: 'scheduler', name: 'Smart Scheduler', icon: Calendar, path: createPageUrl('SmartScheduler'), category: 'Pages' },
+  { id: 'review', name: 'Review', keywords: 'spaced repetition mistakes', icon: RotateCcw, path: createPageUrl('Review'), category: 'Pages' },
+  { id: 'grader', name: 'Grader', keywords: 'frq essay rubric score', icon: ClipboardCheck, path: createPageUrl('Grader'), category: 'Pages' },
+  { id: 'scheduler', name: 'Smart Scheduler', keywords: 'schedule calendar planner', icon: Calendar, path: createPageUrl('SmartScheduler'), category: 'Pages' },
   { id: 'diagnostics', name: 'Diagnostics', icon: Target, path: createPageUrl('Diagnostics'), category: 'Pages' },
-  { id: 'score-calculator', name: 'Score Calculators', icon: Calculator, path: createPageUrl('ApScoreCalculator'), category: 'Pages' },
+  { id: 'score-calculator', name: 'Score Calculators', keywords: 'predict score curve', icon: Calculator, path: createPageUrl('ApScoreCalculator'), category: 'Pages' },
   { id: 'progress', name: 'Progress', icon: LineChart, path: createPageUrl('Progress'), category: 'Pages' },
   { id: 'classes', name: 'Classes', icon: Users, path: createPageUrl('Classes'), category: 'Pages' },
   { id: 'settings', name: 'Settings', icon: Settings, path: createPageUrl('Settings'), category: 'Pages' },
@@ -46,10 +47,7 @@ export default function CommandPalette() {
 
   const filtered = useMemo(() => {
     if (!query.trim()) return PAGES; // show pages by default
-    const q = query.toLowerCase();
-    return allItems.filter(item =>
-      item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)
-    );
+    return searchItems(query, allItems, (item) => [item.name, item.keywords, item.category]);
   }, [query, allItems]);
 
   // Keyboard shortcut: Cmd+K / Ctrl+K

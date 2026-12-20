@@ -22,6 +22,7 @@ import geminiService from './geminiService';
 import { getMyClasses } from './classes';
 import errorLogger from '../utils/errorLogger';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
+import { cedExclusionsFor } from '../constants/cedExclusions';
 
 export const TYPES = {
   practiceTest: 'Practice test',
@@ -226,7 +227,7 @@ const asItem = (mcq) => ({ id: newId(), type: 'mcq', status: 'draft', question: 
 async function draftFrqs({ subject, topic, count, note = '' }) {
   if (!count) return [];
   const prompt = `You are an experienced ${subject} teacher writing AP-style free-response questions on: ${topic}.
-Write ${count} question(s) in the College Board's style for this course, each answerable in 5-15 minutes, with a point-based rubric an AP reader could apply.${note ? `\nTeacher's request: ${note}` : ''}${requiredMaterialsFor(subject) ? `\n${requiredMaterialsFor(subject)}` : ''}
+Write ${count} question(s) in the College Board's style for this course, each answerable in 5-15 minutes, with a point-based rubric an AP reader could apply.${note ? `\nTeacher's request: ${note}` : ''}${requiredMaterialsFor(subject) ? `\n${requiredMaterialsFor(subject)}` : ''}${cedExclusionsFor(subject) ? `\n${cedExclusionsFor(subject)}` : ''}
 Reply with JSON only: [{"question": "...", "points": 4, "rubric": "Point-by-point scoring guide: what earns each point, with acceptable answers", "sampleAnswer": "a response that earns full credit"}]`;
   const text = await geminiService.generateContent(prompt, { temperature: 0.5, maxTokens: 6000, task: 'frqGrade', usageCategory: 'grade' });
   const parsed = geminiService.parseJSON(text, true);

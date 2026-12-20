@@ -20,12 +20,12 @@ const physicsC_ElectricityMagnetism = {
   // as one continuous sequence. Electrostatics was split into "Electric Charges,
   // Fields, and Gauss's Law" plus a standalone "Electric Potential".
   units: [
-    { name: "Unit 8: Electric Charges, Fields, and Gauss's Law", weight: "15-25%", topics: ["Electric Fields of Charge Distributions", "Electric Charge and Electric Force", "Conservation of Electric Charge and the Process of Charging", "Electric Flux"] },
-    { name: "Unit 9: Electric Potential", weight: "10-20%", topics: ["Electric Potential Energy", "Conservation of Electric Energy"] },
-    { name: "Unit 10: Conductors and Capacitors", weight: "10-15%", topics: ["Capacitors", "Dielectrics"] },
-    { name: "Unit 11: Electric Circuits", weight: "15-25%", topics: ["Resistance, Resistivity, and Ohm\u2019s Law", "Electric Power", "Compound Direct Current Circuits", "Kirchhoff\u2019s Loop Rule", "Kirchhoff\u2019s Junction Rule"] },
-    { name: "Unit 12: Magnetic Fields and Electromagnetism", weight: "10-20%", topics: ["Magnetic Fields", "Magnetic Fields of Current-Carrying Wires and the Biot-Savart Law"] },
-    { name: "Unit 13: Electromagnetic Induction", weight: "10-20%", topics: ["Magnetic Flux", "Electromagnetic Induction", "Induced Currents and Magnetic Forces", "Circuits with Resistors and Inductors (LR Circuits)", "Circuits with Capacitors and Inductors (LC Circuits)"] }
+    { name: "Unit 8: Electric Charges, Fields, and Gauss's Law", weight: "15-25%", topics: ["Electric Charge and Electric Force", "Conservation of Electric Charge and the Process of Charging", "Electric Fields", "Electric Fields of Charge Distributions", "Electric Flux", "Gauss’s Law"] },
+    { name: "Unit 9: Electric Potential", weight: "10-20%", topics: ["Electric Potential Energy", "Electric Potential", "Conservation of Electric Energy"] },
+    { name: "Unit 10: Conductors and Capacitors", weight: "10-15%", topics: ["Electrostatics with Conductors", "Redistribution of Charge Between Conductors", "Capacitors", "Dielectrics"] },
+    { name: "Unit 11: Electric Circuits", weight: "15-25%", topics: ["Electric Current", "Simple Circuits", "Resistance, Resistivity, and Ohm’s Law", "Electric Power", "Compound Direct Current Circuits", "Kirchhoff’s Loop Rule", "Kirchhoff’s Junction Rule", "Resistor-Capacitor (RC) Circuits"] },
+    { name: "Unit 12: Magnetic Fields and Electromagnetism", weight: "10-20%", topics: ["Magnetic Fields", "Magnetism and Moving Charges", "Magnetic Fields of Current-Carrying Wires and the Biot-Savart Law", "Ampère’s Law"] },
+    { name: "Unit 13: Electromagnetic Induction", weight: "10-20%", topics: ["Magnetic Flux", "Electromagnetic Induction", "Induced Currents and Magnetic Forces", "Inductance", "Circuits with Resistors and Inductors (LR Circuits)", "Circuits with Capacitors and Inductors (LC Circuits)"] }
   ],
   keySkills: [
     "Mathematical Modeling: Use vector calculus and differential equations",

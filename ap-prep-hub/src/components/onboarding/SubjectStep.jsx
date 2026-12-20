@@ -1,3 +1,4 @@
+import { searchItems } from '../../utils/subjectSearch';
 import React, { useMemo, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { getAvailableSubjects, getSubjectName } from '../../constants/comprehensiveCurriculum';
@@ -23,7 +24,7 @@ export default function SubjectStep({ selected, onChange, returning = false }) {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return POPULAR_SUBJECTS.filter((k) => all.includes(k));
-    return all.filter((k) => getSubjectName(k).toLowerCase().includes(q)).slice(0, 24);
+    return searchItems(q, all, (k) => [getSubjectName(k), k]).slice(0, 24);
   }, [query, all]);
 
   // Anything chosen from search stays visible after the query is cleared.

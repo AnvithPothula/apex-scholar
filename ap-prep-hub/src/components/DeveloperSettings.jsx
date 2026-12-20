@@ -21,6 +21,11 @@ const STAT_GROUPS = [
         { key: 'userDocs', label: 'User profiles' },
         { key: 'activeLast30Days', label: 'Active (30d)' },
     ] },
+    // One per device that used the app signed out (services/guestCounter.js).
+    { key: 'guests', label: 'Guests', items: [
+        { key: 'current', label: 'Guests (no account)' },
+        { key: 'converted', label: 'Guests who signed up' },
+    ] },
     { key: 'practice', label: 'Practice', items: [
         { key: 'testsTaken', label: 'Tests completed' },
         { key: 'testsInProgress', label: 'Tests in progress' },

@@ -32,7 +32,7 @@ const pack = {
       minutes: 8,
       summary:
         'Gas pressure comes from atoms colliding with surfaces; temperature measures the atoms\' average kinetic energy. An ideal gas ' +
-        '(random motion, tiny atoms, elastic collisions, no other forces) obeys PV = nRT = Nk_BT, and a P–T graph extrapolates to zero ' +
+        '(random motion, tiny atoms, elastic collisions, no other forces) obeys $PV = nRT = Nk_BT$, and a P–T graph extrapolates to zero ' +
         'pressure at absolute zero.',
       body: String.raw`### Pressure from collisions
 Atoms collide with each other and with the walls. Each collision with a wall pushes on it (momentum changes), and pressure is the total perpendicular force per area:

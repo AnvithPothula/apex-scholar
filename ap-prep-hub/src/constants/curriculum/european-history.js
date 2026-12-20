@@ -42,7 +42,7 @@ const europeanHistory = {
     {
       name: "Unit 2: Age of Reformation (c. 1450-1648)",
       weight: "10-15%",
-      topics: ["Luther and the Protestant Reformation", "Protestant Reform Continues", "Wars of Religion", "The Catholic Reformation", "16th-Century Society and Politics", "Art of the 16th Century: Mannerism and Baroque Art"],
+      topics: ["Contextualizing 16th- and 17th-Century Challenges and Developments", "Luther and the Protestant Reformation", "Protestant Reform Continues", "Wars of Religion", "The Catholic Reformation", "16th-Century Society and Politics", "Art of the 16th Century: Mannerism and Baroque Art", "Causation in the Age of Reformation and the Wars of Religion"],
       keyConcepts: [
         "Lutheran, Calvinist, and Anglican reforms",
         "Catholic Counter-Reformation",
@@ -82,7 +82,7 @@ const europeanHistory = {
     {
       name: "Unit 4: Scientific, Philosophical, and Political Developments (c. 1648-1815)",
       weight: "10-15%",
-      topics: ["Contextualizing the Scientific Revolution and the Enlightenment", "The Scientific Revolution", "The Enlightenment", "18th-Century Society and Demographics", "18th-Century Culture and Arts", "Enlightened and Other Approaches to Power"],
+      topics: ["Contextualizing the Scientific Revolution and the Enlightenment", "The Scientific Revolution", "The Enlightenment", "18th-Century Society and Demographics", "18th-Century Culture and Arts", "Enlightened and Other Approaches to Power", "Causation in the Age of the Scientific Revolution and the Enlightenment"],
       keyConcepts: [
         "Scientific method and empirical observation",
         "Natural law and rational inquiry",
@@ -102,7 +102,7 @@ const europeanHistory = {
     {
       name: "Unit 5: Conflict, Crisis, and Reaction in the Late 18th Century (c. 1648-1815)",
       weight: "10-15%",
-      topics: ["The Rise of Global Markets", "Britain\u2019s Ascendency", "The French Revolution", "The French Revolution\u2019s Effects", "Napoleon\u2019s Rise, Dominance, and Defeat", "The Congress of Vienna", "Romanticism"],
+      topics: ["Contextualizing 18th-Century States", "The Rise of Global Markets", "Britain’s Ascendency", "The French Revolution", "The French Revolution’s Effects", "Napoleon’s Rise, Dominance, and Defeat", "The Congress of Vienna", "Romanticism", "Continuity and Change in 18th-Century States"],
       keyConcepts: [
         "Causes of the French Revolution",
         "Phases of the Revolution",
@@ -122,7 +122,7 @@ const europeanHistory = {
     {
       name: "Unit 6: Industrialization and its Effects (c. 1815-1914)",
       weight: "10-15%",
-      topics: ["The Spread of Industry Throughout Europe", "Second Wave Industrialization and Its Effects", "Social Effects of Industrialization", "The Concert of Europe and European Conservatism", "Reactions and Revolutions", "Ideologies of Change and Reform Movements", "19th-Century Social Reform", "Institutional Responses and Reform", "Causation in the Age of Industrialization"],
+      topics: ["Contextualizing Industrialization and Its Origins and Effects", "The Spread of Industry Throughout Europe", "Second Wave Industrialization and Its Effects", "Social Effects of Industrialization", "The Concert of Europe and European Conservatism", "Reactions and Revolutions", "Ideologies of Change and Reform Movements", "19th-Century Social Reform", "Institutional Responses and Reform", "Causation in the Age of Industrialization"],
       keyConcepts: [
         "Factory system and mass production",
         "Transportation revolution",
@@ -142,7 +142,7 @@ const europeanHistory = {
     {
       name: "Unit 7: 19th-Century Perspectives and Political Developments (c. 1815-1914)",
       weight: "10-15%",
-      topics: ["Contextualizing 19th-Century Perspectives and Political Developments", "Nationalism", "National Unification and Diplomatic Tensions", "Darwinism, Social Darwinism", "The Age of Progress and Modernity", "Imperialism\u2019s Global Effects", "19th-Century Culture and Arts", "Causation in 19th-Century Perspectives and Political Developments"],
+      topics: ["Contextualizing 19 -Century Perspectives th and Political Developments", "Nationalism", "National Unification and Diplomatic Tensions", "Darwinism, Social Darwinism", "The Age of Progress and Modernity", "New Imperialism: Motivations and Methods", "Imperialism’s Global Effects", "19th-Century Culture and Arts", "Causation in 19th-Century Perspectives and Political Developments"],
       keyConcepts: [
         "Nationalism and nation-state formation",
         "Liberalism and constitutional government",
@@ -162,7 +162,7 @@ const europeanHistory = {
     {
       name: "Unit 8: 20th-Century Global Conflicts (c. 1914-1945)",
       weight: "10-15%",
-      topics: ["World War I", "The Russian Revolution and Its Effects", "Versailles Conference and Peace Settlement", "Global Economic Crisis", "Fascism and Totalitarianism", "Europe During the Interwar Period", "World War II", "The Holocaust", "20th-Century Cultural, Intellectual, and Artistic Developments"],
+      topics: ["Contextualizing 20 -Century Global th Conflicts", "World War I", "The Russian Revolution and Its Effects", "Versailles Conference and Peace Settlement", "Global Economic Crisis", "Fascism and Totalitarianism", "Europe During the Interwar Period", "World War II", "The Holocaust", "20th-Century Cultural, Intellectual, and Artistic Developments", "Continuity and Changes in an Age of Global Conflict"],
       keyConcepts: [
         "Causes and conduct of World War I",
         "Russian Revolution and Soviet Union",

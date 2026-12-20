@@ -1,9 +1,11 @@
+import { searchItems } from '../utils/subjectSearch';
 import React, { useState, useEffect, useCallback } from 'react';
 import useScrollTopOn from '../hooks/useScrollTopOn';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Play, Trash2, Clock, BookOpen, CheckCircle, X, Edit3, Save, ChevronDown, Globe, Lock, Copy, Users, User, Upload, Folder, FolderPlus } from 'lucide-react';
 import QuizletImport from '../components/flashcards/QuizletImport';
 import { recordFlashcardStudy } from '../services/activityTracker';
+import { studyKey } from '../utils/studyKeys';
 import { Button, Card, Input } from '../components/ui/UIComponents';
 import ProgressIndicator from '../components/ui/ProgressIndicator';
 import { useAuth } from '../contexts/AuthContext';
@@ -70,6 +72,7 @@ const CustomDropdown = ({ options, value, onChange, placeholder, className = "" 
     </div>
   );
 };
+
 
 const FlashcardsPage = () => {
   const { user } = useAuth();
@@ -282,6 +285,25 @@ const FlashcardsPage = () => {
     }
     handleNextCard(isCorrect ? 1 : 0);
   };
+
+  // Study-mode keys (utils/studyKeys). Re-bound each render so the handlers
+  // always see the current card.
+  useEffect(() => {
+    if (!studyingDeck) return undefined;
+    const onKey = (e) => {
+      const action = studyKey(e, showAnswer);
+      if (!action) return;
+      e.preventDefault();
+      if (action === 'flip') setShowAnswer(true);
+      else if (action === 'miss') handleCardAnswer(false);
+      else if (action === 'hit') handleCardAnswer(true);
+      else if (action === 'prev') handlePreviousCard();
+      else if (action === 'next') handleNextCard();
+      else if (action === 'exit') setStudyingDeck(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const finishStudySession = async (sessionOverride) => {
     try {
@@ -550,11 +572,10 @@ const FlashcardsPage = () => {
     label: AP_SUBJECTS[key].name
   }));
 
-  const filteredUserCollections = userCollections.filter(collection =>
-    (activeFolder === null || (collection.folder || '') === activeFolder) && (
-      (collection.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (collection.subject || '').toLowerCase().includes(searchQuery.toLowerCase())
-    )
+  const filteredUserCollections = searchItems(
+    searchQuery,
+    userCollections.filter((c) => activeFolder === null || (c.folder || '') === activeFolder),
+    (c) => [c.title, c.subject],
   );
 
   const addFolder = async () => {
@@ -613,9 +634,14 @@ const FlashcardsPage = () => {
               <p className="text-xs sm:text-sm text-content-muted">
                 Card {currentCardIndex + 1} of {studyingDeck.cards.length}
               </p>
+              {/* Phones rarely have a keyboard; tablets and laptops do. */}
+              <p className="hidden sm:block text-caption text-content-muted mt-1">
+                Keys: <kbd>Space</kbd> show answer, <kbd>1</kbd> didn't know, <kbd>2</kbd> got it, <kbd>←</kbd> <kbd>→</kbd> previous / next, <kbd>Esc</kbd> exit
+              </p>
             </div>
             <Button
               onClick={() => setStudyingDeck(null)}
+              aria-keyshortcuts="Escape"
               variant="outline"
               className="flex-shrink-0 text-xs sm:text-sm px-2 sm:px-4"
             >
@@ -652,6 +678,7 @@ const FlashcardsPage = () => {
               {!showAnswer && (
                 <Button
                   onClick={() => setShowAnswer(true)}
+                  aria-keyshortcuts="Space"
                   className="mt-4 sm:mt-6 bg-content-primary text-base-950 hover:opacity-90 text-sm sm:text-base"
                 >
                   Show Answer
@@ -668,6 +695,7 @@ const FlashcardsPage = () => {
               <div className="flex gap-4 justify-center">
                 <Button
                   onClick={() => handleCardAnswer(false)}
+                  aria-keyshortcuts="1"
                   variant="outline"
                   className="border-error-500 text-error-400 hover:bg-error-500/20"
                 >
@@ -675,6 +703,7 @@ const FlashcardsPage = () => {
                 </Button>
                 <Button
                   onClick={() => handleCardAnswer(true)}
+                  aria-keyshortcuts="2"
                   className="bg-content-primary text-base-950 hover:opacity-90"
                 >
                   <CheckCircle className="w-4 h-4 mr-2" strokeWidth={1.5} />
@@ -684,6 +713,7 @@ const FlashcardsPage = () => {
               <div className="flex gap-2 justify-center mt-4">
                 <Button
                   onClick={handlePreviousCard}
+                  aria-keyshortcuts="ArrowLeft"
                   disabled={currentCardIndex === 0}
                   variant="outline"
                   size="sm"
@@ -692,6 +722,7 @@ const FlashcardsPage = () => {
                 </Button>
                 <Button
                   onClick={() => handleNextCard()}
+                  aria-keyshortcuts="ArrowRight"
                   variant="outline"
                   size="sm"
                 >

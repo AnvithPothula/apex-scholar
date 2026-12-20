@@ -318,16 +318,17 @@ class AssignmentSyncService {
         syncedAssignments = historyDoc.data().syncedAssignments || {};
       }
       
-      // Add this assignment to the sync history
+      // Add this assignment to the sync history. Firestore rejects the whole
+      // write if any field is undefined, so a missing field is saved as null.
       syncedAssignments[schoologyId] = {
         title: assignmentTitle,
         firstSyncedAt: new Date(),
         lastSeenAt: new Date(),
-        dueDate: assignmentData.deadline || assignmentData.dueDate,
-        courseId: assignmentData.courseId,
-        courseName: assignmentData.courseName,
+        dueDate: assignmentData.deadline || assignmentData.dueDate || null,
+        courseId: assignmentData.courseId ?? null,
+        courseName: assignmentData.courseName ?? null,
         source: assignmentData.source || 'schoology',
-        url: assignmentData.url
+        url: assignmentData.url ?? null
       };
       
       // Update the document

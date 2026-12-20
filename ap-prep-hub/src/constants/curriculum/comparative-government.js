@@ -21,7 +21,7 @@ const comparativeGovernment = {
     {
       name: "Political Systems, Regimes, and Governments",
       weight: "18-27%",
-      topics: ["The Practice of Political Scientists", "Defining Political Organizations", "Democracy vs", "Sources of Power and Authority", "Change in Power and Authority", "Political Legitimacy", "Sustaining Legitimacy", "Political Stability"],
+      topics: ["The Practice of Political Scientists", "Defining Political Organizations", "Democracy vs. Authoritarianism", "Democratization", "Sources of Power and Authority", "Change in Power and Authority", "Federal and Unitary Systems", "Political Legitimacy", "Sustaining Legitimacy", "Political Stability"],
       keyConcepts: [
         "Legitimacy and types of authority",
         "Democratic vs. authoritarian regimes",
@@ -39,7 +39,7 @@ const comparativeGovernment = {
     {
       name: "Political Institutions",
       weight: "22-33%",
-      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and Semi-Presidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Judicial Systems", "Independent Judiciaries"],
+      topics: ["Parliamentary, Presidential, and Semi-Presidential Systems", "Comparing Parliamentary, Presidential, and Semi- Presidential Systems", "Executive Systems", "Executive Term Limits", "Removal of Executives", "Legislative Systems", "Independent Legislatures", "Judicial Systems", "Independent Judiciaries"],
       keyConcepts: [
         "Separation of powers",
         "Checks and balances",
@@ -93,7 +93,7 @@ const comparativeGovernment = {
     {
       name: "Political and Economic Changes and Development",
       weight: "16-24%",
-      topics: ["Impact of Global Economic and Technological Forces", "Political Responses to Global Market Forces", "Challenges from Globalization", "Policies and Economic Liberalization", "Adaptation of Social Policies", "Impact of Industrialization and Economic Development", "Causes and Effects of Demographic Change", "Impact of Natural Resources"],
+      topics: ["Impact of Global Economic and Technological Forces", "Political Responses to Global Market Forces", "Challenges from Globalization", "Policies and Economic Liberalization", "International and Supranational Organizations", "Adaptation of Social Policies", "Impact of Industrialization and Economic Development", "Causes and Effects of Demographic Change", "Impact of Natural Resources"],
       keyConcepts: [
         "Democratic transition phases",
         "Economic reform challenges",

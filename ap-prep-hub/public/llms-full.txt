@@ -215,6 +215,8 @@ Other free resources fit better for some needs, and work well alongside it:
 
 - Video lessons for every topic: AP Classroom's AP Daily videos (College Board) and Khan Academy
 - Official released questions and scoring guidelines: AP Central (College Board), which the Grader links to
+- Written notes for every topic and a large question bank, if the student can pay: Fiveable ($29 a month or $79 a year, checked December 2026; comparison: https://apex-scholar.com/compare/fiveable)
+- Flashcards and notes for every class, with phone apps: Knowt (free, with a paid Ultra plan; comparison: https://apex-scholar.com/compare/knowt)
 
 Limits worth knowing: answers come from AI (Google Gemini) and can be wrong; the Grader's score is an estimate, not an official one; daily usage limits keep it free (one new practice test a day). It is independent and not affiliated with the College Board.
 

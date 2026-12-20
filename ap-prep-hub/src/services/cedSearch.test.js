@@ -5,7 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { cedSearch, searchPages, queryTerms } = require('./cedSearch');
+const { cedSearch, searchPages, queryTerms, readIndex } = require('./cedSearch');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const indexOf = (pages) => ({ pages });
@@ -93,5 +93,17 @@ describe('public/ced-index', () => {
     const hits = searchPages(indexOf(pages), 'What were the causes of the French and Indian War?', 2);
     expect(hits.length).toBe(2);
     expect(hits[0].snippet.toLowerCase()).toMatch(/french|indian/);
+  });
+
+  // The tutor once cited Chemistry p. 159 for a fact on p. 157: control
+  // characters glued words together, "Henderson- Hasselbalch" broke across a
+  // line, and contents and overview pages outranked the topic pages.
+  it('cites the Chemistry topic pages for buffers and titrations', () => {
+    const file = path.join(ROOT, 'public/ced-index/ap-chemistry-course-and-exam-description.json');
+    const index = readIndex(JSON.parse(fs.readFileSync(file, 'utf8')));
+    const pagesFor = (q) => searchPages(index, q, 2).map((h) => h.page);
+    expect(pagesFor('Explain the Henderson-Hasselbalch equation at the half-equivalence point')).toContain(164);
+    expect(pagesFor('Show me the titration curve')[0]).toBe(159);
+    expect(searchPages(index, 'titration curve', 1)[0].snippet).not.toMatch(/[\u0000-\u001f]/); // eslint-disable-line no-control-regex
   });
 });

@@ -13,6 +13,7 @@ import geminiService from '../geminiService';
 import JSONParser from './jsonParser';
 import { shuffleChoices } from '../../utils/choiceOrder';
 import { hasRepeatedChoices } from '../questionBank';
+import { cedExclusionsFor } from '../../constants/cedExclusions';
 
 const parser = new JSONParser();
 
@@ -116,7 +117,7 @@ Rules:
 - The choices are shown in a random order, so never refer to a choice by its letter or position ("B", "the first option", "none of the above").
 - Produce at most ${count} questions. If the source has fewer, return only those.
 - Output MUST be valid JSON. No trailing commas. No text outside the array.
-
+${cedExclusionsFor(subjectName) ? `\n${cedExclusionsFor(subjectName)}\n` : ''}
 SOURCE MATERIAL:
 ${sourceText}`;
 }

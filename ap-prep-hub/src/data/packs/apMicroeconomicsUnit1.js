@@ -275,7 +275,7 @@ Note Ana has the **absolute** advantage in both (she's faster at each), yet both
           ],
         },
         {
-          question: 'For X and Y above, which terms of trade benefit both countries?',
+          question: 'Country X can make 100 tons of rice or 50 computers; Country Y can make 60 tons of rice or 40 computers. Which terms of trade benefit both countries?',
           choices: ['1 computer for 1.75 tons of rice', '1 computer for 1 ton of rice', '1 computer for 2.5 tons of rice', '1 computer for 3 tons of rice'],
           answer: 0,
           explanations: [

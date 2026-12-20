@@ -118,8 +118,9 @@ const esc = (s) => String(s ?? '')
 const para = (html) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:${BODY}">${html}</p>`;
 const link = (label, url) => `<a href="${url}" style="color:${TEAL};text-decoration:underline">${esc(label)}</a>`;
 const section = (title) => `<h2 style="margin:28px 0 8px;font-size:12px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:${MUTED};font-weight:700">${esc(title)}</h2>`;
-// A table, not a styled <a> alone: Outlook drops padding on links.
-const button = (label, url) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px"><tr><td style="background:${TEAL};border-radius:8px"><a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>`;
+// A table, not a styled <a> alone: Outlook drops padding on links, so the
+// cell carries it there (mso-padding-alt) and bgcolor backs up the shorthand.
+const button = (label, url) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px"><tr><td bgcolor="${TEAL}" style="background:${TEAL};border-radius:8px;mso-padding-alt:12px 22px"><a href="${url}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>`;
 const rows = (pairs) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">${pairs.map(([left, right]) => `<tr><td style="padding:10px 12px 10px 0;border-top:1px solid ${LINE};font-size:15px;line-height:1.4;color:${INK}">${left}</td><td align="right" style="padding:10px 0;border-top:1px solid ${LINE};font-size:14px;line-height:1.4;color:${MUTED};white-space:nowrap">${right}</td></tr>`).join('')}</table>`;
 
 // Three number tiles for the week; spacer cells, not margins, because Outlook ignores margins on cells.

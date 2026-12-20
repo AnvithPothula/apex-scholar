@@ -1,3 +1,4 @@
+import { searchItems } from '../utils/subjectSearch';
 import React, { useState, useEffect } from 'react';
 import useScrollTopOn from '../hooks/useScrollTopOn';
 import useDocumentMeta from '../hooks/useDocumentMeta';
@@ -353,11 +354,7 @@ const DiagnosticTypes = () => {
 
     // Filter by search query
     if (searchQuery.trim()) {
-      subjects = subjects.filter(([key, subject]) => 
-        key.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        subject.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        subject.description?.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      subjects = searchItems(searchQuery, subjects, ([key, subject]) => [subject.name, key, subject.description]);
     }
 
     setFilteredSubjects(subjects);
@@ -554,7 +551,7 @@ const DiagnosticTypes = () => {
                             ) : (
                               <X className="w-4 h-4 text-error-400 mt-1 shrink-0" />
                             )}
-                            <p className="text-content-primary font-medium min-w-0">
+                            <p className="text-content-primary font-medium min-w-0 whitespace-pre-line">
                               {qi + 1}. {q.question}
                             </p>
                           </div>
@@ -662,7 +659,7 @@ const DiagnosticTypes = () => {
 
               {questions[currentQuestionIndex] && (
                 <Card className="p-8 mb-6">
-                  <h2 className="text-xl font-bold text-content-primary mb-6">
+                  <h2 className={`text-content-primary mb-6 whitespace-pre-line ${questions[currentQuestionIndex].question.includes('\n\n') ? 'text-body font-medium leading-relaxed' : 'text-xl font-bold'}`}>
                     {questions[currentQuestionIndex].question}
                   </h2>
                   <div className="space-y-3">

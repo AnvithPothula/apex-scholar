@@ -54,6 +54,7 @@ const Practice = lazy(retryingImport(() => import('./pages/Practice')));
 const Legal = lazy(retryingImport(() => import('./pages/Legal')));
 // eslint-disable-next-line import/first
 const About = lazy(retryingImport(() => import('./pages/About')));
+const Compare = lazy(retryingImport(() => import('./pages/Compare')));
 // eslint-disable-next-line import/first
 const GraderForSubject = lazy(retryingImport(() => import('./pages/Grader').then((m) => ({ default: m.GraderForSubject }))));
 // eslint-disable-next-line import/first
@@ -287,6 +288,7 @@ function MainApp() {
           <Route path={createPageUrl("Privacy")} element={<Legal />} />
           <Route path={createPageUrl("Terms")} element={<Legal />} />
           <Route path={createPageUrl("About")} element={<About />} />
+          <Route path="/compare/:slug" element={<Compare />} />
           <Route path={createPageUrl("Practice")} element={<GuestGate feature={FEATURES.practiceHub}><Practice /></GuestGate>} />
           <Route path={createPageUrl("Review")} element={<GuestGate feature={FEATURES.review}><Review /></GuestGate>} />
           <Route path={createPageUrl("Progress")} element={<GuestGate feature={FEATURES.progress}><ProgressPage /></GuestGate>} />

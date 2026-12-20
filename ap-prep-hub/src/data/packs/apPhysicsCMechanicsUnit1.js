@@ -32,7 +32,7 @@ const pack = {
       minutes: 5,
       summary:
         'Scalars have magnitude only; vectors have magnitude and direction. Vectors can be written as a magnitude and direction or in ' +
-        'unit-vector notation, A = Aₓî + A_yĵ + A_zk̂, and a resultant is found by adding components.',
+        'unit-vector notation, $\\vec A = A_x\\hat\\imath + A_y\\hat\\jmath + A_z\\hat k$, and a resultant is found by adding components.',
       body: String.raw`### Scalars and vectors
 **Scalars**: distance, speed, time, mass. **Vectors**: position, displacement, velocity, acceleration (and force, momentum…). Drawn as arrows: length ∝ magnitude.
 

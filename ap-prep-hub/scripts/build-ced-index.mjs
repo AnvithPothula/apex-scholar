@@ -27,7 +27,8 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.pdf')).sort()) {
   const pages = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const content = await (await doc.getPage(p)).getTextContent();
-    pages.push(content.items.map((it) => ('str' in it ? it.str : '')).join(' ').replace(/\s+/g, ' ').trim());
+    pages.push(content.items.map((it) => ('str' in it ? it.str : '')).join(' ').replace(/[\s\u0000-\u001f]+/g, ' ').trim()); // eslint-disable-line no-control-regex
+    // (many CEDs separate words with a BEL character, not a space)
   }
   await doc.destroy();
   const out = path.join(OUT, file.replace(/\.pdf$/, '.json'));

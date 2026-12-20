@@ -244,7 +244,7 @@ Quick rule for **output** tables: opportunity cost of A = (amount of B) ÷ (amou
           ],
         },
         {
-          question: 'Using Sam and Jo above, which terms of trade would benefit both?',
+          question: 'One pie costs Sam 2 cakes to make and costs Jo 1 cake. If Jo trades pies for Sam\'s cakes, which terms of trade would benefit both?',
           choices: ['1 pie for 1.5 cakes', '1 pie for 0.5 cake', '1 pie for 3 cakes', '1 pie for 2.5 cakes'],
           answer: 0,
           explanations: [

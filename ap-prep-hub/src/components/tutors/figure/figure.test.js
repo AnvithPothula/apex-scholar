@@ -208,7 +208,8 @@ describe('labs', () => {
   it('lists labs by subject', () => {
     expect(labsFor('AP Statistics').map(([n]) => n)).toEqual(['law-large-numbers', 'clt-lab', 'ci-lab', 'power-lab', 'outlier-pull']);
     expect(labsFor('AP Physics 2').map(([n]) => n)).toEqual(['pv-process', 'field-map']);
-    expect(labsFor('AP Calculus BC').map(([n]) => n)).toEqual(['implicit-lab', 'inverse-lab']);
+    expect(labsFor('AP Calculus BC').map(([n]) => n)).toEqual(['polar-lab', 'parametric-lab', 'series-lab', 'implicit-lab', 'inverse-lab']);
+    expect(labsFor('AP Precalculus').map(([n]) => n)).toEqual(['unit-circle-lab', 'polar-lab']);
     expect(labsFor('AP Art History')).toEqual([]);
   });
 });

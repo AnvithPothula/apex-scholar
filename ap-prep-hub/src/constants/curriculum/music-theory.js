@@ -21,7 +21,7 @@ const musicTheory = {
     {
       name: "Unit 1: Music Fundamentals I - Pitch, Major Scales and Key Signatures, Rhythm, Meter, and Expressive Elements",
       weight: "no unit weighting",
-      topics: ["Pitch and Pitch Notation", "Half Steps and Whole Steps", "Major Scales and Scale Degrees", "Major Keys and Key Signatures", "Simple and Compound Beat Division"],
+      topics: ["Pitch and Pitch Notation", "Rhythmic Values", "Half Steps and Whole Steps", "Major Scales and Scale Degrees", "Major Keys and Key Signatures", "Simple and Compound Beat Division", "Meter and Time Signature", "Rhythmic Patterns", "Tempo", "Dynamics and Articulation"],
       keyConcepts: [
         "Treble and bass clef notation",
         "Circle of fifths",
@@ -42,7 +42,7 @@ const musicTheory = {
     {
       name: "Unit 2: Music Fundamentals II - Minor Scales and Key Signatures, Melody, Timbre, and Texture",
       weight: "no unit weighting",
-      topics: ["Minor Scales: Natural, Harmonic, and Melodic", "Other Scales: Chromatic, Whole-Tone, and Pentatonic", "Interval Size and Quality", "Interval Inversion and Compound Intervals", "Transposing Instruments", "Melodic Transposition", "Texture and Texture Types", "Rhythmic Devices"],
+      topics: ["Minor Scales: Natural, Harmonic, and Melodic", "Relative Keys: Determining Relative Minor Key and Notating Key Signatures", "Key Relationships: Parallel, Closely Related, and Distantly Related Keys", "Other Scales: Chromatic, Whole- Tone, and Pentatonic", "Interval Size and Quality", "Interval Inversion and Compound Intervals", "Transposing Instruments", "Timbre", "Melodic Features", "Melodic Transposition", "Texture and Texture Types", "Texture Devices", "Rhythmic Devices"],
       keyConcepts: [
         "Three forms of minor scales",
         "Relative major/minor relationships",
@@ -102,7 +102,7 @@ const musicTheory = {
     {
       name: "Unit 5: Harmony and Voice Leading II - Chord Progressions and Predominant Function",
       weight: "no unit weighting",
-      topics: ["Adding Predominant Function IV (iv) and ii (ii\u00b0) to a Melodic Phrase", "The vi (VI) Chord", "Predominant Seventh Chords", "The iii (III) Chord", "Cadences and Predominant Function", "Cadential 6 Chords", "Additional 6 Chords"],
+      topics: ["Adding Predominant Function and (ii°)", "The Chord", "Predominant Seventh Chords", "The Chord", "Cadences and Predominant Function", "Cadential Chords", "Additional Chords"],
       keyConcepts: [
         "Circle of fifths progressions",
         "Predominant chord function",
@@ -122,7 +122,7 @@ const musicTheory = {
     {
       name: "Unit 6: Harmony and Voice Leading III - Embellishments, Motives, and Melodic Devices",
       weight: "no unit weighting",
-      topics: ["Embellishing Tones: Identifying Passing Tones and Neighbor Tones", "Embellishing Tones: Writing Passing Tones and Neighbor Tones", "Motive and Motivic Transformation", "Harmonic Sequence"],
+      topics: ["Embellishing Tones: Identifying Passing Tones and Neighbor Tones", "Embellishing Tones: Writing Passing Tones and Neighbor Tones", "Embellishing Tones: Identifying Anticipations, Escape Tones, Appoggiaturas, and Pedal Points", "Embellishing Tones: Identifying and Writing Suspensions; Identifying Upward-Resolving Suspensions", "Motive and Motivic Transformation", "Melodic Sequence", "Harmonic Sequence"],
       keyConcepts: [
         "Appoggiaturas, escape tones, anticipations",
         "Motivic transformation techniques",
@@ -142,7 +142,7 @@ const musicTheory = {
     {
       name: "Unit 7: Harmony and Voice Leading IV - Secondary Function",
       weight: "no unit weighting",
-      topics: ["Part Writing of Secondary Dominant Chords", "Tonicization through Secondary Leading Tone Chords", "Part Writing of Secondary Leading Tone Chords"],
+      topics: ["Tonicization through Secondary Dominant Chords", "Part Writing of Secondary Dominant Chords", "Tonicization through Secondary Leading Tone Chords", "Part Writing of Secondary Leading Tone Chords"],
       keyConcepts: [
         "Secondary leading-tone chords",
         "Common chord modulation",

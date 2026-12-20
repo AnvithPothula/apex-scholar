@@ -84,6 +84,8 @@ const EXPLORE = [
   ['/ai-tutors', 'AI tutors for every AP subject'],
   ['/grader', 'AP FRQ grader'],
   ['/about', 'About Apex Scholar'],
+  ['/compare/fiveable', 'Apex Scholar vs Fiveable'],
+  ['/compare/knowt', 'Apex Scholar vs Knowt'],
 ];
 const exploreList = () =>
   `<ul>${EXPLORE.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul>`;
@@ -328,6 +330,7 @@ async function main() {
   // that reason ("Google chose different canonical than user", Oct 2026).
   // Netlify serves /start from start.html before the /* fallback applies.
   const { ROUTE_META } = await loadEsm('src/constants/routeMeta.js');
+  const { COMPARISONS, CHECKED } = await loadEsm('src/constants/comparisons.js');
   let routes = 0;
   for (const [route, m] of Object.entries(ROUTE_META)) {
     if (route === '/') continue;
@@ -406,6 +409,20 @@ async function main() {
         <p>${esc(m.description)}</p>
         <p>Apex Scholar is a free website for self-studying AP classes, made by Anvith Pothula. Each of ${ALL_COURSES.length} AP courses has its own AI tutor, alongside practice tests, an FRQ grader, unit lessons, flashcards and a study scheduler. No ads, no paywall and no trial.</p>
         <p>Tutors and practice questions are written by Google Gemini from each course's official framework. The Grader uses the scoring guidelines the College Board released for each past exam. Study packs are written with AI from each course's Course and Exam Description. Score calculators use the College Board's section weights with estimated cut points.</p>`;
+    } else if (route.startsWith('/compare/')) {
+      const c = COMPARISONS[route.slice('/compare/'.length)];
+      const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+      crumbs = [['Apex Scholar', '/'], [`Apex Scholar vs ${c.name}`, route]];
+      extra = [faqLd(c.faq)];
+      sources = ['src/constants/comparisons.js'];
+      body = `
+        <h1>Apex Scholar vs ${esc(c.name)}</h1>
+        <p>${esc(c.short)}</p>
+        <p>Written by the maker of Apex Scholar. Prices and features are from ${esc(c.name)}'s own site, checked ${CHECKED}.</p>
+        <table><thead><tr><th>Feature</th><th>Apex Scholar</th><th>${esc(c.name)}</th></tr></thead><tbody>${c.rows.map((r) => `<tr>${r.map((t) => `<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        <h2>When ${esc(c.name)} is the better choice</h2>${list(c.themBetter)}
+        <h2>When Apex Scholar is the better choice</h2>${list(c.usBetter)}
+        ${faqHtml('Questions', c.faq)}`;
     } else {
       // Everything else (the score check, legal pages...) used to keep the
       // homepage's own crawler text, so to anything that does not run

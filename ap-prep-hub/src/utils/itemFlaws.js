@@ -147,6 +147,9 @@ const numeric = (s) => {
   return String(s).trim().startsWith('-') ? -v : v;
 };
 
+// Chinese and Japanese don't put spaces between words, so each character counts.
+const wordCount = (s) => (String(s || '').match(/[\u3040-\u30ff\u3400-\u9fff]|[^\s\u3040-\u30ff\u3400-\u9fff]+/g) || []).length;
+
 const monotonic = (xs) =>
   xs.every((v, i) => i === 0 || v >= xs[i - 1]) || xs.every((v, i) => i === 0 || v <= xs[i - 1]);
 
@@ -204,7 +207,13 @@ export function detectFlaws(item) {
     // a real cue at three characters' margin, while a 1-char edge never is at
     // any length. So both a 25% lead on the mean distractor AND at least two
     // characters clear of the longest one.
-    if (keyLen - Math.max(...others) >= 2 && keyLen >= 1.25 * meanOther) {
+    // Bare terms are exempt: "Psychographic" beside "Demographic", or
+    // "Parasympathetic nervous system" beside "Sympathetic nervous system", is a
+    // longer name, not a more detailed answer, and rewording it would only make
+    // the question worse. Same word count as a distractor, four words at most.
+    const words = choices.map(wordCount);
+    const bareTerm = words[key] <= 4 && words.some((w, i) => i !== key && w >= words[key]);
+    if (!bareTerm && keyLen - Math.max(...others) >= 2 && keyLen >= 1.25 * meanOther) {
       flaws.push('longest_option_correct');
     }
   }

@@ -99,6 +99,7 @@ import useAiUsage from '../hooks/useAiUsage';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { canonicalFor, tutorTitle, tutorDescription, INDEX_ROBOTS } from '../utils/pageMeta';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
+import { cedExclusionsFor } from '../constants/cedExclusions';
 import { titleFromMessage, isDefaultName, previewText, streamingView, suggestSubject } from '../utils/chatText';
 import { MCQ_RULES } from '../services/questionBank';
 
@@ -1529,8 +1530,8 @@ RESPOND WITH ONLY A JSON ARRAY of ${mcqN} question object${mcqN === 1 ? '' : 's'
 Example format (one object shown):
 [{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"], "topic": "Intermolecular forces"}]
 Rules: "choices" must have exactly 4 strings. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above"). "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
-Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions. ${MCQ_RULES}${mcqAsked}
-NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, rubisco, CAM, 3-PGA), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
+Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions. ${MCQ_RULES}${cedExclusionsFor(subjectName) ? `\n${cedExclusionsFor(subjectName)}` : ''}${mcqAsked}
+NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, DNA, CO2), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
 LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab, \\n → newline), which corrupts LaTeX.
 YOUR ENTIRE RESPONSE MUST BE VALID JSON. NO OTHER TEXT.`
     : mode === 'Walkthrough'
@@ -1560,7 +1561,7 @@ Use $LaTeX$ for any mathematical expressions.`;
 
   const citationsBlock = citations.length > 0
     ? `
-CED REFERENCE SNIPPETS (use to support your answer; cite page numbers):
+CED REFERENCE SNIPPETS (use to support your answer). Cite a page only for what its snippet below actually says; never attach a page number to anything else:
 ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
 `
     : '';

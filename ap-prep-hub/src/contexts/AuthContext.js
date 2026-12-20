@@ -26,6 +26,7 @@ import aiUsageLimiter from '../services/aiUsageLimiter';
 import { readPendingConsent, clearPendingConsent } from '../constants/consent';
 import { trackEvent } from '../utils/analytics';
 import { claimGuestChats } from '../services/guestStore';
+import { markGuestConverted } from '../services/guestCounter';
 import { sendWithReturnLink } from '../utils/authLinks';
 
 const HumanCheckGate = lazy(() => import('../components/auth/HumanCheckGate'));
@@ -46,6 +47,15 @@ const creationStamps = (serverTimestamp) => ({
     createdAtIsBackfill: false,
     lastSeenAt: serverTimestamp(),
 });
+
+// New accounts start with school blocked out (BlackoutScheduleManager's School
+// preset), so the first schedule doesn't book study at 10am on a Tuesday. It's
+// an ordinary block: Settings can edit or remove it.
+const SCHOOL = [{ range: '08:00-15:00', name: 'School' }];
+const NEW_ACCOUNT_BLOCKED_TIMES = {
+    monday: SCHOOL, tuesday: SCHOOL, wednesday: SCHOOL, thursday: SCHOOL, friday: SCHOOL,
+    saturday: [], sunday: [],
+};
 
 const AVATAR_GRADIENTS = [
   'linear-gradient(135deg, #14b8a6, #2dd4bf)',  // Teal
@@ -240,6 +250,7 @@ export const AuthProvider = ({ children }) => {
                                 ...(consent?.emailOptIn ? { emailOptInAt: consent.at || new Date().toISOString() } : {}),
                                 ...(consent?.acceptedTerms ? { termsAcceptedAt: consent.at || new Date().toISOString() } : {}),
                                 ...(needsHumanCheck ? { needsHumanCheck: true } : {}),
+                                blackoutDates: NEW_ACCOUNT_BLOCKED_TIMES,
                                 ...creationStamps(serverTimestamp),
                             });
                             setUser(prev => ({
@@ -402,6 +413,7 @@ export const AuthProvider = ({ children }) => {
                 ...(emailOptIn === true ? { emailOptInAt: new Date().toISOString() } : {}),
                 // Recorded so we can show when this account accepted the terms.
                 termsAcceptedAt: new Date().toISOString(),
+                blackoutDates: NEW_ACCOUNT_BLOCKED_TIMES,
                 ...creationStamps(serverTimestamp),
             });
             reportSignUp(userCredential.user.uid, 'email');
@@ -511,6 +523,7 @@ export const AuthProvider = ({ children }) => {
     // Carry a guest's tutor chats into the account they signed in to.
     useEffect(() => {
         if (!user?.uid || !user.profileLoaded || user.humanCheckRequired || user.needsHumanCheck === true) return;
+        markGuestConverted(() => auth.currentUser.getIdToken());
         claimGuestChats(user.uid)
             .then((n) => { if (n) trackEvent('guest_chats_claimed', { count: n }); })
             .catch((e) => errorLogger.warn('Guest chats not claimed', e));

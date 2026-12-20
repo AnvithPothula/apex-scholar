@@ -216,11 +216,16 @@ export function masteryBySubject(tests = []) {
     .sort((a, b) => (b.lastStudied || 0) - (a.lastStudied || 0));
 }
 
+/** How much there is to gain on an area: points missing times how much it matters. */
+const gap = (a, importance) => (100 - a.accuracy) * importance(a);
+
 /**
  * The one thing to fix next: the weakest area with enough evidence to trust,
  * across every subject. Drives the "Fix my weakest topic" flow.
+ * `importance(area)` scales the gap (services/studyFocus.js: exam weight and time
+ * left); by default every area counts the same, so the lowest accuracy wins.
  */
-export function weakestArea(masteries = []) {
+export function weakestArea(masteries = [], importance = () => 1) {
   // A unit is something to study; a question type ("Multiple choice") isn't,
   // so any weak unit outranks every weak question type.
   const isType = (a) => String(a.key || '').startsWith('type:');
@@ -230,11 +235,12 @@ export function weakestArea(masteries = []) {
       const candidate = { ...a, subject: m.subject };
       if (!worst) { worst = candidate; continue; }
       if (isType(candidate) !== isType(worst)) { if (isType(worst)) worst = candidate; continue; }
-      if (candidate.accuracy < worst.accuracy) { worst = candidate; continue; }
+      const diff = gap(candidate, importance) - gap(worst, importance);
+      if (diff > 0) { worst = candidate; continue; }
       // Ties are common early on (several areas sitting at 0%). Break them by
       // evidence so "Focus next" is stable across reloads instead of flipping
       // between equally-bad areas.
-      if (candidate.accuracy === worst.accuracy && candidate.count > worst.count) worst = candidate;
+      if (diff === 0 && candidate.count > worst.count) worst = candidate;
     }
   }
   return worst;
@@ -247,13 +253,14 @@ export function weakestArea(masteries = []) {
  * (shown from 3 answers, before a unit counts as measured); otherwise a weak
  * question type. `subjects` is [{ name, topics }].
  */
-export function focusArea(masteries = [], subjects = []) {
-  const measured = weakestArea(masteries);
+export function focusArea(masteries = [], subjects = [], importance = () => 1) {
+  const measured = weakestArea(masteries, importance);
   if (measured && !String(measured.key || '').startsWith('type:')) return measured;
   const early = subjects
     .flatMap((sub) => (sub.topics || []).map((t) => ({ ...t, subject: sub.name })))
     .filter((t) => t.total && t.right / t.total < 0.6)
-    .sort((x, y) => x.right / x.total - y.right / y.total || y.total - x.total)[0];
+    .map((t) => ({ ...t, gap: gap({ subject: t.subject, label: t.unit, accuracy: (t.right / t.total) * 100 }, importance) }))
+    .sort((x, y) => y.gap - x.gap || y.total - x.total)[0];
   return early ? {
     label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100), count: early.total, early: true,
   } : measured;

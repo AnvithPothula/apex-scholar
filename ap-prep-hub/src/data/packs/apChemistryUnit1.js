@@ -86,7 +86,7 @@ ${steps({
         },
       ],
       revisit:
-        '$n = m/M$. One mole = 6.022 × 10²³ particles. Mass of one particle in amu = molar mass in g/mol. Grams → ÷M → moles → ×N_A → particles.',
+        '$n = m/M$. One mole = 6.022 × 10²³ particles. Mass of one particle in amu = molar mass in g/mol. Grams → ÷M → moles → ×$N_A$ → particles.',
     },
     {
       id: '1.2',

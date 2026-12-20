@@ -203,7 +203,7 @@ Examples: $3^{x+2} = 9 \cdot 3^x$, and $8^{x/3} = (8^{1/3})^x = 2^x$.`,
       ],
       revisit:
         'f(x) = abˣ: growth b > 1, decay 0 < b < 1; domain all reals; monotonic, one concavity, no extrema or inflection; asymptote ' +
-        'y = 0. b^(x+k) = bᵏ·bˣ; b^(cx) = (bᶜ)ˣ; b^(−n) = 1/bⁿ; b^(1/k) = kth root.',
+        'y = 0. $b^{x+k} = b^k b^x$; $b^{cx} = (b^c)^x$; $b^{-n} = 1/b^n$; $b^{1/k}$ = kth root.',
     },
     {
       id: '2.5–2.6',
@@ -467,7 +467,7 @@ ${steps({
       title: 'Logarithms: Expressions, Inverses and Functions',
       minutes: 10,
       summary:
-        'log_b c is the exponent you put on b to get c. Logarithmic functions are inverses of exponential functions, so their ' +
+        '$\\log_b c$ is the exponent you put on b to get c. Logarithmic functions are inverses of exponential functions, so their ' +
         'graphs reflect over y = x. A log function has domain x > 0, range all reals, a vertical asymptote at x = 0, and no ' +
         'extrema or inflection points.',
       body: String.raw`### What a logarithm means
@@ -539,7 +539,7 @@ ${graph({
         },
       ],
       revisit:
-        'log_b c = a ⇔ bᵃ = c; log = base 10, ln = base e. Logs and exponentials are inverses: swap points, reflect over y = x. ' +
+        '$\\log_b c = a \\iff b^a = c$; log = base 10, ln = base e. Logs and exponentials are inverses: swap points, reflect over y = x. ' +
         'Log functions: domain x > 0, range all reals, asymptote x = 0, no extrema or inflection.',
     },
     {
@@ -625,7 +625,7 @@ $x = 2 \cdot 3^{y-1} + 4 \Rightarrow \dfrac{x - 4}{2} = 3^{y-1} \Rightarrow f^{-
         },
       ],
       revisit:
-        'Product: log(xy) = log x + log y. Power: log xⁿ = n log x. Change of base: log_b x = log x / log b. Solve with logs ' +
+        'Product: log(xy) = log x + log y. Power: log xⁿ = n log x. Change of base: $\\log_b x = \\log x / \\log b$. Solve with logs ' +
         'or by rewriting as exponentials; reject extraneous answers that make a log argument ≤ 0.',
     },
     {

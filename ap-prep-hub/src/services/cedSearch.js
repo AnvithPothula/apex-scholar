@@ -102,8 +102,10 @@ const fold = (text) => String(text || '').toLowerCase().normalize('NFD').replace
 /** The words of a query worth searching for, at most 12, in order. */
 export function queryTerms(query) {
   const terms = new Set();
-  for (const w of fold(query).match(/[a-z0-9][a-z0-9'-]*/g) || []) {
-    const t = w.replace(/'s$/, '').replace(/['-]+$/, '');
+  // Hyphenated words count as their parts: the PDFs break "Henderson-
+  // Hasselbalch" across lines, so the whole word missed its own topic page.
+  for (const w of fold(query).match(/[a-z0-9][a-z0-9']*/g) || []) {
+    const t = w.replace(/'s$/, '').replace(/'+$/, '');
     if (t.length >= 3 && !STOPWORDS.has(t)) terms.add(t);
     if (terms.size >= 12) break;
   }
@@ -141,8 +143,19 @@ export function searchPages(index, query, maxSnippets = 2) {
       score += weight[j];
       if (weight[j] > atWeight) { atWeight = weight[j]; at = pos; }
     });
+    // Neighbouring query words side by side on the page ("mean value",
+    // "value theorem") are worth more than the same words scattered.
+    for (let j = 1; j < terms.length; j++) {
+      const pos = text.indexOf(`${terms[j - 1]} ${terms[j]}`);
+      if (pos >= 0) { score += weight[j - 1] + weight[j]; at = pos; }
+    }
     const whole = phrase.length >= 8 ? text.indexOf(phrase) : -1;
     if (whole >= 0) { score += 100; at = whole; }
+    // The topic pages (learning objectives, essential knowledge) are what a
+    // citation should point at. Contents, sample-activity and unit-overview
+    // pages name the same topics and used to outrank them: the tutor cited
+    // Chemistry p. 159 for a fact printed on p. 157.
+    if (TOPIC_PAGE.test(text)) score *= 1.5;
     if (matched >= need || whole >= 0) ranked.push({ i, score, at });
   });
   ranked.sort((a, b) => b.score - a.score || a.i - b.i);
@@ -152,6 +165,21 @@ export function searchPages(index, query, maxSnippets = 2) {
   }));
 }
 
+/**
+ * An index file as searchPages wants it. Many CEDs separate words with a BEL
+ * control character instead of a space, which glued words together in
+ * snippets and broke phrase matches; each one becomes a space (one for one,
+ * so match positions still line up with the page text).
+ */
+export function readIndex(json) {
+  const pages = Array.isArray(json && json.pages)
+    ? json.pages.map((p) => String(p).replace(/[\u0000-\u001f]/g, ' ')) // eslint-disable-line no-control-regex
+    : [];
+  return { pages, lower: pages.map(fold) };
+}
+
+const TOPIC_PAGE = /essential knowledge|required course content/;
+
 const indexes = new Map(); // pdf file name -> Promise<{ pages, lower }>
 
 function loadIndex(file) {
@@ -159,10 +187,7 @@ function loadIndex(file) {
     const url = `/ced-index/${file.replace(/\.pdf$/, '.json')}`;
     const loading = fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status} for ${url}`))))
-      .then((j) => {
-        const pages = Array.isArray(j && j.pages) ? j.pages.map(String) : [];
-        return { pages, lower: pages.map(fold) };
-      })
+      .then(readIndex)
       .catch((e) => {
         indexes.delete(file); // let the next message try again
         throw e;

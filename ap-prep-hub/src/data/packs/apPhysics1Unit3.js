@@ -227,7 +227,7 @@ At $k = 200$ N/m and $x = 0.4$ m the force is 80 N and the work is $\tfrac12(80)
         },
       ],
       revisit:
-        'W = Fd cos θ: only the component along the displacement counts, so work can be +, − or 0. W_net = ΔK. ' +
+        'W = Fd cos θ: only the component along the displacement counts, so work can be +, − or 0. $W_{net} = \\Delta K$. ' +
         'Conservative work is path-independent; friction dissipates f × path length. Work = area under F–x.',
     },
     {
@@ -238,7 +238,7 @@ At $k = 200$ N/m and $x = 0.4$ m the force is 80 N and the work is $\tfrac12(80)
       summary:
         'Potential energy belongs to a system of objects that interact through conservative forces; a single object ' +
         'alone has none. You choose where U = 0, and only changes in U matter. Springs store ½kx², and near a planet ' +
-        'ΔU_g = mgΔy.',
+        '$\\Delta U_g = mg\\Delta y$.',
       body: String.raw`### Potential energy is a system's
 Potential energy is stored in the **arrangement** of a system of two or more objects that interact through **conservative** forces. A ball alone has no gravitational potential energy; the **ball–Earth system** does. It is a scalar, measured in joules.
 
@@ -317,7 +317,7 @@ ${steps({
       ],
       revisit:
         'Potential energy belongs to a system of interacting objects (two or more). You pick U = 0; only ΔU matters. ' +
-        'ΔU_g = mgΔy, U_s = ½kx², U_G = −Gm₁m₂/r (negative). Sum over pairs.',
+        '$\\Delta U_g = mg\\Delta y$, $U_s = \\tfrac12 kx^2$, $U_G = -Gm_1m_2/r$ (negative). Sum over pairs.',
     },
     {
       id: '3.4',
@@ -413,7 +413,7 @@ Release the cart with those settings and check the maximum squeeze. Then keep it
         },
       ],
       revisit:
-        'K_i + U_i + W_ext = K_f + U_f + ΔE_th. No outside work and no friction → K + U constant. A one-object system ' +
+        '$K_i + U_i + W_{ext} = K_f + U_f + \\Delta E_{th}$. No outside work and no friction → K + U constant. A one-object system ' +
         'has only K, and outside forces do work on it. Friction inside turns mechanical energy into thermal.',
     },
     {
@@ -496,7 +496,7 @@ ${graph({
         },
       ],
       revisit:
-        'P_avg = W/Δt = ΔE/Δt, in watts (J/s). Instantaneous P = F∥v. Same work faster means more power. At constant ' +
+        '$P_{avg} = W/\\Delta t = \\Delta E/\\Delta t$, in watts (J/s). Instantaneous P = F∥v. Same work faster means more power. At constant ' +
         'speed against resistance, P = (resistance) × v.',
     },
   ],

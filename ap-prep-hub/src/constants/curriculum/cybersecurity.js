@@ -52,7 +52,7 @@ const cybersecurity = {
       name: "Unit 5: Securing Applications and Data",
       weight: "Not published by College Board",
       classPeriods: 30,
-      topics: ["Application and Data Vulnerabilities and Attacks", "Protecting Stored Data with Cryptography", "Asymmetric Cryptography", "Protecting Applications", "Detecting Attacks on Data and Applications"]
+      topics: ["Application and Data Vulnerabilities and Attacks", "Protecting Applications and Data: Managerial Controls and Access Controls", "Protecting Stored Data with Cryptography", "Asymmetric Cryptography", "Protecting Applications", "Detecting Attacks on Data and Applications"]
     }
   ],
   studyTips: [

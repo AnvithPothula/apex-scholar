@@ -92,6 +92,14 @@ export default function About() {
             </ul>
           </Section>
 
+          <Section title="How it compares">
+            <p>
+              Deciding between this and something else? Here it is next to{' '}
+              <Link to="/compare/fiveable" className={link}>Fiveable</Link> and{' '}
+              <Link to="/compare/knowt" className={link}>Knowt</Link>, including where they&apos;re better.
+            </p>
+          </Section>
+
           <Section title="Contact">
             <p>
               Found a mistake or have an idea? Email{' '}

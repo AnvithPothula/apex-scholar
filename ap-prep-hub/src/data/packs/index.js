@@ -420,6 +420,56 @@ export const PACKS = {
     file: 'apPhysics1Unit3',
     load: () => import('./apPhysics1Unit3'),
   },
+  'ap-microeconomics/unit-3': {
+    subject: 'AP Microeconomics',
+    title: 'Unit 3: Production, Cost, and the Perfect Competition Model',
+    file: 'apMicroeconomicsUnit3',
+    load: () => import('./apMicroeconomicsUnit3'),
+  },
+  'ap-microeconomics/unit-4': {
+    subject: 'AP Microeconomics',
+    title: 'Unit 4: Imperfect Competition',
+    file: 'apMicroeconomicsUnit4',
+    load: () => import('./apMicroeconomicsUnit4'),
+  },
+  'ap-microeconomics/unit-5': {
+    subject: 'AP Microeconomics',
+    title: 'Unit 5: Factor Markets',
+    file: 'apMicroeconomicsUnit5',
+    load: () => import('./apMicroeconomicsUnit5'),
+  },
+  'ap-precalculus/unit-3': {
+    subject: 'AP Precalculus',
+    title: 'Unit 3: Trigonometric and Polar Functions',
+    file: 'apPrecalculusUnit3',
+    load: () => import('./apPrecalculusUnit3'),
+  },
+  'ap-calculus-bc/unit-2': {
+    subject: 'AP Calculus BC',
+    title: 'Unit 2: Differentiation: Definition and Fundamental Properties',
+    file: 'apCalculusAbUnit2',
+    overrides: { slug: 'ap-calculus-bc/unit-2', subject: 'AP Calculus BC', examWeight: '5–10% of the BC exam' },
+    load: () => import('./apCalculusAbUnit2').then((m) => ({ default: { ...m.default, ...PACKS['ap-calculus-bc/unit-2'].overrides } })),
+  },
+  'ap-calculus-bc/unit-3': {
+    subject: 'AP Calculus BC',
+    title: 'Unit 3: Differentiation: Composite, Implicit, and Inverse Functions',
+    file: 'apCalculusAbUnit3',
+    overrides: { slug: 'ap-calculus-bc/unit-3', subject: 'AP Calculus BC', examWeight: '5–10% of the BC exam' },
+    load: () => import('./apCalculusAbUnit3').then((m) => ({ default: { ...m.default, ...PACKS['ap-calculus-bc/unit-3'].overrides } })),
+  },
+  'ap-calculus-bc/unit-9': {
+    subject: 'AP Calculus BC',
+    title: 'Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions',
+    file: 'apCalculusBcUnit9',
+    load: () => import('./apCalculusBcUnit9'),
+  },
+  'ap-calculus-bc/unit-10': {
+    subject: 'AP Calculus BC',
+    title: 'Unit 10: Infinite Sequences and Series',
+    file: 'apCalculusBcUnit10',
+    load: () => import('./apCalculusBcUnit10'),
+  },
 };
 
 /** The first pack for a subject, or null. */

@@ -1,3 +1,4 @@
+import { searchItems } from '../utils/subjectSearch';
 import { db } from '../config/firestore';
 import { 
   collection,
@@ -217,9 +218,7 @@ class DataService {
       // Other users' profiles are not readable (firestore.rules), so a deck
       // without a stored creatorName stays anonymous.
       if (searchTerm) {
-        const lower = searchTerm.toLowerCase();
-        decks = decks.filter((d) => [d.title, d.topic, d.description, d.subject, d.creatorName]
-          .some((f) => (f || '').toLowerCase().includes(lower)));
+        decks = searchItems(searchTerm, decks, (d) => [d.title, d.topic, d.subject, d.description, d.creatorName]);
       }
       if (subjectFilter) decks = decks.filter((d) => d.subject === subjectFilter);
       return decks.slice(0, 50);

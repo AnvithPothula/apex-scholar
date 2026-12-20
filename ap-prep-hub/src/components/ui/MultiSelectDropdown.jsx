@@ -1,3 +1,4 @@
+import { searchItems } from '../../utils/subjectSearch';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { X, ChevronDown, Check } from 'lucide-react';
 
@@ -40,9 +41,7 @@ export default function MultiSelectDropdown({ options = [], selected = [], onCha
     onChange(selected.filter(v => v !== value));
   };
 
-  const filtered = options.filter(o =>
-    o.label.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = searchItems(search, options, (o) => o.label);
 
   // Reset highlight when search changes
   useEffect(() => { setHighlightedIndex(-1); }, [search]);

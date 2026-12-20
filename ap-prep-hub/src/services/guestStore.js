@@ -19,6 +19,7 @@
 import errorLogger from '../utils/errorLogger';
 import { loadFirestore } from '../config/firestoreLazy';
 import { titleFromMessage } from '../utils/chatText';
+import { markGuestActive } from './guestCounter';
 
 const KEY = 'apex.guest.aitutors.v1';
 
@@ -148,6 +149,7 @@ export function appendGuestMessage(subject, message) {
   conv.lastMessage = content.slice(0, 50) + (content.length > 50 ? '...' : '');
   conv.updatedAt = new Date().toISOString();
   writeAll(all);
+  if (message.type === 'user') markGuestActive();
   return serial.id;
 }
 

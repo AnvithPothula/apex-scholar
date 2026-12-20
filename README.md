@@ -44,11 +44,11 @@ Every subject has an AP score calculator, with a slider for each free-response q
 </p>
 
 #### Everything else
-- AI-generated practice tests in the current exam format
+- AI-generated practice tests in the current exam format based on each course's respective CED
 - A grader that scores FRQs against the official College Board scoring guidelines
 - Flashcards
 - Diagnostics
-- Progress tracking
+- Progress tracking that picks what to work on next from your accuracy 
 - Classes, where teachers can assign work and students can join with a code
 - A scheduler for your homework and tests, which can import due dates from your Schoology or Canvas calendar, or sign in to Schoology to show a grade calculator
 

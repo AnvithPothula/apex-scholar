@@ -110,7 +110,7 @@ The center of mass always sits **closer to the heavier** object.`,
       ],
       revisit:
         'A system can be treated as one object at its center of mass when internal details don\'t matter. Symmetric objects: ' +
-        'CM on symmetry lines. x_cm = Σmx/Σm, closer to the heavier mass.',
+        'CM on symmetry lines. $x_{cm} = \\Sigma mx/\\Sigma m$, closer to the heavier mass.',
     },
     {
       id: '2.2',
@@ -442,7 +442,7 @@ ${steps({
         },
       ],
       revisit:
-        'a = F_net / m, in the direction of F_net. Only external forces change the CM\'s velocity. Method: system, FBD, axes ' +
+        '$a = F_{net}/m$, in the direction of $F_{net}$. Only external forces change the CM\'s velocity. Method: system, FBD, axes ' +
         'along a, ΣF = ma. For connected objects, solve the whole system first, then one part.',
     },
     {
@@ -602,7 +602,7 @@ Tilt the incline until the block slips. On a slope, $F_n = mg\cos\theta$ and the
         },
       ],
       revisit:
-        'Kinetic: f_k = μk·Fn, opposite sliding, independent of area. Static: whatever is needed, up to μs·Fn. μs > μk usually. ' +
+        'Kinetic: $f_k = \\mu_k F_n$, opposite sliding, independent of area. Static: whatever is needed, up to μs·Fn. μs > μk usually. ' +
         'Incline: Fn = mg cos θ; slips when tan θ > μs.',
     },
     {
@@ -774,7 +774,7 @@ where $M$ is the central body's mass. Quadruple the orbit radius and the period 
         },
       ],
       revisit:
-        'a_c = v²/r toward the center, supplied by real forces. Top of loop at minimum speed: v = √(gr). Bottom of a swing: ' +
+        '$a_c = v^2/r$ toward the center, supplied by real forces. Top of loop at minimum speed: v = √(gr). Bottom of a swing: ' +
         'T > mg. T = 1/f = 2πr/v. Orbits: T² = (4π²/GM)r³.',
     },
   ],

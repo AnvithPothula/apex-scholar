@@ -524,6 +524,22 @@ describe('VSEPR explorer', () => {
 });
 
 describe('display maths in packs', () => {
+  it('keeps subscripts and powers in summaries and recaps inside $…$, not raw MP_L or b^(x)', async () => {
+    const problems = [];
+    for (const [slug, entry] of Object.entries(PACKS)) {
+      const { default: pack } = await entry.load();
+      for (const s of pack.sections) {
+        for (const field of ['summary', 'revisit']) {
+          const plain = String(s[field] || '').replace(/(?<!\\)\$[^$]*(?<!\\)\$/g, '');
+          // Java constants (Integer.MAX_VALUE) are names, not maths.
+          const raw = (plain.match(/\S*([A-Za-z]_[A-Za-z0-9{]|[A-Za-z)]\^[0-9{(-])\S*/g) || []).filter((t) => !/[A-Z]+_[A-Z]+/.test(t));
+          if (raw.length) problems.push(`${slug} ${s.id} ${field}: ${raw.join(' ')}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
   it('sits in its own paragraph, so it renders as a block, not inline', async () => {
     const problems = [];
     for (const [slug, entry] of Object.entries(PACKS)) {
@@ -664,6 +680,126 @@ describe('market lab', () => {
     expect([f.q, f.surplus, f.cs, f.ps, f.dwl]).toEqual([30, 30, 450, 1350, 225]);
     expect(market({ ...base, policy: 'ceiling', level: 60 }).binding).toBe(false);
     expect(market({ ...base, policy: 'floor', level: 50 }).dwl).toBe(0);
+  });
+});
+
+describe('firm lab', () => {
+  const { firm } = require('../components/study/FirmLab');
+  it('produces where P = MC and computes profit from TR and TC', () => {
+    const f = firm({ price: 60 });
+    expect(f.q).toBeCloseTo(8);
+    expect(f.totalCost).toBeCloseTo(322); // 98 fixed + 224 variable
+    expect(f.profit).toBeCloseTo(158);
+    expect(f.decision).toBe('profit');
+  });
+  it('finds the shutdown (min AVC) and break-even (min ATC) prices', () => {
+    const f = firm({ price: 60 });
+    expect(f.shutdownPrice).toBe(24);
+    expect(f.breakEvenPrice).toBeCloseTo(39);
+    expect(f.qBreakEven).toBeCloseTo(7);
+    expect(firm({ price: 39 }).decision).toBe('normal');
+    const f100 = firm({ price: 0, fixed: 100 });
+    expect(firm({ price: f100.breakEvenPrice, fixed: 100 }).decision).toBe('normal');
+    expect(firm({ price: Math.round(f100.breakEvenPrice * 100) / 100, fixed: 100 }).decision).toBe('normal');
+  });
+  it('keeps producing at a loss above AVC, and shuts down below it', () => {
+    const loss = firm({ price: 30 });
+    expect(loss.decision).toBe('loss');
+    expect(loss.profit).toBeGreaterThan(-98); // smaller loss than shutting down
+    expect(firm({ price: 24 }).decision).toBe('shutdown-point');
+    const off = firm({ price: 20 });
+    expect(off).toMatchObject({ q: 0, decision: 'shutdown', profit: -98 });
+  });
+  it('fixed cost moves ATC but not output or the shutdown price; input prices move both', () => {
+    expect(firm({ price: 60, fixed: 0 }).q).toBeCloseTo(firm({ price: 60, fixed: 200 }).q);
+    expect(firm({ price: 60, fixed: 0 }).shutdownPrice).toBe(24);
+    const dear = firm({ price: 60, w: 1.5 });
+    expect(dear.q).toBeLessThan(8);
+    expect(dear.shutdownPrice).toBeCloseTo(36);
+  });
+});
+
+describe('unit circle and polar labs', () => {
+  const { unitCircleAt } = require('../components/study/UnitCircleLab');
+  const { polarAt, piLabel } = require('../components/study/PolarLab');
+  it('gives exact values with the right signs in every quadrant', () => {
+    expect(unitCircleAt(150)).toMatchObject({ rad: '5π/6', ref: 30, quadrant: 2, exact: { cos: '−√3/2', sin: '1/2', tan: '−√3/3' } });
+    expect(unitCircleAt(225).exact).toEqual({ cos: '−√2/2', sin: '−√2/2', tan: '1' });
+    expect(unitCircleAt(300).exact).toEqual({ cos: '1/2', sin: '−√3/2', tan: '−√3' });
+    expect(unitCircleAt(270)).toMatchObject({ quadrant: null, tan: null, exact: { cos: '0', sin: '−1', tan: null } });
+    expect(unitCircleAt(180).exact).toEqual({ cos: '−1', sin: '0', tan: '0' });
+  });
+  it('says whether a polar point moves toward or away from the origin', () => {
+    const loop = { a: 1, b: 2, k: 1 };
+    expect(polarAt(loop, Math.PI)).toMatchObject({ trend: 'farthest' }); // r = −1: the inner loop's tip, farthest out on the loop
+    expect(polarAt(loop, (3 * Math.PI) / 4).trend).toBe('away'); // r < 0 and decreasing
+    expect(polarAt(loop, (2 * Math.PI) / 3).trend).toBe('origin');
+    expect(polarAt(loop, 0).trend).toBe('farthest'); // r = 3
+    expect(polarAt({ a: 0, b: 3, k: 2 }, Math.PI / 8).trend).toBe('toward');
+    expect(polarAt({ a: 0, b: 3, k: 2 }, Math.PI / 8).r).toBeCloseTo(3 * Math.SQRT1_2);
+    expect([piLabel(0), piLabel(8), piLabel(24), piLabel(18), piLabel(48)]).toEqual(['0', 'π/3', 'π', '3π/4', '2π']);
+  });
+});
+
+describe('labor lab', () => {
+  const { laborMarket } = require('../components/study/LaborLab');
+  it('a competitive firm hires while MRP = P x MP is at least the wage', () => {
+    expect(laborMarket({ price: 4, wage: 18 })).toMatchObject({ l: 6, wagePaid: 18, tp: 45, revenue: 180, laborCost: 108 });
+    expect(laborMarket({ price: 4, wage: 60 })).toMatchObject({ l: 0, wagePaid: null, laborCost: 0 });
+  });
+  it('a higher output price or productivity shifts labor demand right', () => {
+    expect(laborMarket({ price: 5, wage: 18 }).l).toBe(7);
+    expect(laborMarket({ price: 4, productivity: 1.5, wage: 18 }).l).toBe(8);
+  });
+  it('a monopsony hires fewer workers at a lower wage than a competitive labor market', () => {
+    const m = laborMarket({ price: 4, mode: 'monopsony' });
+    expect(m.rows.map((r) => r.mfc)).toEqual([6, 10, 14, 18, 22, 26, 30, 34]);
+    expect(m).toMatchObject({ l: 5, wagePaid: 14, competitive: { l: 6, wage: 16 } });
+    expect(m.rows[4].mfc).toBeGreaterThan(m.wagePaid);
+    expect(laborMarket({ price: 0.5, mode: 'monopsony' })).toMatchObject({ l: 0, competitive: { l: 0, wage: null } });
+  });
+});
+
+describe('market power and game labs', () => {
+  const { marketPower, longRunDemand } = require('../components/study/MonopolyLab');
+  const { analyzeGame } = require('../components/study/GameLab');
+  it('a monopoly sets MR = MC, charges more than MC, and leaves deadweight loss', () => {
+    const m = marketPower({ a: 120, b: 8 });
+    expect(m.q).toBeCloseTo(6);
+    expect(m.price).toBeCloseTo(72);
+    expect(m.mcAtQ).toBeCloseTo(24);
+    expect(m.profit).toBeCloseTo(190);
+    expect(m.cs).toBeCloseTo(144);
+    expect(m.dwl).toBeGreaterThan(0);
+    expect(m.q).toBeLessThan(m.qEff);
+  });
+  it('perfect price discrimination produces the efficient output with no consumer surplus or DWL', () => {
+    const m = marketPower({ a: 120, b: 8 });
+    const p = marketPower({ a: 120, b: 8, mode: 'perfect' });
+    expect(p.q).toBeCloseTo(m.qEff);
+    expect(p).toMatchObject({ cs: 0, dwl: 0 });
+    expect(p.ps).toBeCloseTo(m.tsMax);
+    expect(p.profit).toBeGreaterThan(m.profit);
+  });
+  it('fixed cost changes profit but not output; low demand shuts the firm down', () => {
+    expect(marketPower({ a: 120, b: 8, fixed: 0 }).q).toBeCloseTo(6);
+    expect(marketPower({ a: 120, b: 8, fixed: 0 }).profit).toBeCloseTo(288);
+    expect(marketPower({ a: 40, b: 14 })).toMatchObject({ q: 0, shutdown: true, profit: -98, qEff: 0, dwl: 0 });
+  });
+  it('long-run monopolistic competition: zero profit, P = ATC > MC, excess capacity', () => {
+    const m = marketPower({ a: longRunDemand(6), b: 6 });
+    expect(m.profit).toBeCloseTo(0, 3);
+    expect(m.price).toBeCloseTo(m.atcAtQ, 3);
+    expect(m.price).toBeGreaterThan(m.mcAtQ);
+    expect(m.q).toBeLessThan(7);
+  });
+  it('finds dominant strategies, Nash equilibria and the switching incentive', () => {
+    const cartel = analyzeGame([[[8, 8], [2, 10]], [[10, 2], [4, 4]]]);
+    expect(cartel).toMatchObject({ rowDom: 1, colDom: 1, nash: [[1, 1]], joint: [0, 0], rowSwitch: 2 });
+    expect(analyzeGame([[[4, 2], [6, 5]], [[3, 6], [5, 4]]])).toMatchObject({ rowDom: 0, colDom: null, nash: [[0, 1]] });
+    expect(analyzeGame([[[5, 5], [0, 0]], [[0, 0], [3, 3]]]).nash).toEqual([[0, 0], [1, 1]]);
+    expect(analyzeGame([[[1, -1], [-1, 1]], [[-1, 1], [1, -1]]]).nash).toEqual([]);
+    expect(analyzeGame([[[3, 3], [3, 1]], [[1, 3], [3, 1]]]).rowDom).toBeNull(); // a tie is not strictly dominant
   });
 });
 
@@ -1218,5 +1354,38 @@ describe('energy-track', () => {
     const st = runToRest({ m: 2, h: 0.5, mu: 0.5, k: 100 });
     expect(st.s).toBeCloseTo(7 + 1, 2); // 0.5/0.5 = 1 m into the patch
     expect(st.maxX).toBe(0);
+  });
+});
+
+describe('AP Calc BC unit 9 and 10 labs', () => {
+  const { stateAt } = require('../components/study/ParametricLab');
+  const { sweptArea } = require('../components/study/PolarLab');
+  const { partialSums, taylorAt, SERIES, FUNCS } = require('../components/study/SeriesLab');
+
+  it('matches the worked slope, concavity, arc length and rest points', () => {
+    expect(stateAt('loop', 2)).toMatchObject({ x: 5, y: 2, slope: 9 / 4 });
+    expect(stateAt('loop', 1)).toMatchObject({ kind: 'horizontal', second: 1.5 });
+    expect(stateAt('loop', 0).kind).toBe('vertical');
+    expect(stateAt('cycloid', 2 * Math.PI)).toMatchObject({ kind: 'rest', slope: null });
+    expect(stateAt('cycloid', 2 * Math.PI).dist).toBeCloseTo(8, 4); // one arch of a cycloid
+    expect(stateAt('ellipse', Math.PI / 2).kind).toBe('horizontal');
+    expect(stateAt('ellipse', 2 * Math.PI).disp).toBeCloseTo(0, 9);
+  });
+
+  it('sweeps polar areas exactly, counting a retraced circle twice', () => {
+    expect(sweptArea({ a: 2, b: 2, k: 1 }, 2 * Math.PI)).toBeCloseTo(6 * Math.PI, 9);
+    const circle = { a: 0, b: 4, k: 1 };
+    expect(sweptArea(circle, Math.PI)).toBeCloseTo(4 * Math.PI, 9);
+    expect(sweptArea(circle, 2 * Math.PI)).toBeCloseTo(8 * Math.PI, 9);
+    expect(2 * sweptArea({ a: 0, b: 3, k: 2 }, Math.PI / 4)).toBeCloseTo((9 * Math.PI) / 8, 9); // one petal
+  });
+
+  it('keeps the alternating error inside its bound and Taylor polynomials on their functions', () => {
+    const alt = SERIES.find((s) => s.id === 'altharm');
+    partialSums('altharm', 29).forEach((S, i) => expect(Math.abs(alt.sum - S)).toBeLessThanOrEqual(Math.abs(alt.a(i + 2))));
+    expect(partialSums('geometric', 30)[29]).toBeCloseTo(1, 8);
+    FUNCS.forEach((q) => expect(Math.abs(taylorAt(q.id, 12, 0.5) - q.f(0.5))).toBeLessThan(0.001));
+    expect(taylorAt('sin', 3, 0.5)).toBeCloseTo(0.5 - 0.125 / 6, 12);
+    expect(Math.abs(taylorAt('geo', 12, 1.5) + 2)).toBeGreaterThan(Math.abs(taylorAt('geo', 4, 1.5) + 2)); // outside the interval
   });
 });

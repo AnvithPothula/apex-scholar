@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Star, TrendingUp, Target, BookOpen, Zap, Clock, BarChart3, AlertCircle, ChevronRight, Download } from 'lucide-react';
 import { Card, Button, Badge } from '../components/ui/UIComponents';
@@ -9,7 +9,9 @@ import dataService from '../services/dataService';
 import { buildActivityMap, totalStudyMinutes, daysActiveSince, sessionsNotInTests } from '../services/activityMap';
 import { currentWorkOnly } from '../services/academicYear';
 import geminiService from '../services/geminiService';
-import { masteryBySubject, topicsFromResponses, practiceLink, focusArea } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink } from '../services/mastery';
+import { studyFocus } from '../services/studyFocus';
+import StartHere from '../components/practice/StartHere';
 import { getMyResponses } from '../services/responseLog';
 import srs, { dueCards } from '../services/srs';
 import ActivityCalendar from '../components/ui/ActivityCalendar';
@@ -173,10 +175,7 @@ const ProgressPage = () => {
   // Falls back to the lowest topic in "By Subject" (shown from 3 answers, while
   // a weak area needs more evidence) so this card never says "no weak spots"
   // next to a list of 0-of-4 topics.
-  const focus = useMemo(
-    () => (progressData ? focusArea(progressData.masteries || [], progressData.subjects || []) : null),
-    [progressData],
-  );
+  const focus = progressData?.focus || null;
 
   // The review queue drives the primary CTA, so it loads alongside the page.
   useEffect(() => {
@@ -311,6 +310,7 @@ const ProgressPage = () => {
         // target the same date the scheduler shows, or the two disagree.
         lateTestingSubjects: lateSubjects || [],
       };
+      processedData.focus = await studyFocus(masteries, processedData.subjects, responses, lateSubjects || []);
 
       setProgressData(processedData);
       setIsLoading(false);
@@ -675,6 +675,7 @@ const ProgressPage = () => {
                               {focus.count === 1 ? 'question' : 'questions'}
                               {focus.early ? ' so far; a few more questions will confirm it.' : '.'}
                             </p>
+                            <StartHere start={focus.start} />
                           </>
                         ) : (
                           <>

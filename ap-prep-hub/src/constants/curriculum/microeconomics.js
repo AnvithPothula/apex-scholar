@@ -19,7 +19,7 @@ const microeconomics = {
     {
       name: "Unit 1: Basic Economic Concepts",
       weight: "12-15%",
-      topics: ["Comparative Advantage and Trade", "Scarcity", "Resource Allocation and Economic Systems", "Production Possibilities Curve", "Cost-Benefit Analysis", "Marginal Analysis and Consumer Choice"],
+      topics: ["Scarcity", "Resource Allocation and Economic Systems", "Production Possibilities Curve", "Comparative Advantage and Trade", "Cost-Benefit Analysis", "Marginal Analysis and Consumer Choice"],
       keyConcepts: [
         "Scarcity and trade-offs",
         "Opportunity cost and marginal analysis",
@@ -61,7 +61,7 @@ const microeconomics = {
     {
       name: "Unit 3: Production, Cost, and the Perfect Competition Model",
       weight: "22-25%",
-      topics: ["The Production Function", "Short-Run Production Costs", "Long-Run Production Costs", "Types of Profit", "Profit Maximization", "Perfect Competition"],
+      topics: ["The Production Function", "Short-Run Production Costs", "Long-Run Production Costs", "Types of Profit", "Profit Maximization", "Firms’ Short-Run Decisions to Produce and Long-Run Decisions to Enter or Exit a Market", "Perfect Competition"],
       keyConcepts: [
         "Production function and diminishing marginal returns",
         "Fixed vs. variable costs in short run",
@@ -83,7 +83,7 @@ const microeconomics = {
     {
       name: "Unit 4: Imperfect Competition",
       weight: "15-22%",
-      topics: ["Introduction to Imperfectly Competitive Markets", "Graphing and Visuals", "Price Discrimination", "Monopolistic Competition", "Oligopoly and Game Theory"],
+      topics: ["Introduction to Imperfectly Competitive Markets", "Monopoly", "Price Discrimination", "Monopolistic Competition", "Oligopoly and Game Theory"],
       keyConcepts: [
         "Market power and barriers to entry",
         "Monopoly profit maximization and deadweight loss",

@@ -300,7 +300,8 @@ export const parseAIResponse = (text, startId = 1) => {
     errorLogger.debug('Direct JSON parse successful');
     return fixLaTeXInQuestions(parsed);
   } catch (error) {
-    errorLogger.warn('Initial JSON parse failed, attempting repair:', { message: error.message });
+    // Debug only: repair usually succeeds, and a failed repair is reported below.
+    errorLogger.debug('Initial JSON parse failed, attempting repair:', { message: error.message });
 
     // Common AI response issues and fixes
     const repairs = [

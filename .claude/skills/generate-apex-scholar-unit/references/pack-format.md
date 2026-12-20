@@ -214,6 +214,14 @@ to that unit's pack too and re-verify that page.
 | `population-pyramid` | Birth rate and life expectancy reshape a population pyramid |
 | `labor-market` | Employed/unemployed/not-in-labor-force counts → unemployment and participation rates |
 | `market-lab` | Supply and demand with ceiling, floor or per-unit tax; CS, PS, DWL, incidence (McCreary Economics) |
+| `firm-lab` | Price-taking firm's MC/ATC/AVC: price, fixed cost and input-price sliders; MR = MC output, profit/loss rectangle, shutdown (min AVC), break-even and long-run entry/exit (McCreary Economics; AP Micro 3) |
+| `monopoly-lab` | Firm with market power on the Unit 3 costs: demand/steepness/fixed-cost sliders; MR = MC price and output, CS, profit, DWL; perfect price discrimination; long-run monopolistic competition (tangency, excess capacity). Props `preset`: 'monopoly' / 'discrimination' / 'moncomp' (AP Micro 4) |
+| `game-lab` | 2×2 payoff matrix (cartel, advertising, one dominant strategy, two equilibria; editable): student picks the Nash equilibria, then sees dominant strategies and the incentive to switch. Props `preset` (AP Micro 4) |
+| `unit-circle-lab` | Unit circle at the 17 standard angles: P = (cos θ, sin θ) with exact values, tan as the ray's slope, and the sin/cos/tan graph unwrapped beside it. No props (AP Precalc 3.2–3.5) |
+| `polar-lab` | r = a + b cos(kθ) with presets (circle, cardioid, limaçon with loop, 3- and 4-petal roses), a θ tracer, an r-vs-θ graph and a toward/away-from-origin readout. Props `preset`: 'circle' / 'cardioid' / 'loop' / 'rose3' / 'rose4' (AP Precalc 3.14–3.15); `area: true` shades the swept region and shows ½∫r² dθ (Calc BC 9.8) |
+| `parametric-lab` | a particle on a loop, an ellipse or a cycloid: velocity vector, speed, dy/dx, d²y/dx², distance vs displacement. Props `preset`: 'loop' / 'ellipse' / 'cycloid' (Calc BC 9.1–9.6) |
+| `series-lab` | partial sums of five series with the alternating error bound, and Maclaurin polynomials over their functions. Props `preset`: 'sums' / 'sin' / 'cos' / 'exp' / 'geo' / 'ln' (Calc BC Unit 10) |
+| `labor-lab` | Firm hiring workers 1–8 (exam-style table + graph): output price, productivity and market wage sliders; MRP = P × MP, hire while MRP ≥ MFC; preset 'monopsony' uses an upward labor supply (MFC above it) and can show the competitive outcome. Props `preset`: 'competitive' / 'monopsony' (AP Micro 5) |
 | `sort-buckets` | Classification activity (props) |
 | `timeline-order` | Ordering activity (props) |
 | `speech-lab` | Free speech cases: who limits the speech (Congress, state, public school, private employer), what was said, message vs time/place/manner; imminent-action, disruption and Schenck-vs-today toggles; verdict with rule, case and incorporation note (AP Gov 3) |

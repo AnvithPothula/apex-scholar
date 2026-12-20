@@ -37,6 +37,12 @@ import CLTLab from '../components/study/CLTLab';
 import PopulationPyramidLab from '../components/study/PopulationPyramidLab';
 import LaborMarketLab from '../components/study/LaborMarketLab';
 import MarketLab from '../components/study/MarketLab';
+import FirmLab from '../components/study/FirmLab';
+import MonopolyLab from '../components/study/MonopolyLab';
+import GameLab from '../components/study/GameLab';
+import LaborLab from '../components/study/LaborLab';
+import UnitCircleLab from '../components/study/UnitCircleLab';
+import PolarLab from '../components/study/PolarLab';
 import LoopTracer from '../components/study/LoopTracer';
 import BooleanLab from '../components/study/BooleanLab';
 import BinaryLab from '../components/study/BinaryLab';
@@ -54,6 +60,8 @@ import ChemiosmosisLab from '../components/study/ChemiosmosisLab';
 import ConditioningLab from '../components/study/ConditioningLab';
 import ScheduleLab from '../components/study/ScheduleLab';
 import ImplicitLab from '../components/study/ImplicitLab';
+import ParametricLab from '../components/study/ParametricLab';
+import SeriesLab from '../components/study/SeriesLab';
 import InverseLab from '../components/study/InverseLab';
 import RevenueLab from '../components/study/RevenueLab';
 import SpeechLab from '../components/study/SpeechLab';
@@ -74,6 +82,7 @@ import { COURSES, courseUnits } from '../data/packs/catalog';
 import { MODES, planSections, planMinutes, shuffleQuestion, seedFor, topicStatus, mergeTopics, packSummary } from '../utils/studyPack';
 import { randomUnit } from '../utils/choiceOrder';
 import { loadPackProgress, saveLocal, saveRemote } from '../services/packProgress';
+import { markGuestActive } from '../services/guestCounter';
 
 const FeedbackModal = lazy(() => import('../components/FeedbackModal'));
 
@@ -99,7 +108,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'password-space': PasswordSpace, 'scale-builder': ScaleBuilder, 'meter-lab': MeterLab,
   'case-lab': CaseLab, 'boolean-search': BooleanSearch, 'incline-lab': InclineLab, 'vsepr-explorer': VSEPRExplorer,
   'law-large-numbers': LargeNumbersLab, 'clt-lab': CLTLab,
-  'population-pyramid': PopulationPyramidLab, 'labor-market': LaborMarketLab, 'market-lab': MarketLab,
+  'population-pyramid': PopulationPyramidLab, 'labor-market': LaborMarketLab, 'market-lab': MarketLab, 'firm-lab': FirmLab, 'monopoly-lab': MonopolyLab, 'game-lab': GameLab, 'labor-lab': LaborLab, 'unit-circle-lab': UnitCircleLab, 'polar-lab': PolarLab,
   'loop-tracer': LoopTracer, 'boolean-lab': BooleanLab,
   'binary-lab': BinaryLab, 'sampling-lab': SamplingLab, 'compression-lab': CompressionLab, 'data-lab': DataLab,
   'line-break-lab': LineBreakLab, 'shift-finder': ShiftFinder,
@@ -109,7 +118,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'government-builder': GovernmentBuilder,
   'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab,
   'conditioning-lab': ConditioningLab, 'schedule-lab': ScheduleLab,
-  'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab,
+  'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab, 'parametric-lab': ParametricLab, 'series-lab': SeriesLab,
   'revenue-lab': RevenueLab,
   'speech-lab': SpeechLab, 'gas-lab': GasLab, 'beer-lambert-lab': BeerLambertLab,
   'ci-lab': CILab, 'power-lab': PowerLab };
@@ -227,6 +236,7 @@ function StudyPackView({ slug, uid }) {
       summary: packSummary(pack, plan, results, liveTopics),
     };
     saveLocal(uid, slug, data);
+    if (!uid && Object.keys(answers).length) markGuestActive();
     pending.current = data;
     const t = setTimeout(() => { saveRemote(uid, slug, data); pending.current = null; }, 1200);
     return () => clearTimeout(t);

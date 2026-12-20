@@ -80,7 +80,7 @@ export const ROUTE_META = {
   '/study/ap-calculus-bc': {
     title: 'AP Calculus BC Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Calculus BC unit study packs: limits and continuity, with worked steps, interactive graphs and checkpoints that save your progress and adapt to you.',
+      'Free AP Calculus BC unit study packs: limits, derivatives, parametric and polar functions, and infinite series, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-calculus-bc/unit-1': {
     title: 'AP Calculus BC Unit 1: Limits and Continuity — Study Pack',
@@ -577,6 +577,46 @@ export const ROUTE_META = {
     description:
       'Free AP Physics 1 Unit 3 review: kinetic energy, work, potential energy, conservation of energy and power, with an energy-track simulation and practice questions.',
   },
+  '/study/ap-microeconomics/unit-3': {
+    title: 'AP Micro Unit 3: Production, Cost and Perfect Competition',
+    description:
+      'Production functions, cost curves, profit maximization, shutdown and long-run entry, and perfect competition, with a cost-curve simulation and practice questions.',
+  },
+  '/study/ap-microeconomics/unit-4': {
+    title: 'AP Micro Unit 4: Monopoly, Oligopoly and Game Theory',
+    description:
+      'Monopoly graphs, price discrimination, monopolistic competition and game theory payoff matrices, with market-power and game simulations and practice questions.',
+  },
+  '/study/ap-microeconomics/unit-5': {
+    title: 'AP Micro Unit 5: Factor Markets, MRP and Monopsony',
+    description:
+      'Labor demand and supply, marginal revenue product, the MRP = MFC hiring rule, the least-cost input rule and monopsony, with a labor-market simulation.',
+  },
+  '/study/ap-precalculus/unit-3': {
+    title: 'AP Precalc Unit 3: Trig and Polar Functions',
+    description:
+      'The unit circle, sinusoidal models, tangent and inverse trig, identities, polar coordinates and polar graphs, with a unit circle and a polar graph simulation.',
+  },
+  '/study/ap-calculus-bc/unit-2': {
+    title: 'AP Calculus BC Unit 2: Derivatives — Study Pack',
+    description:
+      'The limit definition of the derivative, tangent lines, differentiability, and the power, product, quotient and trig rules for AP Calculus BC. Free.',
+  },
+  '/study/ap-calculus-bc/unit-3': {
+    title: 'AP Calculus BC Unit 3: Chain Rule and Implicit — Study Pack',
+    description:
+      'The chain rule, implicit differentiation, derivatives of inverse and inverse trig functions, and higher-order derivatives for AP Calculus BC. Free.',
+  },
+  '/study/ap-calculus-bc/unit-9': {
+    title: 'AP Calculus BC Unit 9: Parametric, Polar, Vectors — Study Pack',
+    description:
+      'Parametric and second derivatives, arc length, vector-valued functions, motion in the plane, polar slopes and polar area, with two simulations. Free.',
+  },
+  '/study/ap-calculus-bc/unit-10': {
+    title: 'AP Calculus BC Unit 10: Sequences and Series — Study Pack',
+    description:
+      'Convergence tests, error bounds, Taylor polynomials, power series and the Maclaurin series to memorize, with worked steps and a simulation. Free.',
+  },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js
     // fails if the two drift.
@@ -622,6 +662,16 @@ export const ROUTE_META = {
     title: 'About Apex Scholar — Who Makes It and Where Content Comes From',
     description:
       'Apex Scholar is a free AP study site built by a student. Who makes it, why, and where the tutors, grader, study packs and score calculators get their content.',
+  },
+  '/compare/fiveable': {
+    title: 'Apex Scholar vs Fiveable: A Free AP Prep Alternative?',
+    description:
+      'Apex Scholar and Fiveable compared for AP students: price, what is free, notes, practice questions, FRQ scoring and AI tutors, and when each is the better pick.',
+  },
+  '/compare/knowt': {
+    title: 'Apex Scholar vs Knowt for AP Exams: Free Plans Compared',
+    description:
+      'Apex Scholar and Knowt compared for AP students: what is free, Ultra pricing, flashcards, practice tests, FRQ scoring and AI tutors, and when each is the better pick.',
   },
   '/privacy': {
     title: 'Privacy Policy — Apex Scholar',

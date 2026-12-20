@@ -18,7 +18,7 @@ const humanGeography = {
     {
       name: "Unit 1: Thinking Geographically",
       weight: "8-10%",
-      topics: ["Introduction to Maps", "Geographic Data", "The Power of Geographic Data", "Human\u2013Environmental Interaction", "Scale Analysis", "Regional Analysis"],
+      topics: ["Introduction to Maps", "Geographic Data", "The Power of Geographic Data", "Spatial Concepts", "Human–Environmental Interaction", "Scales of Analysis", "Regional Analysis"],
       keyConcepts: [
         "Types of maps and projections",
         "Geographic Information Systems (GIS)",
@@ -80,7 +80,7 @@ const humanGeography = {
     {
       name: "Unit 4: Political Patterns and Processes",
       weight: "12-17%",
-      topics: ["Introduction to Political Geography", "Political Power and Territoriality", "Defining Political Boundaries", "The Function of Political Boundaries", "Internal Boundaries", "Forms of Governance", "Defining Devolutionary Factors", "Challenges to Sovereignty", "Consequences of Centrifugal and Centripetal Forces"],
+      topics: ["Introduction to Political Geography", "Political Processes", "Political Power and Territoriality", "Defining Political Boundaries", "The Function of Political Boundaries", "Internal Boundaries", "Forms of Governance", "Defining Devolutionary Factors", "Challenges to Sovereignty", "Consequences of Centrifugal and Centripetal Forces"],
       keyConcepts: [
         "State, nation, nation-state concepts",
         "Sovereignty and territorial integrity",
@@ -143,7 +143,7 @@ const humanGeography = {
     {
       name: "Unit 7: Industrial and Economic Development Patterns and Processes",
       weight: "12-17%",
-      topics: ["The Industrial Revolution", "Economic Sectors", "Measures of Development", "Women", "Theories of Development", "Changes as a Result of the World Economy", "Sustainable"],
+      topics: ["The Industrial Revolution", "Economic Sectors and Patterns", "Measures of Development", "Women and Economic Development", "Theories of Development", "Trade and the World Economy", "Changes as a Result of the World Economy", "Sustainable Development"],
       keyConcepts: [
         "Primary, secondary, tertiary, quaternary economic sectors",
         "Development indicators: GDP, HDI, GII",

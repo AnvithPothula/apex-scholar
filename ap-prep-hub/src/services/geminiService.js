@@ -6,6 +6,9 @@ import aiUsageLimiter from './aiUsageLimiter';
 import { readAnswerStream, anySignal, stoppedError, cutOffReason } from './ai/answerStream';
 import { shuffleChoices } from '../utils/choiceOrder';
 import { MCQ_RULES, hasRepeatedChoices } from './questionBank';
+// guestDeviceId: sent only for signed-out requests, so the router gives each
+// guest on a shared school IP their own share. Not an identity.
+import { guestDeviceId } from './guestCounter';
 
 /** Puter model used when a connected student hasn't picked one (ids: developer.puter.com/ai/models). */
 export const DEFAULT_PUTER_MODEL = 'anthropic/claude-sonnet-5-5';
@@ -96,27 +99,6 @@ export function rateLimitMessage(scope, retryAfter) {
   }
   if (scope === 'burst') return `That's a lot of AI requests in one minute. Try again in ${wait}.`;
   return `AI service is busy. Please wait ${wait} and try again.`;
-}
-
-/**
- * A random id this browser keeps, sent only for signed-out requests. It lets
- * the router give each guest on a shared school IP their own share. Not an
- * identity: a private window gets a new one, and the router caps the IP too.
- */
-function guestDeviceId() {
-  const KEY = 'apex.guestDevice.v1';
-  try {
-    let id = localStorage.getItem(KEY);
-    if (!id) {
-      const bytes = new Uint8Array(12);
-      window.crypto.getRandomValues(bytes);
-      id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-      localStorage.setItem(KEY, id);
-    }
-    return id;
-  } catch {
-    return '';
-  }
 }
 
 /**

@@ -31,6 +31,7 @@ import {
 import { Card, CardContent, Input } from '../ui/UIComponents';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAvailableSubjects, getSubjectName } from '../../constants/comprehensiveCurriculum';
+import { searchSubjects } from '../../utils/subjectSearch';
 import { getSubjectColor } from '../../constants/subjectColors';
 import { doc, getDoc, disableNetwork, enableNetwork } from 'firebase/firestore';
 import { db } from '../../config/firestore';
@@ -101,9 +102,8 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
     return [...userSelectedSubjects, ...otherSubjects];
   }, [userSubjects]);
 
-  const filteredSubjects = enhancedSubjects.filter(subject =>
-    subject.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Best match first; nicknames, initials and typos count (utils/subjectSearch).
+  const filteredSubjects = React.useMemo(() => searchSubjects(searchTerm, enhancedSubjects), [searchTerm, enhancedSubjects]);
 
   // Separate filtered subjects into user subjects and others
   const filteredUserSubjects = filteredSubjects.filter(s => s.isUserSubject);
@@ -198,6 +198,12 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
                 </AnimatePresence>
               </motion.div>
             </div>
+          )}
+
+          {filteredSubjects.length === 0 && (
+            <p role="status" className="text-body text-content-muted text-center py-10">
+              No subject matches “{searchTerm.trim()}”. Try a shorter word or a nickname like “apush” or “calc bc”.
+            </p>
           )}
 
           {/* All Other Subjects Section */}
