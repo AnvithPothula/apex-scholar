@@ -313,8 +313,10 @@ export function parseFigureSpec(raw) {
       const base = FIGURES[name];
       spec = {
         ...base.spec,
-        title: str(spec.title, 80) || base.title,
-        caption: str(spec.caption, 400) || base.spec.caption,
+        // Always the figure's own title and caption: a retitled figure once
+        // showed photosynthesis and respiration as "The Cell Cycle".
+        title: base.title,
+        caption: base.spec.caption,
         highlight: spec.highlight,
         // The tutor may hide the step-through for a quick still picture.
         steps: spec.steps === false ? [] : base.spec.steps,

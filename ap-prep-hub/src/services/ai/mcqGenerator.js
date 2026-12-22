@@ -80,23 +80,64 @@ export function parseMcqArray(raw) {
   return data.map(coerceMcq).filter(Boolean);
 }
 
+/**
+ * Practice questions the tutor wrote as JSON inside another reply (asked for in
+ * Explain mode, often in a code block after some prose): the JSON, and the prose
+ * around it. Null when the reply holds none.
+ */
+export function splitMcqReply(text) {
+  const s = String(text || '').trim();
+  const isMcq = (t) => /^\s*[[{]/.test(t) && /"question"\s*:/.test(t) && /"choices"\s*:/.test(t);
+  if (isMcq(s)) return { json: s, prose: '' };
+  for (const m of s.matchAll(/^```([\w-]*)[^\n]*\n([\s\S]*?)(?:\n```[ \t]*$|$(?![\s\S]))/gm)) {
+    if (/^(json)?$/i.test(m[1]) && isMcq(m[2])) {
+      return { json: m[2], prose: (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim() };
+    }
+  }
+  return null;
+}
+
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
 /**
  * How many questions a Practice MCQ request asks for: the number the student
- * typed ("give me 5 questions", "three MCQs"), else 10. Capped at 20 so the
- * set fits in one response.
+ * typed ("give me 5 questions", "two more", "a question on osmosis"), else 10.
+ * Capped at 20 so the set fits in one response.
  */
-export function mcqCount(text = '') {
-  // A number right before the noun, allowing a few words between ("5 hard
-  // unit 2 questions"); "unit 3 questions" is a unit, not a count.
-  const num = `\\d{1,3}|${NUMBER_WORDS.slice(1).join('|')}`;
-  const m = String(text).toLowerCase().match(new RegExp(
-    `(?<!(?:unit|topic|chapter|section|period|frq)\\s)\\b(${num})\\s+(?:[\\w-]+\\s+){0,3}?(?:mcqs?|questions?|problems?|qs)\\b`,
-  ));
-  const n = !m ? 0 : /^\d/.test(m[1]) ? parseInt(m[1], 10) : NUMBER_WORDS.indexOf(m[1]);
-  return n > 0 ? Math.min(n, 20) : 10;
+export function mcqCount(text = '', cap = 20) {
+  const t = String(text).toLowerCase();
+  const num = `(\\d{1,3}|${NUMBER_WORDS.slice(1).join('|')})`;
+  const notUnit = '(?<!(?:unit|topic|chapter|section|period|frq|question|part)\\s)';
+  const m = [
+    // Right before the noun, allowing a few words between ("5 hard unit 2
+    // questions"); "unit 3 questions" is a unit, not a count.
+    `${notUnit}\\b${num}\\s+(?:[\\w-]+\\s+){0,3}?(?:mcqs?|questions?|problems?|qs)\\b`,
+    `${notUnit}\\b${num}\\s+more\\b`,
+    `\\b(?:just|only|another|(?:give|ask|write|make)(?:\\s+me)?)\\s+${num}\\b`,
+  ].map((re) => t.match(new RegExp(re))).find(Boolean);
+  if (m) return Math.min(/^\d/.test(m[1]) ? parseInt(m[1], 10) || 10 : NUMBER_WORDS.indexOf(m[1]), cap);
+  // "another question", "a harder one", "another on mitosis"
+  const single = /\b(?:a|an|another)\s+(?:[\w-]+\s+){0,3}?(?:question|mcq|problem|one)\b/.test(t)
+    || /\banother\b(?!\s+(?:[\w-]+\s+){0,2}(?:set|quiz|round|batch|questions|mcqs|problems)\b)/.test(t);
+  return single ? 1 : 10;
+}
+
+/**
+ * In Practice MCQ mode with a set already in the chat: is this message asking
+ * for new questions, or asking about the set? "Why is B wrong?" used to return
+ * ten more questions. A bare topic ("osmosis") still means new questions.
+ */
+export function wantsNewQuestions(text = '') {
+  const t = String(text).toLowerCase().trim();
+  if (/\b(quiz|test) me\b/.test(t)
+    || /\b(give|ask|write|generate|create|make|want|need|like)\s+(?:me\s+)?(?:[\w-]+\s+){0,4}?(questions?|mcqs?|quiz|set|another|more|one)\b(?<!\b(?:this|that|the|last|first) \w+)(?!\s*#?\d)/.test(t)
+    || /\b(another|more|new|harder|easier)\s+(?:[\w-]+\s+){0,2}?(questions?|mcqs?|set|quiz|one|ones)\b/.test(t)
+    || /\b(\d+|two|three|four|five|ten|some|a few)\s+more\s*([.!?]|please|on\b|about\b|$)/.test(t)
+    || /^(another|more|again|next|continue|keep going|one more|\w+ more)\b/.test(t)) return true;
+  return !(/\?\s*$/.test(t)
+    || /\b(question|q|number|#)\s*\d+\b|\b(this|that|the) (one|question)\b|\b(choice|option|answer)\s+[a-d]\b/.test(t)
+    || /^(answer|solve|check|show|tell|define|part|why|how|what|when|where|who|which|explain|can you|could you|wait|but|so|i |i'm|im |ok|okay|thanks|thank you|huh|is |are |does |do |shouldn't|isn't)/.test(t));
 }
 
 /**

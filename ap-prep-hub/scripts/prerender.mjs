@@ -73,6 +73,28 @@ const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+// The app's tool pages were two sentences to a crawler, and Google left them
+// "Discovered - currently not indexed" (Dec 2026). What each one does, in
+// plain prose (trusted HTML: links allowed).
+const TOOL_ABOUT = {
+  '/practice': [
+    'Practice is where the three ways to drill for an AP exam sit together. <a href="/practice-tests">Practice tests</a> give you a timed section or a whole exam in the real format, <a href="/flashcards">flashcards</a> bring cards back with spaced repetition, and Review collects every question you got wrong so you can retry it until it sticks.',
+    'Each course also has its own <a href="/ai-tutors">AI tutor</a> for when a question makes no sense, and an <a href="/grader">FRQ grader</a> for past free-response questions.',
+  ],
+  '/practice-tests': [
+    'Pick a course, then the multiple-choice section, the free-response section or a full exam, and narrow it to the units you have covered. Questions follow each exam\'s format and timing, and progress saves as you go, so you can stop and come back.',
+    'When you finish you get a score and an explanation for every answer choice, including why each wrong choice is wrong. The questions you miss go to Review, and the <a href="/ap-score-calculator">score calculators</a> turn section results into an estimated AP score.',
+  ],
+  '/flashcards': [
+    'Type a topic, such as a unit or a set of terms, and the AI writes a deck of flashcards for it. Study in short sessions: each time you answer a card, spaced repetition decides when it comes back, soon if you missed it and later each time you get it right.',
+    'Decks can be kept private or made public so others can study them. For whole units with lessons and checkpoints, use the free <a href="/study">study packs</a>.',
+  ],
+  '/smart-scheduler': [
+    'Add your AP exams and assignments with their due dates, block out the times you are busy, and the scheduler builds study sessions around them. Sign in with Schoology and your real assignments come in on their own.',
+    'When something slips past its due date, reschedule it and rebuild the plan from what is left.',
+  ],
+};
+
 const HIDDEN = 'position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;';
 
 // The hubs every page's crawler block links to, so a crawler that does not run
@@ -310,7 +332,24 @@ async function main() {
     const route = `/grader/${c.slug}`;
     const exams = PAST_FRQS[c.name];
     const years = exams.map((e) => e.year);
-    const description = meta.graderDescription(c.name, [Math.max(...years), Math.min(...years)]);
+    const [first, last] = [Math.min(...years), Math.max(...years)];
+    const description = meta.graderDescription(c.name, [last, first]);
+    // What makes each grader page its own: Google left most of them
+    // "Discovered - currently not indexed" (Dec 2026) while they differed only
+    // in the course name. The exam's free-response format, the course's units
+    // (linked to their lessons) and the exams on file are all per course.
+    const frq = TEST_CONFIGURATIONS[c.name]?.sections?.find((x) => x.id === 'frq');
+    const parts = (frq?.subSections || []).filter((x) => !x.id.startsWith('all'));
+    const format = AP_SCORE_MODELS[c.name]?.note;
+    const units = unitsOf(c.slug);
+    const unitLink = (u, i) => (PACKS[`${c.slug}/unit-${i + 1}`]
+      ? `<a href="/study/${c.slug}/unit-${i + 1}">Unit ${i + 1}: ${esc(u)}</a>` : `Unit ${i + 1}: ${esc(u)}`);
+    const faq = [
+      { q: `Which ${c.name} free-response questions can I grade?`, a: `The released questions from the ${first === last ? first : `${first} to ${last}`} exams (${exams.length} question set${exams.length === 1 ? '' : 's'}), each scored against the guidelines the College Board published with it.` },
+      { q: 'Is the score official?', a: 'No. The Grader is AI that applies the official scoring guidelines point by point and quotes the part of your answer behind each point, but AP readers can score differently, and it can make mistakes. Use it to see which points you are missing.' },
+      { q: 'Can I grade handwritten work?', a: 'Yes. Take a photo of your written answer and add it instead of typing.' },
+      { q: 'Is it free?', a: 'Yes. It needs a free Apex Scholar account; there is no paywall.' },
+    ];
     let html = setHead(template, { title: meta.graderTitle(c.name, c.short), description, canonical: meta.canonicalFor(route, ORIGIN), image: OG.grader });
     html = setStructuredData(html, [['Apex Scholar', '/'], ['Grader', '/grader'], [c.name, route]]);
     html = html.replace(FALLBACK, hidden(`
@@ -319,8 +358,12 @@ async function main() {
         <p>Pick a past ${esc(c.name)} question, type your answer or add a photo of your handwritten work, and the Grader scores it point by point against the scoring guidelines the College Board released for that exam. Have a rubric from your teacher? It grades against that instead.</p>
         <h2>Past ${esc(c.name)} exams with official scoring guidelines</h2>
         <ul>${exams.map((e) => `<li>${e.year}${e.label ? ` ${esc(e.label)}` : ''}: <a href="${esc(e.frq)}">questions</a>, <a href="${esc(e.sg)}">scoring guidelines</a></li>`).join('')}</ul>
+        ${frq ? `<h2>The ${esc(c.name)} free-response section</h2><p>${frq.questions} question${frq.questions === 1 ? '' : 's'} in ${frq.time} minutes.</p>${parts.length ? `<ul>${parts.map((x) => `<li>${x.questions} × ${esc(x.name.replace(/ Only$/, ''))} (${x.time} minutes): ${esc(x.description)}</li>`).join('')}</ul>` : ''}` : ''}
+        ${format && /\d+ (audio |reading )?MCQ/.test(format) ? `<p>${esc(format)}</p>` : ''}
+        ${units.length ? `<h2>Units the questions draw on</h2><ol>${units.map((u, i) => `<li>${unitLink(u, i)}</li>`).join('')}</ol>` : ''}
+        ${faqHtml('Questions students ask', faq)}
         <h2>More for ${esc(c.name)}</h2><ul>${moreFor(c, 'grader')}</ul>`));
-    await write(route, html, ['src/data/pastFrqs.json', 'src/utils/pageMeta.js']);
+    await write(route, html, ['src/data/pastFrqs.json', 'src/utils/pageMeta.js', 'src/constants/testConfigurations.js', 'src/data/packs/catalog.js']);
   }
   console.log(`prerendered ${ALL_COURSES.length} tutor and ${graded.length} grader pages`);
 
@@ -430,7 +473,8 @@ async function main() {
       if (route.startsWith('/study/timelines/')) crumbs = [['Apex Scholar', '/'], ['Learn', '/study'], [heading.split(',')[0], route]];
       body = `
         <h1>${esc(heading)}</h1>
-        <p>${esc(m.description)}</p>`;
+        <p>${esc(m.description)}</p>${(TOOL_ABOUT[route] || []).map((t) => `
+        <p>${t}</p>`).join('')}`;
     }
     html = setStructuredData(html, crumbs, extra);
     html = html.replace(FALLBACK, hidden(body));

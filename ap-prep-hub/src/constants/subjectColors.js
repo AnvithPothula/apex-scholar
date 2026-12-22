@@ -47,6 +47,11 @@ const SUBJECT_COLORS = {
   artHistory:                 { accent: '#d946ef', ring: 'text-fuchsia-500', bg: 'bg-fuchsia-500/15', border: 'border-fuchsia-500/30', glow: 'shadow-fuchsia-500/20' },
   musicTheory:                { accent: '#e879f9', ring: 'text-fuchsia-400', bg: 'bg-fuchsia-400/15', border: 'border-fuchsia-400/30', glow: 'shadow-fuchsia-400/20' },
 
+  // Newer courses
+  africanAmericanStudies:     { accent: '#c2410c', ring: 'text-orange-700',  bg: 'bg-orange-700/15',  border: 'border-orange-700/30',  glow: 'shadow-orange-700/20' },
+  businessPersonalFinance:    { accent: '#0d9488', ring: 'text-teal-600',    bg: 'bg-teal-600/15',    border: 'border-teal-600/30',    glow: 'shadow-teal-600/20' },
+  cybersecurity:              { accent: '#0284c7', ring: 'text-sky-600',     bg: 'bg-sky-600/15',     border: 'border-sky-600/30',     glow: 'shadow-sky-600/20' },
+
   // Languages — cool blues/slates
   spanishLanguage:            { accent: '#f97316', ring: 'text-orange-500',  bg: 'bg-orange-500/15',  border: 'border-orange-500/30',  glow: 'shadow-orange-500/20' },
   frenchLanguage:             { accent: '#3b82f6', ring: 'text-blue-500',    bg: 'bg-blue-500/15',    border: 'border-blue-500/30',    glow: 'shadow-blue-500/20' },

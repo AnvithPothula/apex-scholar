@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, X, Send, Bug } from 'lucide-react';
-import errorLogger from '../utils/errorLogger';
+import { sendFeedback } from '../services/feedbackSender';
 import { CONTACT_EMAIL } from '../constants/contact';
 import { collectDiagnostics } from '../utils/bugReport';
 import { shortSubjectName } from '../constants/subjects';
@@ -50,25 +50,7 @@ export default function FeedbackModal({ user, page, onClose, onReportBug, initia
     e.preventDefault();
     if (!f.type || !f.message.trim()) { setStatus('missing'); return; }
     setStatus('sending');
-    const save = (async () => {
-      const headers = { 'Content-Type': 'application/json' };
-      try {
-        const { auth } = await import('../config/firebase');
-        const token = await auth?.currentUser?.getIdToken();
-        if (token) headers.Authorization = `Bearer ${token}`;
-      } catch (err) { /* guest */ }
-      const res = await fetch('/.netlify/functions/feedback', { method: 'POST', headers, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error(`feedback ${res.status}`);
-    })();
-    const mail = (async () => {
-      const { default: emailService } = await import('../services/emailService');
-      const result = await emailService.sendFeedback({ feedbackType: f.type, title: subject, message: body }, user);
-      // demo means EmailJS isn't configured or failed: nothing reached us.
-      if (result?.demo) throw new Error('email not sent');
-    })();
-    const results = await Promise.allSettled([save, mail]);
-    results.filter((r) => r.status === 'rejected').forEach((r) => errorLogger.warn('feedback channel failed', { error: r.reason?.message }));
-    if (results.some((r) => r.status === 'fulfilled')) {
+    if (await sendFeedback(payload, { subject, body, user, type: f.type })) {
       setStatus('sent');
       setTimeout(onClose, 2500);
     } else {

@@ -4,7 +4,7 @@
  * every string is capped, so a doc can't be used to store arbitrary blobs.
  */
 
-const TYPES = ['suggestion', 'confusing', 'feature', 'praise', 'content', 'other'];
+const TYPES = ['suggestion', 'confusing', 'feature', 'praise', 'content', 'other', 'tutor'];
 const AREAS = ['learn', 'tutors', 'practice-tests', 'review', 'flashcards', 'scheduler', 'grader', 'solver',
   'diagnostics', 'score-calculator', 'classes', 'progress', 'settings', 'whole-app', 'other'];
 const ROLES = ['student', 'teacher', 'parent', 'other'];
@@ -13,6 +13,34 @@ const GRADES = ['9', '10', '11', '12', 'other'];
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const pick = (v, list) => (list.includes(v) ? v : null);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Feedback on one tutor reply: the rated reply and the chat around it. */
+function normalizeChat(c) {
+  if (!c || typeof c !== 'object') return null;
+  const list = (v, n, max) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(x, max)).filter(Boolean) : []);
+  const transcript = (Array.isArray(c.transcript) ? c.transcript.slice(-400) : [])
+    .filter((m) => m && typeof m === 'object')
+    .map((m) => ({
+      role: m.role === 'student' ? 'student' : 'tutor',
+      content: str(m.content, 30000),
+      model: str(m.model, 80) || null,
+      time: str(m.time, 40) || null,
+      files: list(m.files, 10, 200),
+    }));
+  return {
+    verdict: pick(c.verdict, ['up', 'down']),
+    reasons: list(c.reasons, 8, 60),
+    subject: str(c.subject, 100) || null,
+    mode: str(c.mode, 40) || null,
+    model: str(c.model, 80) || null,
+    conversationId: str(c.conversationId, 120) || null,
+    messageId: str(c.messageId, 120) || null,
+    messageIndex: Number.isInteger(c.messageIndex) ? c.messageIndex : null,
+    reply: str(c.reply, 30000),
+    transcript,
+    earlierMessagesCut: Number.isInteger(c.earlierMessagesCut) ? c.earlierMessagesCut : 0,
+  };
+}
 
 /**
  * Returns { doc } ready to store, or { error } naming what's missing.
@@ -45,6 +73,7 @@ function normalizeFeedback(body, uid = null) {
       appVersion: str(b.device.appVersion, 40) || null,
       theme: str(b.device.theme, 20) || null,
     } : null,
+    chat: type === 'tutor' ? normalizeChat(b.chat) : null,
     uid: uid || null,
     status: 'new',
   };

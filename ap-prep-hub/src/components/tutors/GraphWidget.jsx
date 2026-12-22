@@ -182,7 +182,8 @@ export default function GraphWidget({ spec: raw }) {
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full h-auto touch-none select-none"
+          // pan-y: a finger moving up or down over the graph still scrolls the page.
+          className="w-full h-auto touch-pan-y select-none"
           role="img"
           aria-label={`${spec.title || 'Graph'}: ${spec.curves.map((c) => `y = ${c.expr}`).join('; ')}`}
           onPointerMove={onMove}

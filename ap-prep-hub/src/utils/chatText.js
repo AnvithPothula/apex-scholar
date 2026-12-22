@@ -26,9 +26,25 @@ export function plainText(s) {
 
 /** A sidebar preview, or '' for the old canned greeting (it says nothing about the chat). */
 export function previewText(s, max = 60) {
-  const t = plainText(s).replace(/\.\.\.$/, '');
+  let t = plainText(s);
+  // Older chats stored exactly 50 characters + "...", often half a word.
+  if (/\S\.\.\.$/.test(t)) t = `${t.slice(0, -3).replace(/\s+\S*$/, '')}…`;
   if (!t || GREETING.test(t)) return '';
   return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t;
+}
+
+/** What a chat stores as `lastMessage` for the sidebar. */
+export function lastMessageFor(content) {
+  return previewText(content, 120) || (/```apex-/.test(content) ? 'A visual' : /```/.test(content) ? 'A code example' : '');
+}
+
+/** The sidebar line under a chat's name. */
+export function chatPreview({ name, lastMessage }) {
+  return previewText(lastMessage)
+    // Stored before lastMessageFor existed: a reply that opened with a block.
+    || (/^\s*```/.test(lastMessage || '') ? 'A visual or code example' : '')
+    // Named after its first question, so something was asked.
+    || (name && !isDefaultName(name) ? 'No answer yet' : 'No messages yet');
 }
 
 /**

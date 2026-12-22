@@ -83,3 +83,78 @@ export function formatFeedback(f, device) {
   if (device) lines.push('', '--- Page and device ---', `Page: ${device.page}`, `App version: ${device.appVersion}`, `Browser: ${device.browser}`, `Viewport: ${device.viewport} · Theme: ${device.theme}`);
   return lines.join('\n');
 }
+
+// ── Feedback on one tutor reply (thumbs up/down under each answer) ──────────
+
+export const CHAT_REASONS = {
+  down: ['Wrong answer', 'Visual is wrong or broken', 'Confusing', 'Not what I asked', 'Too long', 'Other'],
+  up: ['Clear explanation', 'Helpful visual', 'Good practice question'],
+};
+
+// The whole chat is stored, but a doc (and the request) has a size ceiling,
+// so very long chats keep their newest messages.
+const TRANSCRIPT_CHARS = 150000; // under 1 MB even for Chinese or Japanese text
+// EmailJS rejects large requests; the email carries what fits.
+const EMAIL_CHARS = 40000;
+
+const timeOf = (t) => {
+  const d = t instanceof Date ? t : t ? new Date(t) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+};
+
+/**
+ * The saved doc, email subject and email body for feedback on one reply.
+ * Pure. `messages` is the chat as the page holds it ({id, type, content,
+ * model, timestamp, files}); `reply` is the rated message.
+ */
+export function buildChatFeedback({ verdict, reasons = [], comment = '', reply, messages = [], meta = {}, device = null }) {
+  const label = verdict === 'up' ? 'Helpful' : 'Not helpful';
+  let transcript = messages.map((m) => ({
+    role: m.type === 'user' ? 'student' : 'tutor',
+    content: String(m.content ?? ''),
+    model: m.model || null,
+    time: timeOf(m.timestamp),
+    files: (m.files || []).map((f) => f?.name).filter(Boolean),
+  }));
+  let cut = 0;
+  for (let total = transcript.reduce((n, m) => n + m.content.length, 0); total > TRANSCRIPT_CHARS && transcript.length > 1; cut += 1) {
+    total -= transcript[0].content.length;
+    transcript = transcript.slice(1);
+  }
+  const index = messages.findIndex((m) => m.id === reply.id);
+  const said = comment.trim();
+  const chat = {
+    verdict, reasons, subject: meta.subject || null, mode: reply.mode || meta.mode || null, model: reply.model || null,
+    conversationId: meta.conversationId || null, messageId: reply.id || null, messageIndex: index < 0 ? null : index,
+    reply: String(reply.content ?? ''), transcript, earlierMessagesCut: cut,
+  };
+  const payload = {
+    type: 'tutor', area: 'tutors',
+    message: said || reasons.join(', ') || label,
+    summary: `${label}: ${meta.subject || 'tutor'} reply`.slice(0, 140),
+    page: device?.page || null, device, chat,
+  };
+
+  const line = (m) => `[${m.role === 'student' ? 'Student' : `Tutor${m.model ? ` · ${m.model}` : ''}`}${m.time ? ` · ${m.time}` : ''}]${m.files.length ? ` (files: ${m.files.join(', ')})` : ''}\n${m.content}`;
+  const head = [
+    `Verdict: ${label} (${verdict === 'up' ? 'thumbs up' : 'thumbs down'})`,
+    `Reasons: ${reasons.length ? reasons.join(', ') : 'none picked'}`,
+    `What they said: ${said || '(nothing written)'}`,
+    '',
+    `Tutor: ${chat.subject || 'unknown'} · Mode: ${chat.mode || 'unknown'} · Model: ${chat.model || 'unknown'}`,
+    `Conversation: ${chat.conversationId || 'unknown'} · Message ${index + 1} of ${messages.length} (${chat.messageId})`,
+    '',
+    '--- The reply they rated ---',
+    chat.reply,
+    '',
+  ].join('\n');
+  const tail = device
+    ? `\n\n--- Page and device ---\nPage: ${device.page}\nApp version: ${device.appVersion}\nBrowser: ${device.browser}\nViewport: ${device.viewport} · Theme: ${device.theme}`
+    : '';
+  let lines = transcript.map(line);
+  const room = EMAIL_CHARS - head.length - tail.length;
+  let dropped = cut;
+  while (lines.length > 1 && lines.join('\n\n').length > room) { lines = lines.slice(1); dropped += 1; }
+  const convo = `--- Whole conversation, oldest first${dropped ? ` (first ${dropped} messages cut here; the saved copy in the Firestore "feedback" collection has ${cut ? 'all but the first ' + cut : 'all of them'})` : ''} ---\n${lines.join('\n\n')}`;
+  return { payload, subject: `Tutor reply ${label.toLowerCase()}: ${chat.subject || 'AP tutor'}`, body: `${head}\n${convo}${tail}`.slice(0, EMAIL_CHARS + 2000) };
+}

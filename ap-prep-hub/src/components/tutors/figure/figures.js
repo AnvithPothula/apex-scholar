@@ -219,6 +219,43 @@ export const FIGURES = {
     },
   },
 
+  'cell-cycle': {
+    title: 'The cell cycle',
+    subjects: ['biology'],
+    about: 'G1 → S → G2 → M (mitosis, cytokinesis) with the G1, G2 and M checkpoints, G0 and cyclin–CDK control',
+    spec: {
+      height: 74,
+      items: [
+        box('g1', 'G1: growth', 72, 22, 'green', { note: 'The cell grows, makes proteins and organelles, and does its normal job.' }),
+        box('s', 'S: DNA replication', 72, 54, 'blue', { note: 'Every chromosome is copied, so each now has two identical sister chromatids joined at the centromere.' }),
+        box('g2', 'G2: prepare to divide', 28, 54, 'purple', { note: 'The cell keeps growing and makes the proteins it needs for mitosis.' }),
+        box('m', 'M: mitosis + cytokinesis', 28, 22, 'red', { note: 'Mitosis (prophase, metaphase, anaphase, telophase) separates the sister chromatids; cytokinesis splits the cytoplasm into two identical cells.' }),
+        box('g0', 'G0: not dividing', 72, 5, 'gray', { note: 'Cells that leave the cycle, like most neurons and muscle cells, stay in G0 and do not divide.' }),
+        text('inter', 'Interphase = G1 + S + G2', 50, 38, { size: 'small', note: 'Interphase is most of the cycle. The cell is not resting: it grows and copies its DNA.' }),
+        text('cp1', 'G1 checkpoint', 89, 38, { size: 'small', note: 'Checks cell size, nutrients, growth factors and DNA damage. Cyclin–CDK complexes push the cell past it; a cell that fails it enters G0.' }),
+        text('cp2', 'G2 checkpoint', 11, 38, { size: 'small', note: 'Checks that DNA was copied completely and without damage before mitosis starts.' }),
+        text('cp3', 'M checkpoint', 42, 5, { size: 'small', note: 'Checks that every chromosome is attached to the spindle before anaphase pulls the sister chromatids apart.' }),
+        text('cancer', 'Checkpoints fail → uncontrolled division (cancer)', 50, 70, { size: 'small', note: 'Mutations in genes for checkpoint proteins (like p53) or in growth signals let cells divide without control.' }),
+      ],
+      arrows: [
+        arrow('g1', 's', { curve: -0.3, flow: true }),
+        arrow('s', 'g2', { curve: -0.3, flow: true }),
+        arrow('g2', 'm', { curve: -0.3, flow: true }),
+        arrow('m', 'g1', { curve: -0.3, flow: true }),
+        arrow('g1', 'g0', { dashed: true, both: true }),
+      ],
+      steps: [
+        { text: 'G1: the new cell grows and makes proteins and organelles.', show: ['g1'] },
+        { text: 'The G1 checkpoint decides whether to divide. If conditions are wrong, the cell leaves for G0.', show: ['cp1', 'g0', id('g1', 'g0')] },
+        { text: 'S phase: the DNA is replicated, so each chromosome becomes two sister chromatids.', show: ['s', id('g1', 's')] },
+        { text: 'G2: the cell prepares to divide, and the G2 checkpoint checks the copied DNA. G1, S and G2 together are interphase.', show: ['g2', id('s', 'g2'), 'cp2', 'inter'] },
+        { text: 'M phase: mitosis separates the sister chromatids, then cytokinesis splits the cell. The M checkpoint waits until every chromosome is on the spindle.', show: ['m', id('g2', 'm'), 'cp3'] },
+        { text: 'Two genetically identical daughter cells enter G1. When checkpoints fail, cells divide without control, which can lead to cancer.', show: [id('m', 'g1'), 'cancer'] },
+      ],
+      caption: 'Tap a phase or checkpoint to read what happens there.',
+    },
+  },
+
   'animal-cell': {
     title: 'Animal cell',
     subjects: ['biology'],
@@ -497,6 +534,7 @@ export const FIGURES = {
 };
 
 const ALIAS = {
+  'cell division': 'cell-cycle', interphase: 'cell-cycle', 'cell cycle checkpoints': 'cell-cycle',
   respiration: 'cellular-respiration', 'cell respiration': 'cellular-respiration',
   etc: 'electron-transport-chain', chemiosmosis: 'electron-transport-chain', 'oxidative phosphorylation': 'electron-transport-chain',
   'light reactions': 'photosynthesis', 'calvin cycle': 'photosynthesis',

@@ -38,6 +38,7 @@ export function suggestRoute(pathname = '') {
     if (!best || d < best.d) best = { d, path, label, nested };
   }
   if (!best || best.d > Math.max(2, Math.floor(want.length / 3))) return null;
-  // Keep the rest of the path where the route takes one (/ai-tutor/biology).
-  return { path: best.nested && rest.length ? `${best.path}/${rest.join('/')}` : best.path, label: best.label };
+  // Keep the rest of the path where the route takes one (/ai-tutor/biology),
+  // unless the first part was already right: then the rest is what's wrong.
+  return { path: best.d > 0 && best.nested && rest.length ? `${best.path}/${rest.join('/')}` : best.path, label: best.label };
 }

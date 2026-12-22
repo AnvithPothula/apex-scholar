@@ -9,6 +9,9 @@ describe('suggestRoute', () => {
     expect(suggestRoute('/ScoreCalculator').path).toBe('/ap-score-calculator');
     expect(suggestRoute('/ap-score-calc').path).toBe('/ap-score-calculator');
   });
+  it('drops the part that is wrong when the section is right', () => {
+    expect(suggestRoute('/ai-tutors/foo').path).toBe('/ai-tutors');
+  });
   it('stays quiet when nothing is close', () => {
     expect(suggestRoute('/wp-admin')).toBeNull();
     expect(suggestRoute('/')).toBeNull();

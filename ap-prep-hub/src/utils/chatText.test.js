@@ -1,9 +1,18 @@
 import { plainText, previewText, titleFromMessage, isDefaultName } from './chatText';
 
 test('previews drop LaTeX and the old greeting', () => {
-  expect(previewText('Calculate the water potential of a $0.2\\,\\text{M}$...')).toBe('Calculate the water potential of a 0.2 M');
+  expect(previewText('Calculate the water potential of a $0.2\\,\\text{M}$...')).toBe('Calculate the water potential of a 0.2…');
   expect(previewText("Hello! I'm your specialized AI tutor for AP Biology. I'm here")).toBe('');
   expect(plainText('**The Krebs cycle** makes $\\text{CO}_2$')).toBe('The Krebs cycle makes CO2');
+});
+
+test('sidebar previews', () => {
+  const { lastMessageFor, chatPreview } = require('./chatText'); // eslint-disable-line global-require
+  expect(lastMessageFor('```apex-chart\n{"a":1}\n```')).toBe('A visual');
+  expect(chatPreview({ name: 'Cells', lastMessage: 'Choice B is incorrect because enzymes do not chang...' })).toBe('Choice B is incorrect because enzymes do not…');
+  expect(chatPreview({ name: 'Cells', lastMessage: '```apex-steps\n{"title": "Long...' })).toBe('A visual or code example');
+  expect(chatPreview({ name: 'Cells', lastMessage: '' })).toBe('No answer yet');
+  expect(chatPreview({ name: 'AP Biology - Session 3', lastMessage: '' })).toBe('No messages yet');
 });
 
 test('titles come from the first question', () => {

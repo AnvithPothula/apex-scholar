@@ -24,3 +24,47 @@ it('writes the optional answers only when given', () => {
   expect(text).not.toContain('About them');
   expect(formatFeedback({ type: 'praise', message: 'Nice', role: 'student', grade: '11' }, null)).toContain('About them: Student · grade 11th');
 });
+
+describe('feedback on a tutor reply', () => {
+  const { buildChatFeedback } = require('./feedback');
+  const { normalizeFeedback } = require('../../netlify/lib/feedback');
+  const messages = [
+    { id: 'u1', type: 'user', content: 'Show me the cell cycle', timestamp: new Date('2026-12-20T22:00:00Z'), files: [{ name: 'notes.png' }] },
+    { id: 'ai_1', type: 'ai', content: '```apex-figure\n{"use": "energy-flow"}\n```', model: 'Gemini Flash', mode: 'Explain' },
+    { id: 'u2', type: 'user', content: 'thanks' },
+  ];
+  const build = (extra = {}) => buildChatFeedback({
+    verdict: 'down', reasons: ['Visual is wrong or broken'], comment: 'It showed photosynthesis',
+    reply: messages[1], messages, meta: { subject: 'AP Biology', conversationId: 'c1' }, ...extra,
+  });
+
+  it('sends the whole chat, the rated reply and what they said, and the server keeps it', () => {
+    const { payload, body } = build();
+    const { doc, error } = normalizeFeedback(JSON.parse(JSON.stringify(payload)), 'uid1');
+    expect(error).toBeUndefined();
+    expect(doc.type).toBe('tutor');
+    expect(doc.message).toBe('It showed photosynthesis');
+    expect(doc.chat).toMatchObject({ verdict: 'down', subject: 'AP Biology', mode: 'Explain', model: 'Gemini Flash', conversationId: 'c1', messageId: 'ai_1', messageIndex: 1 });
+    expect(doc.chat.reply).toContain('energy-flow');
+    expect(doc.chat.transcript.map((m) => m.role)).toEqual(['student', 'tutor', 'student']);
+    expect(doc.chat.transcript[0].files).toEqual(['notes.png']);
+    expect(body).toContain('Verdict: Not helpful');
+    expect(body).toContain('What they said: It showed photosynthesis');
+    expect(body).toContain('Message 2 of 3 (ai_1)');
+    expect(body).toContain('[Student · 2026-12-20T22:00:00.000Z] (files: notes.png)');
+  });
+
+  it('needs no note: the reasons, or the verdict, become the message', () => {
+    expect(build({ comment: '' }).payload.message).toBe('Visual is wrong or broken');
+    expect(build({ comment: '', reasons: [], verdict: 'up' }).payload.message).toBe('Helpful');
+  });
+
+  it('trims a huge chat to its newest messages, keeping the email small', () => {
+    const big = Array.from({ length: 40 }, (_, k) => ({ id: `m${k}`, type: k % 2 ? 'ai' : 'user', content: 'x'.repeat(5000) }));
+    const { payload, body } = buildChatFeedback({ verdict: 'down', reply: big[39], messages: big, meta: {} });
+    expect(payload.chat.transcript.length).toBe(30);
+    expect(payload.chat.earlierMessagesCut).toBe(10);
+    expect(body.length).toBeLessThan(43000);
+    expect(body).toContain('first ');
+  });
+});

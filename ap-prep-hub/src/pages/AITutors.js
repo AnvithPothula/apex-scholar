@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ReplyFeedback from '../components/tutors/ReplyFeedback';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Send,
@@ -46,7 +47,8 @@ import {
   Square,
 } from 'lucide-react';
 import { Card, CardContent, Button, Input } from '../components/ui/UIComponents';
-import MCQSet from '../components/tutors/MCQSet.jsx';
+import MCQSet, { loadPicks } from '../components/tutors/MCQSet.jsx';
+import RetryCountdown from '../components/tutors/RetryCountdown';
 import TutorEmptyState from '../components/tutors/TutorEmptyState.jsx';
 import { stoppedError } from '../services/ai/answerStream';
 import CalculatorPad from '../components/tools/CalculatorPad.jsx';
@@ -60,7 +62,7 @@ import { dragWidth, releaseSidebar, SIDEBAR_MIN, SIDEBAR_DEFAULT, SIDEBAR_HIDE_A
 import { apexSiteBrief } from '../constants/apexFeatures';
 import { languageDirective } from '../constants/languageDirective';
 import { getScoreModel } from '../constants/apScoreModels';
-import { subjects, subjectSlug, shortSubjectName, subjectName as officialName, subjectBlurb } from '../constants/subjects';
+import { subjectSlug, shortSubjectName, subjectName as officialName, subjectBlurb } from '../constants/subjects';
 import { getCurriculumData, getSubjectName, resolveSubjectKey } from '../constants/comprehensiveCurriculum';
 import {
   collection,
@@ -91,22 +93,31 @@ import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import geminiService, { RateLimitError } from '../services/geminiService';
 import { promptBudget, briefCurriculum, textsBrief } from '../services/promptBudget';
-import { mcqCount, parseMcqArray } from '../services/ai/mcqGenerator';
+import { mcqCount, parseMcqArray, splitMcqReply, wantsNewQuestions } from '../services/ai/mcqGenerator';
+import { fileParts, historyContents } from '../services/tutorHistory';
 import errorLogger from '../utils/errorLogger';
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets';
 import aiUsageLimiter from '../services/aiUsageLimiter';
 import useAiUsage from '../hooks/useAiUsage';
 import useDocumentMeta from '../hooks/useDocumentMeta';
+import NotFound from './NotFound';
 import { canonicalFor, tutorTitle, tutorDescription, INDEX_ROBOTS } from '../utils/pageMeta';
 import { requiredMaterialsFor } from '../constants/requiredMaterials';
 import { cedExclusionsFor } from '../constants/cedExclusions';
-import { titleFromMessage, isDefaultName, previewText, streamingView, suggestSubject } from '../utils/chatText';
+import { titleFromMessage, isDefaultName, chatPreview, lastMessageFor, streamingView, suggestSubject } from '../utils/chatText';
 import { MCQ_RULES } from '../services/questionBank';
 
 // A new chat that exists only on screen. It is saved (and named after the first
 // question) when the first message is sent, so opening the tutor or pressing
 // "New conversation" no longer leaves empty "Session N" threads behind.
 const DRAFT_CONVERSATION = 'draft';
+const NO_FILES = [];
+// The chat's options menu as it opens: the last chat's was below the visible
+// part of the list, and the keyboard stayed on the button.
+const revealMenu = (el) => {
+  el?.scrollIntoView({ block: 'nearest' });
+  el?.querySelector('button')?.focus({ preventScroll: true });
+};
 // Old threads were seeded with a canned greeting message; it is no longer shown.
 const isWelcome = (m) => /_welcome$/.test(String(m?.id || ''));
 
@@ -149,7 +160,7 @@ const AITutors = () => {
   // Biology") loaded that name's separate conversation list before the URL
   // redirect below could correct it.
   const [selectedSubject, setSelectedSubject] = useState(
-    () => (urlSubject ? resolveSubjectKey(urlSubject) || urlSubject : null)
+    () => (urlSubject ? resolveSubjectKey(urlSubject) : null)
   );
   // Each subject's tutor page is titled with the course's official name.
   useDocumentMeta({
@@ -167,17 +178,32 @@ const AITutors = () => {
   // this keeps that thread off screen (it used to linger for seconds playing
   // exit animations) and out of the AI's conversation history.
   const [messagesOwner, setMessagesOwner] = useState(null);
-  const [currentMessage, setCurrentMessage] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  // The answer as it streams in: { mode, text }. null when nothing is streaming.
-  const [streaming, setStreaming] = useState(null);
-  const stopRef = useRef(null); // AbortController for the reply in progress
+  // What is typed and attached but not sent, per chat, so it doesn't follow the
+  // student into another one: { [conversationId]: { text, files } }.
+  const [composers, setComposers] = useState({});
+  const composerKey = activeConversationId || DRAFT_CONVERSATION;
+  const { text: currentMessage = '', files: uploadedFiles = NO_FILES } = composers[composerKey] || {};
+  const setCurrentMessage = (text, key = composerKey) =>
+    setComposers((c) => ({ ...c, [key]: { ...c[key], text } }));
+  const setUploadedFiles = (next, key = composerKey) =>
+    setComposers((c) => ({ ...c, [key]: { ...c[key], files: typeof next === 'function' ? next(c[key]?.files || NO_FILES) : next } }));
+  // Files sent this visit, by id, with their data (saved messages keep only the
+  // name), so a follow-up can send the file again.
+  const sentFilesRef = useRef(new Map());
+  const sendingRef = useRef(false); // a double click must not send twice
+  // Answers being written, per chat: { [conversationId]: { mode, text } }. One
+  // chat waiting for its answer must not lock the others.
+  const [replies, setReplies] = useState({});
+  const streaming = replies[composerKey] || null;
+  const isTyping = Boolean(streaming);
+  const stopRefs = useRef(new Map()); // conversationId -> AbortController
   const isTypingRef = useRef(false);
   isTypingRef.current = isTyping;
+  const activeIdRef = useRef(null);
+  activeIdRef.current = activeConversationId;
   const [editingConversationId, setEditingConversationId] = useState(null);
   const [editingName, setEditingName] = useState('');
   const [showConversationMenu, setShowConversationMenu] = useState(null);
-  const [uploadedFiles, setUploadedFiles] = useState([]);
   // >0 while FileReader is still working. Sending mid-read dropped the attachment.
   const [filesProcessing, setFilesProcessing] = useState(0);
   const [selectedMode, setSelectedMode] = useState('Explain'); // 'Explain' | 'Practice MCQ' | 'Walkthrough' | 'Summarize Attachment'
@@ -254,8 +280,9 @@ const AITutors = () => {
   };
   const [isSwitchingSubjects, setIsSwitchingSubjects] = useState(false);
   const [course, setCourse] = useState(null);
-  // The last question whose reply failed, for the inline "Try again".
-  const [failedTurn, setFailedTurn] = useState(null);
+  // Questions whose reply failed, per chat, for the inline "Try again".
+  const [failedTurns, setFailedTurns] = useState({});
+  const setFailedTurn = (convId, turn) => setFailedTurns((f) => ({ ...f, [convId]: turn }));
   // Live AI usage (% of the 5-hour and weekly limits), shared by every AI feature.
   const usage = useAiUsage();
   const usageGen = usage && !usage.bypassed ? usage.general : null;
@@ -268,6 +295,9 @@ const AITutors = () => {
   // Bumping this re-attaches the messages listener after Firestore kills it (A30).
   const [messagesEpoch, setMessagesEpoch] = useState(0);
   const messagesRetryRef = useRef(0);
+  // Same for the conversations list.
+  const [listEpoch, setListEpoch] = useState(0);
+  const listRetryRef = useRef(0);
   // Consecutive AI failures, so the retry countdown backs off across messages
   // instead of promising the same 60 seconds after the fifth 502 in a row.
   const aiFailureStreak = useRef(0);
@@ -296,7 +326,7 @@ const AITutors = () => {
     if (!pendingPrefillRef.current || !activeConversationId) return;
     const prefill = pendingPrefillRef.current;
     pendingPrefillRef.current = null;
-    setCurrentMessage(prefill);
+    setComposers((c) => ({ ...c, [activeConversationId]: { text: prefill } }));
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [activeConversationId]);
 
@@ -388,7 +418,12 @@ const AITutors = () => {
   }, []);
 
   // Helper function to clean up empty conversations when leaving
+  const conversationsRef = useRef(conversations);
+  conversationsRef.current = conversations;
   const cleanupEmptyConversation = useCallback(async (conversationId, totalConversations) => {
+    // A last message means it isn't empty. Checking by downloading the whole
+    // thread cost a read per message on every switch, and delayed the switch.
+    if (conversationsRef.current.find((c) => c.id === conversationId)?.lastMessage) return;
     // A draft was never saved, so there is nothing to check or delete.
     if (!conversationId || conversationId === DRAFT_CONVERSATION || totalConversations <= 1) {
       console.log('Skipping cleanup: no conversation ID or only one conversation left');
@@ -424,7 +459,7 @@ const AITutors = () => {
 
 
   // Load conversations from Firebase
-  const loadConversations = useCallback(async (userId, subject) => {
+  const loadConversations = useCallback(async (userId, subject, onDetach) => {
     try {
       const conversationsRef = collection(db, 'conversations');
       const q = query(
@@ -443,6 +478,7 @@ const AITutors = () => {
         }));
 
         console.log('Loaded conversations for subject:', subject, 'Count:', conversationsList.length);
+        listRetryRef.current = 0;
         setConversations(conversationsList);
 
         // Opening a tutor starts on a blank chat (the starter cards); old
@@ -461,6 +497,10 @@ const AITutors = () => {
         } else {
           console.error('Error in conversations listener:', error);
         }
+        // Firestore ends a listener that errors. Without a chat open, Send did
+        // nothing until a reload: open a blank one and listen again.
+        setActiveConversationId((current) => current || DRAFT_CONVERSATION);
+        onDetach?.();
       });
 
       return unsubscribe;
@@ -485,6 +525,12 @@ const AITutors = () => {
     setActiveConversationId(convId);
   }, []);
 
+  // The chat is going away: stop its answer and don't save it anywhere.
+  const dropReply = (convId) => {
+    stopRefs.current.get(convId)?.abort('discard');
+    setFailedTurn(convId, null);
+  };
+
   const handleNewConversation = async () => {
     console.log('New conversation clicked, selectedSubject:', selectedSubject);
 
@@ -502,6 +548,7 @@ const AITutors = () => {
         message: 'Guests keep one chat per subject, so this deletes the current one. Sign in to keep every chat.',
         confirmText: 'Start fresh',
       }))) return;
+      dropReply(activeConversationId);
       clearGuestConversation(selectedSubject);
       setMessages([]);
       await initGuestConversation(selectedSubject);
@@ -516,7 +563,6 @@ const AITutors = () => {
       cleanupEmptyConversation(activeConversationId, conversations.length);
     }
     setActiveConversationId(DRAFT_CONVERSATION);
-    setFailedTurn(null);
   };
 
   // Initialize conversations when user or subject changes
@@ -524,7 +570,11 @@ const AITutors = () => {
     let unsubscribe = null;
     let cancelled = false;
     if (user && selectedSubject) {
-      loadConversations(user.uid, selectedSubject).then(unsub => {
+      loadConversations(user.uid, selectedSubject, () => {
+        if (cancelled || listRetryRef.current >= 4) return;
+        listRetryRef.current += 1;
+        setTimeout(() => { if (!cancelled) setListEpoch((e) => e + 1); }, 600 * listRetryRef.current);
+      }).then(unsub => {
         if (cancelled) {
           // Effect already cleaned up — tear down the new listener immediately
           if (unsub) unsub();
@@ -540,7 +590,7 @@ const AITutors = () => {
       cancelled = true;
       if (unsubscribe) unsubscribe();
     };
-  }, [user, selectedSubject, loadConversations, initGuestConversation]);
+  }, [user, selectedSubject, loadConversations, initGuestConversation, listEpoch]);
 
   // Load messages when active conversation changes.
   //
@@ -599,9 +649,16 @@ const AITutors = () => {
   const activeMessages = messagesOwner === activeConversationId ? messages : [];
   const visibleMessages = activeMessages.filter((m) => !isWelcome(m));
   const lastVisible = visibleMessages[visibleMessages.length - 1];
+  // A question left without an answer (a failed reply, then a reload) can still
+  // be asked again.
+  const failedTurn = isTyping ? null : failedTurns[activeConversationId]
+    || (lastVisible?.type === 'user' && !sendingRef.current ? {
+      unanswered: true,
+      text: lastVisible.content === '[Files attached]' ? '' : lastVisible.content,
+      files: (lastVisible.files || []).map((f) => sentFilesRef.current.get(f.id) || f),
+      mode: lastVisible.mode || 'Explain',
+    } : null);
   // The streaming answer, minus any half-written block (shown as a status instead).
-  // Switching chats mid-answer must not show that answer in the other chat.
-  const typingHere = isTyping && (!streaming?.conv || streaming.conv === activeConversationId);
   const liveView = streaming?.text && streaming.mode !== 'Practice MCQ' ? streamingView(streaming.text) : null;
   const liveQuestions = streaming?.mode === 'Practice MCQ' ? (streaming.text.match(/"question"\s*:/g) || []).length : 0;
   const liveStatus = liveQuestions
@@ -610,14 +667,14 @@ const AITutors = () => {
       : liveView?.pendingBlock !== undefined && liveView?.pendingBlock !== null ? 'Writing…'
         : liveView?.text ? '' : 'Thinking…';
 
-  // Keyboard-first shortcuts
+  // Keyboard-first shortcuts, only while a tutor is open: on the subject list
+  // they took the browser's own (Cmd+1..4 switches tabs) and did nothing. No
+  // Cmd+K here, it opens the site search everywhere.
   useEffect(() => {
+    if (!selectedSubject) return undefined;
     const handler = (e) => {
       const meta = e.metaKey || e.ctrlKey;
-      if (meta && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        inputRef.current?.focus();
-      } else if (meta && e.key.toLowerCase() === 'u') {
+      if (meta && e.key.toLowerCase() === 'u') {
         e.preventDefault();
         handleFileSelect();
       } else if (meta && ['1','2','3','4'].includes(e.key)) {
@@ -630,11 +687,9 @@ const AITutors = () => {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-    // Deps intentionally empty: handler only uses stable refs (inputRef) and state
-    // setters (setSelectedMode), which don't change between renders. Including
-    // handleFileSelect would cause the listener to re-attach on every render.
+    // handleFileSelect only uses a ref; listing it would re-attach every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedSubject]);
 
   // Debug effect to track state changes (excludes currentMessage to avoid keystroke spam)
   useEffect(() => {
@@ -680,6 +735,11 @@ const AITutors = () => {
     let seenHeight = el.scrollHeight;
     const onScroll = () => { if (el.scrollHeight === seenHeight) stick = atBottom(); };
     el.addEventListener('scroll', onScroll, { passive: true });
+    // The student touching the chat (scrolling, pressing a widget's Play or
+    // Next) ends the follow: a widget growing as it steps is not a new reply.
+    const onTouch = () => { awaitingReplyRef.current = false; stick = atBottom(); };
+    const touchEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    touchEvents.forEach((t) => el.addEventListener(t, onTouch, { passive: true }));
 
     // A reply taller than the pane opens at its first line: pinned to the
     // bottom, a Practice MCQ showed only its options with the stem scrolled
@@ -688,7 +748,10 @@ const AITutors = () => {
       seenHeight = el.scrollHeight;
       if (awaitingReplyRef.current) stick = true;
       if (!stick) return;
-      const last = content.lastElementChild;
+      // The reply itself, not the follow-up chips row after it: measuring the
+      // chips (36 px) meant this never ran and the follow never ended.
+      const replies = content.querySelectorAll(':scope > [data-msg]');
+      const last = replies[replies.length - 1];
       if (awaitingReplyRef.current && !isTypingRef.current && last && last.offsetHeight > el.clientHeight) {
         awaitingReplyRef.current = false;
         el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
@@ -702,6 +765,7 @@ const AITutors = () => {
     return () => {
       ro.disconnect();
       el.removeEventListener('scroll', onScroll);
+      touchEvents.forEach((t) => el.removeEventListener(t, onTouch));
     };
     // `loading`: on a direct visit the chat box only mounts after auth loads,
     // and selectedSubject doesn't change then, so the observer never attached.
@@ -752,6 +816,23 @@ const AITutors = () => {
       return () => document.removeEventListener('click', handleClickOutside);
     }
   }, [showConversationMenu]);
+
+  // Escape closes what is open over the list, and hands the keyboard back.
+  useEffect(() => {
+    if (!showConversationMenu && !showMobileSidebar) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (showConversationMenu) {
+        document.querySelector('[data-conversation-menu]')?.previousElementSibling?.focus();
+        setShowConversationMenu(null);
+      } else if (!editingConversationId) {
+        setShowMobileSidebar(false);
+        document.querySelector('[aria-label="Show conversations"]')?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showConversationMenu, showMobileSidebar, editingConversationId]);
 
   // Cleanup empty conversation when component unmounts or user navigates away
   useEffect(() => {
@@ -819,6 +900,7 @@ const AITutors = () => {
   const processUploadedFiles = async (files) => {
     const processedFiles = [];
     const errors = [];
+    const key = composerKey; // the chat they were picked in, even if it changes meanwhile
     setFilesProcessing((n) => n + files.length);
     try {
     
@@ -834,16 +916,16 @@ const AITutors = () => {
         processedFiles.push(processedFile);
       } catch (error) {
         console.error(`Error processing file ${file.name}:`, error);
-        errors.push(`Failed to process ${file.name}: ${error.message}`);
+        errors.push(`${file.name}: ${error.message}`);
       }
     }
     
     if (errors.length > 0) {
-      toast.error(`Some files could not be processed:\n${errors.join('\n')}`);
+      toast.error(`Couldn't attach ${errors.join('; ')}.`);
     }
     
     if (processedFiles.length > 0) {
-      setUploadedFiles(prev => [...prev, ...processedFiles]);
+      setUploadedFiles(prev => [...prev, ...processedFiles], key);
       console.log('Files uploaded successfully:', processedFiles.map(f => f.name));
     }
     } finally {
@@ -886,7 +968,8 @@ const AITutors = () => {
           };
 
           // Handle different file types
-          if (file.type.startsWith('image/')) {
+          if (/^image\/(png|jpe?g|webp|heic|heif)$/.test(file.type)) {
+            if (isGuest) throw new Error('sign in to ask about photos');
             // For images, store as base64 for Gemini Vision
             processedFile.data = result.split(',')[1]; // Remove data:image/xxx;base64, prefix
             processedFile.mimeType = file.type;
@@ -895,20 +978,33 @@ const AITutors = () => {
             processedFile.data = result.split(',')[1];
             processedFile.mimeType = file.type;
             processedFile.category = 'document';
+            // Its text now, so the student hears at once if part was left out.
+            // A scan has none: the PDF itself is sent and Gemini reads it.
+            extractPdfTextFromBase64(processedFile.data).then(({ text, pagesRead, totalPages, cut }) => {
+              if (!text && isGuest) { reject(new Error('it is a scan with no text in it. Sign in to ask about scans')); return; }
+              if (text) {
+                processedFile.content = text;
+                delete processedFile.data;
+                if (cut) {
+                  processedFile.cutShort = `Only the first ${pagesRead} of ${totalPages} pages fit.`;
+                  toast.warning(`${file.name} is long. The tutor can read the first ${pagesRead} of its ${totalPages} pages.`);
+                }
+              }
+              resolve(processedFile);
+            }).catch(() => reject(new Error('this PDF is damaged or password-protected')));
+            return;
           } else if (isTextFile(file)) {
             // For text files, store as text content
             processedFile.content = result;
             processedFile.category = 'text';
           } else {
-            // For other files, store as base64 and attempt text extraction
-            processedFile.data = result.split(',')[1];
-            processedFile.mimeType = file.type;
-            processedFile.category = 'document';
+            // Word files and the like used to be accepted with only their name read.
+            throw new Error('this file type can\'t be read. Use a PDF, a photo or a text file');
           }
 
           resolve(processedFile);
         } catch (error) {
-          reject(new Error(`Failed to process file content: ${error.message}`));
+          reject(error);
         }
       };
 
@@ -966,8 +1062,7 @@ const AITutors = () => {
       setActiveConversationId(null);
       setMessages([]);
       setConversations([]);
-      setCurrentMessage('');
-      setUploadedFiles([]);
+      setComposers({});
       
       // The [user, selectedSubject] effect attaches the conversations listener.
       // This used to call loadConversations too and discard the unsubscribe,
@@ -1002,8 +1097,7 @@ const AITutors = () => {
       setActiveConversationId(null);
       setMessages([]);
       setConversations([]);
-      setCurrentMessage('');
-      setUploadedFiles([]);
+      setComposers({});
     }
   }, [urlSubject, selectedSubject, handleSubjectSelect, navigate]);
 
@@ -1050,10 +1144,9 @@ const AITutors = () => {
       const subject = subjectFromGuestId(conversationId);
       const id = appendGuestMessage(subject, message);
       const withTs = { ...message, timestamp: message.timestamp || new Date() };
-      setMessages(prev => [...prev, withTs]);
-      const content = String(message.content || '');
+      if (activeIdRef.current === conversationId) setMessages(prev => [...prev, withTs]);
       setConversations(prev => prev.map(c => c.id === conversationId
-        ? { ...c, lastMessage: content.slice(0, 50) + (content.length > 50 ? '...' : ''), updatedAt: new Date() }
+        ? { ...c, lastMessage: lastMessageFor(String(message.content || '')), updatedAt: new Date() }
         : c));
       return id;
     }
@@ -1091,26 +1184,12 @@ const AITutors = () => {
       if (sanitizedFiles && sanitizedFiles.length > 0) {
         messageData.files = sanitizedFiles;
       }
-      // Persist suggestions for welcome messages so they survive page reload
-      if (Array.isArray(message.suggestions) && message.suggestions.length > 0) {
-        messageData.suggestions = message.suggestions;
-      }
-      // Persist MCQ data so it survives page reload
-      if (message.responseType) {
-        messageData.responseType = message.responseType;
-      }
-      if (message.mcq) {
-        messageData.mcq = message.mcq;
-      }
-      if (message.mcqs) {
-        messageData.mcqs = message.mcqs;
-      }
-      // Which model answered — persisted so the attribution survives a reload
-      // rather than silently vanishing from older messages.
-      if (message.model) {
-        messageData.model = message.model;
-      }
-      
+      // The rest of what the thread shows after a reload: the practice set and
+      // the text above it, which model answered, and in which tutor mode.
+      ['suggestions', 'responseType', 'mcq', 'mcqs', 'intro', 'model', 'mode'].forEach((k) => {
+        if (message[k] && message[k].length !== 0) messageData[k] = message[k];
+      });
+
       console.log('Saving message to Firebase...', { conversationId, messageId: messageData.id });
       const docRef = await addDoc(collection(db, 'conversations', conversationId, 'messages'), messageData);
       console.log('Message saved successfully with ID:', docRef.id);
@@ -1120,10 +1199,11 @@ const AITutors = () => {
       // fields, and each update is a Firestore write plus a read on every open
       // conversation list (free plan: 20,000 writes a day for the whole site).
       if (message.type !== 'user') {
+        // Only the list preview: failing here must not report the message unsaved.
         await updateDoc(doc(db, 'conversations', conversationId), {
-          lastMessage: message.content.slice(0, 50) + (message.content.length > 50 ? '...' : ''),
+          lastMessage: lastMessageFor(message.content),
           updatedAt: serverTimestamp()
-        });
+        }).catch((e) => errorLogger.debug('Conversation preview not updated', { error: e?.message }));
       }
       
       return docRef.id;
@@ -1139,8 +1219,7 @@ const AITutors = () => {
     
     try {
       await updateDoc(doc(db, 'conversations', conversationId), {
-        name: newName.trim(),
-        updatedAt: serverTimestamp()
+        name: newName.trim(), // no updatedAt: a rename isn't activity, so the chat keeps its place
       });
       
       setEditingConversationId(null);
@@ -1148,22 +1227,20 @@ const AITutors = () => {
       console.log('Conversation renamed successfully');
     } catch (error) {
       console.error('Error renaming conversation:', error);
+      toast.error("Couldn't rename that chat. Please try again.");
     }
   };
 
   const handleDeleteConversation = async (conversationId) => {
     if (!user || !conversationId) return;
     
+    dropReply(conversationId);
     // Deleting the last conversation is fine now: you land on a blank draft.
     try {
-      // Delete all messages in this conversation
-      const messagesRef = collection(db, 'conversations', conversationId, 'messages');
-      const messagesSnapshot = await getDocs(messagesRef);
-      
-      const deletePromises = messagesSnapshot.docs.map(messageDoc => 
-        deleteDoc(messageDoc.ref)
-      );
-      await Promise.all(deletePromises);
+      // Its messages and practice answers first: the rules for both read the chat.
+      const parts = await Promise.all(['messages', 'mcqResponses'].map((name) =>
+        getDocs(collection(db, 'conversations', conversationId, name))));
+      await Promise.all(parts.flatMap((snap) => snap.docs).map((d) => deleteDoc(d.ref)));
       
       // Delete the conversation document
       await deleteDoc(doc(db, 'conversations', conversationId));
@@ -1185,6 +1262,7 @@ const AITutors = () => {
       console.log('Conversation deleted successfully');
     } catch (error) {
       console.error('Error deleting conversation:', error);
+      toast.error("Couldn't delete that chat. Please try again.");
     }
   };
 
@@ -1215,12 +1293,15 @@ const AITutors = () => {
   // `turn` pins the conversation and mode the question was asked in: a draft
   // becomes a saved conversation mid-send, and a starter card or a retry can
   // ask in a mode other than the one currently selected.
+  const warnLimit = (e) => toast.warning(isGuest ? `${e.message} Sign in for a bigger limit.` : e.message);
+
   const generateAIResponse = async (userMessage, uploadedFiles = [], turn = {}) => {
     const convId = turn.conversationId || activeConversationId;
     const turnMode = turn.mode || selectedMode;
     awaitingReplyRef.current = true;
     const stop = new AbortController();
-    stopRef.current = stop;
+    stopRefs.current.set(convId, stop);
+    const showReply = (text) => setReplies((all) => ({ ...all, [convId]: { mode: turnMode, text } }));
     // Stream the answer onto the screen at most ~16 times a second (each
     // update re-renders Markdown and KaTeX). A timer, not requestAnimationFrame:
     // frames stop in a background tab, which froze the answer on "Thinking…".
@@ -1235,12 +1316,12 @@ const AITutors = () => {
         awaitingReplyRef.current = false;
         streamedAny = true;
         pending = text;
-        if (!frame) frame = setTimeout(() => { frame = 0; setStreaming({ mode: turnMode, text: pending, conv: convId }); }, 60);
+        if (!frame) frame = setTimeout(() => { frame = 0; showReply(pending); }, 60);
       },
     };
-    setStreaming({ mode: turnMode, text: '', conv: convId });
+    setFailedTurn(convId, null);
+    showReply('');
     console.log('generateAIResponse called with:', userMessage, 'and files:', uploadedFiles);
-    setIsTyping(true);
     
     try {
       const curriculumData = await getCurriculumData(selectedSubject);
@@ -1250,6 +1331,7 @@ const AITutors = () => {
       
       // Always use the real AI for intelligent, contextual responses
   let response = await generateKnowledgeableResponse(selectedSubject, userMessage, curriculumData, uploadedFiles, { mode: turnMode, checkMySteps, thinking: thinking && !isGuest, live });
+      if (stop.signal.reason === 'discard') return;
       if (stop.signal.aborted) {
         // Stopped part way through a streamed answer: keep what was written.
         // A route that can't stream (a connected Puter model) had nothing on
@@ -1261,14 +1343,6 @@ const AITutors = () => {
       if (!response || response.trim().length === 0) {
         throw new Error('Empty response from AI');
       }
-      // An outage or capacity notice (with its retry countdown) is the app
-      // talking, not the tutor: show it with "Try again" instead of saving it
-      // into the thread as if it were an answer.
-      if (/```apex-retry/.test(response)) {
-        setFailedTurn({ text: userMessage, files: uploadedFiles, conversationId: convId, mode: turnMode, notice: response });
-        return;
-      }
-      
       // Stamp what ACTUALLY answered, not what the dropdown says. Puter can
       // fall through to Google, and the proxy substitutes models on 429 — so
       // the picker's value is a request, not a record.
@@ -1278,6 +1352,7 @@ const AITutors = () => {
         type: 'ai',
         content: response,
         model: resolved ? getModelLabel(resolved.model) : null,
+        mode: turnMode,
         timestamp: new Date()
       };
 
@@ -1288,20 +1363,19 @@ const AITutors = () => {
       // JSON was rendered raw to the user. The block below is also made total:
       // if it looks like an MCQ but doesn't yield a valid card, we replace it
       // with a clean retry message — never raw JSON.
-      const looksLikeMcqJson = typeof response === 'string'
-        && /^\s*[[{]/.test(response)
-        && /"question"\s*:/.test(response)
-        && /"choices"\s*:/.test(response);
-      if (turnMode === 'Practice MCQ' || looksLikeMcqJson) {
+      const mcqReply = splitMcqReply(response);
+      if (turnMode === 'Practice MCQ' || mcqReply) {
         try {
           // Shared parse + normalize (services/ai/mcqGenerator). Handles the
           // JSON repair pipeline (LaTeX backslash escapes, truncation) and
           // returns null for unrecoverable/partial JSON. Throw on null so the
           // plain-text "A. B. C. D." fallback in the catch fires instead of
           // rendering raw JSON.
-          const mcqs = parseMcqArray(response);
+          const mcqs = parseMcqArray(mcqReply?.json || response);
           if (mcqs.length) {
             aiMessage.responseType = 'mcq';
+            // An explanation that came with the question(s) stays above the card.
+            if (turnMode !== 'Practice MCQ' && mcqReply?.prose) aiMessage.intro = mcqReply.prose;
             aiMessage.mcqs = mcqs;
             aiMessage.mcq = mcqs[0]; // older readers (and old messages) use the single field
             // Replace content with just the question text (hide raw JSON)
@@ -1358,7 +1432,9 @@ const AITutors = () => {
       console.log('Adding AI response:', aiMessage);
       
       // Save AI message to Firebase (user is guaranteed to exist due to auth protection)
-  await saveMessage(convId, aiMessage);
+      const saved = await saveMessage(convId, aiMessage) || await saveMessage(convId, aiMessage);
+      // Never lose an answer the student waited for: show it with "Save again".
+      if (!saved) setFailedTurn(convId, { unsaved: aiMessage });
       
     } catch (error) {
       console.error('Error generating AI response:', error);
@@ -1366,13 +1442,17 @@ const AITutors = () => {
       // Anything else gets a "Try again" under the question (failedTurn). Not
       // saved to the thread: a saved apology reloads later as if the tutor had
       // said it.
-      if (error?.code === 'ai_usage_limit') toast.warning(error.message);
-      else setFailedTurn({ text: userMessage, files: uploadedFiles, conversationId: convId, mode: turnMode, stopped: Boolean(error?.stopped) });
+      if (stop.signal.reason === 'discard') return;
+      if (error?.code === 'ai_usage_limit') warnLimit(error);
+      setFailedTurn(convId, {
+        text: userMessage, files: uploadedFiles, mode: turnMode,
+        stopped: Boolean(error?.stopped), limited: error?.code === 'ai_usage_limit',
+        refused: error?.refused, retrySpec: error?.retrySpec, busy: error?.busy, at: Date.now(),
+      });
     } finally {
       clearTimeout(frame);
-      if (stopRef.current === stop) stopRef.current = null;
-      setStreaming(null);
-      setIsTyping(false);
+      if (stopRefs.current.get(convId) === stop) stopRefs.current.delete(convId);
+      setReplies(({ [convId]: _done, ...rest }) => rest);
     }
   };
 
@@ -1380,7 +1460,7 @@ const AITutors = () => {
 
   // Input sanitization to prevent prompt injection - use centralized sanitizer
   const sanitizeUserInput = (input) => {
-    return geminiService.sanitizeInput(input, { maxLength: 8000, allowMarkdown: true });
+    return geminiService.sanitizeInput(input, { maxLength: 30000, allowMarkdown: true });
   };
 
   // Enhanced AI-powered response generator with markdown, LaTeX, and curriculum focus
@@ -1389,9 +1469,6 @@ const AITutors = () => {
     const subjectName = curriculumData?.name || subject;
     const { mode = 'Explain', checkMySteps = false, thinking: think = false, live } = opts;
     
-    // Build conversation history for context (last 6 messages for optimal performance)
-    // IMPORTANT: Only include images from the LATEST message to save tokens.
-    // Older images are replaced with text descriptions.
     const hasFiles = Array.isArray(uploadedFiles) && uploadedFiles.length > 0;
     // Outage notices ("I couldn't reach the AI service…" + a retry countdown)
     // and error placeholders are the app talking, not the tutor. Sent back as
@@ -1404,46 +1481,8 @@ const AITutors = () => {
     // goes last below, so drop the saved copy instead of sending it twice.
     const lastSaved = history[history.length - 1];
     if (lastSaved?.type === 'user' && lastSaved.content === (userMessage || '[Files attached]')) history.pop();
-    const conversationHistory = history.slice(-6).map((msg, idx, arr) => {
-      const sanitizedContent = msg.type === 'user' ? sanitizeUserInput(msg.content) : msg.content;
-      // Truncate older assistant responses to save input tokens
-      const isOldMessage = idx < arr.length - 2;
-      const truncatedContent = isOldMessage && msg.type === 'ai' && sanitizedContent.length > 500
-        ? sanitizedContent.substring(0, 500) + '... [truncated for brevity]'
-        : sanitizedContent;
-      const parts = [{ text: truncatedContent }];
-      
-      // Only include inline image data for the most recent user message.
-      // For older messages, include a text reference instead to save tokens.
-      const isLatestUserMsg = idx === arr.length - 1 && msg.type === 'user';
-      if (msg.files) {
-        msg.files.forEach(file => {
-          if (file.category === 'image' && file.data) {
-            if (isLatestUserMsg) {
-              parts.push({
-                inline_data: {
-                  mime_type: file.mimeType || file.type || 'image/png',
-                  data: file.data
-                }
-              });
-              parts.push({ text: `[Image: ${file.name}]` });
-            } else {
-              parts.push({ text: `[Previously uploaded image: ${file.name}]` });
-            }
-          } else if (file.category === 'text' && file.content) {
-            // Truncate old text file content
-            const content = isOldMessage ? file.content.substring(0, 500) + '...' : file.content;
-            parts.push({ text: `[File: ${file.name}]\n${content}` });
-          } else if (file.category === 'document') {
-            parts.push({ text: `[Document: ${file.name}]` });
-          }
-        });
-      }
-      
-      return {
-        role: msg.type === 'user' ? 'user' : 'model',
-        parts: parts
-      };
+    const { contents: conversationHistory, reusedFiles } = historyContents(history, {
+      files: sentFilesRef.current, picksFor: loadPicks, clean: sanitizeUserInput,
     });
 
   // Get comprehensive curriculum information for deep subject knowledge
@@ -1604,7 +1643,7 @@ ${budget.siteBrief ? siteBrief : ''}
 ${langDirective ? `\n${langDirective}\n` : ''}
 ${calculatorDirective}
 
-ATTACHMENTS: ${hasFiles ? 'Files attached — analyze them first, describe contents, then answer.' : 'None.'}
+ATTACHMENTS: ${hasFiles ? 'Files attached — analyze them first, describe contents, then answer.' : reusedFiles ? 'The file from earlier in the chat is included again. Read it to answer, without describing it again.' : 'None.'}
 - Only reference files if attached. Never ask user to upload unless they request it.
 
 FORMATTING:
@@ -1643,6 +1682,8 @@ BEFORE YOU REPLY, CHECK:
 - Every $ you opened is closed on the same line; math uses only $...$ or $$...$$.
 - Course facts, units, required documents, cases and works match the course reference; you invented none.${personalDirective ? `\n- You followed the student's style instructions at the top.` : ''}`;
 
+    // A follow-up that sends the file again costs the same as the first look.
+    const readsFile = hasFiles || reusedFiles;
     try {
   // API request with resilient Gemini service (handles retries, rotation, and discovery)
       
@@ -1657,31 +1698,8 @@ BEFORE YOU REPLY, CHECK:
 
           // Add uploaded files to the current message
           if (uploadedFiles.length > 0) {
-            for (const file of uploadedFiles) {
-              if (file.category === 'image' && file.data) {
-                messageParts.push({
-                  inline_data: {
-                    mime_type: file.mimeType || file.type || 'image/png',
-                    data: file.data
-                  }
-                });
-            messageParts.push({ text: `[Analyze this image in the context of ${subjectName}: ${file.name}]` });
-          } else if (file.category === 'text' && file.content) {
-            messageParts.push({ text: `[Analyze this text file content for ${subjectName}]\nFile: ${file.name}\nContent:\n${file.content}` });
-          } else if (file.category === 'document' && file.data) {
-            // Try to extract first pages for better context
-            try {
-              if ((file.mimeType || file.type) === 'application/pdf') {
-                const extracted = await extractPdfTextFromBase64(file.data, { maxPages: 2, maxChars: 2000 });
-                if (extracted) {
-                  messageParts.push({ text: `[Extracted from PDF ${file.name}]:\n${extracted}` });
-                }
-              }
-            } catch (e) { errorLogger.debug('PDF extraction failed', { file: file.name, error: e?.message }); }
-            messageParts.push({ text: `[Document uploaded: ${file.name}. Analyze in the context of ${subjectName}.]` });
+            for (const file of uploadedFiles) messageParts.push(...fileParts(file));
           }
-        }
-      }
       
       const payload = {
         // The rules go in Gemini's own system slot, not as the first chat
@@ -1733,7 +1751,7 @@ BEFORE YOU REPLY, CHECK:
         task: think ? 'tutorThink' : mcqSet ? 'mcqGenerate' : 'tutorChat',
         // A Practice MCQ set is charged per question, so 10 cost more than 1.
         // Thinking doubles it, as the Thinking switch promises.
-        usageCategory: mode === 'Practice MCQ' ? 'mcqQuestion' : think ? (hasFiles ? 'tutorThinkFile' : 'tutorThink') : (hasFiles ? 'tutorFile' : 'tutor'),
+        usageCategory: mode === 'Practice MCQ' ? 'mcqQuestion' : think ? (readsFile ? 'tutorThinkFile' : 'tutorThink') : (readsFile ? 'tutorFile' : 'tutor'),
         usageUnits: mode === 'Practice MCQ' ? mcqN * (think ? 2 : 1) : 1,
       };
       console.log("Calling enhanced Gemini API with curriculum focus and file analysis...", {
@@ -1748,8 +1766,9 @@ BEFORE YOU REPLY, CHECK:
       return text;
       
     } catch (error) {
-      // Stop is the student's choice, not an outage: no notice, no backoff.
-      if (error?.stopped) throw error;
+      // Not outages: the student pressed Stop, used up their limit, or asked for
+      // something that needs an account.
+      if (error?.stopped || error?.refused || error?.code === 'ai_usage_limit') throw error;
       console.error('Error calling enhanced Gemini API:', error);
       
       // Consecutive failures raise the wait. Reset on any success (see the
@@ -1757,31 +1776,11 @@ BEFORE YOU REPLY, CHECK:
       // ten-minute wait.
       aiFailureStreak.current += 1;
       const httpCode = (String(error?.message || '').match(/\b(4\d\d|5\d\d)\b/) || [])[1] || '';
-      const retrySpec = `attempt=${aiFailureStreak.current}`
+      error.retrySpec = `attempt=${aiFailureStreak.current}`
         + (error?.retryAfter ? ` retryAfter=${error.retryAfter}` : '')
         + (httpCode ? ` reason=${httpCode}` : '');
-
-      // Check for rate limit error and provide specific message
-      if (error instanceof RateLimitError || error.isRateLimit || 
-          (error.message && (error.message.includes('rate') || error.message.includes('quota') || error.message.includes('429')))) {
-        return `The AI service is at capacity right now.
-
-\`\`\`apex-retry
-${retrySpec}
-\`\`\``;
-      }
-      
-      // Model overloaded / unreachable. Say that and stop.
-      //
-      // This used to emit a page of generic "Study Suggestions" built from a
-      // fuzzy keyword match against the curriculum, presented as though it were
-      // an answer to the question the student asked. Confidently generic filler
-      // during an outage is worse than a plain outage notice.
-      return `I couldn't reach the AI service for that message.
-
-\`\`\`apex-retry
-${retrySpec}
-\`\`\``;
+      error.busy = error instanceof RateLimitError || Boolean(error.isRateLimit) || /\b429\b|quota|rate.?limit/i.test(error.message || '');
+      throw error;
     }
   };
 
@@ -1810,10 +1809,15 @@ ${retrySpec}
   // `ask` sends text other than the input box (a starter card) in a given mode.
   const handleSendMessage = async (ask) => {
     const askText = ask && typeof ask.text === 'string' ? ask.text : null;
-    const turnMode = (askText !== null && ask.mode) || selectedMode;
     const draftText = askText ?? currentMessage;
-    if ((!draftText.trim() && uploadedFiles.length === 0) || isTyping || !activeConversationId) {
-      console.log('Message empty, already typing, or no active conversation, returning');
+    let turnMode = (askText !== null && ask.mode) || selectedMode;
+    // Practice MCQ stays selected after a set; a question about the set gets an
+    // answer, not another set.
+    if (askText === null && turnMode === 'Practice MCQ'
+      && activeMessages.some((m) => m.responseType === 'mcq') && (uploadedFiles.length > 0 || !wantsNewQuestions(draftText))) turnMode = 'Explain';
+    if ((!draftText.trim() && uploadedFiles.length === 0) || isTyping || sendingRef.current) return;
+    if (!activeConversationId) {
+      toast.info('Your chats are still loading. Try again in a moment.');
       return;
     }
 
@@ -1831,12 +1835,15 @@ ${retrySpec}
     } catch (e) {
       // Anything else is a failed read; the limiter fails open on those too.
       if (e?.code === 'ai_usage_limit') {
-        toast.warning(isGuest ? `${e.message} Sign in for a bigger limit.` : e.message);
+        warnLimit(e);
         return;
       }
     }
 
     const messageContent = draftText.trim();
+    if (turnMode === 'Practice MCQ' && mcqCount(messageContent, Infinity) > 20) {
+      toast.info('A set can have up to 20 questions, so this one will have 20.');
+    }
     if (askText !== null && ask.mode) setSelectedMode(ask.mode);
     const filesToSend = [...uploadedFiles]; // Copy files before clearing
     console.log('Processing message:', messageContent);
@@ -1847,21 +1854,23 @@ ${retrySpec}
       id: `user_${Date.now()}`,
       type: 'user',
       content: messageContent || '[Files attached]',
+      mode: turnMode, // so an unanswered question can be asked again after a reload
       timestamp: new Date()
     };
     
     // Only add files property if there are files to send
     if (filesToSend.length > 0) {
       userMessage.files = filesToSend;
+      filesToSend.forEach((f) => sentFilesRef.current.set(f.id, f));
     }
     
     // Clear input and files immediately for better UX
     if (askText === null) setCurrentMessage('');
     setUploadedFiles([]);
-    setFailedTurn(null);
 
+    sendingRef.current = true;
+    let convId = activeConversationId;
     try {
-      let convId = activeConversationId;
       const title = titleFromMessage(
         messageContent || (filesToSend[0] ? `Summary of ${filesToSend[0].name}` : ''),
         `${getSubjectName(selectedSubject)} chat`,
@@ -1870,7 +1879,8 @@ ${retrySpec}
         // First message of a new chat: save the chat now, named after it.
         convId = await saveConversation({ name: title, subject: selectedSubject, lastMessage: '' });
         if (!convId) throw new Error('Could not create the conversation');
-        setActiveConversationId(convId);
+        const savedId = convId;
+        setActiveConversationId((cur) => (cur === DRAFT_CONVERSATION ? savedId : cur));
       } else if (user && !activeMessages.some((m) => m.type === 'user')) {
         // An older empty "AP Biology - Session 3" thread gets a real name too.
         const conv = conversations.find((c) => c.id === convId);
@@ -1880,7 +1890,9 @@ ${retrySpec}
       }
 
       // Save user message to Firebase first
+      setFailedTurn(convId, null);
       const savedMessageId = await saveMessage(convId, userMessage);
+      sendingRef.current = false;
       
       if (savedMessageId) {
         // Generate AI response with file data
@@ -1888,15 +1900,16 @@ ${retrySpec}
         await generateAIResponse(messageContent, filesToSend, { conversationId: convId, mode: turnMode });
       } else {
         // Restore input if save failed
-        setCurrentMessage(messageContent);
-        setUploadedFiles(filesToSend);
+        setCurrentMessage(messageContent, convId);
+        setUploadedFiles(filesToSend, convId);
         console.error('Failed to save message');
         toast.error('Failed to send message. Please try again.');
       }
     } catch (error) {
       // Restore input if error occurred
-      setCurrentMessage(messageContent);
-      setUploadedFiles(filesToSend);
+      sendingRef.current = false;
+      setCurrentMessage(messageContent, convId);
+      setUploadedFiles(filesToSend, convId);
       console.error('Error in handleSendMessage:', error);
       toast.error('An error occurred while sending your message. Please try again.');
     }
@@ -1951,6 +1964,17 @@ ${retrySpec}
         handleSendMessage();
       }
     }
+  };
+
+  const retryTurn = async () => {
+    const t = failedTurn;
+    const convId = activeConversationId;
+    if (t.unsaved) {
+      if (await saveMessage(convId, t.unsaved)) setFailedTurn(convId, null);
+      else toast.error('Still not saved. Check your connection.');
+      return;
+    }
+    generateAIResponse(t.text, t.files, { conversationId: convId, mode: t.mode });
   };
 
   const handleSuggestionClick = (suggestion) => {
@@ -2126,11 +2150,7 @@ ${retrySpec}
   if (!selectedSubject) {
     return (
       <div className="min-h-screen bg-base-950">
-        <SubjectSelector
-          subjects={subjects}
-          selectedSubject={selectedSubject}
-          onSelectSubject={handleSubjectSelect}
-        />
+        <SubjectSelector />
       </div>
     );
   }
@@ -2158,7 +2178,7 @@ ${retrySpec}
       {selectedSubject && (
         <div
           style={{ width: liveWidth ?? sidebarWidth, maxWidth: '90vw', opacity: liveWidth !== null && liveWidth < SIDEBAR_HIDE_AT ? 0.5 : undefined }}
-          className={`fixed lg:relative z-50 lg:z-10 h-full bg-base-850 lg:bg-base-850 border-r border-border flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 lg:opacity-100 ${sidebarHidden ? 'lg:hidden' : ''} ${showMobileSidebar ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 lg:translate-x-0 lg:opacity-100'}`}
+          className={`fixed lg:relative z-50 lg:z-10 h-full bg-base-850 lg:bg-base-850 border-r border-border flex flex-col transition-[transform,opacity,visibility] duration-300 ease-in-out ${sidebarHidden ? 'lg:hidden' : ''} ${showMobileSidebar ? 'translate-x-0 opacity-100' : 'invisible -translate-x-full opacity-0 lg:visible lg:translate-x-0 lg:opacity-100'}`}
         >
           <div
             role="separator"
@@ -2249,7 +2269,8 @@ ${retrySpec}
                 aria-current={activeConversationId === conversation.id ? 'true' : undefined}
                 aria-label={`Open ${conversationLabel(conversation.name)}`}
                 onKeyDown={(e) => {
-                  if (editingConversationId) return;
+                  // Enter on the options button inside is its own, not "open".
+                  if (editingConversationId || e.target !== e.currentTarget) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     handleConversationSelect(conversation.id);
@@ -2261,6 +2282,7 @@ ${retrySpec}
                     {editingConversationId === conversation.id ? (
                       <div className="space-y-2">
                         <Input
+                          aria-label="Chat name"
                           value={editingName}
                           onChange={(e) => setEditingName(e.target.value)}
                           onKeyDown={(e) => {
@@ -2281,6 +2303,7 @@ ${retrySpec}
                               e.stopPropagation();
                               handleRenameConversation(conversation.id, editingName);
                             }}
+                            aria-label="Save name"
                             className="h-6 px-2 text-success-400 hover:text-success-400"
                           >
                             <Check strokeWidth={1.5} className="w-3 h-3" />
@@ -2292,6 +2315,7 @@ ${retrySpec}
                               e.stopPropagation();
                               cancelEditingConversation();
                             }}
+                            aria-label="Cancel renaming"
                             className="h-6 px-2 text-error-400 hover:text-error-400"
                           >
                             <X strokeWidth={1.5} className="w-3 h-3" />
@@ -2304,7 +2328,7 @@ ${retrySpec}
                           {conversationLabel(conversation.name)}
                         </h4>
                         <p className="text-xs text-content-muted mt-1 line-clamp-2">
-                          {previewText(conversation.lastMessage) || 'No messages yet'}
+                          {chatPreview(conversation)}
                         </p>
                         <p className="text-xs text-content-muted mt-1">
                           {conversation.createdAt.toLocaleDateString()}
@@ -2327,6 +2351,7 @@ ${retrySpec}
                           );
                         }}
                         aria-label={`Options for ${conversationLabel(conversation.name)}`}
+                        aria-expanded={showConversationMenu === conversation.id}
                         className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity h-6 w-6 p-0 text-content-muted hover:text-content-primary"
                       >
                         <MoreVertical strokeWidth={1.5} className="w-3 h-3" />
@@ -2335,6 +2360,7 @@ ${retrySpec}
                       {/* Dropdown Menu */}
                       {showConversationMenu === conversation.id && (
                         <motion.div
+                          ref={revealMenu}
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
                           className="absolute right-0 top-6 z-50 bg-base-850 border border-border-strong rounded-lg shadow-raised py-1 min-w-[120px]"
@@ -2470,7 +2496,7 @@ ${retrySpec}
       <div ref={chatContainerRef} className="relative flex-1 overflow-y-auto scroll-touch">
         <div className={`${chatWidth} mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6`}>
           {/* A blank chat: starter cards built from the course's units. */}
-          {visibleMessages.length === 0 && !typingHere && activeConversationId && (
+          {visibleMessages.length === 0 && !isTyping && activeConversationId && (
             <TutorEmptyState
               course={course}
               subjectName={getSubjectName(selectedSubject)}
@@ -2491,6 +2517,7 @@ ${retrySpec}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
+                data-msg
               >
                 <div className={`flex gap-3 ${chatWidth} min-w-0 ${message.type === 'user' ? 'flex-row-reverse' : ''}`}>
                   {/* Avatar */}
@@ -2548,6 +2575,8 @@ ${retrySpec}
                           </div>
                         ) : (
                           message.responseType === 'mcq' && message.mcq ? (
+                            <>
+                            {message.intro && <MarkdownRenderer content={message.intro} className="text-sm leading-relaxed text-content-primary mb-4" />}
                             <MCQSet
                               mcqs={message.mcqs || [message.mcq]}
                               saveKey={message.id}
@@ -2571,6 +2600,7 @@ ${retrySpec}
                                 }
                               }}
                             />
+                            </>
                           ) : (
                             <MarkdownRenderer 
                               content={message.content}
@@ -2581,8 +2611,8 @@ ${retrySpec}
                           )
                         )}
                         
-                        <div className="flex items-center justify-between gap-2 mt-2">
-                          <div className="text-xs text-content-muted flex items-center gap-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-2">
+                          <div className="text-xs text-content-muted flex items-center gap-1.5 min-w-0 flex-1">
                             <span className="flex-shrink-0">
                               {message.timestamp.toLocaleTimeString([], {
                                 hour: '2-digit',
@@ -2623,6 +2653,15 @@ ${retrySpec}
                               )}
                             </button>
                           )}
+                          {/* Rate this reply: sends the whole chat and a note to us. */}
+                          {message.type === 'ai' && (
+                            <ReplyFeedback
+                              reply={message}
+                              messages={messages}
+                              meta={{ subject: getSubjectName(selectedSubject), mode: selectedMode, conversationId: activeConversationId }}
+                              user={user}
+                            />
+                          )}
                         </div>
                       </CardContent>
                     </Card>
@@ -2654,31 +2693,40 @@ ${retrySpec}
           )}
 
           {/* A reply that failed: retry in place instead of retyping. */}
-          {!isTyping && failedTurn && failedTurn.conversationId === activeConversationId && (
-            <div role="alert" className={`flex flex-wrap items-center gap-3 rounded-md border px-3 py-2.5 sm:ml-[52px] ${failedTurn.stopped ? 'border-border bg-base-850' : 'border-error-500/40 bg-error-900/20'}`}>
+          {failedTurn && (failedTurn.retrySpec ? (
+            <RetryCountdown spec={failedTurn.retrySpec} busy={failedTurn.busy} since={failedTurn.at} onRetry={retryTurn} className="sm:ml-[52px]" />
+          ) : (
+            <div role="alert" className={`flex flex-wrap items-center gap-3 rounded-md border px-3 py-2.5 sm:ml-[52px] ${failedTurn.stopped || failedTurn.unanswered ? 'border-border bg-base-850' : 'border-warning-500/40 bg-warning-900/20'}`}>
               <div className="text-sm text-content-secondary flex-1 min-w-[12rem]">
-                {failedTurn.notice
-                  ? <MarkdownRenderer content={failedTurn.notice} className="text-sm" />
-                  : failedTurn.stopped ? 'You stopped this answer.' : "The tutor couldn't answer that just now."}
+                {failedTurn.unsaved ? (
+                  <>
+                    <p className="mb-2 font-medium text-content-primary">This answer couldn't be saved. It will be gone if you leave this page.</p>
+                    {failedTurn.unsaved.mcqs
+                      ? <MCQSet mcqs={failedTurn.unsaved.mcqs} saveKey={failedTurn.unsaved.id} />
+                      : <MarkdownRenderer content={failedTurn.unsaved.content} className="text-sm text-content-primary" />}
+                  </>
+                ) : failedTurn.refused ? failedTurn.refused
+                  : failedTurn.limited ? "Your AI limit is used up, so this wasn't answered."
+                    : failedTurn.stopped ? 'You stopped this answer.'
+                      : failedTurn.unanswered ? "This question hasn't been answered."
+                        : "The tutor couldn't answer that just now."}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const t = failedTurn;
-                  setFailedTurn(null);
-                  generateAIResponse(t.text, t.files, { conversationId: t.conversationId, mode: t.mode });
-                }}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-base-800 hover:bg-base-750 px-3 py-1.5 text-sm text-content-primary"
-              >
-                <RefreshCw strokeWidth={1.5} className="w-4 h-4" aria-hidden="true" /> Try again
-              </button>
+              {!failedTurn.refused && (
+                <button
+                  type="button"
+                  onClick={retryTurn}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-base-800 hover:bg-base-750 px-3 py-1.5 text-sm text-content-primary"
+                >
+                  <RefreshCw strokeWidth={1.5} className="w-4 h-4" aria-hidden="true" /> {failedTurn.unsaved ? 'Save again' : 'Try again'}
+                </button>
+              )}
             </div>
-          )}
+          ))}
 
           {/* Typing indicator / the answer as it streams. No exit fade: the
               saved answer appears in the same frame, and a fading copy showed
               the answer twice for a moment. */}
-            {typingHere && (
+            {isTyping && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -2840,7 +2888,7 @@ ${retrySpec}
               {isTyping ? (
                 <button
                   type="button"
-                  onClick={() => stopRef.current?.abort()}
+                  onClick={() => stopRefs.current.get(activeConversationId)?.abort()}
                   aria-label="Stop the answer"
                   title="Stop"
                   className="inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-base-850 hover:bg-base-750 px-3 py-2 text-sm text-content-primary"
@@ -2909,4 +2957,8 @@ ${retrySpec}
   );
 };
 
-export default AITutors;
+// "/ai-tutors/foo" opened a tutor called "foo" that search engines could list.
+export default function AITutorsPage() {
+  const { subject } = useParams();
+  return subject && !resolveSubjectKey(subject) ? <NotFound /> : <AITutors />;
+}

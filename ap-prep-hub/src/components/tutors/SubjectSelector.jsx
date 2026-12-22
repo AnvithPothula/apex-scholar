@@ -1,33 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '../../utils/helpers';
-import {
-  BookOpen,
-  Brain,
-  Search,
-  TrendingUp,
-  Zap,
-  BarChart3,
-  Beaker,
-  Calculator,
-  Code,
-  Palette,
-  Globe,
-  Users,
-  Landmark,
-  Languages,
-  Music,
-  Atom,
-  TrendingUp as Economics,
-  Brush,
-  Microscope,
-  Earth,
-  Scale,
-  MapPin,
-  Scroll,
-  PenTool
-} from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Card, CardContent, Input } from '../ui/UIComponents';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAvailableSubjects, getSubjectName } from '../../constants/comprehensiveCurriculum';
@@ -39,11 +14,12 @@ import { subjectSlug, subjectBlurb } from '../../constants/subjects';
 import { withStallRecovery } from '../../utils/stallRecovery';
 import errorLogger from '../../utils/errorLogger';
 
-const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
+const tutorPath = (subjectId) => createPageUrl('AITutors', subjectSlug(subjectId) || encodeURIComponent(subjectId));
+
+const SubjectSelector = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
-  const [hoveredSubject, setHoveredSubject] = useState(null);
   const searchRef = React.useRef(null);
 
   // "/" focuses the search, unless the student is already typing somewhere.
@@ -89,7 +65,6 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
         id: subjectKey,
         name: name,
         description: subjectBlurb(subjectKey),
-        icon: getSubjectIcon(subjectKey),
         color: getSubjectColor(subjectKey),
         isUserSubject: userSubjects.includes(subjectKey)
       };
@@ -108,15 +83,6 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
   // Separate filtered subjects into user subjects and others
   const filteredUserSubjects = filteredSubjects.filter(s => s.isUserSubject);
   const filteredOtherSubjects = filteredSubjects.filter(s => !s.isUserSubject);
-
-  const handleSubjectSelect = (subjectId) => {
-    onSelectSubject(subjectId);
-    // Use createPageUrl so the URL stays consistent with the kebab-case
-    // routing migration. Hardcoding "/AITutors/..." here previously caused
-    // a 404 on subject click — React Router's client-side navigation
-    // bypasses Netlify's PascalCase→kebab-case 301 redirects.
-    navigate(createPageUrl('AITutors', subjectSlug(subjectId) || encodeURIComponent(subjectId)));
-  };
 
   const hasUserSubjects = user && filteredUserSubjects.length > 0;
 
@@ -144,7 +110,10 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
             aria-label="Search subjects"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Escape') { setSearchTerm(''); e.currentTarget.blur(); } }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') { setSearchTerm(''); e.currentTarget.blur(); }
+              if (e.key === 'Enter' && searchTerm.trim() && filteredSubjects[0]) navigate(tutorPath(filteredSubjects[0].id));
+            }}
             className="text-base md:text-lg py-4 md:py-5 pr-12"
           />
           {!searchTerm && <kbd aria-hidden="true" className="hidden [@media(hover:hover)]:flex absolute right-4 top-1/2 -translate-y-1/2 items-center justify-center w-6 h-6 rounded-sm border border-border text-xs text-content-muted pointer-events-none">/</kbd>}
@@ -184,14 +153,10 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
                 // visible; `layout` still animates re-flow when filtering.
               >
                 <AnimatePresence>
-                  {filteredUserSubjects.map((subject, index) => (
+                  {filteredUserSubjects.map((subject) => (
                     <SubjectCard
                       key={subject.id}
                       subject={subject}
-                      index={index}
-                      hoveredSubject={hoveredSubject}
-                      setHoveredSubject={setHoveredSubject}
-                      handleSubjectSelect={handleSubjectSelect}
                       isUserSubject={true}
                     />
                   ))}
@@ -239,14 +204,10 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
                 // visible; `layout` still animates re-flow when filtering.
               >
                 <AnimatePresence>
-                  {filteredOtherSubjects.map((subject, index) => (
+                  {filteredOtherSubjects.map((subject) => (
                     <SubjectCard
                       key={subject.id}
                       subject={subject}
-                      index={index}
-                      hoveredSubject={hoveredSubject}
-                      setHoveredSubject={setHoveredSubject}
-                      handleSubjectSelect={handleSubjectSelect}
                       isUserSubject={false}
                     />
                   ))}
@@ -260,110 +221,35 @@ const SubjectSelector = ({ subjects, selectedSubject, onSelectSubject }) => {
   );
 };
 
-// SubjectCard Component
-const SubjectCard = React.forwardRef(({ subject, index, hoveredSubject, setHoveredSubject, handleSubjectSelect, isUserSubject }, ref) => (
-  <motion.div
-    ref={ref}
-    key={subject.id}
-    layout
-    exit={{ opacity: 0, y: -15 }}
-    onHoverStart={() => setHoveredSubject(subject.id)}
-    onHoverEnd={() => setHoveredSubject(null)}
-  >
-    <Card
-      className={`cursor-pointer h-full bg-base-850/80 backdrop-blur-sm border transition-all duration-200 relative rounded-md overflow-hidden ${
-        subject.color.border
-      } ${
-        hoveredSubject === subject.id
-          ? `shadow-lg ${subject.color.glow}`
-          : ''
-      }`}
-      onClick={() => handleSubjectSelect(subject.id)}
-    >
-      {/* Category color stripe at top for user subjects */}
-      {isUserSubject && (
-        <div className={`h-0.5 ${subject.color.bg}`} />
-      )}
+const SubjectCard = React.forwardRef(({ subject, isUserSubject }, ref) => (
+  <motion.div ref={ref} layout exit={{ opacity: 0, y: -15 }}>
+    <Link to={tutorPath(subject.id)} className="block h-full rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-content-muted">
+      <Card
+        className={`h-full bg-base-850/80 backdrop-blur-sm border transition-all duration-200 relative rounded-md overflow-hidden hover:shadow-lg ${subject.color.border} ${subject.color.glow}`}
+      >
+        {/* Category color stripe at top for user subjects */}
+        {isUserSubject && (
+          <div className="h-0.5" style={{ backgroundColor: subject.color.accent }} />
+        )}
 
-      <CardContent className="p-0">
-        <div className={isUserSubject ? 'p-5' : 'p-4'}>
-          <div className="flex items-center gap-3 mb-2">
-            <div className={`w-2.5 h-2.5 rounded-full ${subject.color.bg} flex-shrink-0`} />
-            <h3 className={`font-semibold text-content-primary ${isUserSubject ? 'text-base' : 'text-sm'}`}>
-              {subject.name}
-            </h3>
+        <CardContent className="p-0">
+          <div className={isUserSubject ? 'p-5' : 'p-4'}>
+            <div className={`flex items-start gap-3 mb-2 ${isUserSubject ? 'text-base' : 'text-sm'}`}>
+              {/* 1lh tall, so the dot sits on the title's first line. */}
+              <span className="flex h-[1lh] items-center flex-shrink-0" aria-hidden="true">
+                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: subject.color.accent }} />
+              </span>
+              <h3 className="font-semibold text-content-primary">{subject.name}</h3>
+            </div>
+
+            <p className={`text-content-muted leading-relaxed ml-[1.375rem] ${isUserSubject ? 'text-sm' : 'text-xs'}`}>
+              {subject.description}
+            </p>
           </div>
-
-          <p className={`text-content-muted leading-relaxed ${isUserSubject ? 'text-sm ml-5.5' : 'text-xs ml-5.5'}`} style={{ marginLeft: '1.375rem' }}>
-            {subject.description}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </Link>
   </motion.div>
 ));
 
-// Helper functions for dynamic styling - consistent with AITutors
-function getSubjectIcon(subjectId) {
-  const iconMap = {
-    'biology': Microscope,
-    'chemistry': Beaker,
-    'physics': Atom,
-    'environmental': Earth,
-    'psychology': Brain,
-    'calculus': Calculator,
-    'statistics': BarChart3,
-    'precalculus': Calculator,
-    'computer': Code,
-    'computerScience': Code,
-    'programming': Code,
-    'english': BookOpen,
-    'literature': BookOpen,
-    'language': Languages,
-    'composition': PenTool,
-    'chinese': Languages,
-    'french': Languages,
-    'german': Languages,
-    'italian': Languages,
-    'japanese': Languages,
-    'spanish': Languages,
-    'latin': Scroll,
-    'history': Landmark,
-    'government': Scale,
-    'politics': Users,
-    'geography': MapPin,
-    'humanGeography': Globe,
-    'worldHistory': Globe,
-    'usHistory': Landmark,
-    'europeanHistory': Landmark,
-    'economics': Economics,
-    'macroeconomics': TrendingUp,
-    'microeconomics': BarChart3,
-    'art': Palette,
-    'studio': Brush,
-    'drawing': PenTool,
-    'design': Palette,
-    'music': Music,
-    'research': BookOpen,
-    'seminar': Users
-  };
-
-  const subjectLower = subjectId?.toLowerCase() || '';
-
-  for (const [key, icon] of Object.entries(iconMap)) {
-    if (subjectLower.includes(key.toLowerCase())) {
-      return icon;
-    }
-  }
-
-  if (subjectLower.includes('ap physics 1')) return Microscope;
-  if (subjectLower.includes('ap physics 2')) return Atom;
-  if (subjectLower.includes('mechanics')) return Calculator;
-  if (subjectLower.includes('electricity') || subjectLower.includes('magnetism')) return Zap;
-  if (subjectLower.includes('comparative')) return Globe;
-
-  return BookOpen;
-}
-
-
-export default React.memo(SubjectSelector);
+export default SubjectSelector;

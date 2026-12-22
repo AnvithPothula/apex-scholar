@@ -52,6 +52,7 @@ const COMPONENTS = {
   'government-builder': lazy(() => import('../study/GovernmentBuilder')),
   'enzyme-lab': lazy(() => import('../study/EnzymeLab')),
   'chemiosmosis-lab': lazy(() => import('../study/ChemiosmosisLab')),
+  'mitosis-lab': lazy(() => import('../study/MitosisLab')),
   'conditioning-lab': lazy(() => import('../study/ConditioningLab')),
   'schedule-lab': lazy(() => import('../study/ScheduleLab')),
   'implicit-lab': lazy(() => import('../study/ImplicitLab')),

@@ -197,6 +197,7 @@ to that unit's pack too and re-verify that page.
 | `government-builder` | Give the national government the powers the Articles lacked; 6 crises of the 1780s solved vs Anti-Federalist objections; presets Articles / 1787 / Bill of Rights (APUSH 3, AP Gov 1) |
 | `enzyme-lab` | Amylase or pepsin: temperature, pH, substrate sliders and competitive/noncompetitive inhibitor; rate vs substrate curve (McCreary Biology) |
 | `chemiosmosis-lab` | Mitochondrial ETC: toggle O₂, uncoupler, blocked ATP synthase; electron flow, H⁺ gradient, ATP, heat |
+| `mitosis-lab` | One cell (4 chromosomes) from G₂ to cytokinesis: play/scrub/jump, animal or plant, live chromosome/chromatid/DNA/nuclei/cell counts, blocked spindle, skipped cytokinesis. For AP Bio Unit 4 |
 | `conditioning-lab` | Classical conditioning: tone + food, tone alone, rest, similar tone, light + tone; CR strength over trials (acquisition, extinction, spontaneous recovery, generalization, higher-order) |
 | `schedule-lab` | Cumulative records for CRF, FR 10, VR 10, FI, VI with reinforcer ticks; optional extinction phase (resistance to extinction) |
 | `implicit-lab` | Move a point on x²+y²=25, x²+xy+y²=7 or the folium; dy/dx = N/D, tangent line, horizontal/vertical tangents, quick-pick points (McCreary Calculus) |

@@ -57,6 +57,7 @@ import ConnotationLab from '../components/study/ConnotationLab';
 import GovernmentBuilder from '../components/study/GovernmentBuilder';
 import EnzymeLab from '../components/study/EnzymeLab';
 import ChemiosmosisLab from '../components/study/ChemiosmosisLab';
+import MitosisLab from '../components/study/MitosisLab';
 import ConditioningLab from '../components/study/ConditioningLab';
 import ScheduleLab from '../components/study/ScheduleLab';
 import ImplicitLab from '../components/study/ImplicitLab';
@@ -116,7 +117,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'paragraph-builder': ParagraphBuilder, 'frame-builder': FrameBuilder,
   'transition-lab': TransitionLab, 'connotation-lab': ConnotationLab,
   'government-builder': GovernmentBuilder,
-  'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab,
+  'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab, 'mitosis-lab': MitosisLab,
   'conditioning-lab': ConditioningLab, 'schedule-lab': ScheduleLab,
   'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab, 'parametric-lab': ParametricLab, 'series-lab': SeriesLab,
   'revenue-lab': RevenueLab,

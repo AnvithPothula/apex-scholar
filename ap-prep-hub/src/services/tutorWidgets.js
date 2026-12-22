@@ -39,11 +39,12 @@ const CHART = `apex-chart — a still chart of data: bar (compare categories), l
 \`\`\`apex-chart
 {"title": "US electricity sources, 2023", "type": "pie", "labels": ["Natural gas", "Coal", "Nuclear", "Renewables"], "series": [{"label": "Share (%)", "values": [43, 16, 19, 22]}]}
 \`\`\`
-Keys: "type" bar | line | pie, "labels" (2-12), "series" (1-4, each {"label", "values"} with one number per label; pie uses one series), optional "xLabel", "yLabel". Say where the numbers come from or that they are illustrative.`;
+Keys: "type" bar | line | pie, "labels" (2-12, up to 40 for a line), "series" (1-4, each {"label", "values"} with one number per label, null where there is no data; pie uses one series), optional "xLabel", "yLabel". Say where the numbers come from or that they are illustrative.`;
 
+// Models copy this example, so keep it a topic with no ready-made figure or lab.
 const DIAGRAM = `apex-diagram — a bare list of stages in a loop ("cycle") or in order ("flow"). Use apex-figure instead whenever where things happen, or what goes in and out, matters.
 \`\`\`apex-diagram
-{"title": "The cell cycle", "layout": "cycle", "nodes": [{"label": "G1", "note": "The cell grows and makes proteins."}, {"label": "S", "note": "DNA is replicated."}, {"label": "G2", "note": "The cell checks the copied DNA and prepares to divide."}, {"label": "M", "note": "Mitosis and cytokinesis make two cells."}]}
+{"title": "How a bill becomes a law", "layout": "flow", "nodes": [{"label": "Introduced", "note": "A member of Congress files the bill."}, {"label": "Committee", "note": "A committee studies, changes or drops it."}, {"label": "Floor votes", "note": "Both chambers must pass the same text."}, {"label": "President", "note": "The president signs or vetoes it."}]}
 \`\`\`
 Keys: "layout" cycle | flow, "nodes" (2-8, each {"label" up to 30 characters, "note" one short sentence}).`;
 
@@ -55,11 +56,11 @@ const DRAWING_SUBJECTS = /biology|psychology|environmental/i;
 function figureDoc(subject) {
   const library = figuresFor(subject);
   const lib = library.length
-    ? `READY-MADE FIGURES for this course, drawn by hand and checked. When one fits, use it instead of drawing your own:
+    ? `READY-MADE FIGURES for this course, drawn by hand and checked. Use one only when it shows the exact topic asked about; it always keeps its own title and caption, so never use one to stand in for a different topic (energy-flow is not the cell cycle). When one fits, use it instead of drawing your own:
 \`\`\`apex-figure
 {"use": "${library[0][0]}"}
 \`\`\`
-Optional "highlight": [item ids or part names] to focus on part of it, "steps": false for a still picture, "title", "caption". Names:
+Optional "highlight": [item ids or part names] to focus on part of it, "steps": false for a still picture. Names:
 ${library.map(([name, f]) => `- ${name}: ${f.about}`).join('\n')}
 
 `
@@ -68,7 +69,7 @@ ${library.map(([name, f]) => `- ${name}: ${f.about}`).join('\n')}
     ? `Drawings ("art") and the parts each can label: ${LABELLED_ART.map(([n, a]) => `${n} (${Object.keys(a.parts).join(', ')})`).join('; ')}. Icons: ${ICON_ART.join(', ')}.`
     : `Drawings ("art"): ${Object.keys(ART).join(', ')}.`;
   return `apex-figure — an illustrated, textbook-style figure: cells and organelles drawn properly, processes as labelled boxes and molecules inside compartments, joined by arrows. Dots can flow along arrows, and "steps" let the student build it up stage by stage, so it is both a still picture and an animation. Use it for structures and for processes where location, inputs and outputs matter (photosynthesis, respiration, membrane transport, gene expression, nutrient cycles, a galvanic cell, the circular flow). Tapping anything with a "note" shows the note.
-${lib}DRAW YOUR OWN when no ready-made figure fits:
+${lib}DRAW YOUR OWN when no ready-made figure shows the topic (or use apex-diagram for a bare list of stages):
 \`\`\`apex-figure
 {"title": "Facilitated diffusion through a channel protein", "height": 56, "regions": [{"id": "mem", "shape": "membrane", "x": 50, "y": 28, "w": 100, "h": 10}], "items": [{"id": "out", "kind": "text", "label": "Outside: high K+", "x": 22, "y": 6}, {"id": "in", "kind": "text", "label": "Inside: low K+", "x": 22, "y": 51}, {"id": "ch", "kind": "box", "label": "Channel", "x": 50, "y": 28, "w": 9, "h": 16, "color": "purple", "note": "Its hydrophilic pore lets K+ cross the hydrophobic core of the membrane."}, {"id": "k1", "kind": "molecule", "label": "K+", "x": 50, "y": 8, "color": "orange"}, {"id": "k2", "kind": "molecule", "label": "K+", "x": 50, "y": 49, "color": "orange"}, {"id": "why", "kind": "text", "label": "Down its gradient: no ATP used", "x": 78, "y": 40, "size": "small"}], "arrows": [{"from": "k1", "to": "k2", "flow": true, "color": "orange"}], "steps": [{"text": "K+ is more concentrated outside the cell.", "show": ["k1", "out", "in"]}, {"text": "It diffuses through the channel down its gradient, with no ATP: facilitated diffusion.", "show": ["k2", "k1>k2", "why"]}]}
 \`\`\`

@@ -79,28 +79,29 @@ export function base64ToUint8Array(b64) {
   }
 }
 
+/** A PDF's text with page markers: { text, pagesRead, totalPages, cut }. A scan
+ *  has no text ('' back). `cut` is true when pages or characters were left out. */
 export async function extractPdfTextFromBase64(base64Data, opts = {}) {
   // Lazy load pdfjs when actually needed
   const pdfjs = await loadPdfJs();
 
-  const { maxPages = 2, maxChars = 3000 } = opts;
+  const { maxPages = 60, maxChars = 60000 } = opts;
   const data = base64ToUint8Array(base64Data);
   const loadingTask = pdfjs.getDocument({ data });
   const doc = await loadingTask.promise;
   const total = doc.numPages;
   const pagesToRead = Math.min(maxPages, total);
   let text = '';
-  for (let p = 1; p <= pagesToRead; p++) {
+  let pagesRead = 0;
+  for (let p = 1; p <= pagesToRead && text.length < maxChars; p++) {
     const page = await doc.getPage(p);
     const content = await page.getTextContent();
-    const strings = content.items.map((it) => ('str' in it ? it.str : '')).filter(Boolean);
-    text += strings.join(' ') + '\n\n';
-    if (text.length > maxChars) {
-      text = text.slice(0, maxChars) + '...';
-      break;
-    }
+    const body = content.items.map((it) => ('str' in it ? it.str : '')).filter(Boolean).join(' ').trim();
+    if (body) text += `[Page ${p}]\n${body}\n\n`;
+    pagesRead = p;
   }
-  return text.trim();
+  const cut = pagesRead < total || text.length > maxChars;
+  return { text: text.slice(0, maxChars).trim(), pagesRead, totalPages: total, cut };
 }
 
 export async function extractCitationsFromPdfUrl(url, query, opts = {}) {

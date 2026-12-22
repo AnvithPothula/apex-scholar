@@ -217,10 +217,10 @@ export function parseStepsSpec(raw) {
   const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
   if (!spec || typeof spec !== 'object' || !Array.isArray(spec.steps)) return null;
   const steps = spec.steps
-    .slice(0, 12)
+    .slice(0, 40) // 12 used to drop the end of a long solution without a word
     .map((s) => (typeof s === 'string'
-      ? { title: '', body: s.trim().slice(0, 2000) }
-      : { title: str(s && s.title, 120), body: str(s && s.body, 2000) }))
+      ? { title: '', body: s.trim().slice(0, 4000) }
+      : { title: str(s && s.title, 120), body: str(s && s.body, 4000) }))
     .filter((s) => s.title || s.body);
   if (steps.length < 1) return null;
   return { title: str(spec.title, 120), steps, answer: str(spec.answer, 600) };
@@ -281,16 +281,23 @@ const color = (v, i = 0) => (COLORS.includes(v) ? v : COLORS[i % 4]);
 export function parseChartSpec(raw) {
   const spec = typeof raw === 'string' ? parseModelJson(raw) : raw;
   if (!spec || typeof spec !== 'object') return null;
-  const type = ['bar', 'line', 'pie'].includes(spec.type) ? spec.type : 'bar';
-  const labels = (Array.isArray(spec.labels) ? spec.labels : []).slice(0, 12).map((l) => str(String(l ?? ''), 24));
+  const all = Array.isArray(spec.labels) ? spec.labels : [];
+  // More than 12 slices can't be read, and leaving some out changes every share.
+  const type = ['bar', 'line', 'pie'].includes(spec.type) && !(spec.type === 'pie' && all.length > 12) ? spec.type : 'bar';
+  const labels = all.slice(0, 40).map((l) => str(String(l ?? ''), 24));
   if (labels.length < 2) return null;
   const series = (Array.isArray(spec.series) ? spec.series : []).slice(0, type === 'pie' ? 1 : 4)
     .map((s, i) => ({
       label: str(s && s.label, 30),
-      values: labels.map((_, j) => { const v = num(s && Array.isArray(s.values) ? s.values[j] : NaN); return finite(v) ? v : 0; }),
+      // A value the tutor left out is null, never 0: a missing year is not a zero one.
+      values: labels.map((_, j) => {
+        const given = s && Array.isArray(s.values) ? s.values[j] : null;
+        const v = given === null || given === '' ? NaN : num(given);
+        return finite(v) ? v : null;
+      }),
       color: color(s && s.color, i),
     }));
-  if (!series.length || (type === 'pie' && series[0].values.some((v) => v < 0))) return null;
+  if (!series.some((s) => s.values.some((v) => v !== null)) || (type === 'pie' && series[0].values.some((v) => v < 0))) return null;
   return { title: str(spec.title, 80), type, labels, series, xLabel: str(spec.xLabel, 30), yLabel: str(spec.yLabel, 30) };
 }
 

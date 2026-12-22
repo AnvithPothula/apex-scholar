@@ -35,6 +35,13 @@ describe('geometry', () => {
 });
 
 describe('library figures', () => {
+  it('keeps its own title and caption, so it cannot pose as another topic', () => {
+    const spec = parseFigureSpec({ use: 'energy-flow', title: 'The Cell Cycle', caption: 'G1, S, G2, M' });
+    expect(spec.title).toBe(chem(FIGURES['energy-flow'].title));
+    expect(spec.caption).toBe(chem(FIGURES['energy-flow'].spec.caption));
+    expect(parseFigureSpec({ use: 'cell cycle' }).library).toBe('cell-cycle');
+  });
+
   it.each(Object.keys(FIGURES))('%s parses with every arrow and step reference intact', (name) => {
     const f = FIGURES[name];
     const spec = parseFigureSpec({ use: name });

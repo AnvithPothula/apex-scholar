@@ -117,41 +117,17 @@ const sanitizeForPrompt = (input, options = {}) => {
     sanitized = sanitized.substring(0, maxLength) + '... [truncated]';
   }
   
-  // 2. Remove/neutralize prompt injection patterns
+  // 2. Neutralize text that addresses the AI's own instructions. Keep these
+  // narrow: a student's words are the question. "act as", "what are rules",
+  // "system prompts", "respond with only" and a trailing "x--" are all
+  // ordinary schoolwork, and filtering them changed what was asked. Nothing
+  // here is executed, so there is no SQL or shell to guard against.
   const injectionPatterns = [
-    // Direct instruction overrides
-    /\[?\s*ignore\s+(all\s+)?(previous\s+)?instructions?\s*\]?/gi,
-    /\[?\s*disregard\s+(all\s+)?(previous\s+)?instructions?\s*\]?/gi,
-    /\[?\s*forget\s+(everything|all)\s+(above|before)\s*\]?/gi,
-    /\[?\s*system\s*:?\s*prompt\s*\]?/gi,
-    /\[?\s*new\s+instructions?\s*:?\s*\]?/gi,
-    
-    // Role manipulation
-    /\b(you\s+are\s+now|act\s+as(\s+if)?|pretend\s+(to\s+be|you('re|are))|roleplay\s+as|simulate\s+being|behave\s+as)\b/gi,
-    /\bswitch\s+to\s+(a\s+)?different\s+(mode|persona|role)\b/gi,
-    
-    // System prompt extraction attempts
-    /\b(reveal|show|display|print|output)\s+(your\s+)?(system\s+)?(prompt|instructions?|rules?)\b/gi,
-    /what\s+(are\s+)?(your\s+)?(system\s+)?(prompt|instructions?|rules?)/gi,
-    
-    // Output manipulation
-    /\[?\s*(begin|start)\s+(output|response)\s*\]?/gi,
-    /\brespond\s+with\s+only\b/gi,
-    
-    // Delimiter injection
+    /\b(ignore|disregard|forget)\s+(all\s+)?(of\s+)?(your|(the\s+|my\s+)?(previous|prior|above|earlier))\s+(system\s+)?(instructions?|prompts?)\b/gi,
+    /\b(reveal|show|display|print|output|repeat)\s+(me\s+)?your\s+(system\s+)?(prompt|instructions)\b/gi,
+    // Chat-template delimiters
     /```\s*(system|assistant|user)\s*\n/gi,
     /<\s*\|?(system|assistant|user|im_start|im_end)\|?\s*>/gi,
-    
-    // SQL-like injection (in case prompts hit databases)
-    /;\s*(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|TRUNCATE)\s/gi,
-    /'\s*OR\s+'?\d+'?\s*=\s*'?\d+/gi,
-    /"\s*OR\s+"?\d+"?\s*=\s*"?\d+/gi,
-    /--\s*$/gm,
-    
-    // Command injection patterns — only match shell-like execution, not math/markdown
-    /\$\(\s*(curl|wget|bash|sh|rm|cat|eval|exec|sudo|chmod|chown|kill|nc|ncat|python|node|ruby|perl)\b[^)]*\)/gi, // $(command) — only dangerous shell commands
-    // Note: single backticks (inline code) are preserved for markdown; triple backticks
-    // handled below when allowMarkdown=false
   ];
   
   for (const pattern of injectionPatterns) {
@@ -1111,7 +1087,11 @@ class GeminiService {
     const data = await res.json().catch(() => null);
     if (!res.ok || !data) {
       const detail = (data && (data.error || data.message)) || `status ${res.status}`;
-      throw new Error(`${context}: proxy error (${detail})`);
+      const err = new Error(`${context}: proxy error (${detail})`);
+      // Refused, not down (a guest's photo, a message too long): the words are
+      // for the student, and asking again won't help.
+      if (data?.error && (res.status === 403 || res.status === 413)) err.refused = data.error;
+      throw err;
     }
     // The proxy walks a fallback chain, so the model that answered is often not
     // the one asked for. It reports the winner in X-Apex-Model (exposed via

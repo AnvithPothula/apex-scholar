@@ -30,8 +30,10 @@ export default function SimWidget({ spec: raw, fallback, renderMarkdown }) {
   const md = (text) => (renderMarkdown ? renderMarkdown(text) : <p>{text}</p>);
 
   const choose = (c) => {
-    setMeters((m) => Object.fromEntries(spec.meters.map((x) => [x.id, Math.min(x.max, Math.max(x.min, (m[x.id] ?? x.value) + (c.effects[x.id] || 0)))])));
-    setLast(c);
+    const next = Object.fromEntries(spec.meters.map((x) => [x.id, Math.min(x.max, Math.max(x.min, meters[x.id] + (c.effects[x.id] || 0)))]));
+    setMeters(next);
+    // The change shown is the one that happened: +10 on a full meter moves nothing.
+    setLast({ ...c, effects: Object.fromEntries(spec.meters.map((x) => [x.id, next[x.id] - meters[x.id]])) });
     setPath((p) => [...p, c.label]);
     setScene(c.next);
   };
@@ -61,7 +63,8 @@ export default function SimWidget({ spec: raw, fallback, renderMarkdown }) {
                   <span className="truncate">{m.label}</span>
                   <span className="tabular-nums text-content-secondary">
                     {fmt(v)}
-                    {delta ? <span className={delta > 0 ? 'text-success-400' : 'text-error-400'}> {delta > 0 ? '+' : ''}{fmt(delta)}</span> : null}
+                    {/* One color: up is bad for some meters (inflation, unrest). */}
+                    {delta ? <span className="text-primary-400"> {delta > 0 ? '+' : ''}{fmt(delta)}</span> : null}
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 rounded bg-base-800" role="meter" aria-label={m.label} aria-valuemin={m.min} aria-valuemax={m.max} aria-valuenow={Math.round(v)}>

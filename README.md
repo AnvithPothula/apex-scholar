@@ -104,9 +104,14 @@ Locally, tutor answers arrive all at once, because the Netlify fallback can't st
 ### AI disclosure 
 
 - Most of the code in this repository was written by AI coding assistants, mainly Claude Code. However, I decided what to build and how everything should work, reviewed the changes, tested everything by hand, and found and reported the bugs that the AI then fixed.
-- Inside the app, Apex Scholar uses AI. Google Gemini writes the tutor answers, practice questions, explanations and grading feedback. Because that content can be wrong, the answers cite the official course framework, and answer keys are double-checked by a second model.
+- Inside the app, Apex Scholar uses AI. Google Gemini writes the tutor answers, practice questions, explanations and grading feedback. Because that content can be wrong, the answers use the official course framework, and answer keys are double-checked by a second model. Under each tutor answer, a thumbs up or down lets a student tell us what was wrong, so that mistakes can be fixed.
 - The study packs and curriculum data were written with AI from each course's official College Board framework. Also, the scoring guidelines the grader uses come from the College Board itself, not the AI.
 - This README was completely written by me.
 
 ### Note:
 There is another README at [ap-prep-hub/README.md](ap-prep-hub/README.md) that has more technical details about the code and how to run it.
+
+### Testing Credentials: 
+Username: phantom-judge@example.com  
+
+Password: Password123! 

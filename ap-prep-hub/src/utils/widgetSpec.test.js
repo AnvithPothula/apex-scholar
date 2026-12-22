@@ -51,6 +51,7 @@ describe('parseStepsSpec', () => {
   });
 
   it('returns null without steps', () => {
+    expect(parseStepsSpec(JSON.stringify({ steps: Array.from({ length: 15 }, (_, i) => `Step ${i}`) })).steps).toHaveLength(15);
     expect(parseStepsSpec('{"title": "x"}')).toBeNull();
     expect(parseStepsSpec('{"steps": []}')).toBeNull();
   });
@@ -98,10 +99,15 @@ describe('still and moving visual specs', () => {
   // eslint-disable-next-line global-require
   const { parseChartSpec, parseDiagramSpec, parseSceneSpec } = require('./widgetSpec');
 
-  it('reads a chart and pads missing values with 0', () => {
+  it('reads a chart and leaves missing values empty', () => {
     const c = parseChartSpec('{"type": "bar", "labels": ["A", "B", "C"], "series": [{"label": "x", "values": [1, "2"]}]}');
-    expect(c.series[0].values).toEqual([1, 2, 0]);
+    expect(c.series[0].values).toEqual([1, 2, null]);
     expect(parseChartSpec('{"type": "pie", "labels": ["A", "B"], "series": [{"values": [1, -1]}]}')).toBeNull();
+    // Left out is not zero.
+    expect(parseChartSpec('{"type": "line", "labels": ["A", "B", "C"], "series": [{"values": [1, null]}]}').series[0].values).toEqual([1, null, null]);
+    expect(parseChartSpec('{"labels": ["A", "B"], "series": [{"values": []}]}')).toBeNull();
+    const many = JSON.stringify({ type: 'pie', labels: Array.from({ length: 14 }, (_, i) => `L${i}`), series: [{ values: Array(14).fill(1) }] });
+    expect(parseChartSpec(many)).toMatchObject({ type: 'bar', labels: { length: 14 } });
     expect(parseChartSpec('{"labels": ["only one"], "series": [{"values": [1]}]}')).toBeNull();
   });
 

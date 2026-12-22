@@ -69,7 +69,9 @@ exports.handler = async (event) => {
   };
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
   if (event.httpMethod !== 'POST') return reply(405, headers, { error: 'Method not allowed' });
-  if ((event.body || '').length > 20000) return reply(413, headers, { error: 'Feedback is too long' });
+  // Feedback on a tutor reply carries the whole chat (trimmed to ~150k
+  // characters in the browser); everything else is a short form.
+  if ((event.body || '').length > 300000) return reply(413, headers, { error: 'Feedback is too long' });
 
   const { app, error: adminError } = getAdminApp();
   if (!app) {

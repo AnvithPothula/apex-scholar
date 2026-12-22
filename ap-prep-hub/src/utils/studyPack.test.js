@@ -1389,3 +1389,26 @@ describe('AP Calc BC unit 9 and 10 labs', () => {
     expect(Math.abs(taylorAt('geo', 12, 1.5) + 2)).toBeGreaterThan(Math.abs(taylorAt('geo', 4, 1.5) + 2)); // outside the interval
   });
 });
+
+describe('AP Bio mitosis lab', () => {
+  const { mitosisState, PHASES } = require('../components/study/MitosisLab');
+  const at = (id, opts) => mitosisState(PHASES.find((p) => p.id === id).stop, opts);
+
+  it('each jump button lands in its own phase, in the CED order', () => {
+    expect(PHASES.map((p) => mitosisState(p.stop).phase)).toEqual(['g2', 'prophase', 'metaphase', 'anaphase', 'telophase', 'cytokinesis']);
+  });
+
+  it('counts chromosomes by centromere and ends with two cells like the parent', () => {
+    expect(at('g2')).toMatchObject({ chromosomes: 4, joined: 8, dna: 8, nuclei: 1, cells: 1 });
+    expect(at('metaphase')).toMatchObject({ chromosomes: 4, joined: 8, dna: 8, nuclei: 0 });
+    expect(at('anaphase')).toMatchObject({ chromosomes: 8, joined: 0, dna: 8, nuclei: 0 });
+    expect(at('telophase')).toMatchObject({ chromosomes: 8, nuclei: 2, cells: 1 });
+    expect(at('cytokinesis')).toMatchObject({ chromosomes: 4, joined: 0, dna: 4, nuclei: 2, cells: 2 });
+  });
+
+  it('a blocked spindle stops before metaphase; no cytokinesis leaves one cell with two nuclei', () => {
+    expect(mitosisState(100, { change: 'no-spindle' })).toMatchObject({ phase: 'prophase', stuck: true, chromosomes: 4, cells: 1 });
+    expect(mitosisState(100, { change: 'no-cytokinesis' })).toMatchObject({ chromosomes: 8, dna: 8, nuclei: 2, cells: 1 });
+    expect(at('cytokinesis', { plant: true }).notes[0]).toMatch(/cell plate/);
+  });
+});
