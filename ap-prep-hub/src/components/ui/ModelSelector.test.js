@@ -6,11 +6,12 @@ describe('getModelLabel', () => {
     expect(getModelLabel('gemini-2.0-flash')).toBe('Standard');
   });
 
-  it('falls back to the bare id for models the picker never lists', () => {
+  it('names the models the picker never lists from their id', () => {
     // The proxy's fallback chain serves models that are not in the dropdown.
-    // Showing the true id beats showing a wrong friendly name.
-    expect(getModelLabel('models/gemini-2.5-flash-lite')).toBe('gemini-2.5-flash-lite');
-    expect(getModelLabel('google/gemini-2.0-flash-exp')).toBe('gemini-2.0-flash-exp');
+    // Naming the true model beats showing a wrong friendly name.
+    expect(getModelLabel('models/gemini-2.5-flash-lite')).toBe('Gemini 2.5 Flash Lite');
+    expect(getModelLabel('google/gemini-2.0-flash-exp')).toBe('Gemini 2.0 Flash');
+    expect(getModelLabel('gemma-4-26b-a4b-it')).toBe('Gemma 4 26b');
   });
 
   it('returns null for no model so callers render nothing', () => {

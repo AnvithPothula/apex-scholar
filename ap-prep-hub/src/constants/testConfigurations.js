@@ -126,7 +126,7 @@ export const TEST_CONFIGURATIONS = {
       { id: 'unit5', name: 'Unit 5: Analytical Applications of Differentiation', topics: ['Mean Value Theorem', 'Extrema', 'Curve sketching', 'Optimization'] },
       { id: 'unit6', name: 'Unit 6: Integration and Accumulation of Change', topics: ['Antiderivatives', 'Riemann sums', 'Fundamental Theorem of Calculus'] },
       { id: 'unit7', name: 'Unit 7: Differential Equations', topics: ['Slope fields', 'Separation of variables', 'Exponential growth'] },
-      { id: 'unit8', name: 'Unit 8: Applications of Integration', topics: ['Area between curves', 'Volume', 'Arc length', 'Average value'] }
+      { id: 'unit8', name: 'Unit 8: Applications of Integration', topics: ['Average value', 'Area between curves', 'Volume'] }
     ],
     difficulties: ['Easy', 'Medium', 'Hard', 'Standard AP Test']
   },
@@ -153,8 +153,8 @@ export const TEST_CONFIGURATIONS = {
       { id: 'unit3', name: 'Unit 3: Differentiation: Composite, Implicit, and Inverse Functions', topics: ['Chain rule', 'Implicit differentiation', 'Inverse functions'] },
       { id: 'unit4', name: 'Unit 4: Contextual Applications of Differentiation', topics: ['Related rates', 'Linear approximation', 'L\'Hopital\'s rule'] },
       { id: 'unit5', name: 'Unit 5: Analytical Applications of Differentiation', topics: ['Mean Value Theorem', 'Extrema', 'Curve sketching', 'Optimization'] },
-      { id: 'unit6', name: 'Unit 6: Integration and Accumulation of Change', topics: ['Antiderivatives', 'Riemann sums', 'Fundamental Theorem of Calculus'] },
-      { id: 'unit7', name: 'Unit 7: Differential Equations', topics: ['Slope fields', 'Separation of variables', 'Exponential growth'] },
+      { id: 'unit6', name: 'Unit 6: Integration and Accumulation of Change', topics: ['Antiderivatives', 'Riemann sums', 'Fundamental Theorem of Calculus', 'Integration by parts', 'Improper integrals'] },
+      { id: 'unit7', name: 'Unit 7: Differential Equations', topics: ['Slope fields', 'Separation of variables', 'Exponential growth', 'Euler\'s method', 'Logistic models'] },
       { id: 'unit8', name: 'Unit 8: Applications of Integration', topics: ['Area between curves', 'Volume', 'Arc length', 'Average value'] },
       { id: 'unit9', name: 'Unit 9: Parametric Equations, Polar Coordinates, and Vector-Valued Functions', topics: ['Parametric equations', 'Polar coordinates', 'Vector-valued functions'] },
       { id: 'unit10', name: 'Unit 10: Infinite Sequences and Series', topics: ['Sequences', 'Series', 'Convergence tests', 'Power series', 'Taylor series'] }
@@ -274,10 +274,10 @@ export const TEST_CONFIGURATIONS = {
     ],
     units: [
       { id: 'unit1', name: 'Unit 1: Exploring One-Variable Data and Collecting Data', topics: ['Categorical and quantitative data', 'Comparing distributions', 'Sampling and experiments', 'Bias and scope of inference'] },
-      { id: 'unit2', name: 'Unit 2: Probability, Random Variables, and Probability Distributions', topics: ['Probability rules', 'Random variables', 'Binomial and geometric', 'Sampling distributions', 'Central Limit Theorem'] },
+      { id: 'unit2', name: 'Unit 2: Probability, Random Variables, and Probability Distributions', topics: ['Probability rules', 'Random variables', 'Binomial and normal distributions', 'Sampling distributions', 'Central Limit Theorem'] },
       { id: 'unit3', name: 'Unit 3: Inference for Categorical Data: Proportions', topics: ['Confidence intervals', 'Significance tests', 'Comparing proportions', 'Chi-square tests'] },
       { id: 'unit4', name: 'Unit 4: Inference for Quantitative Data: Means', topics: ['t-procedures', 'Paired data', 'Comparing two means'] },
-      { id: 'unit5', name: 'Unit 5: Regression Analysis', topics: ['Correlation', 'Least-squares regression', 'Residuals', 'Inference for slope'] }
+      { id: 'unit5', name: 'Unit 5: Regression Analysis', topics: ['Scatterplots', 'Correlation', 'Least-squares regression', 'Residuals'] }
     ]
   },
   'AP U.S. History': {

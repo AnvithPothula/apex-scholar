@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, XCircle, MinusCircle } from 'lucide-react';
 import { Card } from '../ui/UIComponents';
 import MarkdownRenderer from '../MarkdownRenderer';
+import LaTeXRenderer from '../LaTeXRenderer';
 
 /** A graded free-response answer: score, criterion-by-criterion points, feedback. */
 export default function FrqResult({ result, rubricLabel }) {
@@ -22,7 +23,7 @@ export default function FrqResult({ result, rubricLabel }) {
                   : <XCircle className="w-5 h-5 text-error-400 shrink-0" />}
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2 text-sm">
-                  <span className="font-medium text-content-primary">{c.name}</span>
+                  <div className="font-medium text-content-primary min-w-0"><MarkdownRenderer content={c.name} /></div>
                   <span className="tabular-nums text-content-secondary shrink-0">{c.earned}/{c.possible}</span>
                 </div>
                 <div className="text-sm text-content-secondary mt-1"><MarkdownRenderer content={c.reason} /></div>
@@ -34,10 +35,10 @@ export default function FrqResult({ result, rubricLabel }) {
       {result.feedback && <div className="text-sm text-content-secondary"><MarkdownRenderer content={result.feedback} /></div>}
       <div className="grid sm:grid-cols-2 gap-4 text-sm">
         {result.strengths.length > 0 && (
-          <div><div className="font-medium text-success-400 mb-1">Strengths</div><ul className="list-disc pl-5 space-y-1 text-content-secondary">{result.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
+          <div><div className="font-medium text-success-400 mb-1">Strengths</div><ul className="list-disc pl-5 space-y-1 text-content-secondary">{result.strengths.map((s, i) => <li key={i}><LaTeXRenderer inline content={s} /></li>)}</ul></div>
         )}
         {result.improvements.length > 0 && (
-          <div><div className="font-medium text-warning-400 mb-1">To earn more points</div><ul className="list-disc pl-5 space-y-1 text-content-secondary">{result.improvements.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
+          <div><div className="font-medium text-warning-400 mb-1">To earn more points</div><ul className="list-disc pl-5 space-y-1 text-content-secondary">{result.improvements.map((s, i) => <li key={i}><LaTeXRenderer inline content={s} /></li>)}</ul></div>
         )}
       </div>
       {result.transcript && (

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** Place values for a fixed number of bits, left to right: 8 bits → 128 … 1. */
 export const placeValues = (width) => Array.from({ length: width }, (_, i) => 2 ** (width - 1 - i));
@@ -59,8 +60,8 @@ export default function BinaryLab() {
   const ch = asChar(n);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Binary numbers</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Binary numbers</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Number of bits">
         {[4, 8].map((w) => (
           <button key={w} type="button" role="radio" aria-checked={width === w} onClick={() => changeWidth(w)}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 export const EXPRESSIONS = [
   '!(a && b)', '!a || !b', '!a && !b', '!(a || b)', 'a && b', 'a || b',
@@ -70,8 +71,8 @@ export default function BooleanLab() {
   const cell = (b) => <span className={b ? 'text-content-primary' : 'text-content-muted'}>{String(b)}</span>;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Boolean expressions</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Boolean expressions</SimTitle>
       <div className="space-y-2 text-body-sm text-content-primary">
         <label className="flex flex-wrap items-center gap-2"><span className="font-semibold">A:</span>{pick(e1, setE1, 'Expression A')}</label>
         <label className="flex flex-wrap items-center gap-2"><span className="font-semibold">B:</span>{pick(e2, setE2, 'Expression B')}</label>

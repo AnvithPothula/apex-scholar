@@ -136,7 +136,7 @@ ${graph({
 })}
 
 Here $f'(x) = 3x^2 - 3$. Drag **a** to $\pm 1$ and the tangent line is flat: the slope there is $0$.`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'derivative-lab', props: { preset: 'cubic' } }],
       precheck: {
         question: String.raw`$f'(a)$ is the slope of:`,
         choices: [
@@ -272,6 +272,7 @@ At the corner, no single tangent line fits: slope $-1$ just to the left, $1$ jus
 
 **Local linearity.** Where $f$ is differentiable, zooming in makes the graph look like a straight line (its tangent). Zoom in on a corner and it stays a corner.`,
       blocks: [
+        { type: 'sim', sim: 'derivative-lab', props: { preset: 'abs' } },
         {
           type: 'flashcards',
           cards: [

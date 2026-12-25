@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { SimTitle } from './plot';
 
 // One cell with four chromosomes going through mitosis and cytokinesis
 // (AP Bio 4.5.A–B, 4.6.B). `t` runs 0–100 across the division; the phase
@@ -196,8 +197,8 @@ export default function MitosisLab() {
   ];
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · phases of mitosis</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>phases of mitosis</SimTitle>
       <div className="flex flex-wrap gap-2 mb-2" role="group" aria-label="Cell type">
         {[[false, 'Animal cell'], [true, 'Plant cell']].map(([v, l]) => (
           <button key={l} type="button" aria-pressed={plant === v} onClick={() => setPlant(v)} className={pill(plant === v)}>{l}</button>
@@ -230,7 +231,7 @@ export default function MitosisLab() {
           <p className="font-semibold text-content-primary">{heading}</p>
           <ul className="list-disc pl-5 text-body-sm text-content-secondary space-y-0.5 mt-1">{s.notes.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
-        <dl className="mt-3 pt-3 border-t border-border grid gap-x-6 gap-y-1 sm:grid-cols-2 text-body-sm">
+        <dl className="mt-3 pt-3 border-t border-border grid gap-x-6 gap-y-1 wide:grid-cols-2 text-body-sm">
           {counts.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3"><dt className="text-content-secondary">{k}</dt><dd className="font-semibold text-content-primary">{v}</dd></div>
           ))}

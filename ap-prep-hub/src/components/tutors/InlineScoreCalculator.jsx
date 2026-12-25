@@ -115,7 +115,7 @@ export default function InlineScoreCalculator({ spec }) {
       </div>
 
       <p className="text-xs text-content-muted mt-2">
-        Estimate — College Board does not publish its cut points.{' '}
+        This is an estimate. College Board does not publish its cut points.{' '}
         <Link
           to={`${createPageUrl('ApScoreCalculator')}/${slugFor(subject)}`}
           className="text-primary-400 hover:text-primary-500 underline underline-offset-2 inline-flex items-center gap-1"

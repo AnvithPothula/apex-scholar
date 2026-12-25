@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** Two 32-pixel rows of gray shades (0 black … 255 white): one with long runs, one with none. */
 export const IMAGES = {
@@ -74,8 +75,8 @@ export default function CompressionLab() {
   const pct = Math.round((c.compressedBits / c.originalBits) * 100);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Compression</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Compression</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Image">
         {Object.entries(IMAGES).map(([k, v]) => (
           <button key={k} type="button" role="radio" aria-checked={img === k} onClick={() => setImg(k)}
@@ -100,9 +101,9 @@ export default function CompressionLab() {
       </p>
 
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-body-sm" aria-live="polite">
-        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Original</dt><dd className="font-mono text-content-primary">{c.originalBits} bits</dd></div>
+        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Original</dt><dd className="font-semibold tabular-nums text-content-primary">{c.originalBits} bits</dd></div>
         <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Compressed</dt>
-          <dd className={`font-mono ${c.compressedBits > c.originalBits ? 'text-error-400' : 'text-content-primary'}`}>{c.compressedBits} bits ({pct}%)</dd></div>
+          <dd className={`font-semibold tabular-nums ${c.compressedBits > c.originalBits ? 'text-error-400' : 'text-content-primary'}`}>{c.compressedBits} bits ({pct}%)</dd></div>
         <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Exact copy?</dt>
           <dd className={c.changed ? 'text-warning-400' : 'text-success-400'}>{c.changed ? `No: ${c.changed} pixels changed` : 'Yes'}</dd></div>
       </dl>

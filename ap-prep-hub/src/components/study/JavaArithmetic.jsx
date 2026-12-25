@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** How Java prints a double: always with a decimal point (3.0, not 3). Exported for tests. */
 export function javaDouble(x) {
@@ -52,9 +53,9 @@ export default function JavaArithmetic() {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Java arithmetic</p>
-      <div className="grid sm:grid-cols-2 gap-3">
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Java arithmetic</SimTitle>
+      <div className="grid wide:grid-cols-2 gap-3">
         <label className="block">
           <span className="flex items-center justify-between gap-2 text-body-sm text-content-primary"><span>a = <strong className="font-mono">{a}</strong></span>{typeBtn(aD, setAD, 'a')}</span>
           <input type="range" min="0" max="20" value={a} onChange={(e) => setA(Number(e.target.value))} className="w-full mt-1 accent-primary-500" aria-label="Value of a" />

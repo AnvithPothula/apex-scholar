@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** Labor-force statistics from counts of adults (millions). Exported for tests. */
 export function laborStats({ employed, unemployed, notInLaborForce }) {
@@ -43,8 +44,8 @@ export default function LaborMarketLab() {
   const arrow = (now, before) => (before === undefined || Math.abs(now - before) < 0.005 ? '' : now > before ? ' ↑' : ' ↓');
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · measuring unemployment</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>measuring unemployment</SimTitle>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[['Employed', c.employed, 'text-success-400'], ['Unemployed (looking)', c.unemployed, 'text-warning-400'], ['Not in labor force', c.notInLaborForce, 'text-content-secondary']].map(([label, v, cls]) => (
           <div key={label} className="p-2 rounded-md bg-base-800">

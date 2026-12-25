@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 // For signInWithRedirect to work, authDomain MUST be the current host, with
@@ -100,21 +100,11 @@ try {
 
   auth = getAuth(app);
 
-  // Set persistence ONCE, here, and deliberately without awaiting.
-  //
-  // It used to be awaited inside signInWithGoogle, immediately before
-  // signInWithPopup. That await yields to the microtask queue, which ends the
-  // browser's user-activation window — so Safari blocked the popup and Firebase
-  // reported `auth/popup-blocked`, even though the user had just clicked.
-  // A popup must be opened synchronously within the gesture.
-  //
-  // browserLocalPersistence is already the web default, so this is belt-and-
-  // braces rather than load-bearing; failing it must not block sign-in.
-  setPersistence(auth, browserLocalPersistence).catch((e) => {
-    if (process.env.NODE_ENV === 'development') {
-      console.warn('Auth persistence could not be set (non-fatal):', e?.message);
-    }
-  });
+  // Don't call setPersistence. The web default keeps the sign-in in IndexedDB;
+  // setPersistence(browserLocalPersistence) moved it to localStorage and back on
+  // every page load, so it was missing for ~130ms and other open tabs could read
+  // that as a sign-out, dropping the student out of a lesson or test. Awaiting it
+  // before signInWithPopup also made Safari block the popup.
 
   if (process.env.NODE_ENV === 'development') {
     console.log("✅ Firebase Auth initialized successfully");

@@ -22,7 +22,7 @@ const ALLOWED_ORIGINS = Array.from(new Set([
 ].filter(Boolean)));
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
+const MAX_PER_WINDOW = 20; // a study pack can have several sims to rate
 /**
  * Counted in Firestore (server-only `feedbackRate`): function instances don't
  * share memory and lose it on every cold start, so an in-memory count never

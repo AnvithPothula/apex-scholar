@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * Classical conditioning (AP Psychology 3.7): pair a tone (CS) with food
@@ -72,9 +73,9 @@ export default function ConditioningLab() {
   const pts = state.log.map((e, i) => `${px(i).toFixed(1)},${py(e.tone).toFixed(1)}`).join(' ');
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · classical conditioning</p>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>classical conditioning</SimTitle>
+      <div className="grid grid-cols-2 wide:grid-cols-3 gap-2 mb-3">
         {ACTIONS.map(([id, label]) => (
           <button key={id} type="button" onClick={() => act(id)} className="px-3 py-2 rounded-md text-body-sm border border-border-strong text-content-primary hover:border-primary-500">
             {label}
@@ -96,7 +97,7 @@ export default function ConditioningLab() {
           <rect key={`s${i}`} x={px(i) - 3.5} y={py(e.resp) - 3.5} width="7" height="7" fill="currentColor" className="text-accent-400" />
         ))}
       </svg>
-      <p className="text-caption text-content-muted text-center mb-3">Teal: pairing. Red: tone alone. Yellow: rest. Gray: no change. Blue square: response to a similar tone.</p>
+      <p className="text-caption text-content-muted text-center mb-3">Teal: pairing. Red: tone alone. Amber: rest. Gray: no change. Blue square: response to a similar tone.</p>
       <div className="rounded bg-base-800 p-3" aria-live="polite">
         <div className="grid grid-cols-2 gap-2 text-body-sm mb-2">
           <span className="text-content-secondary">Salivation to the tone</span>

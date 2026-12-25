@@ -42,10 +42,16 @@ const EXCLUSIONS = {
   ],
   'AP Calculus AB': [
     'The epsilon-delta definition of a limit',
+    'BC-only topics: integration by parts, partial fractions, improper integrals, Euler\'s method, logistic models, arc length, parametric, polar and vector-valued functions, and series',
   ],
   'AP Calculus BC': [
     'The epsilon-delta definition of a limit',
     'Series tests other than the nth term test for divergence and the integral, comparison, limit comparison, alternating series and ratio tests',
+  ],
+  // Dropped in the 2026-27 revision; the current CED never mentions either.
+  'AP Statistics': [
+    'Geometric distributions',
+    'Confidence intervals and significance tests for the slope of a regression line',
   ],
   'AP Precalculus': [
     'Half-angle identities, tangent sum and difference identities, and other identities the CED does not list',

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Picker, SimCard, Slider, Stats, usePlay, useSmooth } from './plot';
 
 // Start state: 100 kPa and 2.0 L of an ideal monatomic gas. kPa × L = J, so
 // every energy below is in joules without conversion factors.
@@ -44,10 +45,30 @@ function path(kind, x) {
   return pts;
 }
 
-const W_ = 300; const H_ = 190; const L = 36; const B = 28;
+const W_ = 320; const H_ = 220; const L = 40; const B = 30;
 const sx = (v) => L + (v / 4.5) * (W_ - L - 10);
-const sy = (p) => H_ - B - (p / 350) * (H_ - B - 10);
+const sy = (p) => H_ - B - (p / 350) * (H_ - B - 14);
 const j = (n) => `${n > 0.5 ? '+' : n < -0.5 ? '−' : ''}${Math.abs(n) < 0.5 ? '0' : Math.round(Math.abs(n))} J`;
+const xy = (list) => list.map(([v, p]) => `${sx(v).toFixed(1)},${sy(p).toFixed(1)}`).join(' ');
+const T_START = 300; // K, for the label and the gas's color
+
+/** The gas itself: the piston sits at V, the weight on it grows with P, and the color shows T. */
+function Cylinder({ V, P, T }) {
+  const y = 176 - (V / 4) * 130;
+  const hot = Math.max(0, Math.min(1, (T - 150) / 450));
+  const block = 6 + (P / 350) * 24;
+  return (
+    <svg viewBox="0 0 110 220" className="w-24 mx-auto block shrink-0" role="img" aria-label={`Gas at ${V.toFixed(1)} liters, ${Math.round(P)} kilopascals, ${Math.round(T)} kelvins`}>
+      <rect x="22" y={y} width="66" height={176 - y} className="fill-info-500" opacity={0.65 * (1 - hot)} />
+      <rect x="22" y={y} width="66" height={176 - y} className="fill-error-500" opacity={0.75 * hot} />
+      <rect x="22" y={y - 7} width="66" height="7" rx="1.5" className="fill-content-secondary" />
+      <rect x={55 - block * 0.9} y={y - 7 - block} width={block * 1.8} height={block} rx="2" className="fill-warning-400" />
+      <path d="M20 10 V178 H90 V10" fill="none" strokeWidth="3.5" strokeLinejoin="round" className="stroke-content-muted" />
+      <text x="55" y="198" textAnchor="middle" fontSize="13" fontWeight="600" className="fill-content-primary">{Math.round(T)} K</text>
+      <text x="55" y="214" textAnchor="middle" fontSize="12" className="fill-content-muted">{Math.round(P)} kPa</text>
+    </svg>
+  );
+}
 
 /**
  * Pick a process, change the volume (or pressure), and read W, Q and ΔU off
@@ -58,53 +79,37 @@ export default function PVProcess() {
   const [x, setX] = useState(3);
   const meta = PROCESSES[kind];
   const r = processStep(kind, x);
-  const pts = path(kind, x);
-  const line = pts.map(([v, p]) => `${sx(v).toFixed(1)},${sy(p).toFixed(1)}`).join(' ');
-  const area = `${sx(pts[0][0])},${sy(0)} ${line} ${sx(pts[pts.length - 1][0])},${sy(0)}`;
+  const at = useSmooth(x);
+  const now = processStep(kind, at);
+  const pts = path(kind, at);
+  const play = usePlay(x, (v) => setX(meta.vary === 'P' ? Math.round(v) : Math.round(v * 20) / 20), { min: meta.vary === 'P' ? 100 : V1, max: meta.vary === 'P' ? 200 : 4, seconds: 3 });
 
-  const choose = (k) => { setKind(k); setX(PROCESSES[k].vary === 'P' ? 200 : 3); };
+  const choose = (k) => { play.stop(); setKind(k); setX(PROCESSES[k].vary === 'P' ? 200 : 3); };
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · PV diagram and the first law</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Thermodynamic process">
-        {Object.entries(PROCESSES).map(([k, p]) => (
-          <button key={k} type="button" onClick={() => choose(k)} aria-pressed={kind === k}
-            className={`px-3 py-1.5 rounded-md border text-body-sm transition-colors ${kind === k ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary hover:text-content-primary'}`}>
-            {p.label}
-          </button>
-        ))}
+    <SimCard title="PV diagram and the first law">
+      <Picker label="Thermodynamic process" id={kind} onPick={choose} list={Object.entries(PROCESSES).map(([id, p]) => ({ id, label: p.label }))} />
+      <div className="flex items-center gap-2 max-w-xl mx-auto">
+        <svg viewBox={`0 0 ${W_} ${H_}`} className="flex-1 min-w-0 block" role="img"
+          aria-label={`${meta.label} process from 100 kPa, 2.0 L to ${Math.round(r.P2)} kPa, ${r.V2.toFixed(1)} L`}>
+          {[1, 2, 3, 4].map((v) => <line key={v} x1={sx(v)} x2={sx(v)} y1="8" y2={sy(0)} className="stroke-border-strong" opacity="0.45" />)}
+          {[100, 200, 300].map((p) => <line key={p} x1={L} x2={W_ - 6} y1={sy(p)} y2={sy(p)} className="stroke-border-strong" opacity="0.45" />)}
+          <path d={`M${L} 8 V${sy(0)} H${W_ - 6}`} fill="none" className="stroke-content-muted" />
+          {[1, 2, 3, 4].map((v) => <text key={v} x={sx(v)} y={sy(0) + 14} fontSize="12" textAnchor="middle" className="fill-content-muted">{v}</text>)}
+          {[100, 200, 300].map((p) => <text key={p} x={L - 5} y={sy(p) + 4} fontSize="12" textAnchor="end" className="fill-content-muted">{p}</text>)}
+          <text x={W_ - 6} y={H_ - 3} fontSize="12" textAnchor="end" className="fill-content-secondary">V (L)</text>
+          <text x={L + 5} y="16" fontSize="12" className="fill-content-secondary">P (kPa)</text>
+          {kind !== 'isochoric' && <polygon points={`${sx(V1)},${sy(0)} ${xy(pts)} ${sx(now.V2)},${sy(0)}`} className="fill-primary-500" style={{ opacity: 0.22 }} />}
+          <polyline points={xy(pts)} fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-primary-400" />
+          <circle cx={sx(V1)} cy={sy(P1)} r="5" className="fill-content-muted" />
+          <circle cx={sx(now.V2)} cy={sy(now.P2)} r="6" className="fill-warning-400" />
+        </svg>
+        <Cylinder V={now.V2} P={now.P2} T={T_START * now.Tratio} />
       </div>
-      <p className="text-caption text-content-muted mt-1">{meta.hint}</p>
-      <svg viewBox={`0 0 ${W_} ${H_}`} className="w-full max-w-md mx-auto block mt-2" role="img"
-        aria-label={`${meta.label} process from 100 kPa, 2.0 L to ${Math.round(r.P2)} kPa, ${r.V2.toFixed(1)} L`}>
-        <line x1={L} y1={sy(0)} x2={W_ - 6} y2={sy(0)} className="stroke-border-strong" />
-        <line x1={L} y1={sy(0)} x2={L} y2="6" className="stroke-border-strong" />
-        {[1, 2, 3, 4].map((v) => <text key={v} x={sx(v)} y={sy(0) + 12} fontSize="9" textAnchor="middle" className="fill-content-muted">{v}</text>)}
-        {[100, 200, 300].map((p) => <text key={p} x={L - 4} y={sy(p) + 3} fontSize="9" textAnchor="end" className="fill-content-muted">{p}</text>)}
-        <text x={(W_ + L) / 2} y={H_ - 4} fontSize="9" textAnchor="middle" className="fill-content-secondary">V (L)</text>
-        <text x="8" y={(H_ - B) / 2} fontSize="9" textAnchor="middle" transform={`rotate(-90 8 ${(H_ - B) / 2})`} className="fill-content-secondary">P (kPa)</text>
-        {kind !== 'isochoric' && <polygon points={area} className="fill-primary-500" style={{ opacity: 0.18 }} />}
-        <polyline points={line} fill="none" strokeWidth="2.5" className="stroke-primary-400" />
-        <circle cx={sx(V1)} cy={sy(P1)} r="4" className="fill-content-secondary" />
-        <circle cx={sx(r.V2)} cy={sy(r.P2)} r="4" className="fill-warning-400" />
-      </svg>
-      <label className="block mt-2">
-        <span className="text-body-sm text-content-primary">
-          {meta.vary === 'P' ? 'Final pressure' : 'Final volume'}: <strong>{meta.vary === 'P' ? `${x} kPa` : `${x.toFixed(1)} L`}</strong>
-        </span>
-        <input type="range" min={meta.vary === 'P' ? 50 : 1} max={meta.vary === 'P' ? 200 : 4} step={meta.vary === 'P' ? 10 : 0.1}
-          value={x} onChange={(e) => setX(Number(e.target.value))} className="w-full mt-1 accent-primary-500"
-          aria-valuetext={meta.vary === 'P' ? `${x} kilopascals` : `${x} liters`} />
-      </label>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-center">
-        {[['Work on gas, W', j(r.W)], ['Heat in, Q', j(r.Q)], ['ΔU = Q + W', j(r.dU)], ['Temperature', `×${r.Tratio.toFixed(2)}`]].map(([k, v]) => (
-          <div key={k} className="p-2 rounded-md bg-base-800">
-            <div className="text-body font-semibold text-content-primary">{v}</div>
-            <div className="text-caption text-content-muted">{k}</div>
-          </div>
-        ))}
-      </div>
+      <p className="text-caption text-content-muted text-center">{meta.label}: {meta.hint}. The block on the piston grows with the pressure. Start: 300 K.</p>
+      <Slider play={play} label={meta.vary === 'P' ? 'Final pressure' : 'Final volume'} value={x} text={meta.vary === 'P' ? `${x} kPa` : `${x.toFixed(1)} L`} onChange={setX}
+        min={meta.vary === 'P' ? 50 : 1} max={meta.vary === 'P' ? 200 : 4} step={meta.vary === 'P' ? 10 : 0.1} />
+      <Stats items={[['Work on gas, W', j(r.W)], ['Heat in, Q', j(r.Q)], ['ΔU = Q + W', j(r.dU)], ['Temperature', `×${r.Tratio.toFixed(2)}`]]} />
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">
         {kind === 'isochoric' && 'No volume change, so no work: every joule of ΔU came from heating (or left by cooling).'}
         {kind === 'isobaric' && (r.V2 > V1
@@ -114,6 +119,6 @@ export default function PVProcess() {
         {kind === 'adiabatic' && 'No heat flows (Q = 0), so ΔU = W: compress it and it heats up; let it expand and it cools.'}
         {' '}Start state: 100 kPa, 2.0 L (gray dot).
       </p>
-    </div>
+    </SimCard>
   );
 }

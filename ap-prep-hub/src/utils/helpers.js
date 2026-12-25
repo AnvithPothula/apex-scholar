@@ -41,3 +41,6 @@ export const getDifficultyColor = (difficulty) => {
         default: return 'bg-base-800 text-content-secondary border-border';
     }
 };
+
+/** Avatars are one solid color. Profiles store a gradient (older design), so use its first color. */
+export const avatarColor = (gradient) => /#[0-9a-f]{6}/i.exec(gradient || '')?.[0] || '#3b82f6';

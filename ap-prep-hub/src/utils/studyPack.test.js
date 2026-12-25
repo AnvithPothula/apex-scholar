@@ -282,6 +282,7 @@ describe('every widget in every pack survives the real parsers', () => {
             const spec = parseGraphSpec(raw);
             if (!spec) { problems.push(`${slug} ${s.id}: graph rejected`); continue; }
             if (spec.title !== (raw.title || '').trim()) problems.push(`${slug} ${s.id}: graph title cut`);
+            if ((raw.x && !Array.isArray(raw.x)) || (raw.y && !Array.isArray(raw.y))) problems.push(`${slug} ${s.id}: graph range ignored, use x: [min, max]`);
             raw.curves.forEach((c, i) => { if (spec.curves[i].label !== c.label.trim()) problems.push(`${slug} ${s.id}: curve label cut: ${c.label}`); });
             Object.entries(raw.params || {}).forEach(([name, p]) => {
               const got = spec.params.find((q) => q.name === name);
@@ -891,6 +892,35 @@ describe('CSP big idea 2 labs', () => {
     expect([lossy.compressedBits, lossy.changed]).toEqual([48, 32]);
   });
 
+it('search-lab and efficiency-lab count checks and steps', () => {
+  const { makeList, searchBoth } = require('../components/study/SearchLab');
+  const { duration } = require('../components/study/EfficiencyLab');
+  for (let n = 1; n <= 31; n += 1) {
+    const list = makeList(n);
+    expect(list).toEqual([...new Set(list)].sort((a, b) => a - b));
+    expect([...makeList(n, false)].sort((a, b) => a - b)).toEqual(list);
+    const runs = [...list, 1].map((v) => searchBoth(list, v));
+    expect(Math.max(...runs.map((r) => r.binary.length))).toBe(Math.floor(Math.log2(n)) + 1);
+    runs.forEach((r) => expect(r.binaryFound).toBe(r.linearFound));
+  }
+  const mixed = makeList(15, false);
+  expect(mixed.filter((v) => !searchBoth(mixed, v).binaryFound).length).toBeGreaterThan(3); // needs sorted data
+  expect([duration(100), duration(2 ** 20), duration(2 ** 50), duration(2 ** 100)]).toEqual(['100 microseconds', '1 second', '36 years', 'longer than the age of the universe']);
+});
+
+it('argument-lab scores a plan by the exam rubric', () => {
+  const { scoreEssay } = require('../components/study/ArgumentLab');
+  const plan = (o) => { const { a, b } = scoreEssay({ thesis: 2, order: [0, 1, 2], evidence: 2, commentary: 2, ...o }); return [a, b]; };
+  expect(plan()).toEqual([1, 4]);
+  expect(plan({ commentary: 1 })).toEqual([1, 3]);
+  expect(plan({ evidence: 1 })).toEqual([1, 2]);
+  expect(plan({ order: [2, 1, 0] })).toEqual([1, 2]);
+  expect(plan({ order: [0, 1, 3] })).toEqual([1, 2]);
+  expect(plan({ commentary: 0 })).toEqual([1, 1]);
+  expect(plan({ thesis: 1 })).toEqual([0, 3]); // no interpretation of the whole work
+  expect(plan({ order: [] })).toEqual([1, 0]);
+});
+
   it('cleaning, dropping bad rows and filtering change the chart and the average', () => {
     expect(cleanSnack('  chips ')).toBe('Chips');
     expect(cleanSnack('Choc. chip cookie')).toBe('Chocolate chip cookie');
@@ -1215,7 +1245,7 @@ describe('AP Gov unit 3 speech lab', () => {
   });
 
   test('gas-lab: ideal pressure, and real gases deviate the right way', () => {
-    const { gasState, particles } = require('../components/study/GasLab');
+    const { gasState, drawSpeed, bounce } = require('../components/study/GasLab');
     const n2 = gasState({ gas: 'N2', n: 1, T: 300, V: 10 });
     expect(n2.ideal).toBeCloseTo(2.462, 3);
     expect(Math.abs(n2.z - 1)).toBeLessThan(0.03);
@@ -1232,9 +1262,40 @@ describe('AP Gov unit 3 speech lab', () => {
     // Every slider extreme gives a finite pressure
     for (const gas of ['He', 'N2', 'CO2', 'NH3']) expect(Number.isFinite(gasState({ gas, n: 3, T: 100, V: 0.2 }).real)).toBe(true);
     // 0.1 mol per dot; arrows longer for lighter or hotter gas
-    expect(particles({ n: 2, V: 10, T: 300, M: 28 }, 100, 100)).toHaveLength(20);
-    const len = (p) => Math.hypot(p[0].dx, p[0].dy);
-    expect(len(particles({ n: 1, V: 10, T: 300, M: 4 }, 100, 100))).toBeGreaterThan(len(particles({ n: 1, V: 10, T: 300, M: 28 }, 100, 100)));
+    expect(drawSpeed(1200, 28) / drawSpeed(300, 28)).toBeCloseTo(2);
+    expect(drawSpeed(300, 4)).toBeGreaterThan(drawSpeed(300, 28));
+    // Particles bounce off the walls and never leave the box, even a tiny one.
+    let d = { x: 0.95, y: 0.5, vx: 1, vy: -0.4 };
+    expect(bounce(d, 0.1, 100, 100, 100).vx).toBe(-1);
+    for (let i = 0; i < 500; i++) { d = bounce(d, 0.05, 250, 26, 126); expect(Math.min(d.x, d.y, 1 - d.x, 1 - d.y)).toBeGreaterThanOrEqual(0); }
+  });
+
+  test('sims v2: enzyme picture, 3D molecules and the gliding value', () => {
+    const { enzymeRate, sites } = require('../components/study/EnzymeLab');
+    const at = (o) => { const q = { enzyme: 'amylase', temp: 37, ph: 7, substrate: 20, inhibitor: 'none', ...o }; const s = sites({ ...enzymeRate(q), ...q, optT: 37 }); return (k) => s.filter((x) => x === k).length + (s.length === 10 ? 0 : 99); };
+    expect(at({})('busy')).toBeGreaterThanOrEqual(8);
+    expect(at({ temp: 70 })('denatured')).toBe(10);
+    expect(at({ temp: 5 })('denatured')).toBe(0); // cold slows an enzyme, it doesn't unfold it
+    expect(at({ inhibitor: 'competitive', substrate: 2 })('blocked')).toBeGreaterThan(at({ inhibitor: 'competitive', substrate: 40 })('blocked'));
+    const { spread } = require('../components/study/plot');
+    const ys = spread([['a', 50, ''], ['b', 51, ''], ['c', 98, ''], ['d', 99, '']], 10, 100).map((l) => l[1]);
+    ys.slice(1).forEach((y, k) => expect(y - ys[k]).toBeGreaterThanOrEqual(13));
+    expect(ys[3]).toBeLessThanOrEqual(100);
+    const { domainsOf, SHAPES } = require('../components/study/VSEPRExplorer');
+    const angle = (a, b) => (Math.acos(a.reduce((s, x, i) => s + x * b[i], 0)) * 180) / Math.PI;
+    for (const key of Object.keys(SHAPES)) {
+      const [n, lp] = key.split('-').map(Number);
+      const parts = domainsOf(n, lp);
+      expect(parts.filter((p) => p.lone)).toHaveLength(lp);
+      const bonds = parts.filter((p) => !p.lone).map((p) => p.v);
+      const angles = bonds.flatMap((a, i) => bonds.slice(i + 1).map((b) => angle(a, b)));
+      // 2, 3 and 4 domains spread evenly; 5 and 6 only ever meet at 90, 120 or 180.
+      const allowed = { 2: [180], 3: [120], 4: [109], 5: [90, 120, 180], 6: [90, 180] }[n];
+      expect(angles.filter((x) => !allowed.some((y) => Math.abs(x - y) < 1))).toEqual([]);
+    }
+    const bondAngles = (n, lp) => { const b = domainsOf(n, lp).filter((p) => !p.lone).map((p) => p.v); return b.flatMap((x, i) => b.slice(i + 1).map((y) => Math.round(angle(x, y)))).sort((x, y) => x - y); };
+    expect(bondAngles(5, 3)).toEqual([180]); // linear
+    expect(bondAngles(6, 2)).toEqual([90, 90, 90, 90, 180, 180]); // square planar
   });
 
   test('beer-lambert-lab: A = εbc, photon energy and lab errors', () => {
@@ -1411,4 +1472,69 @@ describe('AP Bio mitosis lab', () => {
     expect(mitosisState(100, { change: 'no-cytokinesis' })).toMatchObject({ chromosomes: 8, dna: 8, nuclei: 2, cells: 1 });
     expect(at('cytokinesis', { plant: true }).notes[0]).toMatch(/cell plate/);
   });
+});
+
+it('marketing sims: pricing, customer value, charts, A/B tests, life cycle', () => {
+  const { sell, strategy, money } = require('../components/study/PricingLab');
+  expect(sell('plain', 20, 8)).toEqual({ units: 1000, revenue: 20000, perUnit: 12, profit: 12000 });
+  // Responsive customers: a price rise cuts revenue. Unresponsive ones: it adds revenue, and a price cut loses it.
+  expect(sell('plain', 24, 8).revenue).toBeLessThan(20000);
+  expect(sell('unique', 24, 8).revenue).toBeGreaterThan(20000);
+  expect(sell('unique', 16, 8).revenue).toBeLessThan(20000);
+  expect(sell('plain', 40, 8).units).toBe(0);
+  expect([7, 8, 15, 20, 30].map((p) => strategy('plain', p, 8)[0])).toEqual(['Below cost', 'Equal to cost', 'Below rivals', 'Price matching', 'Premium with no difference']);
+  expect([30, 40].map((p) => strategy('unique', p, 8)[0])).toEqual(['Premium for a difference', 'Above its worth']);
+  expect(money(-9120)).toBe('−$9,120');
+  const { customerValue } = require('../components/study/CustomerValueLab');
+  expect(customerValue({ spend: 6000, refer: 2, order: 6, perYear: 4, years: 1 })).toEqual({ customers: 240, cac: 25, ltv: 24 });
+  const { QUESTIONS } = require('../components/study/ChartLab');
+  Object.values(QUESTIONS).forEach((q) => expect(Object.values(q.verdicts).filter(([s]) => s === 2)).toHaveLength(1));
+  expect(QUESTIONS.share.values.reduce((a, b) => a + b)).toBe(100);
+  const { abTest } = require('../components/study/ABTestLab');
+  let r = 0;
+  expect(abTest(100, 'everyone', () => { r += 1; return (r % 100) / 100; })).toEqual({ A: 10, B: 14 });
+  const { sales, stageAt } = require('../components/study/LifeCycleLab');
+  expect([0, 19, 20, 52, 75, 100].map((t) => stageAt(t).id)).toEqual(['Introduction', 'Introduction', 'Growth', 'Maturity', 'Decline', 'Decline']);
+  expect(sales(30) - sales(25)).toBeGreaterThan(sales(25) - sales(20)); // growth at an increasing rate
+  expect(sales(74) - sales(69)).toBeLessThan(3);
+  expect(sales(100)).toBeLessThan(20);
+  expect(sales(100, true)).toBeGreaterThan(sales(75, true));
+});
+
+it('finance sims: savings, credit card payoff, break-even, income statement, balance sheet, cash flow', () => {
+  const { savings, roundUp } = require('../components/study/SavingsLab');
+  const s = savings({ start: 1000, monthly: 100, rate: 6, inflation: 3 }, 10);
+  // Month by month, the slow way.
+  let b = 1000;
+  for (let m = 0; m < 120; m++) b = b * 1.005 + 100;
+  expect(s.balance).toBeCloseTo(b, 6);
+  expect(s.put).toBe(13000);
+  expect(s.real).toBeCloseTo(b / 1.03 ** 10, 6);
+  expect(savings({ start: 0, monthly: 50, rate: 0, inflation: 0 }, 2)).toEqual({ balance: 1200, put: 1200, interest: 0, real: 1200 });
+  expect([1, 101, 499, 500, 5001].map(roundUp)).toEqual([1, 200, 500, 500, 10000]);
+  const { payOff, span } = require('../components/study/DebtLab');
+  expect(payOff(1000, 0, 100)).toMatchObject({ months: 10, interest: 0 });
+  // n = -ln(1 - Br/P) / ln(1 + r)
+  expect(payOff(3000, 24, 100).months).toBe(Math.ceil(-Math.log(1 - (3000 * 0.02) / 100) / Math.log(1.02)));
+  expect(payOff(3000, 24, 60).months).toBeNull(); // the payment only covers interest
+  expect([span(5), span(12), span(27)]).toEqual(['5 months', '1 year', '2 years 3 months']);
+  const { breakEven, profitAt } = require('../components/study/BreakEvenLab');
+  expect(breakEven({ fixed: 3000, variable: 6, price: 16 })).toBe(300);
+  expect(breakEven({ fixed: 1000, variable: 2, price: 5 })).toBe(334);
+  expect(breakEven({ fixed: 1000, variable: 6, price: 6 })).toBeNull();
+  expect(profitAt({ fixed: 3000, variable: 6, price: 16 }, 300)).toBe(0);
+  const { incomeStatement, diagnose } = require('../components/study/IncomeStatementLab');
+  expect(incomeStatement({ revenue: 400, cogs: 160, operating: 150, interest: 10, taxRate: 25 })).toEqual({ gross: 240, operatingProfit: 90, pretax: 80, tax: 20, net: 60 });
+  expect(incomeStatement({ revenue: 100, cogs: 160, operating: 0, interest: 0, taxRate: 25 }).tax).toBe(0);
+  expect(diagnose({ revenue: 400, cogs: 160, operating: 235, interest: 10, taxRate: 25 })).toMatch(/interest on its loans/);
+  const { START, EVENTS, post, totals, allowed } = require('../components/study/BalanceSheetLab');
+  Object.keys(EVENTS).forEach((id) => { const t = totals(post(START, id)); expect(t.assets).toBe(t.claims); });
+  expect(totals(START)).toEqual({ assets: 70, liabilities: 40, claims: 70, working: 15 });
+  expect(allowed({ ...START, cash: 4 }, 'pay')).toBe(false);
+  const { cashFlow } = require('../components/study/CashFlowLab');
+  const y = cashFlow({ cash: 20000, wait: 2, growth: 0, cost: 80 });
+  expect(y.slice(0, 3).map((m) => m.balance)).toEqual([4000, -12000, -8000]); // −16k, −16k, then +20k −16k
+  expect(y[11].profit).toBe(48000);
+  const now = cashFlow({ cash: 0, wait: 0, growth: 5, cost: 80 });
+  now.forEach((m) => expect(m.balance).toBeCloseTo(m.profit, 6)); // paid on the spot, cash is profit
 });

@@ -18,7 +18,6 @@ import GuestGate from './components/GuestGate';
 import { metaFor } from './constants/routeMeta';
 import { canonicalFor, INDEX_ROBOTS } from './utils/pageMeta';
 import useDocumentMeta from './hooks/useDocumentMeta';
-import { Calendar, FileQuestion, Zap, ClipboardCheck, Settings as SettingsIcon, Activity, Brain, TrendingUp, Users } from 'lucide-react';
 import ErrorBoundary from './components/ErrorBoundary';
 import PageSkeleton from './components/ui/PageSkeleton';
 import { ToastProvider } from './contexts/ToastContext';
@@ -97,15 +96,15 @@ function RouteMeta() {
   return null;
 }
 
-// Per-feature copy shown to guests on the sign-in upsell (GuestGate).
+// Per-feature copy shown to guests on the sign-in card (GuestGate).
 // AI Tutors is intentionally absent — it's open to guests.
-// `heading` and `about` are for the indexed pages: Googlebot is a guest, so
+// On the indexed pages `heading` matches the title and `about` adds detail: Googlebot is a guest, so
 // without them each of these ranked on a 60-word sign-in card.
 const FEATURES = {
   scheduler: {
-    icon: Calendar, title: 'Smart Scheduler', preview: '/guest-previews/scheduler.jpg',
+    title: 'Smart Scheduler', preview: '/guest-previews/scheduler.jpg',
     heading: 'AP study scheduler with Schoology sync',
-    blurb: 'Sign in for free to build an AI study schedule that adapts to your subjects, deadlines, AP exam dates and Schoology assignments.',
+    blurb: 'Sign in to plan study sessions around your deadlines, AP exam dates and Schoology assignments.',
     about: [
       'Add your assignments, tests and AP exam dates, or pull them in from Schoology.',
       'The scheduler spreads study sessions across the days before each deadline, inside the hours you choose to study, and skips the times you block off.',
@@ -113,9 +112,9 @@ const FEATURES = {
     ],
   },
   practice: {
-    icon: FileQuestion, title: 'Practice Tests', preview: '/guest-previews/practice.jpg',
+    title: 'Practice Tests', preview: '/guest-previews/practice.jpg',
     heading: 'AP practice tests, generated and scored',
-    blurb: 'Sign in for free to generate full-length AP practice tests with timed sections and detailed scoring.',
+    blurb: 'Sign in to take a timed test and keep your score and every question you missed.',
     about: [
       'Pick a subject and the units you want, and get a practice test in the format of the real AP exam: multiple-choice questions, plus free-response questions for the subjects that have them.',
       'Sections are timed like the real exam. Every answer choice comes with an explanation, and free responses are graded against the scoring rubric, point by point.',
@@ -123,9 +122,9 @@ const FEATURES = {
     ],
   },
   flashcards: {
-    icon: Zap, title: 'Flashcards', preview: '/guest-previews/flashcards.jpg',
+    title: 'Flashcards', preview: '/guest-previews/flashcards.jpg',
     heading: 'AP flashcards with spaced repetition',
-    blurb: 'Sign in for free to create, study, and share flashcard decks with spaced repetition.',
+    blurb: 'Sign in to make decks, study them and share them. Your account remembers which cards are due.',
     about: [
       'Make a deck for any AP class, or import a set you already have from Quizlet.',
       'Spaced repetition schedules every card: the ones you know come back later, the ones you miss come back soon.',
@@ -133,30 +132,30 @@ const FEATURES = {
     ],
   },
   grader: {
-    icon: ClipboardCheck, title: 'Grader',
+    title: 'Grader',
     heading: 'AP free-response and multiple-choice grader',
-    blurb: 'Sign in for free to grade your FRQs against the official College Board scoring guidelines.',
+    blurb: 'Sign in to have a free response scored against the official College Board guidelines.',
     about: [
       'Pick a past AP exam question and the Grader scores your answer against College Board\'s own scoring guidelines, point by point.',
       'Have a rubric from your teacher? Paste it or add a photo, and it grades against that instead.',
       'Type your answer or photograph your handwritten work. Multiple-choice answers can be checked too.',
     ],
   },
-  settings:    { icon: SettingsIcon, title: 'Settings',          preview: '/guest-previews/settings.jpg',    blurb: 'Sign in for free to pick your AP subjects, customize your tutor, and manage your account.' },
-  diagnostics: { icon: Activity,     title: 'Diagnostics',       preview: '/guest-previews/diagnostics.jpg', blurb: 'Sign in for free to run a diagnostic that pinpoints your strengths and weak spots per subject.' },
-  review:      { icon: Brain,        title: 'Review',            blurb: 'Sign in for free to turn every question you miss into a spaced-repetition card that comes back until it sticks.' },
+  settings:    { title: 'Settings',          preview: '/guest-previews/settings.jpg',    heading: 'Sign in to change your settings', blurb: 'Your AP subjects, tutor preferences and study hours are saved to your account.' },
+  diagnostics: { title: 'Diagnostics',       preview: '/guest-previews/diagnostics.jpg', heading: 'Sign in to take a diagnostic', blurb: 'Fifteen questions show which topics in a subject you already know. The results are saved to your account.' },
+  review:      { title: 'Review',            heading: 'Sign in to review your mistakes', blurb: 'Every question you miss is saved to your account and comes back until you get it right.' },
   practiceHub: {
-    icon: FileQuestion, title: 'Practice',
+    title: 'Practice',
     heading: 'AP practice: tests, flashcards and review',
-    blurb: 'Sign in for free to take AP practice tests, study flashcards, and review every question you have missed.',
+    blurb: 'Sign in to take practice tests, study flashcards and review the questions you missed.',
     about: [
       'Practice tests in the format of the real AP exam, scored with a predicted 1–5.',
       'Flashcard decks with spaced repetition, your own or ones other students have shared.',
       'A review queue built from every question you got wrong, so each one comes back until you get it right.',
     ],
   },
-  progress:    { icon: TrendingUp,   title: 'Progress',          blurb: 'Sign in for free to track your accuracy and measured weak spots in each of your AP subjects.' },
-  classes:     { icon: Users,        title: 'Classes',           blurb: 'Sign in for free to join your class or club with a link and compare progress on a shared leaderboard.' },
+  progress:    { title: 'Progress',          heading: 'Sign in to see your progress', blurb: 'Your accuracy and weak spots in each AP subject are saved to your account.' },
+  classes:     { title: 'Classes',           heading: 'Sign in to join a class', blurb: 'Join your class or club with a link and compare progress on a shared leaderboard.' },
 };
 
 // Main App Component

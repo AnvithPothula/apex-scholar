@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle, Slider, useSmooth } from './plot';
 
 /**
  * A linear market: demand P = a − bQ, supply P = c + dQ, with an optional
@@ -40,7 +41,7 @@ export function market({ a, b, c, d, policy = 'none', level = 0 }) {
 
 const W = 300;
 const H = 220;
-const PAD = { l: 34, r: 10, t: 10, b: 28 };
+const PAD = { l: 34, r: 16, t: 10, b: 28 };
 const QMAX = 100;
 const PMAX = 130;
 const X = (q) => PAD.l + (q / QMAX) * (W - PAD.l - PAD.r);
@@ -59,12 +60,11 @@ const POLICIES = [['none', 'No policy'], ['ceiling', 'Price ceiling'], ['floor',
 export default function MarketLab() {
   const [dShift, setDShift] = useState(0);
   const [sShift, setSShift] = useState(0);
-  const [b, setB] = useState(1);
-  const [d, setD] = useState(1);
+  const [bSet, setB] = useState(1);
+  const [dSet, setD] = useState(1);
   const [policy, setPolicy] = useState('none');
-  const [level, setLevel] = useState(40);
-  const a = 100 + dShift;
-  const c = 10 + sShift;
+  const [levelSet, setLevel] = useState(40);
+  const { a, b, c, d, level } = useSmooth({ a: 100 + dShift, b: bSet, c: 10 + sShift, d: dSet, level: levelSet }); // the graph glides to new settings
   const m = market({ a, b, c, d, policy, level });
   const f = (n) => (Math.abs(n) < 0.05 ? '0' : n.toFixed(1));
 
@@ -93,23 +93,17 @@ export default function MarketLab() {
 
   const levelRange = policy === 'tax' ? [0, 60] : [0, PMAX];
   const btn = (on) => `px-2.5 py-1 rounded border text-body-sm ${on ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary'}`;
-  const slider = (label, value, set, min, max, step, text) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{text}</strong></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={text} />
-    </label>
-  );
+  const slider = (label, value, set, min, max, step, text) => <Slider key={label} label={label} value={value} text={text} min={min} max={max} step={step} onChange={set} />;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · supply, demand and surplus</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>supply, demand and surplus</SimTitle>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Government policy">
         {POLICIES.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={policy === k} onClick={() => choose(k)} className={btn(policy === k)}>{label}</button>
         ))}
       </div>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start mt-3">
+      <div className="grid wide:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4 items-start mt-3">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-sm mx-auto block" role="img"
           aria-label={`Market graph: quantity traded ${f(m.q)} at buyer price ${f(m.pBuyers)}; deadweight loss ${f(m.dwl)}`}>
           {shapes.map((s) => <polygon key={s.k} points={poly(s.pts)} className={s.cls} opacity="0.45" />)}
@@ -123,10 +117,10 @@ export default function MarketLab() {
           {(policy === 'ceiling' || policy === 'floor') && (
             <line x1={X(0)} y1={Y(level)} x2={X(QMAX)} y2={Y(level)} className="stroke-warning-400" strokeWidth="1.5" strokeDasharray="5 3" />
           )}
-          <text x={X(Math.min(QMAX, a / b)) - 2} y={Y(Math.max(0, a - b * QMAX)) - 4} fontSize="10" textAnchor="end" className="fill-info-400">D</text>
-          <text x={X(Math.min(QMAX, (PMAX - c) / d)) - 4} y={Y(Math.min(PMAX, c + d * QMAX)) + 10} fontSize="10" textAnchor="end" className="fill-success-400">S</text>
-          <text x={X(QMAX)} y={H - 6} fontSize="9" textAnchor="end" className="fill-content-muted">Quantity</text>
-          <text x="4" y={PAD.t + 6} fontSize="9" className="fill-content-muted">Price</text>
+          <text x={X(Math.min(QMAX, a / b)) + 4} y={Y(Math.max(0, a - b * QMAX)) + (a / b < QMAX ? -5 : 4)} fontSize="12" className="fill-info-400">D</text>
+          <text x={X(Math.min(QMAX, (PMAX - c) / d)) + 4} y={Y(Math.min(PMAX, c + d * QMAX)) + 5} fontSize="12" className="fill-success-400">S</text>
+          <text x={X(QMAX)} y={H - 6} fontSize="11" textAnchor="end" className="fill-content-muted">Quantity</text>
+          <text x="4" y={PAD.t + 6} fontSize="11" className="fill-content-muted">Price</text>
           <circle cx={X(m.qStar)} cy={Y(m.pStar)} r="2.5" className="fill-content-primary" />
         </svg>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-body-sm">
@@ -149,14 +143,14 @@ export default function MarketLab() {
       </div>
       {policy !== 'none' && (
         <div className="mt-3">
-          {slider(policy === 'tax' ? 'Tax per unit' : policy === 'ceiling' ? 'Ceiling price' : 'Floor price', level, setLevel, levelRange[0], levelRange[1], 1, String(level))}
+          {slider(policy === 'tax' ? 'Tax per unit' : policy === 'ceiling' ? 'Ceiling price' : 'Floor price', levelSet, setLevel, levelRange[0], levelRange[1], 1, String(levelSet))}
         </div>
       )}
-      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 mt-3">
+      <div className="grid wide:grid-cols-2 gap-x-6 gap-y-2 mt-3">
         {slider('Shift demand', dShift, setDShift, -30, 20, 1, dShift > 0 ? `right by ${dShift}` : dShift < 0 ? `left by ${-dShift}` : 'none')}
         {slider('Shift supply', sShift, setSShift, -10, 30, 1, sShift > 0 ? `left (up) by ${sShift}` : sShift < 0 ? `right (down) by ${-sShift}` : 'none')}
-        {slider('Demand steepness', b, setB, 0.5, 2, 0.1, b < 1 ? `${b.toFixed(1)} (flatter, more elastic)` : b > 1 ? `${b.toFixed(1)} (steeper, less elastic)` : '1.0')}
-        {slider('Supply steepness', d, setD, 0.5, 2, 0.1, d < 1 ? `${d.toFixed(1)} (flatter, more elastic)` : d > 1 ? `${d.toFixed(1)} (steeper, less elastic)` : '1.0')}
+        {slider('Demand steepness', bSet, setB, 0.5, 2, 0.1, bSet < 1 ? `${bSet.toFixed(1)} (flatter, more elastic)` : bSet > 1 ? `${bSet.toFixed(1)} (steeper, less elastic)` : '1.0')}
+        {slider('Supply steepness', dSet, setD, 0.5, 2, 0.1, dSet < 1 ? `${dSet.toFixed(1)} (flatter, more elastic)` : dSet > 1 ? `${dSet.toFixed(1)} (steeper, less elastic)` : '1.0')}
       </div>
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">
         {policy === 'ceiling' && !m.binding ? 'This ceiling is above equilibrium, so it doesn\'t bind: nothing changes.'

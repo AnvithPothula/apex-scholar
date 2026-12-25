@@ -136,7 +136,7 @@ export default function ScoreCard({ subject, result, onClose }) {
         await navigator.share({ files: [file], text: shareCaption(lines) });
       } else {
         await download();
-        setNote('Saved the image — your browser can’t share files directly.');
+        setNote('Saved the image. Your browser can’t share files directly.');
       }
     } catch (err) {
       // AbortError just means the student closed the share sheet.

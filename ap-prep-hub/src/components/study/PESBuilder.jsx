@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle, Slider } from './plot';
 
 const SYMBOLS = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar',
   'K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'];
@@ -48,13 +49,13 @@ const sup = (cfg) => cfg.map((c) => (
 export default function PESBuilder() {
   const [z, setZ] = useState(16);
   const peaks = pesPeaks(z);
-  const W = 300; const H = 160; const base = H - 38;
+  const W = 320; const H = 180; const base = H - 40;
   const step = (W - 40) / Math.max(peaks.length, 1);
   const valence = Math.max(...peaks.map((p) => p.n));
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · photoelectron spectrum</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>photoelectron spectrum</SimTitle>
       <p className="text-h4 font-semibold text-content-primary">
         {SYMBOLS[z - 1]} <span className="text-body-sm text-content-muted font-normal">(Z = {z})</span>
       </p>
@@ -62,17 +63,17 @@ export default function PESBuilder() {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block mt-2" role="img"
         aria-label={`Photoelectron spectrum of ${SYMBOLS[z - 1]}: ${peaks.map((p) => `${p.sub} peak, ${p.e} electrons`).join('; ')}`}>
         <line x1="20" y1={base} x2={W - 10} y2={base} className="stroke-border-strong" />
-        <text x="20" y={H - 8} fontSize="9" className="fill-content-muted">← higher binding energy</text>
-        <text x={W - 10} y={H - 8} fontSize="9" textAnchor="end" className="fill-content-muted">lower →</text>
+        <text x="20" y={H - 8} fontSize="11" className="fill-content-muted">← higher binding energy</text>
+        <text x={W - 10} y={H - 8} fontSize="11" textAnchor="end" className="fill-content-muted">lower →</text>
         {peaks.map((p, i) => {
           const x = 20 + step * (i + 0.5);
           const h = (p.e / 10) * (base - 14);
           return (
             <g key={p.sub}>
-              <rect x={x - 7} y={base - h} width="14" height={h} rx="2"
+              <rect x={x - 9} y={base - h} width="18" height={h} rx="2" style={{ transition: 'x 200ms, y 200ms, height 200ms' }}
                 className={p.n === valence ? 'fill-warning-400' : 'fill-primary-500'} />
-              <text x={x} y={base - h - 3} fontSize="9" textAnchor="middle" className="fill-content-secondary">{p.e}</text>
-              <text x={x} y={base + 11} fontSize="9" textAnchor="middle" className="fill-content-secondary">{p.sub}</text>
+              <text x={x} y={base - h - 4} fontSize="11" textAnchor="middle" className="fill-content-secondary">{p.e}</text>
+              <text x={x} y={base + 14} fontSize="11" textAnchor="middle" className="fill-content-secondary">{p.sub}</text>
             </g>
           );
         })}
@@ -80,11 +81,7 @@ export default function PESBuilder() {
       <p className="text-caption text-content-muted text-center">
         Peak height ∝ number of electrons · <span className="text-warning-400">valence shell</span> · <span className="text-primary-400">core</span>
       </p>
-      <label className="block mt-3">
-        <span className="text-body-sm text-content-primary">Atomic number: <strong>{z}</strong></span>
-        <input type="range" min="1" max="36" step="1" value={z} onChange={(e) => setZ(Number(e.target.value))}
-          className="w-full mt-1 accent-primary-500" aria-valuetext={`${SYMBOLS[z - 1]}, atomic number ${z}`} />
-      </label>
+      <Slider label="Atomic number" value={z} text={`${z} (${SYMBOLS[z - 1]})`} min="1" max="36" step="1" onChange={setZ} />
       <p className="text-body-sm text-content-secondary mt-2" aria-live="polite">
         {EXCEPTIONS[z]
           ? `${EXCEPTIONS[z]} is shown by the Aufbau pattern (${notation(configFor(z))}); its real ground state differs slightly, and the AP exam doesn't test these exceptions.`

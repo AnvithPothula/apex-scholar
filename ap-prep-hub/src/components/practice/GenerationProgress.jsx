@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 
 // Rough time per question, so the bar's pace matches the real wait. Written
 // questions take far longer (generation plus the answer-key check).
@@ -42,10 +41,7 @@ export default function GenerationProgress({ generated = 0, total = 0, section =
   return (
     <div className="w-full rounded-md border border-border-strong bg-base-850 px-4 py-3" role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="inline-flex items-center gap-2 font-medium text-content-primary">
-          <Sparkles className="w-4 h-4 text-primary-400" strokeWidth={1.5} />
-          {stage}…
-        </span>
+        <span className="font-medium text-content-primary">{stage}…</span>
         <span className="tabular-nums text-content-muted">
           {generated > 0 ? `${generated} of ${total} ready` : `${Math.round(f * 100)}%`}
         </span>

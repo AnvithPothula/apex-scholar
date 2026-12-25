@@ -241,7 +241,7 @@ function ClassDetail({ code }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Copy failed — select the link and copy it manually.');
+      toast.error('Copy failed. Select the link and copy it manually.');
     }
   };
 
@@ -327,7 +327,7 @@ function ClassDetail({ code }) {
         <Card className="p-5">
           <p className="text-body text-content-primary mb-1">That class doesn't exist.</p>
           <p className="text-body-sm text-content-secondary">
-            Check the code with whoever shared it — codes are 8 characters and never contain O, I, L, 0 or 1.
+            Check the code with whoever shared it. Codes are 8 characters and never contain O, I, L, 0 or 1.
           </p>
         </Card>
       </Shell>

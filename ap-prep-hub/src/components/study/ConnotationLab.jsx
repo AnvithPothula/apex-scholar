@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // One sentence about one event. Each slot offers words with the same
 // denotation and different connotations; the writer's situation decides which
@@ -79,12 +80,12 @@ export default function ConnotationLab() {
   const pct = ((r.lean + 1) / 2) * 100;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Word choice and tone</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Word choice and tone</SimTitle>
       <Choice label="1. Who is writing" options={SITUATIONS.map((x) => x.label)} value={s} onChange={setS} />
       <p className="text-body-sm text-content-secondary mb-3 -mt-1">{SITUATIONS[s].who}</p>
       <div className="rounded border border-border bg-base-900 p-3 mb-3">
-        <p className="text-caption text-content-muted uppercase tracking-wide mb-1">Your sentence</p>
+        <p className="text-caption text-content-muted mb-1">Your sentence</p>
         <p className="text-body-sm text-content-primary">{sentence(n, picks)}</p>
       </div>
 

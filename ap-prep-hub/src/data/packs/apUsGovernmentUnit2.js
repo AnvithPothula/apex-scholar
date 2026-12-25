@@ -8,7 +8,9 @@
  * required documents (Federalist No. 70 and No. 78, Article III) and cases
  * (Marbury v. Madison, Baker v. Carr, Shaw v. Reno), and the scenario
  * reasoning the free-response questions ask for. Activities: put a bill's path
- * in order, and sort powers, representative roles and agencies.
+ * in order, and sort powers, representative roles and agencies. The
+ * gerrymander-lab simulation (2.3) is rebuilt from a MicroSim in Dan
+ * McCreary's "US Government", so the pack carries his license and a credit.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -22,6 +24,17 @@ const pack = {
     'Congress, the president, the courts and the bureaucracy share power, and most of American policymaking is the story of ' +
     'how they push against each other. This unit covers what each branch can do, the rules that shape how it does it, and the ' +
     'checks the others hold. It is the largest unit on the exam.',
+  license: 'CC BY-NC-SA 4.0',
+  credits: [
+    {
+      title: 'US Government',
+      author: 'Dan McCreary',
+      url: 'https://dmccreary.github.io/us-government/',
+      license: 'CC BY-NC-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+      note: 'The district-drawing simulation is rebuilt from its gerrymandering MicroSim.',
+    },
+  ],
   sections: [
     {
       id: '2.1',
@@ -230,6 +243,10 @@ Put a bill's path in order below.`,
 
 ### Redistricting and the Court
 After each census, states redraw House district lines. **Gerrymandering** is drawing them to favor a party or group.
+- **Packing:** put many of the other party's voters into a few districts, which it wins by a lot.
+- **Cracking:** spread the other party's voters over many districts, so they lose each one.
+
+The simulation below this lesson shows how the same voters can give three different results.
 
 **Baker v. Carr (1962)**
 - *Facts*: Tennessee hadn't redrawn its legislative districts since 1901, so rural districts with few people had the same representation as crowded urban ones.
@@ -247,6 +264,7 @@ After each census, states redraw House district lines. **Gerrymandering** is dra
 | **Delegate** | What their constituents want |
 | **Politico** | A mix, depending on the issue |`,
       blocks: [
+        { type: 'sim', sim: 'gerrymander-lab' },
         {
           type: 'sim',
           sim: 'sort-buckets',

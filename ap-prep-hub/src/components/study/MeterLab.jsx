@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SimTitle } from './plot';
 
 const TOPS = [2, 3, 4, 6, 9, 12];
 const BOTTOMS = [2, 4, 8, 16];
@@ -77,7 +78,7 @@ export default function MeterLab() {
 
   const pick = (vals, cur, set, label) => (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
-      <span className="text-caption text-content-muted w-full sm:w-16">{label}</span>
+      <span className="text-caption text-content-muted w-full wide:w-16">{label}</span>
       {vals.map((v) => (
         <button key={v} type="button" onClick={() => set(v)} aria-pressed={cur === v}
           className={`w-9 py-1 rounded-md border text-body-sm ${cur === v ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary'}`}>{v}</button>
@@ -86,9 +87,9 @@ export default function MeterLab() {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · meter lab</p>
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>meter lab</SimTitle>
+      <div className="flex flex-col wide:flex-row wide:items-center gap-4">
         <div className="text-center font-bold text-content-primary leading-none text-h2 w-12 shrink-0" aria-label={`Time signature ${top} over ${bottom}`}>
           <div>{top}</div><div>{bottom}</div>
         </div>

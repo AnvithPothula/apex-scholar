@@ -41,11 +41,11 @@ An **algorithm** is a step-by-step process for a task, written in plain language
 3. The program **runs** (executes).
 
 ### Three kinds of errors
-| Error | What it is | Who finds it | Example |
-|---|---|---|---|
-| **Syntax** | Breaks the rules of the language | The **compiler** | Missing semicolon; ` + "`int x = 3.5;`" + String.raw` |
-| **Logic** | Program runs but gives the wrong result | **Testing** with known inputs | Averaging with integer division |
-| **Run-time** | Something goes wrong while running; usually ends the program abnormally | Shows up at run time | Dividing an int by 0 |
+| Error | What it is | Who finds it |
+|---|---|---|
+| **Syntax** | Breaks the rules of the language, such as a missing semicolon or ` + "`int x = 3.5;`" + String.raw` | The **compiler** |
+| **Logic** | Runs but gives the wrong result, such as averaging with integer division | **Testing** with known inputs |
+| **Run-time** | Something goes wrong while running, such as dividing an int by 0; usually ends the program abnormally | Shows up at run time |
 
 An **exception** is a run-time error the compiler couldn't detect; it interrupts the normal flow (e.g., ` + "`ArithmeticException`, `NullPointerException`" + String.raw`).`,
       blocks: [

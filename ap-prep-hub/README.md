@@ -55,7 +55,7 @@ There are two ways to bring in school work. You can either paste a Schoology or 
 <p align="center"><img src="../docs/screenshots/scheduler.jpeg" alt="The scheduler's month view" width="80%"></p>
 
 #### Flashcards and timelines
-You can also make, study, and share flashcard decks, or import them from Quizlet. You can also make your flashcard deck public, and public decks are searchable by others. I am also adding timelines. Currenltly, only the AP U.S. History exists, but I will add other ones in the future.
+You can make, study, and share flashcard decks, or import them from Quizlet. You can also make your flashcard deck public, and public decks are searchable by others. Additionally, there are interactive timelines for AP U.S. History, AP World History, and AP European History. You can filter events by course theme, open any event for a short AI study note, save events to review, and quiz yourself on the order. 
 
 <p align="center">
   <img src="../docs/screenshots/flashcards.jpeg" alt="Flashcard decks" width="49%">

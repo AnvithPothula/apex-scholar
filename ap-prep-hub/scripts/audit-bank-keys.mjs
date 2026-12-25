@@ -11,6 +11,7 @@
  * item, a different model re-solves only the disagreements. Each finding is
  *   key_wrong      both solvers agree on another choice
  *   no_correct     both say no choice is right (the choices need rewriting)
+ *   multi_correct  both say more than one choice is right (e.g. 9/5 and 1.8)
  *   disputed       the solvers disagree with each other: read it yourself
  * Read-only: it writes a JSONL report (and a resumable .cache.json beside it), never the bank. Needs GEMINI_API_KEYS
  * and the Firebase admin credentials in .env.
@@ -44,17 +45,17 @@ if (!KEYS.length) throw new Error('GEMINI_API_KEYS is empty');
 const { createPool, BudgetExhaustedError } = await import('./lib/geminiPool.mjs');
 const pool = createPool({
   keys: KEYS,
-  models: ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'],
+  models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-2.5-flash'],
   usageFile: path.join(here, '.gemini-usage.json'),
 });
 const BATCH = 6;
 const PARALLEL = 4; // batches in flight
 
 async function solve(items, avoid) {
-  const prompt = `You are checking AP exam multiple-choice questions. Solve each one yourself, carefully and step by step, then pick the choice that is correct. If no choice is correct, say so and give the correct value.
+  const prompt = `You are checking AP exam multiple-choice questions. Solve each one yourself, carefully and step by step, then judge every choice on its own, as if the others were not there. Two equal values, or two statements that both hold, are both correct. On a "best" or "most likely" question only the best choice is correct.
 
 Return ONLY a JSON array, one object per question, in order:
-[{"i": 0, "answer": <0-based index of the correct choice, or null if none is correct>, "correct_value": "<the right answer in a few words>"}]
+[{"i": 0, "work": "<your solution in at most 25 words>", "correct": [<0-based index of every correct choice; empty if none is>], "correct_value": "<the right answer in a few words>"}]
 
 ${items.map((q, i) => `QUESTION ${i}: ${q.question}\n${q.choices.map((c, j) => `  ${j}) ${c}`).join('\n')}`).join('\n\n')}`;
   try {
@@ -87,7 +88,7 @@ console.log(`re-solving ${items.length} items in ${subjects.length} subjects`);
 // by the item's text as well as its id: a repaired item is solved again.
 const cacheFile = `${out}.cache.json`;
 const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {};
-const cacheKey = (label, q) => `${label}|${q.id}|${createHash('md5').update(JSON.stringify([q.question, q.choices])).digest('hex')}`;
+const cacheKey = (label, q) => `v2|${label}|${q.id}|${createHash('md5').update(JSON.stringify([q.question, q.choices])).digest('hex')}`;
 
 async function pass(list, label, avoidOf = () => null) {
   const res = new Map();
@@ -128,7 +129,9 @@ async function pass(list, label, avoidOf = () => null) {
       r.verdicts.forEach((v) => {
         const q = chunk[Number(v?.i)];
         if (!q) return;
-        const verdict = { answer: Number.isInteger(v.answer) ? v.answer : null, value: String(v.correct_value || ''), model: r.model };
+        if (!Array.isArray(v.correct)) return;
+        // answer is null for none or several; "correct" says which.
+        const verdict = { answer: v.correct.length === 1 ? v.correct[0] : null, correct: v.correct, value: String(v.correct_value || ''), model: r.model };
         res.set(q.id, verdict);
         cache[cacheKey(label, q)] = verdict;
       });
@@ -153,12 +156,16 @@ const findings = suspects.map((q) => {
   const a = first.get(q.id);
   const b = second.get(q.id);
   let kind = 'disputed';
-  if (b && a.answer === b.answer) kind = a.answer === null ? 'no_correct' : 'key_wrong';
+  if (b && a.answer === b.answer) {
+    if (a.answer !== null) kind = 'key_wrong';
+    else if (a.correct.length && b.correct.length) kind = 'multi_correct';
+    else if (!a.correct.length && !b.correct.length) kind = 'no_correct';
+  }
   else if (b && b.answer === q.correctAnswer) kind = 'stored_key_upheld';
   return { id: q.id, subject: q.subject, kind, question: q.question, choices: q.choices, storedKey: q.correctAnswer, first: a, second: b || null };
 }).filter((f) => f.kind !== 'stored_key_upheld');
 
 await writeFile(out, findings.map((f) => JSON.stringify(f)).join('\n') + '\n');
 const count = (k) => findings.filter((f) => f.kind === k).length;
-console.log(`solved ${first.size}/${items.length}; key_wrong ${count('key_wrong')}, no_correct ${count('no_correct')}, disputed ${count('disputed')}`);
+console.log(`solved ${first.size}/${items.length}; key_wrong ${count('key_wrong')}, no_correct ${count('no_correct')}, multi_correct ${count('multi_correct')}, disputed ${count('disputed')}`);
 console.log(`report -> ${path.relative(process.cwd(), out)}`);

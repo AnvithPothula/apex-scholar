@@ -168,7 +168,7 @@ A supply **increase** shifts the curve **right** (down: each unit can be offered
               { label: 'The price of cheese rises', bucket: 1, why: 'A pricier input raises cost, so supply decreases.' },
               { label: 'A new oven halves baking time', bucket: 1, why: 'Better technology lowers cost, so supply increases.' },
               { label: 'Ten new pizzerias open in town', bucket: 1, why: 'More sellers increase market supply.' },
-              { label: 'The city pays pizzerias \\$1 for every pizza sold', bucket: 1, why: 'A per-unit subsidy lowers sellers\' costs, so supply increases.' },
+              { label: 'The city pays pizzerias $1 for every pizza sold', bucket: 1, why: 'A per-unit subsidy lowers sellers\' costs, so supply increases.' },
               { label: 'The price of burgers, a substitute, falls', bucket: 0, why: 'A cheaper substitute pulls buyers away, so pizza demand decreases.' },
               { label: 'Students\' incomes rise', bucket: 0, why: 'Income is a demand determinant.' },
               { label: 'The price of pizza rises', bucket: 2, why: 'Own price moves sellers and buyers along their curves.' },

@@ -17,7 +17,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import useScrollTopOn from '../hooks/useScrollTopOn';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Brain, CheckCircle, RotateCcw, Eye, CalendarClock, Sparkles, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle, RotateCcw, Eye, CalendarClock, Loader2, XCircle } from 'lucide-react';
 import { Card, Button, Badge } from '../components/ui/UIComponents';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import { useAuth } from '../contexts/AuthContext';
@@ -240,7 +240,7 @@ export default function Review() {
       // explanation.
       setWhy(
         !answer || looksLikeReasoningLeak(answer)
-          ? 'That explanation came back garbled. Try again — it usually works on the second go.'
+          ? 'That explanation came back garbled. Try again; it usually works on the second go.'
           : answer
       );
     } catch (e) {
@@ -252,7 +252,7 @@ export default function Review() {
       setWhy(
         e?.code === 'ai_usage_limit' ? e.message
         : retryAfter !== null
-          ? `The AI is busy — everyone shares the same free capacity. Try again in ${formatWait(retryAfter)}.`
+          ? `The AI is busy. Everyone shares the same free capacity. Try again in ${formatWait(retryAfter)}.`
           : 'The tutor is temporarily unavailable. Try again in a moment.'
       );
     } finally {
@@ -273,7 +273,7 @@ export default function Review() {
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle className="w-5 h-5 text-success-400" strokeWidth={1.5} />
               <span className="text-body text-content-primary">
-                {completed > 0 ? `Done — ${completed} ${completed === 1 ? 'card' : 'cards'} reviewed.` : 'All caught up.'}
+                {completed > 0 ? `Done. ${completed} ${completed === 1 ? 'card' : 'cards'} reviewed.` : 'All caught up.'}
               </span>
             </div>
             <p className="text-content-secondary flex items-center gap-2">
@@ -330,7 +330,7 @@ export default function Review() {
           <div className="flex items-center gap-2 mb-1">
             <CheckCircle className="w-5 h-5 text-success-400" strokeWidth={1.5} />
             <span className="text-body text-content-primary">
-              {completed > 0 ? `Done — ${completed} reviewed.` : 'Nothing due in this selection.'}
+              {completed > 0 ? `Done. ${completed} reviewed.` : 'Nothing due in this selection.'}
             </span>
           </div>
           <p className="text-body-sm text-content-secondary mb-3">Change what you are reviewing and go again.</p>
@@ -449,7 +449,7 @@ export default function Review() {
                     {gotItRight
                       ? `Last time you put “${shownAnswer(card.userAnswer)}”.`
                       : picked !== null && sameAnswer(card.userAnswer, card.options[picked], picked)
-                        ? `Same answer as last time (“${shownAnswer(card.userAnswer)}”) — this is the one to nail down.`
+                        ? `Same answer as last time (“${shownAnswer(card.userAnswer)}”). This is the one to nail down.`
                         : `Last time you put “${shownAnswer(card.userAnswer)}”, so it's a different mistake this time.`}
                   </p>
                 )}
@@ -481,18 +481,14 @@ export default function Review() {
 
             {why ? (
               <Card className="p-4 mb-4">
-                <p className="text-label text-content-muted mb-2 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" strokeWidth={1.5} /> Tutor
-                </p>
+                <p className="text-label text-content-muted mb-2">Tutor</p>
                 <div className="text-body-sm text-content-secondary">
                   <MarkdownRenderer content={why} />
                 </div>
               </Card>
             ) : (
               <Button variant="outline" onClick={askWhy} disabled={whyLoading} className="w-full mb-4">
-                {whyLoading
-                  ? <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />
-                  : <Sparkles className="w-4 h-4 mr-2" strokeWidth={1.5} />}
+                {whyLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" strokeWidth={1.5} />}
                 {whyLoading
                   ? 'Thinking…'
                   : interactive
@@ -652,10 +648,7 @@ function Shell({ children }) {
   return (
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-3xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
-        <div className="flex items-center gap-2 mb-6">
-          <Brain className="w-6 h-6 text-content-primary" strokeWidth={1.5} />
-          <h1 className="text-h2 font-display text-content-primary">Review</h1>
-        </div>
+        <h1 className="text-h2 font-display text-content-primary mb-6">Review</h1>
         {children}
       </div>
     </div>

@@ -51,6 +51,21 @@ import ShiftFinder from '../components/study/ShiftFinder';
 import AudienceLab from '../components/study/AudienceLab';
 import EvidenceLab from '../components/study/EvidenceLab';
 import ParagraphBuilder from '../components/study/ParagraphBuilder';
+import ArgumentLab from '../components/study/ArgumentLab';
+import PseudocodeLab from '../components/study/PseudocodeLab';
+import SearchLab from '../components/study/SearchLab';
+import EfficiencyLab from '../components/study/EfficiencyLab';
+import PricingLab from '../components/study/PricingLab';
+import CustomerValueLab from '../components/study/CustomerValueLab';
+import ChartLab from '../components/study/ChartLab';
+import ABTestLab from '../components/study/ABTestLab';
+import LifeCycleLab from '../components/study/LifeCycleLab';
+import SavingsLab from '../components/study/SavingsLab';
+import DebtLab from '../components/study/DebtLab';
+import BreakEvenLab from '../components/study/BreakEvenLab';
+import IncomeStatementLab from '../components/study/IncomeStatementLab';
+import BalanceSheetLab from '../components/study/BalanceSheetLab';
+import CashFlowLab from '../components/study/CashFlowLab';
 import FrameBuilder from '../components/study/FrameBuilder';
 import TransitionLab from '../components/study/TransitionLab';
 import ConnotationLab from '../components/study/ConnotationLab';
@@ -58,6 +73,209 @@ import GovernmentBuilder from '../components/study/GovernmentBuilder';
 import EnzymeLab from '../components/study/EnzymeLab';
 import ChemiosmosisLab from '../components/study/ChemiosmosisLab';
 import MitosisLab from '../components/study/MitosisLab';
+import HarmonicSequenceLab from '../components/study/HarmonicSequenceLab';
+import MotiveLab from '../components/study/MotiveLab';
+import NonchordLab from '../components/study/NonchordLab';
+import PumpLab from '../components/study/PumpLab';
+import AdobeLab from '../components/study/AdobeLab';
+import HomeWealthLab from '../components/study/HomeWealthLab';
+import VotingRightsLab from '../components/study/VotingRightsLab';
+import SlopeMatchLab from '../components/study/SlopeMatchLab';
+import CityGrowthLab from '../components/study/CityGrowthLab';
+import CityModelLab from '../components/study/CityModelLab';
+import CentralPlaceLab from '../components/study/CentralPlaceLab';
+import CitySizeLab from '../components/study/CitySizeLab';
+import KspLab from '../components/study/KspLab';
+import LeChatelierLab from '../components/study/LeChatelierLab';
+import EquilibriumLab from '../components/study/EquilibriumLab';
+import QuestionLab from '../components/study/QuestionLab';
+import ChartMatchLab from '../components/study/ChartMatchLab';
+import AmpereLab from '../components/study/AmpereLab';
+import BiotSavartLab from '../components/study/BiotSavartLab';
+import NationalDebtLab from '../components/study/NationalDebtLab';
+import PolicyMixLab from '../components/study/PolicyMixLab';
+import PhillipsLab from '../components/study/PhillipsLab';
+import OrbitLab from '../components/study/OrbitLab';
+import SkaterLab from '../components/study/SkaterLab';
+import RollingLab from '../components/study/RollingLab';
+import GelLab from '../components/study/GelLab';
+import OperonLab from '../components/study/OperonLab';
+import MutationLab from '../components/study/MutationLab';
+import ForkLab from '../components/study/ForkLab';
+import LoginLogLab from '../components/study/LoginLogLab';
+import HashLab from '../components/study/HashLab';
+import PresidentRulesLab from '../components/study/PresidentRulesLab';
+import VotesSeatsLab from '../components/study/VotesSeatsLab';
+import ImageLab from '../components/study/ImageLab';
+import RoughMirrorLab from '../components/study/RoughMirrorLab';
+import SnellLab from '../components/study/SnellLab';
+import PulleyLab from '../components/study/PulleyLab';
+import RodLab from '../components/study/RodLab';
+import CottonBoomLab from '../components/study/CottonBoomLab';
+import CoalingLab from '../components/study/CoalingLab';
+import WheatDebtLab from '../components/study/WheatDebtLab';
+import TrustLab from '../components/study/TrustLab';
+import PowerDayLab from '../components/study/PowerDayLab';
+import PowerPlantLab from '../components/study/PowerPlantLab';
+import HalfLifeLab from '../components/study/HalfLifeLab';
+import ThesisLab from '../components/study/ThesisLab';
+import PlotOrderLab from '../components/study/PlotOrderLab';
+import VerdadLab from '../components/study/VerdadLab';
+import ProgressionLab from '../components/study/ProgressionLab';
+import SixFourLab from '../components/study/SixFourLab';
+import RussiaLab from '../components/study/RussiaLab';
+import EstatesLab from '../components/study/EstatesLab';
+import SunriseLab from '../components/study/SunriseLab';
+import ContextLab from '../components/study/ContextLab';
+import HexameterLab from '../components/study/HexameterLab';
+import RCBranchLab from '../components/study/RCBranchLab';
+import CurrentDensityLab from '../components/study/CurrentDensityLab';
+import WordSwapLab from '../components/study/WordSwapLab';
+import InductionLab from '../components/study/InductionLab';
+import WireFieldLab from '../components/study/WireFieldLab';
+import MagnetForceLab from '../components/study/MagnetForceLab';
+import CadenceLab from '../components/study/CadenceLab';
+import PartWritingLab from '../components/study/PartWritingLab';
+import VenusLab from '../components/study/VenusLab';
+import SkyscraperLab from '../components/study/SkyscraperLab';
+import ReserveLab from '../components/study/ReserveLab';
+import InterestLab from '../components/study/InterestLab';
+import BankLab from '../components/study/BankLab';
+import GreatMigrationLab from '../components/study/GreatMigrationLab';
+import FreedomLab from '../components/study/FreedomLab';
+import ThresholdLab from '../components/study/ThresholdLab';
+import SegmentLab from '../components/study/SegmentLab';
+import FirewallLab from '../components/study/FirewallLab';
+import ListenLab from '../components/study/ListenLab';
+import ConnectorLab from '../components/study/ConnectorLab';
+import SpheresLab from '../components/study/SpheresLab';
+import ShellLab from '../components/study/ShellLab';
+import RCLab from '../components/study/RCLab';
+import VoltageLoopLab from '../components/study/VoltageLoopLab';
+import CircuitLab from '../components/study/CircuitLab';
+import WireLab from '../components/study/WireLab';
+import ChordEarLab from '../components/study/ChordEarLab';
+import ChordLab from '../components/study/ChordLab';
+import CoalitionLab from '../components/study/CoalitionLab';
+import CathedralLab from '../components/study/CathedralLab';
+import PerspectiveLab from '../components/study/PerspectiveLab';
+import ImpulseAreaLab from '../components/study/ImpulseAreaLab';
+import GlancingLab from '../components/study/GlancingLab';
+import NarratorLab from '../components/study/NarratorLab';
+import MultiplierLab from '../components/study/MultiplierLab';
+import AdAsLab from '../components/study/AdAsLab';
+import CensusLab from '../components/study/CensusLab';
+import SeatsLab from '../components/study/SeatsLab';
+import RiskLab from '../components/study/RiskLab';
+import BreakInLab from '../components/study/BreakInLab';
+import ToneLab from '../components/study/ToneLab';
+import SentenceLab from '../components/study/SentenceLab';
+import ChargeSumLab from '../components/study/ChargeSumLab';
+import PotentialLab from '../components/study/PotentialLab';
+import PlateLab from '../components/study/PlateLab';
+import CapacitorLab from '../components/study/CapacitorLab';
+import ChargingLab from '../components/study/ChargingLab';
+import CoulombLab from '../components/study/CoulombLab';
+import ScansionLab from '../components/study/ScansionLab';
+import RhythmLab from '../components/study/RhythmLab';
+import TextureLab from '../components/study/TextureLab';
+import IntervalLab from '../components/study/IntervalLab';
+import ScaleFormsLab from '../components/study/ScaleFormsLab';
+import PamphletLab from '../components/study/PamphletLab';
+import SpanLab from '../components/study/SpanLab';
+import PoseLab from '../components/study/PoseLab';
+import PaycheckLab from '../components/study/PaycheckLab';
+import InsuranceLab from '../components/study/InsuranceLab';
+import MortgageLab from '../components/study/MortgageLab';
+import EarlyLab from '../components/study/EarlyLab';
+import MixLab from '../components/study/MixLab';
+import PayLab from '../components/study/PayLab';
+import KpiLab from '../components/study/KpiLab';
+import DecisionLab from '../components/study/DecisionLab';
+import ForcesLab from '../components/study/ForcesLab';
+import IrrigationLab from '../components/study/IrrigationLab';
+import PestLab from '../components/study/PestLab';
+import RunoffLab from '../components/study/RunoffLab';
+import SurveyLab from '../components/study/SurveyLab';
+import RingLab from '../components/study/RingLab';
+import HessLab from '../components/study/HessLab';
+import HeatingLab from '../components/study/HeatingLab';
+import CalorimeterLab from '../components/study/CalorimeterLab';
+import KeyLab from '../components/study/KeyLab';
+import ClueLab from '../components/study/ClueLab';
+import BiasLab from '../components/study/BiasLab';
+import RecursionLab from '../components/study/RecursionLab';
+import GridLab from '../components/study/GridLab';
+import ListLab from '../components/study/ListLab';
+import SortLab from '../components/study/SortLab';
+import SquaresLab from '../components/study/SquaresLab';
+import CorrLab from '../components/study/CorrLab';
+import WellLab from '../components/study/WellLab';
+import WorkLab from '../components/study/WorkLab';
+import SpinLab from '../components/study/SpinLab';
+import TorqueLab from '../components/study/TorqueLab';
+import MillSiteLab from '../components/study/MillSiteLab';
+import WorldShareLab from '../components/study/WorldShareLab';
+import SharecropLab from '../components/study/SharecropLab';
+import TerritoryLab from '../components/study/TerritoryLab';
+import ThirdPartyLab from '../components/study/ThirdPartyLab';
+import ElectoralLab from '../components/study/ElectoralLab';
+import LinkageLab from '../components/study/LinkageLab';
+import PedigreeLab from '../components/study/PedigreeLab';
+import PunnettLab from '../components/study/PunnettLab';
+import MeiosisLab from '../components/study/MeiosisLab';
+import ImproperLab from '../components/study/ImproperLab';
+import UsubLab from '../components/study/UsubLab';
+import NetAreaLab from '../components/study/NetAreaLab';
+import EnsoLab from '../components/study/EnsoLab';
+import RainShadowLab from '../components/study/RainShadowLab';
+import SunAngleLab from '../components/study/SunAngleLab';
+import WindsLab from '../components/study/WindsLab';
+import SoilLab from '../components/study/SoilLab';
+import SeaZoneLab from '../components/study/SeaZoneLab';
+import GerrymanderLab from '../components/study/GerrymanderLab';
+import EnergyProfileLab from '../components/study/EnergyProfileLab';
+import BoltzmannLab from '../components/study/BoltzmannLab';
+import RateGraphLab from '../components/study/RateGraphLab';
+import InitialRatesLab from '../components/study/InitialRatesLab';
+import DiathesisLab from '../components/study/DiathesisLab';
+import StressResponseLab from '../components/study/StressResponseLab';
+import ArousalLab from '../components/study/ArousalLab';
+import ClassicStudiesLab from '../components/study/ClassicStudiesLab';
+import DemographicLab from '../components/study/DemographicLab';
+import SurvivorshipLab from '../components/study/SurvivorshipLab';
+import PopulationLab from '../components/study/PopulationLab';
+import DiffusionLab from '../components/study/DiffusionLab';
+import TitrationLab from '../components/study/TitrationLab';
+import ReactionLab from '../components/study/ReactionLab';
+import ParallelLab from '../components/study/ParallelLab';
+import NetworkLab from '../components/study/NetworkLab';
+import MemoryLab from '../components/study/MemoryLab';
+import PairsLab from '../components/study/PairsLab';
+import TLab from '../components/study/TLab';
+import PlanetLab from '../components/study/PlanetLab';
+import LoopLab from '../components/study/LoopLab';
+import DragLab from '../components/study/DragLab';
+import ImpulseLab from '../components/study/ImpulseLab';
+import CollisionLab from '../components/study/CollisionLab';
+import SharesLab from '../components/study/SharesLab';
+import SilverLab from '../components/study/SilverLab';
+import SuffrageLab from '../components/study/SuffrageLab';
+import FreightLab from '../components/study/FreightLab';
+import MarkovLab from '../components/study/MarkovLab';
+import TransformLab from '../components/study/TransformLab';
+import VectorLab from '../components/study/VectorLab';
+import ConicLab from '../components/study/ConicLab';
+import TraceLab from '../components/study/TraceLab';
+import LorenzLab from '../components/study/LorenzLab';
+import RegulateLab from '../components/study/RegulateLab';
+import CommonsLab from '../components/study/CommonsLab';
+import ExternalityLab from '../components/study/ExternalityLab';
+import EconomyLab from '../components/study/EconomyLab';
+import PollLab from '../components/study/PollLab';
+import CellCycleLab from '../components/study/CellCycleLab';
+import FeedbackLab from '../components/study/FeedbackLab';
+import SignalLab from '../components/study/SignalLab';
 import ConditioningLab from '../components/study/ConditioningLab';
 import ScheduleLab from '../components/study/ScheduleLab';
 import ImplicitLab from '../components/study/ImplicitLab';
@@ -69,6 +287,22 @@ import SpeechLab from '../components/study/SpeechLab';
 import GasLab from '../components/study/GasLab';
 import BeerLambertLab from '../components/study/BeerLambertLab';
 import CILab from '../components/study/CILab';
+import LimitLab from '../components/study/LimitLab';
+import DerivativeLab from '../components/study/DerivativeLab';
+import RiemannLab from '../components/study/RiemannLab';
+import SlopeFieldLab from '../components/study/SlopeFieldLab';
+import { SimFrame } from '../components/study/plot';
+import SimFeedback from '../components/feedback/SimFeedback';
+import RationalLab from '../components/study/RationalLab';
+import RelatedRatesLab from '../components/study/RelatedRatesLab';
+import ParticleLab from '../components/study/ParticleLab';
+import LinearizationLab from '../components/study/LinearizationLab';
+import MvtLab from '../components/study/MvtLab';
+import CandidatesLab from '../components/study/CandidatesLab';
+import ThreeGraphsLab from '../components/study/ThreeGraphsLab';
+import OptimizeLab from '../components/study/OptimizeLab';
+import RegressionLab from '../components/study/RegressionLab';
+import DistributionLab from '../components/study/DistributionLab';
 import PowerLab from '../components/study/PowerLab';
 import SamplingLab from '../components/study/SamplingLab';
 import CompressionLab from '../components/study/CompressionLab';
@@ -112,9 +346,12 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'population-pyramid': PopulationPyramidLab, 'labor-market': LaborMarketLab, 'market-lab': MarketLab, 'firm-lab': FirmLab, 'monopoly-lab': MonopolyLab, 'game-lab': GameLab, 'labor-lab': LaborLab, 'unit-circle-lab': UnitCircleLab, 'polar-lab': PolarLab,
   'loop-tracer': LoopTracer, 'boolean-lab': BooleanLab,
   'binary-lab': BinaryLab, 'sampling-lab': SamplingLab, 'compression-lab': CompressionLab, 'data-lab': DataLab,
+  'pseudocode-lab': PseudocodeLab, 'search-lab': SearchLab, 'efficiency-lab': EfficiencyLab,
+  'pricing-lab': PricingLab, 'customer-value-lab': CustomerValueLab, 'chart-lab': ChartLab, 'ab-test-lab': ABTestLab, 'life-cycle-lab': LifeCycleLab,
+  'savings-lab': SavingsLab, 'debt-lab': DebtLab, 'break-even-lab': BreakEvenLab, 'income-statement-lab': IncomeStatementLab, 'balance-sheet-lab': BalanceSheetLab, 'cash-flow-lab': CashFlowLab,
   'line-break-lab': LineBreakLab, 'shift-finder': ShiftFinder,
   'audience-lab': AudienceLab, 'evidence-lab': EvidenceLab,
-  'paragraph-builder': ParagraphBuilder, 'frame-builder': FrameBuilder,
+  'paragraph-builder': ParagraphBuilder, 'argument-lab': ArgumentLab, 'frame-builder': FrameBuilder,
   'transition-lab': TransitionLab, 'connotation-lab': ConnotationLab,
   'government-builder': GovernmentBuilder,
   'enzyme-lab': EnzymeLab, 'chemiosmosis-lab': ChemiosmosisLab, 'mitosis-lab': MitosisLab,
@@ -122,7 +359,214 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'implicit-lab': ImplicitLab, 'inverse-lab': InverseLab, 'parametric-lab': ParametricLab, 'series-lab': SeriesLab,
   'revenue-lab': RevenueLab,
   'speech-lab': SpeechLab, 'gas-lab': GasLab, 'beer-lambert-lab': BeerLambertLab,
-  'ci-lab': CILab, 'power-lab': PowerLab };
+  'ci-lab': CILab, 'power-lab': PowerLab,
+  'limit-lab': LimitLab, 'derivative-lab': DerivativeLab, 'riemann-lab': RiemannLab, 'slope-field-lab': SlopeFieldLab,
+  'related-rates-lab': RelatedRatesLab, 'particle-lab': ParticleLab, 'linearization-lab': LinearizationLab,
+  'signal-lab': SignalLab,
+  'feedback-lab': FeedbackLab,
+  'cell-cycle-lab': CellCycleLab,
+  'poll-lab': PollLab,
+  'economy-lab': EconomyLab,
+  'externality-lab': ExternalityLab,
+  'commons-lab': CommonsLab,
+  'regulate-lab': RegulateLab,
+  'lorenz-lab': LorenzLab,
+  'trace-lab': TraceLab,
+  'conic-lab': ConicLab,
+  'vector-lab': VectorLab,
+  'transform-lab': TransformLab,
+  'markov-lab': MarkovLab,
+  'freight-lab': FreightLab,
+  'suffrage-lab': SuffrageLab,
+  'silver-lab': SilverLab,
+  'shares-lab': SharesLab,
+  'collision-lab': CollisionLab,
+  'impulse-lab': ImpulseLab,
+  'drag-lab': DragLab,
+  'loop-lab': LoopLab,
+  'planet-lab': PlanetLab,
+  't-lab': TLab,
+  'pairs-lab': PairsLab,
+  'memory-lab': MemoryLab,
+  'network-lab': NetworkLab,
+  'parallel-lab': ParallelLab,
+  'reaction-lab': ReactionLab,
+  'titration-lab': TitrationLab,
+  'diffusion-lab': DiffusionLab,
+  'population-lab': PopulationLab,
+  'survivorship-lab': SurvivorshipLab,
+  'demographic-lab': DemographicLab,
+  'classic-studies-lab': ClassicStudiesLab,
+  'arousal-lab': ArousalLab,
+  'stress-response-lab': StressResponseLab,
+  'diathesis-lab': DiathesisLab,
+  'initial-rates-lab': InitialRatesLab,
+  'rate-graph-lab': RateGraphLab,
+  'boltzmann-lab': BoltzmannLab,
+  'energy-profile-lab': EnergyProfileLab,
+  'gerrymander-lab': GerrymanderLab,
+  'sea-zone-lab': SeaZoneLab,
+  'soil-lab': SoilLab,
+  'winds-lab': WindsLab,
+  'sun-angle-lab': SunAngleLab,
+  'rain-shadow-lab': RainShadowLab,
+  'enso-lab': EnsoLab,
+  'net-area-lab': NetAreaLab,
+  'usub-lab': UsubLab,
+  'improper-lab': ImproperLab,
+  'meiosis-lab': MeiosisLab,
+  'punnett-lab': PunnettLab,
+  'pedigree-lab': PedigreeLab,
+  'linkage-lab': LinkageLab,
+  'electoral-lab': ElectoralLab,
+  'third-party-lab': ThirdPartyLab,
+  'territory-lab': TerritoryLab,
+  'sharecrop-lab': SharecropLab,
+  'world-share-lab': WorldShareLab,
+  'mill-site-lab': MillSiteLab,
+  'torque-lab': TorqueLab,
+  'spin-lab': SpinLab,
+  'work-lab': WorkLab,
+  'well-lab': WellLab,
+  'corr-lab': CorrLab,
+  'squares-lab': SquaresLab,
+  'sort-lab': SortLab,
+  'list-lab': ListLab,
+  'grid-lab': GridLab,
+  'recursion-lab': RecursionLab,
+  'bias-lab': BiasLab,
+  'clue-lab': ClueLab,
+  'key-lab': KeyLab,
+  'calorimeter-lab': CalorimeterLab,
+  'heating-lab': HeatingLab,
+  'hess-lab': HessLab,
+  'ring-lab': RingLab,
+  'survey-lab': SurveyLab,
+  'runoff-lab': RunoffLab,
+  'pest-lab': PestLab,
+  'irrigation-lab': IrrigationLab,
+  'forces-lab': ForcesLab,
+  'decision-lab': DecisionLab,
+  'kpi-lab': KpiLab,
+  'pay-lab': PayLab,
+  'mix-lab': MixLab,
+  'early-lab': EarlyLab,
+  'mortgage-lab': MortgageLab,
+  'insurance-lab': InsuranceLab,
+  'paycheck-lab': PaycheckLab,
+  'pose-lab': PoseLab,
+  'span-lab': SpanLab,
+  'pamphlet-lab': PamphletLab,
+  'scale-forms-lab': ScaleFormsLab,
+  'interval-lab': IntervalLab,
+  'texture-lab': TextureLab,
+  'rhythm-lab': RhythmLab,
+  'scansion-lab': ScansionLab,
+  'coulomb-lab': CoulombLab,
+  'charging-lab': ChargingLab,
+  'capacitor-lab': CapacitorLab,
+  'plate-lab': PlateLab,
+  'potential-lab': PotentialLab,
+  'charge-sum-lab': ChargeSumLab,
+  'sentence-lab': SentenceLab,
+  'tone-lab': ToneLab,
+  'break-in-lab': BreakInLab,
+  'risk-lab': RiskLab,
+  'seats-lab': SeatsLab,
+  'census-lab': CensusLab,
+  'adas-lab': AdAsLab,
+  'multiplier-lab': MultiplierLab,
+  'narrator-lab': NarratorLab,
+  'glancing-lab': GlancingLab,
+  'impulse-area-lab': ImpulseAreaLab,
+  'perspective-lab': PerspectiveLab,
+  'cathedral-lab': CathedralLab,
+  'coalition-lab': CoalitionLab,
+  'chord-lab': ChordLab,
+  'chord-ear-lab': ChordEarLab,
+  'wire-lab': WireLab,
+  'circuit-lab': CircuitLab,
+  'voltage-loop-lab': VoltageLoopLab,
+  'rc-lab': RCLab,
+  'shell-lab': ShellLab,
+  'spheres-lab': SpheresLab,
+  'connector-lab': ConnectorLab,
+  'listen-lab': ListenLab,
+  'firewall-lab': FirewallLab,
+  'segment-lab': SegmentLab,
+  'threshold-lab': ThresholdLab,
+  'freedom-lab': FreedomLab,
+  'great-migration-lab': GreatMigrationLab,
+  'bank-lab': BankLab,
+  'interest-lab': InterestLab,
+  'reserve-lab': ReserveLab,
+  'skyscraper-lab': SkyscraperLab,
+  'venus-lab': VenusLab,
+  'part-writing-lab': PartWritingLab,
+  'cadence-lab': CadenceLab,
+  'magnet-force-lab': MagnetForceLab,
+  'wire-field-lab': WireFieldLab,
+  'induction-lab': InductionLab,
+  'word-swap-lab': WordSwapLab,
+  'current-density-lab': CurrentDensityLab,
+  'rc-branch-lab': RCBranchLab,
+  'hexameter-lab': HexameterLab,
+  'context-lab': ContextLab,
+  'sunrise-lab': SunriseLab,
+  'estates-lab': EstatesLab,
+  'russia-lab': RussiaLab,
+  'six-four-lab': SixFourLab,
+  'progression-lab': ProgressionLab,
+  'verdad-lab': VerdadLab,
+  'plot-order-lab': PlotOrderLab,
+  'thesis-lab': ThesisLab,
+  'half-life-lab': HalfLifeLab,
+  'power-plant-lab': PowerPlantLab,
+  'power-day-lab': PowerDayLab,
+  'trust-lab': TrustLab,
+  'wheat-debt-lab': WheatDebtLab,
+  'coaling-lab': CoalingLab,
+  'cotton-boom-lab': CottonBoomLab,
+  'rod-lab': RodLab,
+  'pulley-lab': PulleyLab,
+  'snell-lab': SnellLab,
+  'rough-mirror-lab': RoughMirrorLab,
+  'image-lab': ImageLab,
+  'votes-seats-lab': VotesSeatsLab,
+  'president-rules-lab': PresidentRulesLab,
+  'hash-lab': HashLab,
+  'login-log-lab': LoginLogLab,
+  'fork-lab': ForkLab,
+  'mutation-lab': MutationLab,
+  'operon-lab': OperonLab,
+  'gel-lab': GelLab,
+  'rolling-lab': RollingLab,
+  'skater-lab': SkaterLab,
+  'orbit-lab': OrbitLab,
+  'phillips-lab': PhillipsLab,
+  'policy-mix-lab': PolicyMixLab,
+  'national-debt-lab': NationalDebtLab,
+  'biot-savart-lab': BiotSavartLab,
+  'ampere-lab': AmpereLab,
+  'chart-match-lab': ChartMatchLab,
+  'qa-lab': QuestionLab,
+  'equilibrium-lab': EquilibriumLab,
+  'le-chatelier-lab': LeChatelierLab,
+  'ksp-lab': KspLab,
+  'city-size-lab': CitySizeLab,
+  'central-place-lab': CentralPlaceLab,
+  'city-model-lab': CityModelLab,
+  'city-growth-lab': CityGrowthLab,
+  'slope-match-lab': SlopeMatchLab,
+  'voting-rights-lab': VotingRightsLab,
+  'home-wealth-lab': HomeWealthLab,
+  'adobe-lab': AdobeLab,
+  'pump-lab': PumpLab,
+  'nonchord-lab': NonchordLab,
+  'motive-lab': MotiveLab,
+  'harmonic-sequence-lab': HarmonicSequenceLab,
+  'mvt-lab': MvtLab, 'candidates-lab': CandidatesLab, 'three-graphs-lab': ThreeGraphsLab, 'optimize-lab': OptimizeLab,
+  'rational-lab': RationalLab, 'regression-lab': RegressionLab, 'distribution-lab': DistributionLab };
 const MODE_ICONS = { quick: Gauge, full: BookOpen, precheck: ListChecks, adaptive: Target };
 const STATUS_CHIP = {
   mastered: { label: 'Known', className: 'text-success-400 border-success-500/40' },
@@ -360,7 +804,7 @@ function StudyPackView({ slug, uid }) {
         {/* A link, not a button, so crawlers can walk back up to the class. */}
         <Link to={`/study/${slug.split('/')[0]}`}
           className="text-body-sm text-content-muted hover:text-content-primary">← {pack.subject} units</Link>
-        <p className="text-label text-content-muted uppercase tracking-wide mt-4">{pack.subject} · Learn</p>
+        <p className="text-label text-content-muted mt-4">{pack.subject} · Learn</p>
         <h1 className="text-h1 font-bold text-content-primary mt-1">{pack.unit}</h1>
         <p className="text-body text-content-secondary mt-3">{pack.intro}</p>
         <p className="text-body-sm text-content-muted mt-2">On the exam: {pack.examWeight}. {pack.sections.length} topics.</p>
@@ -498,7 +942,7 @@ function StudyPackView({ slug, uid }) {
         const missedHere = s.checkpoints.some((_, i) => results[`${id}:cp${i}`] === false);
         return (
           <section key={id} id={`topic-${id}`} className="mb-12 scroll-mt-28">
-            <p className="text-label text-content-muted uppercase tracking-wide">Topic {s.id} · {s.minutes} min</p>
+            <p className="text-label text-content-muted">Topic {s.id} · {s.minutes} min</p>
             <h2 className="text-h2 font-bold text-content-primary mt-1 mb-3">{s.title}</h2>
             {open ? (
               <>
@@ -506,7 +950,10 @@ function StudyPackView({ slug, uid }) {
                 {(s.blocks || []).map((b, bi) => {
                   if (b.type === 'flashcards') return <FlipCards key={bi} cards={b.cards} subject={pack.subject} deckName={`${shortSubjectName(pack.subject)} ${s.id}: ${s.title}`} />;
                   const Sim = SIMS[b.sim];
-                  return Sim ? <Sim key={bi} {...b.props} /> : null;
+                  if (!Sim) return null;
+                  // Sorts and timelines have their own "Try again".
+                  const own = ['sort-buckets', 'timeline-order'].includes(b.sim);
+                  return <SimFeedback key={bi} id={b.sim} thing={own ? 'activity' : 'simulation'}>{own ? <Sim {...b.props} /> : <SimFrame><Sim {...b.props} /></SimFrame>}</SimFeedback>;
                 })}
               </>
             ) : (

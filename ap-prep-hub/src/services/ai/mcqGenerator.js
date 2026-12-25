@@ -157,6 +157,7 @@ Rules:
 - "explanations" has 4 strings, one per choice, explaining why each is right/wrong (use the source's rationale when present).
 - The choices are shown in a random order, so never refer to a choice by its letter or position ("B", "the first option", "none of the above").
 - Produce at most ${count} questions. If the source has fewer, return only those.
+- Write any maths as LaTeX inside $...$ (powers, fractions, roots, integrals, Greek letters), never as x^2 or sqrt(x). This is JSON, so double every LaTeX backslash (but a line break stays \\n): "$\\\\frac{1}{x^2}$".
 - Output MUST be valid JSON. No trailing commas. No text outside the array.
 ${cedExclusionsFor(subjectName) ? `\n${cedExclusionsFor(subjectName)}\n` : ''}
 SOURCE MATERIAL:
@@ -193,6 +194,10 @@ export async function generateMcqs({
  * model that generated the batch (`avoidModel`), so an idiosyncratic mistake by
  * one model doesn't survive.
  *
+ * The checker solves first and judges every choice. Asked only for an answer it
+ * guessed: on 84 banked maths questions it dropped 7+ good ones and missed most
+ * with two right choices; with working shown it dropped 1-2 and caught them.
+ *
  * Cheap by design: one extra call per BATCH, not per question. Fails open — if
  * the check itself errors we return the unverified batch rather than blocking
  * content.
@@ -206,10 +211,12 @@ export async function verifyMcqs({ subjectName, mcqs, avoidModel = null }) {
     const prompt = `You are an expert ${subjectName} exam grader. Answer each multiple-choice question below independently and correctly. Do NOT be influenced by question order or answer position.
 
 RESPOND WITH ONLY A JSON ARRAY of objects, one per question, in the same order:
-[{"i": 0, "answer": 2, "confident": true}]
+[{"i": 0, "work": "f'(x) = 6x - 4 = 0, x = 2/3", "verdicts": ["false", "false: only if x > 0", "true", "false"], "answer": 2, "confident": true}]
 - "i" is the question number shown.
+- "work" is your own solution in at most 25 words, done before you look at the choices. Show the calculation when there is one. Plain text, no LaTeX.
+- "verdicts" judges every choice on its own, in order, as an answer to the question asked: "true" or "false", plus a reason of at most 8 words where it helps. Judge each one as if the other three were not there: two equal values, or two statements that both hold, are both "true". On a "best" or "most likely" question, only the best choice is "true".
 - "answer" is the 0-based index of the choice YOU believe is correct.
-- "confident" is false if the question is ambiguous, has no correct choice, or has more than one.
+- "confident" is false if the question is ambiguous, has no "true" choice, or has more than one.
 No prose, no markdown, no code fences.
 
 QUESTIONS:
@@ -217,7 +224,8 @@ ${roster}`;
 
     const resp = await geminiService.generateContent(prompt, {
       temperature: 0,
-      maxTokens: 2000,
+      // Measured at 60-120 output tokens a question with the working shown.
+      maxTokens: Math.min(8000, Math.max(2000, mcqs.length * 250)),
       task: 'verifyMcq',
       // Only practice tests reach this, and they have their own daily budget.
       usageCategory: 'practiceTest',
@@ -240,6 +248,9 @@ ${roster}`;
       // No verdict for this question — keep it; the checker simply didn't cover it.
       if (!v) return true;
       if (v.confident === false) return false;
+      // Two true choices is a broken question even when the checker names ours.
+      if (Array.isArray(v.verdicts) && v.verdicts.length === m.choices.length
+        && v.verdicts.filter((t) => /^\s*true/i.test(String(t))).length !== 1) return false;
       return Number(v.answer) === m.correctIndex;
     });
 

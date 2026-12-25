@@ -16,7 +16,7 @@ const pack = {
   slug: 'ap-english-literature-and-composition/unit-1',
   subject: 'AP English Literature and Composition',
   unit: 'Unit 1: Short Fiction I',
-  examWeight: 'no unit weighting (these skills appear across the whole exam)',
+  examWeight: '42–49% of the multiple-choice section, together with Units 4 and 7',
   intro:
     'The fundamentals of reading fiction closely: what details reveal about a character, how setting carries values, how plot ' +
     'orders events and builds conflict, who is telling the story and from where, and how to turn those observations into a claim ' +

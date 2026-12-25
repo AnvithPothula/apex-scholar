@@ -18,7 +18,7 @@ export default function SortBuckets({ title = 'Sort these', buckets = [], items 
 
   return (
     <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-1">Activity · sort</p>
+      <p className="text-label text-content-muted mb-1">Activity · sort</p>
       <p className="text-body-sm text-content-primary mb-3">{title}</p>
       <ul className="space-y-3">
         {items.map((it, i) => {

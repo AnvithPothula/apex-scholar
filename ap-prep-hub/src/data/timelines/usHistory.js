@@ -2,25 +2,24 @@
  * AP U.S. History interactive timeline data.
  *
  * Curated event list (verbatim — content owned by the team; not fact-checked
- * or de-duplicated here on purpose). To add AP World / AP Euro later, drop a
- * sibling file with the same shape and register it in ./index.js — no
- * component changes needed.
+ * or de-duplicated here on purpose). Other timelines are sibling files with
+ * the same shape, registered in ./index.js.
  *
  * Shape consumed by <TimelineExplorer />:
- *   { id, slug, title, subjectName, cats, periods, unitRanges, unitColors, events }
+ *   { id, slug, title, subjectName, cats, periods, unitRanges, events }
  *   - subjectName must match a key in cedSearch's SUBJECT_TO_PDF so CED
  *     grounding works (here: "AP U.S. History").
  */
 
 const cats = [
-  { id: 'NAT', label: 'American & National Identity', short: 'NAT', bg: '#EEEDFE', tx: '#3C3489', ac: '#7F77DD' },
-  { id: 'WXT', label: 'Work, Exchange & Technology', short: 'WXT', bg: '#FAEEDA', tx: '#633806', ac: '#BA7517' },
-  { id: 'GEO', label: 'Geography & Environment', short: 'GEO', bg: '#EAF3DE', tx: '#27500A', ac: '#639922' },
-  { id: 'MIG', label: 'Migration & Settlement', short: 'MIG', bg: '#E1F5EE', tx: '#085041', ac: '#1D9E75' },
-  { id: 'PCE', label: 'Politics & Power', short: 'PCE', bg: '#E6F1FB', tx: '#0C447C', ac: '#378ADD' },
-  { id: 'WOR', label: 'America in the World', short: 'WOR', bg: '#FAECE7', tx: '#712B13', ac: '#D85A30' },
-  { id: 'ARC', label: 'American & Regional Culture', short: 'ARC', bg: '#FBEAF0', tx: '#72243E', ac: '#D4537E' },
-  { id: 'SOC', label: 'Social Structures', short: 'SOC', bg: '#FCEBEB', tx: '#791F1F', ac: '#E24B4A' },
+  { id: 'NAT', label: 'American & National Identity', short: 'NAT', ac: 'var(--color-series-violet)' },
+  { id: 'WXT', label: 'Work, Exchange & Technology', short: 'WXT', ac: 'var(--color-series-yellow)' },
+  { id: 'GEO', label: 'Geography & Environment', short: 'GEO', ac: 'var(--color-series-green)' },
+  { id: 'MIG', label: 'Migration & Settlement', short: 'MIG', ac: 'var(--color-series-aqua)' },
+  { id: 'PCE', label: 'Politics & Power', short: 'PCE', ac: 'var(--color-series-blue)' },
+  { id: 'WOR', label: 'America in the World', short: 'WOR', ac: 'var(--color-series-orange)' },
+  { id: 'ARC', label: 'American & Regional Culture', short: 'ARC', ac: 'var(--color-series-magenta)' },
+  { id: 'SOC', label: 'Social Structures', short: 'SOC', ac: 'var(--color-series-red)' },
 ];
 
 const periods = [
@@ -52,11 +51,6 @@ const periods = [
 const unitRanges = {
   1: 'Pre 1491–1607', 2: '1607–1754', 3: '1754–1800', 4: '1800–1848',
   5: '1844–1877', 6: '1865–1898', 7: '1890–1945', 8: '1945–1980', 9: '1980–Present',
-};
-
-const unitColors = {
-  1: '#7F77DD', 2: '#BA7517', 3: '#D85A30', 4: '#378ADD',
-  5: '#E24B4A', 6: '#1D9E75', 7: '#639922', 8: '#D4537E', 9: '#3C3489',
 };
 
 const ev = (t, p, c, u) => ({ text: t, period: p, cat: c, unit: u });
@@ -378,7 +372,6 @@ const usHistory = {
   cats,
   periods,
   unitRanges,
-  unitColors,
   events,
 };
 

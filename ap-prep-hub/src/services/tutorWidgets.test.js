@@ -41,7 +41,7 @@ describe('widgetDirective', () => {
 
     const calc = widgetDirective({ mode: 'Explain', subject: 'AP Calculus AB' });
     expect(calc).toMatch(/implicit-lab/);
-    expect(widgetDirective({ mode: 'Explain', subject: 'AP Art History' })).not.toMatch(/apex-lab/);
+    expect(widgetDirective({ mode: 'Explain', subject: 'AP Nothing Yet' })).not.toMatch(/apex-lab/);
     expect(calc).not.toMatch(/READY-MADE FIGURES/);
     expect(calc).toMatch(/DRAW YOUR OWN/);
   });

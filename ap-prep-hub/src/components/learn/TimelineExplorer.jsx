@@ -9,17 +9,18 @@ import { useAuth } from '../../contexts/AuthContext';
 import useMobile from '../../hooks/useMobile';
 import { subjectSlug } from '../../constants/subjects';
 import { PACKS } from '../../data/packs';
-import { pickQuizEvents } from '../../utils/timelineQuiz';
+import { groupByUnit, pickQuizEvents } from '../../utils/timelineQuiz';
 import MarkdownRenderer from '../MarkdownRenderer.jsx';
 import TimelineOrder from '../study/TimelineOrder';
+import { reducedMotion } from '../study/plot';
 
 /**
- * Data-driven timeline for Learn: a decade grid on desktop, one scrolling
- * column on phones (the 6,400px grid was unusable there). Clicking an event
- * opens its AI study note beside the grid or right under the event; it used
- * to land below the tallest column, ~2,000px out of sight on a phone.
+ * Data-driven timeline for Learn: one vertical timeline, unit then decade, with an overview strip that stays on screen
+ * (events per decade; tap a unit to jump to it). It replaced a 7,700px-wide grid of boxes that scrolled both ways.
+ * Colour means theme and nothing else, and every event carries its theme code too.
  *
- * Props: timeline = { id, title, subjectName, unitLabel?, cats, periods, unitRanges, unitColors, events }
+ * Props: timeline = { id, title, subjectName, unitLabel?, unitNames?, cats, periods, unitRanges, events }
+ * Events may carry a date of their own (`when`), shown beside them; the APUSH ones only have a decade.
  * AI notes go through geminiService (the proxy, or the student's Puter
  * model), grounded with CED snippets when available.
  */
@@ -27,37 +28,80 @@ import TimelineOrder from '../study/TimelineOrder';
 // Per-session cache, keyed by timeline id so AP World/Euro can't collide.
 const descCache = {};
 const keyOf = (e) => `${e.period}|${e.text}`;
-// Theme colours as tints of the theme's accent, so chips read in light and dark mode
-// (the old fixed pastel backgrounds glared on the dark theme).
+// Theme colours as tints, so text on them stays readable in light and dark mode.
 const tint = (ac, pct) => `color-mix(in srgb, ${ac} ${pct}%, transparent)`;
 const chipCls = (on) => `px-2.5 py-1 rounded-md text-caption border transition-colors ${on
   ? 'bg-content-primary text-base-950 border-content-primary'
   : 'border-border-strong text-content-secondary hover:text-content-primary hover:border-content-muted'}`;
 
-function EventChip({ event, cat, open, saved, onOpen, onToggleSave }) {
+function EventRow({ event, cat, open, saved, onOpen, onToggleSave }) {
   return (
-    <div className="flex items-start rounded-md border" style={{ borderColor: cat.ac, background: open ? tint(cat.ac, 38) : tint(cat.ac, 14) }}>
-      <button type="button" onClick={onOpen} aria-expanded={open}
-        className="flex-1 min-w-0 text-left px-2 py-1.5 text-body-sm leading-snug text-content-primary">
-        <span className="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style={{ background: cat.ac }} aria-hidden="true" />
-        {event.text}
+    <div className="group flex items-start rounded-md hover:bg-base-800 focus-within:bg-base-800" style={open ? { background: tint(cat.ac, 26) } : undefined}>
+      <button type="button" onClick={onOpen} aria-expanded={open} className="flex-1 min-w-0 flex items-baseline gap-2.5 text-left px-2 py-1.5 text-body-sm leading-snug text-content-primary">
+        <span title={cat.label} className="shrink-0 w-11 py-px rounded-sm text-center text-caption text-content-primary" style={{ background: tint(cat.ac, 32) }}>{cat.short}</span>
+        <span className="min-w-0">{event.when && <span className="mr-1.5 font-semibold tabular-nums whitespace-nowrap">{event.when}</span>}{event.text}</span>
       </button>
+      {/* The study note has a Save button too, so touch screens only show the stars that are on. */}
       <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? `Remove "${event.text}" from saved` : `Save "${event.text}"`}
-        className="shrink-0 p-1.5 text-content-muted hover:text-content-primary">
+        className={`shrink-0 p-2 text-content-muted hover:text-content-primary ${saved ? '' : 'hidden [@media(hover:hover)]:block opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}>
         <Star className="w-3.5 h-3.5" fill={saved ? 'currentColor' : 'none'} strokeWidth={1.5} style={saved ? { color: cat.ac } : undefined} />
       </button>
     </div>
   );
 }
 
+const sectionId = (unit) => `timeline-unit-${unit}`;
+
+/** Events per decade (or other date heading), unit by unit, scaled to what the filters leave, so one theme's busy decades stand out. Tap a unit to go there. */
+function Overview({ groups, shown, unitName, names, ranges, color }) {
+  const [here, setHere] = useState(groups[0].unit);
+  const most = Math.max(1, ...shown.flatMap((g) => g.decades.map((d) => d.events.length)));
+  const units = shown.map((g) => g.unit).join();
+  const at = shown.some((g) => g.unit === here) ? here : shown[0]?.unit; // a filter can empty the unit you were in
+
+  // The unit whose section crosses the line just under the strip.
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setHere(Number(e.target.dataset.unit)); }), { rootMargin: '-160px 0px -70% 0px' });
+    units.split(',').forEach((u) => { const el = document.getElementById(sectionId(u)); if (el) seen.observe(el); });
+    return () => seen.disconnect();
+  }, [units]);
+
+  const count = (unit, id) => shown.find((g) => g.unit === unit)?.decades.find((d) => d.period.id === id)?.events.length || 0;
+  const go = (unit) => document.getElementById(sectionId(unit))?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+
+  return (
+    <nav aria-label="Jump through the timeline" className="sticky top-12 sm:top-14 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-2 bg-base-950/95 backdrop-blur border-b border-border-strong">
+      <div className="flex items-stretch gap-1.5">
+        {groups.map(({ unit, decades }) => {
+          const on = unit === at;
+          return (
+            <button key={unit} type="button" onClick={() => go(unit)} disabled={!shown.some((g) => g.unit === unit)} aria-current={on ? 'true' : undefined}
+              aria-label={[unitName(unit), names?.[unit], ranges[unit]].filter(Boolean).join(', ')} title={names?.[unit]} style={{ flexGrow: decades.length }}
+              className={`group basis-6 md:basis-16 min-w-0 pb-1.5 border-b-2 text-left transition-colors disabled:opacity-40 ${on ? 'border-primary-400' : 'border-transparent enabled:hover:border-content-muted'}`}>
+              <span className="flex items-end gap-px h-9" aria-hidden="true">
+                {decades.map(({ period }) => (
+                  <span key={period.id} title={`${period.label}: ${count(unit, period.id)} events`} className="flex-1 rounded-t-sm transition-[height] duration-300"
+                    style={{ height: `max(1px, ${(100 * count(unit, period.id)) / most}%)`, background: color || `var(--color-${on ? 'primary-400' : 'content-muted'})` }} />
+                ))}
+              </span>
+              <span className={`mt-1 block text-caption truncate ${on ? 'text-content-primary font-semibold' : 'text-content-secondary'}`}>
+                {unit}<span className="hidden lg:inline font-normal text-content-muted">{'  '}{names?.[unit] || ranges[unit]}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 export default function TimelineExplorer({ timeline }) {
-  const { id: tlId, title, subjectName, unitLabel = 'Unit', cats: CATS, periods: PERIODS, unitRanges: UNIT_RANGES, unitColors: UNIT_COLORS, events: EVENTS } = timeline;
+  const { id: tlId, title, subjectName, unitLabel = 'Unit', cats: CATS, periods: PERIODS, unitNames: UNIT_NAMES, unitRanges: UNIT_RANGES, events: EVENTS } = timeline;
   const isMobile = useMobile();
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
-  const [activeUnit, setActiveUnit] = useState(0);
   const [activeCat, setActiveCat] = useState(null);
   const [savedOnly, setSavedOnly] = useState(false);
   const [saved, setSaved] = useState(() => new Set());
@@ -90,21 +134,15 @@ export default function TimelineExplorer({ timeline }) {
 
   const catById = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, c])), [CATS]);
   const periodById = useMemo(() => Object.fromEntries(PERIODS.map((p) => [p.id, p])), [PERIODS]);
-  const units = useMemo(() => Array.from(new Set(PERIODS.map((p) => p.unit))).sort((a, b) => a - b), [PERIODS]);
 
   const filtered = useMemo(() => EVENTS.filter((e) => {
-    if (activeUnit && e.unit !== activeUnit) return false;
     if (activeCat && e.cat !== activeCat) return false;
     if (savedOnly && !saved.has(keyOf(e))) return false;
     if (search && !matchesSearch(search, e.text)) return false;
     return true;
-  }), [EVENTS, search, activeUnit, activeCat, savedOnly, saved]);
-
-  const byPeriod = useMemo(() => {
-    const m = {};
-    for (const e of filtered) (m[e.period] = m[e.period] || []).push(e);
-    return m;
-  }, [filtered]);
+  }), [EVENTS, search, activeCat, savedOnly, saved]);
+  const all = useMemo(() => groupByUnit(EVENTS, PERIODS), [EVENTS, PERIODS]);
+  const shown = useMemo(() => groupByUnit(filtered, PERIODS), [filtered, PERIODS]);
 
   async function fetchDesc(event) {
     const cacheKey = `${tlId}||${event.text}||${event.cat}`;
@@ -128,8 +166,8 @@ export default function TimelineExplorer({ timeline }) {
     const prompt = `You are an expert ${subjectName} teacher. A student clicked this event on a study timeline:
 
 Event: "${event.text}"
-Time period: ${period?.label}
-${unitName(event.unit)}: ${UNIT_RANGES[event.unit]}
+Time period: ${event.when || period?.label}
+${unitName(event.unit)}: ${[UNIT_NAMES?.[event.unit], UNIT_RANGES[event.unit]].filter(Boolean).join(', ')}
 Course theme: ${cat?.label} (${cat?.short})${cedBlock}
 
 Write a concise study note (~150 words) as flowing prose — no headers, no bullet lists. Cover: what happened and key context, why it matters causally, how it connects to the theme above, and one AP exam angle (causation, continuity/change, comparison, or argumentation). Be direct and exam-focused.`;
@@ -160,11 +198,12 @@ Write a concise study note (~150 words) as flowing prose — no headers, no bull
     setSelected(null); setDesc(''); setLoading(false);
   }
   const askTutor = (event) => navigate(courseSlug ? `/ai-tutors/${courseSlug}` : '/ai-tutors', {
-    state: { prefill: `Tell me more about "${event.text}" (${periodById[event.period]?.label}) for ${subjectName}: the causes, the effects, and how it could come up on the exam.` },
+    state: { prefill: `Tell me more about "${event.text}" (${event.when || periodById[event.period]?.label}) for ${subjectName}: the causes, the effects, and how it could come up on the exam.` },
   });
   const startQuiz = (u) => setQuiz({ unit: u, seed: Date.now(), events: pickQuizEvents(EVENTS, PERIODS, u) });
 
-  function Note({ event }) {
+  // Called as a function, not mounted as <Note>: a component made here would remount on every render.
+  function note(event) {
     const cat = catById[event.cat];
     const lesson = lessonFor(event.unit);
     const isSaved = saved.has(keyOf(event));
@@ -175,7 +214,7 @@ Write a concise study note (~150 words) as flowing prose — no headers, no bull
             <p className="text-body font-semibold text-content-primary leading-snug">{event.text}</p>
             <p className="mt-1 text-caption text-content-muted">
               <span className="inline-block px-1.5 rounded-sm mr-1.5" style={{ background: tint(cat.ac, 22), color: 'var(--color-content-primary)' }}>{cat.label}</span>
-              {unitName(event.unit)} · {periodById[event.period]?.label}
+              {unitName(event.unit)} · {event.when || periodById[event.period]?.label}
             </p>
           </div>
           <button type="button" onClick={close} aria-label="Close study note" className="shrink-0 p-1 text-content-muted hover:text-content-primary">
@@ -207,195 +246,114 @@ Write a concise study note (~150 words) as flowing prose — no headers, no bull
     );
   }
 
-  const chip = (e) => (
-    <EventChip key={keyOf(e)} event={e} cat={catById[e.cat]} open={selected === e} saved={saved.has(keyOf(e))}
-      onOpen={() => open(e)} onToggleSave={() => toggleSave(e)} />
+  const savedButton = (
+    <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((v) => !v)} className={chipCls(savedOnly)}>
+      <Star className="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill={savedOnly ? 'currentColor' : 'none'} strokeWidth={1.5} />Saved ({saved.size})
+    </button>
   );
 
-  // A search, theme or Saved filter leaves most decades empty; show only the
-  // ones with events instead of 46 mostly blank columns.
-  const narrowed = !!(search || activeCat || savedOnly);
-  const gridPeriods = narrowed ? PERIODS.filter((p) => byPeriod[p.id]) : PERIODS;
-  // Consecutive decades sharing a unit, for the grid's unit band.
-  const unitBands = [];
-  gridPeriods.forEach((p, i) => {
-    const last = unitBands[unitBands.length - 1];
-    if (last && last.unit === p.unit) last.count++; else unitBands.push({ unit: p.unit, start: i, count: 1 });
-  });
-  const visibleUnits = activeUnit ? [activeUnit] : units;
-
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-4 text-content-primary">
-      {/* Controls */}
-      <div className="space-y-2.5 pb-3 border-b border-border">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-h4 font-semibold">{title} Timeline</h1>
-          <span className="text-caption text-content-muted">Open any event for an AI study note</span>
-          <div className="flex-1" />
-          <label className="relative">
-            <span className="sr-only">Search events</span>
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-content-muted" strokeWidth={1.5} aria-hidden="true" />
-            <input type="search" placeholder="Search events…" value={search} onChange={(e) => setSearch(e.target.value)}
-              className="w-48 pl-7 pr-2 py-1.5 rounded-md bg-base-800 border border-border-strong text-body-sm text-content-primary placeholder:text-content-disabled" />
-          </label>
-          <span className="text-caption text-content-muted whitespace-nowrap" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'event' : 'events'}</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 text-content-primary">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="text-h1 font-bold">{title} timeline</h1>
+          <p className="mt-1 text-body-sm text-content-secondary">Open any event for a short AI study note.</p>
         </div>
-
-        {isMobile ? (
-          /* Phones: the 9 + 8 filter chips filled the first screen, so they're dropdowns here. */
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-caption text-content-muted">{unitLabel}
-              <select value={activeUnit} onChange={(e) => { setActiveUnit(Number(e.target.value)); setQuiz(null); }}
-                className="mt-1 w-full px-2 py-1.5 rounded-md bg-base-800 border border-border-strong text-body-sm text-content-primary">
-                <option value={0}>All</option>
-                {units.map((u) => <option key={u} value={u}>{unitName(u)} · {UNIT_RANGES[u]}</option>)}
-              </select>
-            </label>
-            <label className="text-caption text-content-muted">Theme
-              <select value={activeCat || ''} onChange={(e) => setActiveCat(e.target.value || null)}
-                className="mt-1 w-full px-2 py-1.5 rounded-md bg-base-800 border border-border-strong text-body-sm text-content-primary">
-                <option value="">All themes</option>
-                {CATS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-              </select>
-            </label>
-            <div className="col-span-2"><button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((v) => !v)} className={chipCls(savedOnly)}>
-            <Star className="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill={savedOnly ? 'currentColor' : 'none'} strokeWidth={1.5} />Saved ({saved.size})
-          </button></div>
-          </div>
-        ) : (
-          <>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Filter by ${unitLabel.toLowerCase()}`}>
-          {[0, ...units].map((u) => (
-            <button key={u} type="button" aria-pressed={activeUnit === u} onClick={() => { setActiveUnit(u); setQuiz(null); }} className={chipCls(activeUnit === u)}
-              style={activeUnit === u && u ? { background: UNIT_COLORS[u], borderColor: UNIT_COLORS[u], color: '#fff' } : undefined}>
-              {u === 0 ? 'All' : <>{unitName(u)} <span className="opacity-75">· {UNIT_RANGES[u]}</span></>}
-            </button>
-          ))}
-        </div>
-
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by theme">
-          <button type="button" aria-pressed={activeCat === null} onClick={() => setActiveCat(null)} className={chipCls(activeCat === null)}>All themes</button>
-          {CATS.map((c) => (
-            <button key={c.id} type="button" aria-pressed={activeCat === c.id} onClick={() => setActiveCat(activeCat === c.id ? null : c.id)} className={chipCls(activeCat === c.id)}
-              style={activeCat === c.id ? { background: c.ac, borderColor: c.ac, color: '#fff' } : undefined}>
-              <span className="inline-block w-2 h-2 rounded-sm mr-1.5" style={{ background: c.ac }} aria-hidden="true" />{c.label}
-            </button>
-          ))}
-          <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((v) => !v)} className={chipCls(savedOnly)}>
-            <Star className="inline w-3.5 h-3.5 mr-1 -mt-0.5" fill={savedOnly ? 'currentColor' : 'none'} strokeWidth={1.5} />Saved ({saved.size})
-          </button>
-        </div>
-          </>
-        )}
-
-        {/* Study actions for the chosen unit */}
-        <div className="flex flex-wrap items-center gap-2 text-body-sm">
-          {activeUnit ? (
-            <>
-              <button type="button" onClick={() => startQuiz(activeUnit)} className="px-3 py-1.5 rounded-md bg-content-primary text-base-950 font-medium">
-                Quiz me on {unitName(activeUnit)}
-              </button>
-              {lessonFor(activeUnit)
-                ? <Link to={lessonFor(activeUnit)} className="underline text-primary-400">{unitName(activeUnit)} lessons in Learn</Link>
-                : <span className="text-content-muted">{unitName(activeUnit)} lessons are coming soon</span>}
-            </>
-          ) : (
-            <span className="text-caption text-content-muted">Pick a {unitLabel.toLowerCase()} to quiz yourself on its order of events.</span>
-          )}
-        </div>
+        <label className="relative w-full sm:w-72">
+          <span className="sr-only">Search events</span>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-muted" strokeWidth={1.5} aria-hidden="true" />
+          <input type="search" placeholder={`Search ${EVENTS.length} events`} value={search} onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 rounded-md bg-base-800 border border-border-strong text-body-sm text-content-primary placeholder:text-content-muted" />
+        </label>
       </div>
 
-      {quiz && (
-        <div className="mt-3">
-          <TimelineOrder key={quiz.seed} title={`${unitName(quiz.unit)}: ${UNIT_RANGES[quiz.unit]}`} events={quiz.events}
-            instruction="tap the events from earliest to latest (each is from a different decade)" />
-          <div className="flex gap-2 -mt-2">
-            <button type="button" onClick={() => startQuiz(quiz.unit)} className={chipCls(false)}><Shuffle className="inline w-3.5 h-3.5 mr-1 -mt-0.5" strokeWidth={1.5} />New set</button>
-            <button type="button" onClick={() => setQuiz(null)} className={chipCls(false)}>Close quiz</button>
-          </div>
-        </div>
-      )}
-
-      {savedOnly && saved.size === 0 && (
-        <p className="mt-4 text-body-sm text-content-muted">Nothing saved yet. Tap the star on any event to keep it here for review.</p>
-      )}
-
       {isMobile ? (
-        /* Phones: one column, unit then decade, each note opening right under its event. */
-        <div className="mt-3 space-y-5">
-          {visibleUnits.map((u) => {
-            const ps = PERIODS.filter((p) => p.unit === u && byPeriod[p.id]);
-            if (!ps.length) return null;
-            return (
-              <section key={u} aria-label={`${unitName(u)}, ${UNIT_RANGES[u]}`}>
-                <div className="flex items-baseline justify-between gap-2 px-2 py-1.5 rounded-md text-white" style={{ background: UNIT_COLORS[u] }}>
-                  <h2 className="text-body-sm font-semibold">{unitName(u)} · {UNIT_RANGES[u]}</h2>
-                  {lessonFor(u) && <Link to={lessonFor(u)} className="text-caption underline text-white">Lessons</Link>}
-                </div>
-                {ps.map((p) => (
-                  <div key={p.id} className="mt-2">
-                    <h3 className="text-caption font-semibold text-content-secondary mb-1">{p.label}</h3>
-                    <div className="space-y-1.5">
-                      {byPeriod[p.id].map((e) => (
-                        <React.Fragment key={keyOf(e)}>
-                          {chip(e)}
-                          {selected === e && <Note event={e} />}
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </section>
-            );
-          })}
+        /* Phones: eight theme chips would fill the first screen, so they're a dropdown here. */
+        <div className="mt-3 flex items-center gap-2">
+          <label className="flex-1 min-w-0">
+            <span className="sr-only">Theme</span>
+            <select value={activeCat || ''} onChange={(e) => setActiveCat(e.target.value || null)}
+              className="w-full px-2 py-1.5 rounded-md bg-base-800 border border-border-strong text-body-sm text-content-primary">
+              <option value="">All themes</option>
+              {CATS.map((c) => <option key={c.id} value={c.id}>{c.short}: {c.label}</option>)}
+            </select>
+          </label>
+          {savedButton}
         </div>
       ) : (
-        /* Desktop: decade grid, with the note in a panel that stays in view. */
-        <div className="mt-3 overflow-x-auto">
-          <table className="border-collapse table-fixed" style={{ width: 168 * gridPeriods.length }}>
-            <colgroup>{gridPeriods.map((p) => <col key={p.id} style={{ width: 168 }} />)}</colgroup>
-            <thead>
-              <tr>
-                {unitBands.map((band) => {
-                  const on = !activeUnit || activeUnit === band.unit;
-                  return (
-                    <th key={band.unit} colSpan={band.count} className="px-2 py-1 text-caption font-semibold text-left border-r border-border"
-                      style={{ background: on ? UNIT_COLORS[band.unit] : 'var(--color-base-850)', color: on ? '#fff' : 'var(--color-content-muted)', opacity: on ? 1 : 0.5 }}>
-                      {unitName(band.unit)} · {UNIT_RANGES[band.unit]}
-                      {lessonFor(band.unit) && <Link to={lessonFor(band.unit)} className="ml-2 font-normal underline" style={{ color: 'inherit' }}>Lessons</Link>}
-                    </th>
-                  );
-                })}
-              </tr>
-              <tr>
-                {gridPeriods.map((p) => {
-                  const on = !activeUnit || p.unit === activeUnit;
-                  return (
-                    <th key={p.id} className="px-1 py-1 text-caption font-medium text-center border-r border-b border-border whitespace-nowrap"
-                      style={{ color: on ? 'var(--color-content-primary)' : 'var(--color-content-muted)', opacity: on ? 1 : 0.5 }}>{p.label}</th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {gridPeriods.map((p) => {
-                  const on = !activeUnit || p.unit === activeUnit;
-                  return (
-                    <td key={p.id} className="align-top p-1 border-r border-border" style={{ opacity: on ? 1 : 0.3 }}>
-                      <div className="space-y-1">{(byPeriod[p.id] || []).map(chip)}</div>
-                    </td>
-                  );
-                })}
-              </tr>
-            </tbody>
-          </table>
+        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Filter by theme">
+          {CATS.map((c) => {
+            const on = activeCat === c.id;
+            return (
+              <button key={c.id} type="button" aria-pressed={on} onClick={() => setActiveCat(on ? null : c.id)}
+                className={`inline-flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-md text-caption border transition-colors ${on ? 'text-content-primary' : 'border-border-strong text-content-secondary hover:text-content-primary hover:border-content-muted'}`}
+                style={on ? { borderColor: c.ac, background: tint(c.ac, 16) } : undefined}>
+                <span className="w-11 py-px rounded-sm text-center text-content-primary" style={{ background: tint(c.ac, 32) }}>{c.short}</span>{c.label}
+              </button>
+            );
+          })}
+          {savedButton}
         </div>
       )}
+      <p className="mt-3 mb-1 text-caption text-content-muted" aria-live="polite">
+        {filtered.length === EVENTS.length ? `${EVENTS.length} events. Taller bars mean more events.` : `${filtered.length} of ${EVENTS.length} events`}
+      </p>
+
+      <Overview groups={all} shown={shown} unitName={unitName} names={UNIT_NAMES} ranges={UNIT_RANGES} color={catById[activeCat]?.ac} />
+
+      {!filtered.length && (
+        <div className="mt-8 text-body-sm text-content-secondary">
+          <p>{savedOnly && !saved.size ? 'Nothing saved yet. Open an event and press Save to keep it here for review.' : 'No events match.'}</p>
+          <button type="button" onClick={() => { setSearch(''); setActiveCat(null); setSavedOnly(false); }} className={`mt-3 ${chipCls(false)}`}>Show all events</button>
+        </div>
+      )}
+
+      {shown.map(({ unit, decades }) => (
+        <section key={unit} id={sectionId(unit)} data-unit={unit} aria-label={`${unitName(unit)}, ${UNIT_RANGES[unit]}`} className="pt-10 scroll-mt-28">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 className="text-h2 font-bold">{unitName(unit)}{UNIT_NAMES && `: ${UNIT_NAMES[unit]}`} <span className="font-normal text-content-muted tabular-nums">{UNIT_RANGES[unit]}</span></h2>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => startQuiz(unit)} className={chipCls(false)}>Quiz me on the order</button>
+              {lessonFor(unit) && <Link to={lessonFor(unit)} className={chipCls(false)}>Lessons</Link>}
+            </div>
+          </div>
+
+          {quiz?.unit === unit && (
+            <div className="max-w-3xl">
+              <TimelineOrder key={quiz.seed} title={`${unitName(unit)}, ${UNIT_RANGES[unit]}`} events={quiz.events}
+                instruction="tap the events from earliest to latest (go by when each one began)" />
+              <div className="flex gap-2 -mt-2">
+                <button type="button" onClick={() => startQuiz(unit)} className={chipCls(false)}><Shuffle className="inline w-3.5 h-3.5 mr-1 -mt-0.5" strokeWidth={1.5} />New set</button>
+                <button type="button" onClick={() => setQuiz(null)} className={chipCls(false)}>Close quiz</button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5">
+            {decades.map(({ period, events }) => (
+              <div key={period.id} className="md:grid md:grid-cols-[7.5rem_minmax(0,1fr)]">
+                <h3 className="hidden md:block sticky top-32 self-start pb-6 text-h4 font-semibold tabular-nums whitespace-nowrap">{period.label}</h3>
+                <div className="relative border-l border-border-strong pl-3 md:pl-5 pb-7">
+                  <span className="absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full bg-content-secondary" aria-hidden="true" />
+                  <h3 className="md:hidden px-2 mb-1 text-h4 font-semibold tabular-nums">{period.label}</h3>
+                  <div className="md:columns-2 xl:columns-3 gap-x-5">
+                    {events.map((e) => (
+                      <div key={keyOf(e)} className="break-inside-avoid">
+                        <EventRow event={e} cat={catById[e.cat]} open={selected === e} saved={saved.has(keyOf(e))} onOpen={() => open(e)} onToggleSave={() => toggleSave(e)} />
+                        {isMobile && selected === e && <div className="my-1.5">{note(e)}</div>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {!isMobile && selected && (
         <aside aria-label="Study note" className="fixed z-40 right-4 bottom-4 w-[min(30rem,calc(100vw-2rem))] max-h-[60vh] overflow-y-auto">
-          <Note event={selected} />
+          {note(selected)}
         </aside>
       )}
     </div>

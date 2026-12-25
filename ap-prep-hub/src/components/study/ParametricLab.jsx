@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AxisNumbers, Grid, Slider, btn, makePlot, usePlay, SimTitle } from './plot';
 
 /**
  * Motion along a parametric curve (AP Calculus BC 9.1–9.6). A t slider moves
@@ -53,23 +54,24 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const tLabel = (p, t) => {
   if (!p.pi) return f2(t);
   const n = Math.round((t * 24) / Math.PI);
+  if (Math.abs((t * 24) / Math.PI - n) > 1e-6) return f2(t); // between steps, while playing
   if (!n) return '0';
   const g = gcd(n, 24), num = n / g, den = 24 / g;
   return `${num === 1 ? '' : num}π${den === 1 ? '' : `/${den}`}`;
 };
 const S = 280;
-const btn = (on) => `px-3 py-1.5 rounded-md text-body-sm border ${on ? 'border-primary-500 bg-base-800 text-content-primary' : 'border-border-strong text-content-secondary'}`;
 
 export default function ParametricLab({ preset = 'loop' }) {
   const [id, setId] = useState(PATHS.some((q) => q.id === preset) ? preset : 'loop');
   const p = PATHS.find((q) => q.id === id);
   const [t, setT] = useState(p.start);
   const s = stateAt(id, t);
-  const [[x0, x1], [y0, y1]] = p.win;
-  const X = (x) => ((x - x0) / (x1 - x0)) * S, Y = (y) => S - ((y - y0) / (y1 - y0)) * S;
+  const plot = makePlot(p.win[0], p.win[1], S, S);
+  const { X, Y } = plot;
+  const play = usePlay(t, setT, { min: p.t[0], max: p.t[1], seconds: 8 });
   const path = (to) => Array.from({ length: 161 }, (_, i) => p.t[0] + ((to - p.t[0]) * i) / 160)
     .map((u, i) => `${i ? 'L' : 'M'}${X(p.x(u)).toFixed(1)},${Y(p.y(u)).toFixed(1)}`).join(' ');
-  const pick = (next) => { setId(next); setT(PATHS.find((q) => q.id === next).start); };
+  const pick = (next) => { play.stop(); setId(next); setT(PATHS.find((q) => q.id === next).start); };
   // The velocity arrow: true direction, length growing with speed but capped to stay readable.
   const len = s.speed ? Math.min(90, 22 + 14 * s.speed) : 0;
   const ux = s.speed ? s.dx / s.speed : 0, uy = s.speed ? -s.dy / s.speed : 0;
@@ -85,20 +87,20 @@ export default function ParametricLab({ preset = 'loop' }) {
     ['Position', `(${f2(s.x)}, ${f2(s.y)})`],
     ['Velocity ⟨dx/dt, dy/dt⟩', `⟨${f2(s.dx)}, ${f2(s.dy)}⟩`],
     ['Speed', f2(s.speed)],
-    ['Slope dy/dx', s.slope === null ? 'undefined' : f2(s.slope)],
-    ['d²y/dx²', s.second === null ? 'undefined' : f2(s.second)],
+    ['Slope dy/dx', s.slope === null ? 'undefined' : Math.abs(s.slope) > 1000 ? `${s.slope < 0 ? 'below −' : 'above '}1000` : f2(s.slope)],
+    ['d²y/dx²', s.second === null ? 'undefined' : Math.abs(s.second) > 1000 ? `${s.second < 0 ? 'below −' : 'above '}1000` : f2(s.second)],
     [`Distance since t = ${tLabel(p, p.t[0])}`, f2(s.dist)],
     ['Straight-line displacement', f2(s.disp)],
   ];
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · motion along a curve</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>motion along a curve</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Path">
         {PATHS.map((q) => <button key={q.id} type="button" role="radio" aria-checked={id === q.id} onClick={() => pick(q.id)} className={btn(id === q.id)}>{q.label}</button>)}
       </div>
       <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{p.eq}</p>
-      <div className="grid md:grid-cols-2 gap-4 items-center">
+      <div className="grid wide:grid-cols-2 gap-4 items-center">
         <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[18rem] mx-auto block" role="img"
           aria-label={`${p.label}: particle at (${f2(s.x)}, ${f2(s.y)}) when t = ${tLabel(p, t)}, with its velocity vector`}>
           <defs>
@@ -106,30 +108,25 @@ export default function ParametricLab({ preset = 'loop' }) {
             <marker id="param-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="fill-warning-400" /></marker>
           </defs>
           <g clipPath="url(#param-clip)">
-            <line x1="0" y1={Y(0)} x2={S} y2={Y(0)} className="stroke-content-muted" />
-            <line x1={X(0)} y1="0" x2={X(0)} y2={S} className="stroke-content-muted" />
-            <path d={path(p.t[1])} fill="none" className="stroke-border-strong" strokeWidth="1.5" />
+            <Grid p={plot} />
+            <path d={path(p.t[1])} fill="none" className="stroke-content-muted" opacity="0.6" strokeWidth="1.5" />
             <path d={path(t)} fill="none" className="stroke-primary-400" strokeWidth="2.5" />
             <line x1={X(p.x(p.t[0]))} y1={Y(p.y(p.t[0]))} x2={px} y2={py} className="stroke-content-muted" strokeDasharray="3 3" />
             {s.speed > 0 && <line x1={px} y1={py} x2={ax} y2={ay} className="stroke-warning-400" strokeWidth="2.5" markerEnd="url(#param-arrow)" />}
             <circle cx={px} cy={py} r="5" className="fill-content-primary" />
+            <AxisNumbers p={plot} />
           </g>
-          <text x={S - 4} y={Y(0) - 5} textAnchor="end" fontSize="12" className="fill-content-muted">x</text>
-          <text x={X(0) + 5} y="12" fontSize="12" className="fill-content-muted">y</text>
         </svg>
         <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-body-sm rounded bg-base-800 p-3">
           {rows.map(([k, v]) => <React.Fragment key={k}><dt className="text-content-secondary">{k}</dt><dd className="font-semibold text-content-primary text-right">{v}</dd></React.Fragment>)}
         </dl>
       </div>
-      <label className="block text-body-sm text-content-secondary mt-3">
-        <span className="flex justify-between"><span>Time t</span><span className="font-semibold text-content-primary">{tLabel(p, t)}</span></span>
-        <input type="range" min={p.t[0]} max={p.t[1] + p.step / 10} step={p.step} value={t} aria-label="Time t" aria-valuetext={tLabel(p, t)}
-          onChange={(e) => setT(p.t[0] + Math.round((Number(e.target.value) - p.t[0]) / p.step) * p.step)} className="w-full accent-primary-500" />
-      </label>
+      <Slider label="Time t" value={t} text={tLabel(p, t)} play={play} min={p.t[0]} max={p.t[1] + p.step / 10} step={p.step}
+        onChange={(v) => setT(p.t[0] + Math.round((v - p.t[0]) / p.step) * p.step)} />
       <div className="flex flex-wrap gap-2 my-3">
-        {p.picks.map(([label, v]) => <button key={label} type="button" onClick={() => setT(v)} className={btn(Math.abs(t - v) < 1e-6)}>{label}</button>)}
+        {p.picks.map(([label, v]) => <button key={label} type="button" onClick={() => { play.stop(); setT(v); }} className={btn(Math.abs(t - v) < 1e-6)}>{label}</button>)}
       </div>
-      <p className="text-body-sm text-content-secondary" aria-live="polite">{note}</p>
+      <p className="text-body-sm text-content-secondary" aria-live={play.playing ? 'off' : 'polite'}>{note}</p>
     </div>
   );
 }

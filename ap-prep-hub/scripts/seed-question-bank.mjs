@@ -126,7 +126,8 @@ Give each question exactly 4 choices and 4 explanations, in the same order, so
 explanations[i] says why choices[i] is right or wrong. correctAnswer is the
 0-based index of the correct choice. "concept" is the specific idea tested, so
 results can be grouped by it.
-${rule}`;
+${rule}
+This is JSON, so double every backslash: "$\\\\frac{1}{x^2}$".`;
 }
 
 function promptFor(subject, size, avoid, rule) {
@@ -144,7 +145,8 @@ Give each question exactly 4 choices and 4 explanations, in the same order, so
 explanations[i] says why choices[i] is right or wrong. correctAnswer is the
 0-based index of the correct choice. "concept" is the specific idea tested, so
 results can be grouped by it.
-${rule}`;
+${rule}
+This is JSON, so double every backslash: "$\\\\frac{1}{x^2}$".`;
 }
 
 /**

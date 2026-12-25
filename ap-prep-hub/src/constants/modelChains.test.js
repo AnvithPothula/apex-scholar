@@ -9,7 +9,7 @@ const RPD = {
   'gemini-3.1-flash-lite': 500,
   'gemini-3.5-flash-lite': 500,
   'gemini-2.5-flash': 20,
-  'gemini-3.5-flash': 20,
+  'gemini-4-hydrogen': 20,
   'gemini-3.6-flash': 20,
   'gemini-3-flash-preview': 20,
 };
@@ -50,14 +50,14 @@ describe('model chains', () => {
 
 describe('chainFor', () => {
   it('puts an explicitly requested model first without dropping the rest', () => {
-    const c = chainFor('tutorChat', 'gemini-3.5-flash');
-    expect(c[0]).toBe('gemini-3.5-flash');
+    const c = chainFor('tutorChat', 'gemini-4-hydrogen');
+    expect(c[0]).toBe('gemini-4-hydrogen');
     expect(c).toContain('gemma-4-31b-it');
     expect(new Set(c).size).toBe(c.length);
   });
 
   it('strips the models/ and google/ prefixes', () => {
-    expect(chainFor('tutorChat', 'models/gemini-3.5-flash')[0]).toBe('gemini-3.5-flash');
+    expect(chainFor('tutorChat', 'models/gemini-4-hydrogen')[0]).toBe('gemini-4-hydrogen');
   });
 
   it('ignores a non-Google model instead of injecting a bad id', () => {

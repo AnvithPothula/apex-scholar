@@ -137,7 +137,7 @@ Look at the outputs as $x$ closes in from each side. For $f(x) = \frac{x^2 - 4}{
 Both sides head to $4$, so $\lim_{x \to 2} f(x) = 4$, even though $f(2)$ is undefined.
 
 **Watch the scale.** A graph or a table only samples the function. A zoomed-out graph can hide a hole or a spike, so back estimates up with algebra when you can.`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'limit-lab', props: { preset: 'hole' } }],
       precheck: {
         question: String.raw`If $\lim_{x \to 2^-} f(x) = 1$ and $\lim_{x \to 2^+} f(x) = 3$, then $\lim_{x \to 2} f(x)$:`,
         choices: ['does not exist', 'equals 2', 'equals 1', 'equals 3'],
@@ -370,6 +370,7 @@ ${steps({
   answer: 'k = 1. Then the limit from both sides and f(2) are all 5.',
 })}`,
       blocks: [
+        { type: 'sim', sim: 'limit-lab', props: { preset: 'moved' } },
         {
           type: 'flashcards',
           cards: [

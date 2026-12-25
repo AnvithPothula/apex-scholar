@@ -1,7 +1,5 @@
 import React from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { pageVariants } from '../../utils/animations';
 import useScrollTopOn from '../../hooks/useScrollTopOn';
 
 /**
@@ -15,9 +13,11 @@ export default function AnimatedOutlet() {
   useScrollTopOn(location.pathname);
 
   return (
-    // No exit animation: the new page fades straight in.
-    <motion.div key={location.pathname} variants={pageVariants} initial="initial" animate="animate">
+    // A fade in and no fade out: fading the old page out first left every tab
+    // switch on a blank screen. Opacity only: a transform here re-anchors the
+    // page's position:fixed children.
+    <div key={location.pathname} className="animate-page-in">
       {outlet}
-    </motion.div>
+    </div>
   );
 }

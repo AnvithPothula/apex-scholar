@@ -28,8 +28,8 @@ export default function TimelineOrder({ title = 'Put these in order', events = [
 
   return (
     <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-1">Activity · timeline</p>
-      <p className="text-body-sm text-content-primary mb-3">{title}: {instruction}.</p>
+      <p className="text-label text-content-muted mb-1">Activity · timeline</p>
+      <p className="text-body-sm text-content-primary mb-3">{/[?!？！]$/.test(title) ? `${title} ${instruction[0].toUpperCase()}${instruction.slice(1)}` : `${title}: ${instruction}`}{/[.。]$/.test(instruction) ? '' : '.'}</p>
       <div className="flex flex-wrap gap-2" aria-label="Events left to place">
         {pool.filter((i) => !picked.includes(i)).map((i) => (
           <button key={i} type="button" onClick={() => setPicked((p) => [...p, i])}

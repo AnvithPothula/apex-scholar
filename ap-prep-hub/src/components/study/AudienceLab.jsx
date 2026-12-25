@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // One proposal (keep the library open until 9 p.m.) pitched to three audiences.
 // Each sentence's fit is [score, why] per audience; a negative score alienates.
@@ -55,8 +56,8 @@ export default function AudienceLab() {
   const toggle = (id) => setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_PICKS ? [...p, id] : p));
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Pitch to an audience</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Pitch to an audience</SimTitle>
       <p className="text-body-sm text-content-secondary mb-3">Your proposal: keep the library open until 9 p.m. Pick an audience, then choose up to {MAX_PICKS} sentences for a short pitch.</p>
 
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Audience">

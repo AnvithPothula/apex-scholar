@@ -50,7 +50,7 @@ export default function AIBusyNotice({
     return (
       <span>
         {ready ? (
-          'The AI is free again — try that once more.'
+          'The AI is free again. Try that once more.'
         ) : (
           <>
             The AI is busy. Everyone shares the same free capacity. Try again in{' '}

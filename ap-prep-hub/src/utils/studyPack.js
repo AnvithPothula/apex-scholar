@@ -89,6 +89,10 @@ export function validatePack(pack) {
     for (const b of s.blocks || []) {
       if (b.type === 'flashcards' && !(b.cards || []).every((c) => c.front && c.back)) problems.push(`${s.id}: empty flashcard`);
       if (!['flashcards', 'sim'].includes(b.type)) problems.push(`${s.id}: unknown block ${b.type}`);
+      // Sorts and timelines show plain text, so markdown and escapes would appear as typed.
+      for (const it of [...(b.props?.items || []), ...(b.props?.events || [])]) {
+        if (/\\|\*\*/.test(`${it.label}${it.why || ''}`)) problems.push(`${s.id}: "${it.label}" is plain text, so leave out \\ and **`);
+      }
       if (b.sim === 'timeline-order') {
         const ev = b.props?.events || [];
         if (ev.length < 3 || !ev.every((e, i) => e.label && Number.isFinite(e.year) && (!i || ev[i - 1].year <= e.year))) problems.push(`${s.id}: timeline events must be 3+ with labels and ascending years`);

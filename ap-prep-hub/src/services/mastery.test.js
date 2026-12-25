@@ -1,4 +1,4 @@
-import { levelFor, subjectMastery, masteryBySubject, weakestArea, isAbandoned } from './mastery';
+import { levelFor, subjectMastery, masteryBySubject, weakestArea, isAbandoned, focusSummary } from './mastery';
 
 // Fixtures must answer the SAME question ids their questionResults use —
 // mastery now scores only attempted questions, so a mismatch silently drops one.
@@ -243,4 +243,11 @@ describe('weakestArea ranks units ahead of question types', () => {
     expect(weakestArea(m).key).toBe('unit:Unit 3');
     expect(weakestArea([{ subject: 'AP Biology', weakAreas: [m[0].weakAreas[0]] }]).key).toBe('type:mcq');
   });
+});
+
+describe('focusSummary', () => {
+  it('counts questions, and says so far for early evidence', () => expect(focusSummary({ subject: 'AP Biology', correct: 0, total: 5, count: 5, accuracy: 0, early: true }))
+    .toBe('AP Biology. You have answered 0 of 5 questions correctly so far.'));
+  it('gives a percentage when free responses were scored in points', () => expect(focusSummary({ subject: 'AP Biology', correct: 7, total: 20, count: 3, accuracy: 35 }))
+    .toBe('AP Biology. You scored 35% across 3 questions.'));
 });

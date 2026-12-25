@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/UIComponents';
+import { SimTitle } from './plot';
 
 export const WORDS = ['apple', 'river', 'candle', 'tiger', 'window', 'piano', 'garden', 'rocket', 'pencil', 'cloud', 'bridge', 'lemon'];
 const SHOW_MS = 1500;
@@ -51,8 +52,8 @@ export default function SerialPosition() {
   const last = hits.slice(8).filter(Boolean).length;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Experiment · serial position effect</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle kind="Experiment">serial position effect</SimTitle>
 
       {phase === 'ready' && (
         <>

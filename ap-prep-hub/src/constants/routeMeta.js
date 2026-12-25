@@ -30,27 +30,37 @@ export const ROUTE_META = {
   '/study/timelines/ap-us-history': {
     title: 'AP U.S. History Timeline, Every Key Event by Theme — Apex Scholar',
     description:
-      'Free interactive APUSH timeline: every key event from before 1491 to today, colour-coded by course theme, with a short study note for any event.',
+      'Free interactive APUSH timeline: every key event from before 1491 to today, color-coded by course theme, with a short study note for any event.',
+  },
+  '/study/timelines/ap-world-history-modern': {
+    title: 'AP World History Timeline by Unit and Theme | Apex Scholar',
+    description:
+      'Free interactive AP World History timeline: over 300 dated events from before 1200 to today, by unit and course theme, with a short study note for any event.',
+  },
+  '/study/timelines/ap-european-history': {
+    title: 'AP European History Timeline by Unit | Apex Scholar',
+    description:
+      'Free interactive AP Euro timeline: over 300 dated events from the Renaissance to today, by unit and course theme, with a short study note for any event.',
   },
   '/study': {
     title: 'Learn: Free AP Unit Lessons and Timelines — Apex Scholar',
     description:
-      'Free AP unit lessons for 39 courses: flashcards, worked steps, simulations and a checkpoint after every topic, plus an interactive APUSH timeline.',
+      'Free AP unit lessons for 39 courses: flashcards, worked steps, simulations and a checkpoint after every topic, plus APUSH, World and Euro timelines.',
   },
   '/study/ap-biology': {
     title: 'AP Biology Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Biology unit study packs: chemistry of life and cells, with lessons, simulations and checkpoints that save your progress and adapt to you.',
+      'Free AP Biology unit study packs, from cells and energy to heredity and gene expression, with simulations and checkpoints that save your progress.',
   },
   '/study/ap-calculus-ab': {
     title: 'AP Calculus AB Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Calculus AB unit study packs: limits, continuity and derivatives, with worked steps, interactive graphs and checkpoints that adapt to you.',
+      'Free AP Calculus AB unit study packs: limits, derivatives, integrals and differential equations, with worked steps, graphs and checkpoints that adapt to you.',
   },
   '/study/ap-psychology': {
     title: 'AP Psychology Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Psychology unit study packs: biological bases and cognition, with flashcards, live experiments and checkpoints that adapt to you.',
+      'Free AP Psychology study packs for all five units, from the brain to treatment, with simulations, sorting practice and checkpoints that adapt to you.',
   },
   '/study/ap-biology/unit-1': {
     title: 'AP Biology Unit 1: Chemistry of Life — Free Study Pack',
@@ -80,7 +90,7 @@ export const ROUTE_META = {
   '/study/ap-calculus-bc': {
     title: 'AP Calculus BC Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Calculus BC unit study packs: limits, derivatives, parametric and polar functions, and infinite series, with worked steps, simulations and checkpoints.',
+      'Free AP Calculus BC unit study packs: limits, derivatives, integrals, polar functions and infinite series, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-calculus-bc/unit-1': {
     title: 'AP Calculus BC Unit 1: Limits and Continuity — Study Pack',
@@ -95,7 +105,7 @@ export const ROUTE_META = {
   '/study/ap-physics-1': {
     title: 'AP Physics 1: Algebra-Based Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Physics 1 unit study packs: kinematics, with worked steps, motion graphs, a projectile simulation and checkpoints that save your progress and adapt.',
+      'Free AP Physics 1 study packs by unit: motion, forces, energy, momentum and rotation, with worked steps, simulations and checkpoints that save your progress.',
   },
   '/study/ap-physics-1/unit-1': {
     title: 'AP Physics 1: Algebra-Based Unit 1: Kinematics — Free Study Pack',
@@ -105,7 +115,7 @@ export const ROUTE_META = {
   '/study/ap-environmental-science': {
     title: 'AP Environmental Science Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Environmental Science unit study packs: ecosystems, cycles and energy flow, with simulations and checkpoints that save your progress and adapt.',
+      'Free AP Environmental Science unit study packs: ecosystems, populations, Earth systems, land use and energy, with simulations and saved progress.',
   },
   '/study/ap-environmental-science/unit-1': {
     title: 'APES Unit 1: The Living World: Ecosystems — Study Pack',
@@ -115,7 +125,7 @@ export const ROUTE_META = {
   '/study/ap-human-geography': {
     title: 'AP Human Geography Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Human Geography unit study packs: maps, data, spatial concepts, scale and regions, with checkpoints that save your progress and adapt to you.',
+      'Free AP Human Geography unit study packs: maps, population, culture, politics, farming and cities, with simulations and checkpoints that save your progress.',
   },
   '/study/ap-human-geography/unit-1': {
     title: 'AP Human Geography Unit 1: Thinking Geographically — Study Pack',
@@ -125,7 +135,7 @@ export const ROUTE_META = {
   '/study/ap-chemistry': {
     title: 'AP Chemistry Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Chemistry unit study packs: atomic structure, PES and periodic trends, with worked steps, simulations and checkpoints that adapt to you.',
+      'Free AP Chemistry unit study packs: atomic structure, bonding, gases, reactions, kinetics, heat and equilibrium, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-chemistry/unit-1': {
     title: 'AP Chemistry Unit 1: Atomic Structure and Properties — Study Pack',
@@ -135,7 +145,7 @@ export const ROUTE_META = {
   '/study/ap-statistics': {
     title: 'AP Statistics Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Statistics unit study packs for the revised 2026 course: data, sampling and experiments, with checkpoints that save your progress and adapt.',
+      'Free AP Statistics study packs for the revised 2026 course: data, probability, proportions and means, with simulations and checkpoints that save.',
   },
   '/study/ap-statistics/unit-1': {
     title: 'AP Statistics Unit 1: Exploring Data and Sampling — Study Pack',
@@ -145,7 +155,7 @@ export const ROUTE_META = {
   '/study/ap-precalculus': {
     title: 'AP Precalculus Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Precalculus unit study packs: polynomial and rational functions, with worked steps, interactive graphs and checkpoints that adapt to you.',
+      'Free AP Precalculus study packs for all four units, from polynomials to polar graphs, with worked steps, simulations and checkpoints that adapt to you.',
   },
   '/study/ap-precalculus/unit-1': {
     title: 'AP Precalculus Unit 1: Polynomial and Rational Functions — Pack',
@@ -155,7 +165,7 @@ export const ROUTE_META = {
   '/study/ap-physics-2': {
     title: 'AP Physics 2: Algebra-Based Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Physics 2: Algebra-Based unit study packs: thermodynamics, with worked steps, a PV diagram simulation and checkpoints that save your progress and adapt.',
+      'Free AP Physics 2: Algebra-Based unit study packs: thermodynamics, electricity, circuits, magnetism and optics, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-physics-2/unit-9': {
     title: 'AP Physics 2: Algebra-Based Unit 9: Thermodynamics',
@@ -165,7 +175,7 @@ export const ROUTE_META = {
   '/study/ap-physics-c-mechanics': {
     title: 'AP Physics C: Mechanics Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Physics C: Mechanics unit study packs: calculus-based kinematics, with worked steps, simulations and checkpoints that save progress and adapt.',
+      'Free AP Physics C: Mechanics unit study packs: calculus-based motion, forces, energy, momentum and rotation, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-physics-c-mechanics/unit-1': {
     title: 'AP Physics C: Mechanics Unit 1: Kinematics — Study Pack',
@@ -175,7 +185,7 @@ export const ROUTE_META = {
   '/study/ap-physics-c-electricity-and-magnetism': {
     title: 'AP Physics C: Electricity and Magnetism Lessons by Unit',
     description:
-      'Free AP Physics C: Electricity and Magnetism study packs: charges, fields and Gauss’s law, with worked steps, simulations and adaptive checkpoints.',
+      'Free AP Physics C: Electricity and Magnetism study packs: Gauss’s law, potential, circuits and magnetic fields, with worked steps, simulations and checkpoints.',
   },
   '/study/ap-physics-c-electricity-and-magnetism/unit-8': {
     title: 'AP Physics C: E&M Unit 8: Charges, Fields and Gauss’s Law — Pack',
@@ -185,7 +195,7 @@ export const ROUTE_META = {
   '/study/ap-macroeconomics': {
     title: 'AP Macroeconomics Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Macroeconomics unit study packs: basic economic concepts, with graphs, a PPC simulation and checkpoints that save your progress and adapt.',
+      'Free AP Macroeconomics unit study packs: GDP and inflation, AD–AS, banking, monetary policy and long-run growth, with graphs, simulations and checkpoints.',
   },
   '/study/ap-macroeconomics/unit-1': {
     title: 'AP Macroeconomics Unit 1: Basic Economic Concepts — Study Pack',
@@ -195,7 +205,7 @@ export const ROUTE_META = {
   '/study/ap-microeconomics': {
     title: 'AP Microeconomics Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Microeconomics unit study packs: basic economic concepts and marginal thinking, with a PPC simulation and checkpoints that adapt to you.',
+      'Free AP Microeconomics study packs for all six units, from scarcity to market failure, with simulations and checkpoints that adapt to you.',
   },
   '/study/ap-microeconomics/unit-1': {
     title: 'AP Microeconomics Unit 1: Basic Economic Concepts — Study Pack',
@@ -205,7 +215,7 @@ export const ROUTE_META = {
   '/study/ap-us-history': {
     title: 'AP U.S. History Study Packs by Period — Apex Scholar',
     description:
-      'Free AP U.S. History study packs by period: Period 1 (1491–1607) with flashcards, a timeline activity and checkpoints that save your progress and adapt.',
+      'Free AP U.S. History study packs by period, from 1491 to 1898 so far, with simulations, timeline activities and checkpoints that save your progress and adapt.',
   },
   '/study/ap-us-history/unit-1': {
     title: 'AP U.S. History Period 1 (1491–1607) — Study Pack',
@@ -215,7 +225,7 @@ export const ROUTE_META = {
   '/study/ap-world-history-modern': {
     title: 'AP World History: Modern Lessons by Unit — Apex Scholar',
     description:
-      'Free AP World History: Modern unit study packs: the Global Tapestry, with flashcards, a timeline activity and checkpoints that save your progress and adapt.',
+      'Free AP World History: Modern study packs for Units 1–6: from the Global Tapestry and trade networks to revolutions, industry and empire, with simulations.',
   },
   '/study/ap-world-history-modern/unit-1': {
     title: 'AP World History: Modern Unit 1: The Global Tapestry — Study Pack',
@@ -225,7 +235,7 @@ export const ROUTE_META = {
   '/study/ap-european-history': {
     title: 'AP European History Lessons by Unit — Apex Scholar',
     description:
-      'Free AP European History unit study packs: Renaissance and Exploration, with flashcards, a timeline activity and checkpoints that save your progress.',
+      'Free AP European History unit study packs, from the Renaissance and Reformation to Napoleon and industrialization, with simulations, timelines and checkpoints.',
   },
   '/study/ap-european-history/unit-1': {
     title: 'AP Euro Unit 1: Renaissance and Exploration — Study Pack',
@@ -235,7 +245,7 @@ export const ROUTE_META = {
   '/study/ap-us-government-and-politics': {
     title: 'AP U.S. Government and Politics Lessons by Unit — Apex Scholar',
     description:
-      'Free AP U.S. Government and Politics unit study packs: Foundations of American Democracy, with activities and checkpoints that save your progress.',
+      'Free AP U.S. Government and Politics unit study packs: foundations, branches, civil liberties and rights, and ideologies, with checkpoints.',
   },
   '/study/ap-us-government-and-politics/unit-1': {
     title: 'AP Gov Unit 1: Foundations of American Democracy — Study Pack',
@@ -245,7 +255,7 @@ export const ROUTE_META = {
   '/study/ap-comparative-government-and-politics': {
     title: 'AP Comparative Government and Politics Lessons by Unit',
     description:
-      'Free AP Comparative Government and Politics unit study packs: political systems and regimes, with sorting activities and checkpoints that save progress.',
+      'Free AP Comparative Government and Politics study packs: political systems, institutions, culture, parties and elections, with simulations and checkpoints.',
   },
   '/study/ap-comparative-government-and-politics/unit-1': {
     title: 'AP Comp Gov Unit 1: Political Systems and Regimes — Study Pack',
@@ -255,7 +265,7 @@ export const ROUTE_META = {
   '/study/ap-computer-science-a': {
     title: 'AP Computer Science A Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Computer Science A unit study packs: Using Objects and Methods, with live Java labs and checkpoints that save your progress and adapt.',
+      'Free AP Computer Science A unit study packs: objects, loops and writing classes, with live Java labs and checkpoints that save your progress.',
   },
   '/study/ap-computer-science-a/unit-1': {
     title: 'AP CSA Unit 1: Using Objects and Methods — Study Pack',
@@ -265,7 +275,7 @@ export const ROUTE_META = {
   '/study/ap-computer-science-principles': {
     title: 'AP Computer Science Principles Study Packs — Apex Scholar',
     description:
-      'Free AP Computer Science Principles study packs by Big Idea: Creative Development, with sorting activities and checkpoints that save your progress.',
+      'Free AP Computer Science Principles study packs by Big Idea: data, algorithms and networks, with a pseudocode stepper and checkpoints that save.',
   },
   '/study/ap-computer-science-principles/unit-1': {
     title: 'AP CSP Big Idea 1: Creative Development — Study Pack',
@@ -285,7 +295,7 @@ export const ROUTE_META = {
   '/study/ap-english-literature-and-composition': {
     title: 'AP English Literature and Composition Lessons by Unit',
     description:
-      'Free AP English Literature and Composition unit study packs: Short Fiction I, with activities and checkpoints that save your progress and adapt.',
+      'Free AP English Literature and Composition unit study packs: short fiction, poetry and longer works, with activities and checkpoints that adapt to you.',
   },
   '/study/ap-english-literature-and-composition/unit-1': {
     title: 'AP English Literature and Composition Unit 1: Short Fiction I',
@@ -295,7 +305,7 @@ export const ROUTE_META = {
   '/study/ap-cybersecurity': {
     title: 'AP Cybersecurity Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Cybersecurity unit study packs: Introduction to Security, with a password simulation, sorting activities and checkpoints that save progress.',
+      'Free AP Cybersecurity unit study packs: security basics, securing spaces, networks and devices, with simulations and checkpoints that save progress.',
   },
   '/study/ap-cybersecurity/unit-1': {
     title: 'AP Cybersecurity Unit 1: Introduction to Security — Study Pack',
@@ -305,7 +315,7 @@ export const ROUTE_META = {
   '/study/ap-business-with-personal-finance': {
     title: 'AP Business with Personal Finance Study Packs — Apex Scholar',
     description:
-      'Free AP Business with Personal Finance unit study packs: Businesses, Competition, and New Ideas, with sorting activities and saved progress.',
+      'Free AP Business with Personal Finance unit study packs: new ideas, marketing, saving, borrowing and accounting, with simulations and saved progress.',
   },
   '/study/ap-business-with-personal-finance/unit-1': {
     title: 'AP Business with Personal Finance Unit 1 — Study Pack',
@@ -315,7 +325,7 @@ export const ROUTE_META = {
   '/study/ap-art-history': {
     title: 'AP Art History Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Art History unit study packs: Global Prehistory, with every required work, a timeline and region sort, and checkpoints that save progress.',
+      'Free AP Art History unit study packs: required works from prehistory to 1980 CE in Europe, the Americas and Africa, with simulations, sorts and checkpoints.',
   },
   '/study/ap-art-history/unit-1': {
     title: 'AP Art History Unit 1: Global Prehistory — Study Pack',
@@ -325,7 +335,7 @@ export const ROUTE_META = {
   '/study/ap-music-theory': {
     title: 'AP Music Theory Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Music Theory unit study packs: Music Fundamentals I, with a playable scale builder, a meter lab and checkpoints that save progress.',
+      'Free AP Music Theory unit study packs: scales, keys, rhythm, chords, voice leading and cadences, with playable labs, ear training and checkpoints.',
   },
   '/study/ap-music-theory/unit-1': {
     title: 'AP Music Theory Unit 1: Music Fundamentals I — Study Pack',
@@ -335,7 +345,7 @@ export const ROUTE_META = {
   '/study/ap-latin': {
     title: 'AP Latin Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Latin unit study packs: Teacher’s Choice Latin prose grammar, with a case lab, a case-use sort and checkpoints that save your progress.',
+      'Free AP Latin unit study packs: Pliny’s letters and Vergil’s Aeneid, with grammar, scansion and sentence practice, short essays and checkpoints.',
   },
   '/study/ap-latin/unit-1': {
     title: 'AP Latin Unit 1: Latin Prose Grammar Review — Study Pack',
@@ -345,7 +355,7 @@ export const ROUTE_META = {
   '/study/ap-african-american-studies': {
     title: 'AP African American Studies Study Packs — Apex Scholar',
     description:
-      'Free AP African American Studies unit study packs: Origins of the African Diaspora, with activities and checkpoints that save your progress.',
+      'Free AP African American Studies study packs: the African diaspora, resistance to slavery, the practice of freedom, and civil rights to today, with real data.',
   },
   '/study/ap-african-american-studies/unit-1': {
     title: 'AP African American Studies Unit 1: Origins — Study Pack',
@@ -355,7 +365,7 @@ export const ROUTE_META = {
   '/study/ap-spanish-language-and-culture': {
     title: 'AP Spanish Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Spanish Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP Spanish Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-spanish-language-and-culture/unit-1': {
     title: 'AP Spanish Unit 1: Families and Communities — Study Pack',
@@ -365,7 +375,7 @@ export const ROUTE_META = {
   '/study/ap-french-language-and-culture': {
     title: 'AP French Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP French Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP French Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-french-language-and-culture/unit-1': {
     title: 'AP French Language and Culture Unit 1: Families and Communities',
@@ -375,7 +385,7 @@ export const ROUTE_META = {
   '/study/ap-german-language-and-culture': {
     title: 'AP German Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP German Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP German Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-german-language-and-culture/unit-1': {
     title: 'AP German Language and Culture Unit 1: Families and Communities',
@@ -385,7 +395,7 @@ export const ROUTE_META = {
   '/study/ap-italian-language-and-culture': {
     title: 'AP Italian Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Italian Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP Italian Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-italian-language-and-culture/unit-1': {
     title: 'AP Italian Language and Culture Unit 1: Families and Communities',
@@ -395,7 +405,7 @@ export const ROUTE_META = {
   '/study/ap-japanese-language-and-culture': {
     title: 'AP Japanese Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Japanese Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP Japanese Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-japanese-language-and-culture/unit-1': {
     title: 'AP Japanese Language and Culture Unit 1: Families and Communities',
@@ -405,7 +415,7 @@ export const ROUTE_META = {
   '/study/ap-chinese-language-and-culture': {
     title: 'AP Chinese Language and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Chinese Language and Culture unit study packs: Families and Communities, with activities and checkpoints that save your progress and adapt.',
+      'Free AP Chinese Language study packs on families, language and identity, art, science and technology, and contemporary life, with practice checkpoints.',
   },
   '/study/ap-chinese-language-and-culture/unit-1': {
     title: 'AP Chinese Language and Culture Unit 1: Families and Communities',
@@ -415,7 +425,7 @@ export const ROUTE_META = {
   '/study/ap-spanish-literature-and-culture': {
     title: 'AP Spanish Literature and Culture Lessons by Unit — Apex Scholar',
     description:
-      'Free AP Spanish Literature and Culture unit study packs: La época medieval, with a literary-terms activity and checkpoints that save progress.',
+      'Free AP Spanish Literature and Culture unit study packs: required works from the Middle Ages to the 20th century, with literary terms, scansion and checkpoints.',
   },
   '/study/ap-spanish-literature-and-culture/unit-1': {
     title: 'AP Spanish Literature and Culture Unit 1: La época medieval',
@@ -607,6 +617,11 @@ export const ROUTE_META = {
     description:
       'The chain rule, implicit differentiation, derivatives of inverse and inverse trig functions, and higher-order derivatives for AP Calculus BC. Free.',
   },
+  '/study/ap-calculus-bc/unit-4': {
+    title: 'AP Calculus BC Unit 4: Motion and Related Rates — Study Pack',
+    description:
+      'Straight-line motion, related rates, tangent line estimates and L’Hospital’s Rule for AP Calculus BC, with three simulations and worked steps. Free.',
+  },
   '/study/ap-calculus-bc/unit-9': {
     title: 'AP Calculus BC Unit 9: Parametric, Polar, Vectors — Study Pack',
     description:
@@ -616,6 +631,631 @@ export const ROUTE_META = {
     title: 'AP Calculus BC Unit 10: Sequences and Series — Study Pack',
     description:
       'Convergence tests, error bounds, Taylor polynomials, power series and the Maclaurin series to memorize, with worked steps and a simulation. Free.',
+  },
+  '/study/ap-calculus-ab/unit-4': {
+    title: 'AP Calculus AB Unit 4: Motion and Related Rates — Study Pack',
+    description:
+      'Straight-line motion, related rates, tangent line estimates and L’Hospital’s Rule for AP Calculus AB, with three simulations and worked steps. Free.',
+  },
+  '/study/ap-english-literature-and-composition/unit-3': {
+    title: 'AP Lit Unit 3: Longer Fiction or Drama I — Study Pack',
+    description:
+      'Character change, motives, setting, conflict, thesis and line of reasoning, taught through A Doll\'s House, with a free essay planner for Question 3.',
+  },
+  '/study/ap-computer-science-principles/unit-3': {
+    title: 'AP CSP Big Idea 3: Algorithms and Programming — Study Pack',
+    description:
+      'Free AP CSP Big Idea 3 study pack: step through exam pseudocode line by line, race linear and binary search, and practice loops, lists and procedures.',
+  },
+  '/study/ap-business-with-personal-finance/unit-2': {
+    title: 'AP Business with Personal Finance Unit 2 — Study Pack',
+    description:
+      'Target customers, principles of influence, market research, product life cycle, pricing, channels and promotion, with five simulations. Free.',
+  },
+  '/study/ap-business-with-personal-finance/unit-3': {
+    title: 'AP Business with Personal Finance Unit 3 — Study Pack',
+    description:
+      'Saving, credit and debt, then break-even, income statements, balance sheets, cash flow and ethics, with six simulations and checkpoints. Free.',
+  },
+  '/study/ap-calculus-ab/unit-5': {
+    title: 'AP Calculus AB Unit 5: Extrema and Optimization — Study Pack',
+    description:
+      'Mean Value Theorem, extrema, concavity, curve sketching and optimization for AP Calculus AB, with five simulations and worked steps. Free.',
+  },
+  '/study/ap-calculus-bc/unit-5': {
+    title: 'AP Calculus BC Unit 5: Extrema and Optimization — Study Pack',
+    description:
+      'Mean Value Theorem, extrema, concavity, curve sketching and optimization for AP Calculus BC, with five simulations and worked steps. Free.',
+  },
+  '/study/ap-biology/unit-4': {
+    title: 'AP Biology Unit 4: Cell Signaling and Cell Cycle — Study Pack',
+    description:
+      'Cell communication, signal transduction, feedback, mitosis and cell cycle checkpoints for AP Biology, with four simulations and checkpoints. Free.',
+  },
+  '/study/ap-us-government-and-politics/unit-4': {
+    title: 'AP Gov Unit 4: Political Ideologies and Polling — Study Pack',
+    description:
+      'Core values, socialization, polling, party ideologies, and economic and social policy for AP Gov, with polling and economy simulations. Free.',
+  },
+  '/study/ap-microeconomics/unit-6': {
+    title: 'AP Micro Unit 6: Market Failure and Government — Study Pack',
+    description:
+      'Externalities, public goods, regulating monopolies and inequality for AP Micro, with four simulations, worked steps and checkpoints. Free.',
+  },
+  '/study/ap-precalculus/unit-4': {
+    title: 'AP Precalc Unit 4: Parametric, Vectors, Matrices — Study Pack',
+    description:
+      'AP Precalculus Unit 4 isn\'t on the AP Exam, but some schools teach it: parametric functions, conics, vectors and matrices, with five simulations. Free.',
+  },
+  '/study/ap-us-history/unit-4': {
+    title: 'APUSH Unit 4: Period 4, 1800–1848 — Study Pack',
+    description:
+      'Free APUSH Period 4 study pack: Jefferson to Jackson, the market revolution, reform and slavery, with two simulations, timelines and checkpoints.',
+  },
+  '/study/ap-world-history-modern/unit-4': {
+    title: 'AP World Unit 4: Transoceanic Interconnections — Study Pack',
+    description:
+      'Free AP World Unit 4 study pack: exploration, the Columbian Exchange, silver, slavery and resistance, 1450–1750, with two simulations and checkpoints.',
+  },
+  '/study/ap-physics-1/unit-4': {
+    title: 'AP Physics 1 Unit 4: Linear Momentum — Study Pack',
+    description:
+      'Free AP Physics 1 Unit 4 study pack: momentum, impulse, conservation and collisions, with two simulations, worked examples and checkpoints.',
+  },
+  '/study/ap-physics-c-mechanics/unit-2': {
+    title: 'AP Physics C Mechanics Unit 2: Forces — Study Pack',
+    description:
+      'Free AP Physics C: Mechanics Unit 2 study pack: Newton’s laws, gravity, friction, springs, drag and circular motion, with four simulations.',
+  },
+  '/study/ap-statistics/unit-4': {
+    title: 'AP Statistics Unit 4: Inference for Means — Study Pack',
+    description:
+      'Free AP Statistics Unit 4 study pack: t-intervals and t-tests for one mean, matched pairs and two groups, with simulations and practice.',
+  },
+  '/study/ap-computer-science-a/unit-3': {
+    title: 'AP Computer Science A Unit 3: Class Creation — Study Pack',
+    description:
+      'Free AP Computer Science A Unit 3 study pack: constructors, methods, static and this, with a simulation that steps through Java memory.',
+  },
+  '/study/ap-computer-science-principles/unit-4': {
+    title: 'AP CSP Big Idea 4: Networks & Parallel Computing — Study Pack',
+    description:
+      'Free AP CSP Big Idea 4 study pack: the Internet, packets, fault tolerance and parallel computing, with networks you can break and tasks to share out.',
+  },
+  '/study/ap-chemistry/unit-4': {
+    title: 'AP Chemistry Unit 4: Chemical Reactions — Study Pack',
+    description:
+      'Free AP Chemistry Unit 4 study pack: net ionic equations, limiting reactants, titration and redox, with particle and titration simulations.',
+  },
+  '/study/ap-human-geography/unit-3': {
+    title: 'AP Human Geography Unit 3: Culture — Study Pack',
+    description:
+      'Free AP Human Geography Unit 3 study pack: cultural landscapes, types of diffusion, religion and language, with a diffusion map simulation.',
+  },
+  '/study/ap-environmental-science/unit-3': {
+    title: 'AP Environmental Science Unit 3: Populations — Study Pack',
+    description:
+      'Free APES Unit 3 study pack: K- and r-selected species, survivorship, overshoot, age structure and the rule of 70, with four simulations.',
+  },
+  '/study/ap-psychology/unit-4': {
+    title: 'AP Psychology Unit 4: Social Psychology — Study Pack',
+    description:
+      'Free AP Psych Unit 4 study pack: attribution, conformity, defense mechanisms, the Big Five and motivation. Guess the results of three classic studies.',
+  },
+  '/study/ap-psychology/unit-5': {
+    title: 'AP Psychology Unit 5: Mental and Physical Health — Pack',
+    description:
+      'Free AP Psych Unit 5 study pack: stress, positive psychology, the disorders on the exam and their treatments, with simulations and sorting practice.',
+  },
+  '/study/ap-chemistry/unit-5': {
+    title: 'AP Chemistry Unit 5: Kinetics — Study Pack',
+    description:
+      'Free AP Chemistry Unit 5 study pack: rate laws, half-life, collisions, energy profiles, mechanisms and catalysts, with four simulations and worked steps.',
+  },
+  '/study/ap-human-geography/unit-4': {
+    title: 'AP Human Geography Unit 4: Political Geography — Pack',
+    description:
+      'Free AP Human Geography Unit 4 study pack: states and nations, boundaries, sea zones, gerrymandering and devolution, with simulations and sorting practice.',
+  },
+  '/study/ap-environmental-science/unit-4': {
+    title: 'APES Unit 4: Earth Systems and Resources — Study Pack',
+    description:
+      'Free AP Environmental Science Unit 4 study pack: plates, soil, atmosphere, winds, seasons, rain shadows and El Niño, with five simulations and checkpoints.',
+  },
+  '/study/ap-calculus-ab/unit-6': {
+    title: 'AP Calculus AB Unit 6: Integration — Study Pack',
+    description:
+      'Riemann sums, the Fundamental Theorem, accumulation functions, antiderivatives and substitution for AP Calculus AB, with four simulations. Free.',
+  },
+  '/study/ap-calculus-bc/unit-6': {
+    title: 'AP Calculus BC Unit 6: Integration — Study Pack',
+    description:
+      'Riemann sums, the Fundamental Theorem, substitution, integration by parts, partial fractions and improper integrals for AP Calculus BC, with five simulations. Free.',
+  },
+  '/study/ap-biology/unit-5': {
+    title: 'AP Biology Unit 5: Heredity — Study Pack',
+    description:
+      'Free AP Biology Unit 5 review: meiosis, Punnett squares, pedigrees, chi-square, linked genes and map units, with four simulations and practice questions.',
+  },
+  '/study/ap-us-government-and-politics/unit-5': {
+    title: 'AP Gov Unit 5 Review: Political Participation',
+    description:
+      'Free AP Gov Unit 5 study pack: voting, turnout, parties, interest groups, the Electoral College, campaign finance and media, with two simulations and quizzes.',
+  },
+  '/study/ap-us-history/unit-5': {
+    title: 'APUSH Unit 5 Review: Civil War and Reconstruction',
+    description:
+      'Free APUSH Unit 5 study pack: Manifest Destiny, the road to the Civil War, the war and Reconstruction, with two simulations, timelines and quizzes.',
+  },
+  '/study/ap-world-history-modern/unit-5': {
+    title: 'AP World Unit 5 Review: Revolutions and Industry',
+    description:
+      'Free AP World Unit 5 study pack: the Enlightenment, Atlantic revolutions, nationalism and the Industrial Revolution, with two simulations and quizzes.',
+  },
+  '/study/ap-physics-1/unit-5': {
+    title: 'AP Physics 1 Unit 5 Review: Torque and Rotation',
+    description:
+      'Free AP Physics 1 Unit 5 study pack: rotational kinematics, torque, rotational inertia, equilibrium and Newton’s second law, with simulations and quizzes.',
+  },
+  '/study/ap-physics-c-mechanics/unit-3': {
+    title: 'AP Physics C Mechanics Unit 3 Review: Work and Energy',
+    description:
+      'Free AP Physics C: Mechanics Unit 3 study pack: work as an integral, potential energy graphs, conservation of energy and power, with simulations and quizzes.',
+  },
+  '/study/ap-statistics/unit-5': {
+    title: 'AP Statistics Unit 5 Review: Regression Analysis',
+    description:
+      'Free AP Statistics Unit 5 study pack: scatterplots, correlation, residuals, least-squares regression, slope and r², with simulations and quizzes.',
+  },
+  '/study/ap-computer-science-a/unit-4': {
+    title: 'AP Computer Science A Unit 4 Review: Data Collections',
+    description:
+      'Free AP CSA Unit 4 study pack: arrays, ArrayList, 2D arrays, searching, sorting and recursion, with step-by-step code simulations and quizzes.',
+  },
+  '/study/ap-computer-science-principles/unit-5': {
+    title: 'AP CSP Big Idea 5 Review: Impact of Computing',
+    description:
+      'Free AP Computer Science Principles Big Idea 5 study pack: digital divide, bias, privacy, encryption and safe computing, with simulations and quizzes.',
+  },
+  '/study/ap-chemistry/unit-6': {
+    title: 'AP Chemistry Unit 6 Review: Thermochemistry',
+    description:
+      'Free AP Chem Unit 6 study pack: calorimetry, heating curves, enthalpy, bond energies and Hess’s law, with simulations, worked examples and quizzes.',
+  },
+  '/study/ap-human-geography/unit-5': {
+    title: 'AP Human Geography Unit 5 Review: Agriculture',
+    description:
+      'Free AP HuG Unit 5 study pack: von Thünen’s model, survey methods, the Green Revolution and food debates, with simulations, sorts and quizzes.',
+  },
+  '/study/ap-environmental-science/unit-5': {
+    title: 'AP Environmental Science Unit 5 Review: Land and Water Use',
+    description:
+      'Free APES Unit 5 study pack: irrigation, pest control, CAFOs, mining, urban runoff and sustainable farming, with simulations, sorts and quizzes.',
+  },
+  '/study/ap-business-with-personal-finance/unit-4': {
+    title: 'AP Business Unit 4 Review: Management and Strategy',
+    description:
+      'Free AP Business with Personal Finance Unit 4 study pack: pay plans, KPIs, PACED, Porter\'s Five Forces and SWOT, with simulations and quizzes.',
+  },
+  '/study/ap-business-with-personal-finance/unit-5': {
+    title: 'AP Business Unit 5 Review: Budgeting and Investing',
+    description:
+      'Free AP Business with Personal Finance Unit 5 study pack: taxes, pay stubs, insurance, fraud, mortgages and investing, with simulations and quizzes.',
+  },
+  '/study/ap-art-history/unit-2': {
+    title: 'AP Art History Unit 2 Review: Ancient Mediterranean',
+    description:
+      'Free AP Art History Unit 2 study pack: all 36 works from the Near East, Egypt, Greece, Etruria and Rome, with two simulations, sorts and practice questions.',
+  },
+  '/study/ap-european-history/unit-2': {
+    title: 'AP European History Unit 2 Review: Age of Reformation',
+    description:
+      'Free AP Euro Unit 2 study pack: Luther, Calvin, the wars of religion, Westphalia, the Catholic Reformation, witch trials and Baroque art, with practice questions.',
+  },
+  '/study/ap-music-theory/unit-2': {
+    title: 'AP Music Theory Unit 2 Review: Minor Scales & Intervals',
+    description:
+      'Free AP Music Theory Unit 2 study pack: minor scales, relative keys, intervals, transposition, texture and rhythm, with four simulations you can hear.',
+  },
+  '/study/ap-spanish-literature-and-culture/unit-2': {
+    title: 'AP Spanish Literature Unit 2 Review: El siglo XVI',
+    description:
+      'Free AP Spanish Literature Unit 2 study pack: Lazarillo de Tormes, Cortés, Visión de los vencidos and Garcilaso’s Soneto XXIII, with a syllable-counting simulation.',
+  },
+  '/study/ap-physics-2/unit-10': {
+    title: 'AP Physics 2 Unit 10 Review: Electric Force & Potential',
+    description:
+      'Free AP Physics 2 Unit 10 study pack: Coulomb’s law, charging, fields, potential and capacitors, with five simulations and worked problems.',
+  },
+  '/study/ap-physics-c-electricity-and-magnetism/unit-9': {
+    title: 'AP Physics C: E&M Unit 9 Review: Electric Potential',
+    description:
+      'Free AP Physics C: E&M Unit 9 review: electric potential energy, potential by integration, E = −dV/dx, equipotentials and energy conservation, with sims.',
+  },
+  '/study/ap-latin/unit-2': {
+    title: 'AP Latin Unit 2 Review: Pliny’s Vesuvius Letters',
+    description:
+      'Free AP Latin Unit 2 review of Pliny’s letters 6.16 and 6.20 on Mt. Vesuvius: plot, key grammar, vocabulary, style, and practice questions.',
+  },
+  '/study/ap-spanish-language-and-culture/unit-2': {
+    title: 'AP Spanish Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP Spanish Language Unit 2 review: how language and culture shape each other, audience and tone, a poem, an article with a chart, and the essay.',
+  },
+  '/study/ap-french-language-and-culture/unit-2': {
+    title: 'AP French Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP French Language Unit 2 review: how language and culture shape each other, audience and tone, a La Fontaine fable, an article with a chart, and the essay.',
+  },
+  '/study/ap-german-language-and-culture/unit-2': {
+    title: 'AP German Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP German Language Unit 2 review: how language and culture shape each other, audience and tone, Heine’s Lore-Ley, an article with a chart, and the essay.',
+  },
+  '/study/ap-italian-language-and-culture/unit-2': {
+    title: 'AP Italian Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP Italian Language Unit 2 review: how language and culture shape each other, audience and tone, the opening of Pinocchio, an article with a chart, and the essay.',
+  },
+  '/study/ap-chinese-language-and-culture/unit-2': {
+    title: 'AP Chinese Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP Chinese Language Unit 2 review: how language and culture shape each other, audience and tone, a poster, an article, story narration and the email response.',
+  },
+  '/study/ap-japanese-language-and-culture/unit-2': {
+    title: 'AP Japanese Language Unit 2 Review: Language & Culture',
+    description:
+      'Free AP Japanese Language Unit 2 review: how language and culture shape each other, audience and tone, a poster, an article, story narration and the email response.',
+  },
+  '/study/ap-cybersecurity/unit-2': {
+    title: 'AP Cybersecurity Unit 2 Review: Securing Spaces',
+    description:
+      'Free AP Cybersecurity Unit 2 review: adversaries, attack phases, risk assessment, security controls, defense in depth, and protecting and monitoring a building.',
+  },
+  '/study/ap-comparative-government-and-politics/unit-2': {
+    title: 'AP Comparative Government Unit 2 Review: Institutions',
+    description:
+      'Free AP Comparative Government Unit 2 review: executives, legislatures, courts, term limits and removal in the six course countries, with a simulation and practice.',
+  },
+  '/study/ap-african-american-studies/unit-2': {
+    title: 'AP African American Studies Unit 2: Freedom and Resistance',
+    description:
+      'The slave trade, slave codes, partus, spirituals, Fort Mose, Haiti, maroons, abolition, Tubman, the Civil War and Juneteenth, with real census data. Free.',
+  },
+  '/study/ap-macroeconomics/unit-3': {
+    title: 'AP Macroeconomics Unit 3 Review: AD–AS and Fiscal Policy',
+    description:
+      'Aggregate demand and supply, multipliers, output gaps, self-adjustment, fiscal policy and automatic stabilizers, with two simulations and worked examples.',
+  },
+  '/study/ap-english-literature-and-composition/unit-4': {
+    title: 'AP English Literature Unit 4: Short Fiction II Review',
+    description:
+      'Agency, antagonists, contrast, setting, narrative distance, tone and body paragraphs, taught with three classic short stories and a narrator simulation.',
+  },
+  '/study/ap-physics-c-mechanics/unit-4': {
+    title: 'AP Physics C Mechanics Unit 4: Linear Momentum Review',
+    description:
+      'Calculus-based momentum: impulse as an integral, changing mass, center of mass, 2D collisions and elastic formulas, with simulations and worked steps.',
+  },
+  '/study/ap-art-history/unit-3': {
+    title: 'AP Art History Unit 3 Review: Early Europe and Americas',
+    description:
+      'All 51 required works, 200–1750 CE: Byzantine, Islamic, Gothic, Renaissance, Baroque and colonial Mexico, with perspective and cathedral simulations.',
+  },
+  '/study/ap-european-history/unit-3': {
+    title: 'AP Euro Unit 3 Review: Absolutism and Constitutionalism',
+    description:
+      'Louis XIV, Peter the Great, the English Civil War, the Dutch Republic, mercantilism and the balance of power, with a coalition simulation and checkpoints.',
+  },
+  '/study/ap-music-theory/unit-3': {
+    title: 'AP Music Theory Unit 3 Review: Triads and Seventh Chords',
+    description:
+      'Triads, seventh chords, Roman numerals, inversions and figured bass, with a chord builder you can hear, ear training and checkpoints with explanations.',
+  },
+  '/study/ap-spanish-literature-and-culture/unit-3': {
+    title: 'AP Spanish Literature Unit 3 Review: El siglo XVII',
+    description:
+      'Góngora, Quevedo, Sor Juana, Don Quijote and El burlador de Sevilla, with themes, literary terms, scansion practice and checkpoints. In Spanish with English help.',
+  },
+  '/study/ap-physics-2/unit-11': {
+    title: 'AP Physics 2 Unit 11 Review: Electric Circuits',
+    description:
+      'Free AP Physics 2 Unit 11 study pack: current, resistance, power, series and parallel, Kirchhoff’s rules and RC circuits, with four simulations.',
+  },
+  '/study/ap-physics-c-electricity-and-magnetism/unit-10': {
+    title: 'AP Physics C: E&M Unit 10 Review: Conductors & Capacitors',
+    description:
+      'Free AP Physics C: E&M Unit 10 study pack: conductors, shells, shared charge, capacitance derivations, energy and dielectrics, with four simulations.',
+  },
+  '/study/ap-latin/unit-3': {
+    title: 'AP Latin Unit 3 Review: Pliny on Ghosts, Trajan, Calpurnia',
+    description:
+      'Free AP Latin Unit 3 study pack: Pliny 7.27, 10.5–7, 10.37, 10.90, 6.4 and 6.7, with grammar, sentence practice, context and the short essay.',
+  },
+  '/study/ap-spanish-language-and-culture/unit-3': {
+    title: 'AP Spanish Language Unit 3 Review: Art and Creativity',
+    description:
+      'AP Spanish Unit 3: art vocabulary, how texts are built, Martí’s verses, a chart with audio, and the Project Presentation and Q&A.',
+  },
+  '/study/ap-french-language-and-culture/unit-3': {
+    title: 'AP French Unit 3 Review: Art and Creativity',
+    description:
+      'AP French Unit 3: art vocabulary, how texts are built, a poem by Hugo, a chart with audio, and the Project Presentation and Q&A.',
+  },
+  '/study/ap-german-language-and-culture/unit-3': {
+    title: 'AP German Unit 3 Review: Art and Creativity',
+    description:
+      'AP German Unit 3: art vocabulary, how texts are built, Rilke’s Der Panther, a chart with audio, and the Project Presentation and Q&A.',
+  },
+  '/study/ap-italian-language-and-culture/unit-3': {
+    title: 'AP Italian Unit 3 Review: Art and Creativity',
+    description:
+      'AP Italian Unit 3: art vocabulary, how texts are built, the opening of Dante’s Inferno, a chart with audio, and the project tasks.',
+  },
+  '/study/ap-chinese-language-and-culture/unit-3': {
+    title: 'AP Chinese Unit 3 Review: Art and Creativity',
+    description:
+      'AP Chinese Unit 3: art vocabulary, how texts are built, the story 画蛇添足, a chart with audio, and the Project Presentation and Q&A.',
+  },
+  '/study/ap-japanese-language-and-culture/unit-3': {
+    title: 'AP Japanese Unit 3 Review: Art and Creativity',
+    description:
+      'AP Japanese Unit 3: art vocabulary, how texts are built, the folktale 鶴の恩返し, a chart with audio, and the project tasks.',
+  },
+  '/study/ap-cybersecurity/unit-3': {
+    title: 'AP Cybersecurity Unit 3 Review: Securing Networks',
+    description:
+      'AP Cybersecurity Unit 3: network attacks, segmentation, firewall rules you can reorder, alert thresholds, and how to read logs.',
+  },
+  '/study/ap-comparative-government-and-politics/unit-3': {
+    title: 'AP Comparative Government Unit 3 Review: Political Culture',
+    description:
+      'AP Comparative Government Unit 3: civil society, ideologies, participation, civil liberties and cleavages in six countries, with real data.',
+  },
+  '/study/ap-african-american-studies/unit-3': {
+    title: 'AP African American Studies Unit 3 Review: Practice of Freedom',
+    description:
+      'AP African American Studies Unit 3: Reconstruction, Jim Crow, the Harlem Renaissance and the Great Migration, with census data and practice.',
+  },
+  '/study/ap-macroeconomics/unit-4': {
+    title: 'AP Macroeconomics Unit 4 Review: Money and Interest Rates',
+    description:
+      'AP Macroeconomics Unit 4: banks, the money multiplier, the money, reserve and loanable funds markets, and monetary policy, with simulations.',
+  },
+  '/study/ap-art-history/unit-4': {
+    title: 'AP Art History Unit 4 Review: Works 99–152 Explained',
+    description:
+      'AP Art History Unit 4: all 54 required works from the Rococo to Spiral Jetty, with a skyscraper simulation, sorts and checkpoints.',
+  },
+  '/study/ap-european-history/unit-4': {
+    title: 'AP European History Unit 4 Review: Science & Enlightenment',
+    description:
+      'AP Euro Unit 4: Scientific Revolution, Enlightenment, population growth and enlightened absolutism, with a phases-of-Venus simulation, sorts and checkpoints.',
+  },
+  '/study/ap-music-theory/unit-4': {
+    title: 'AP Music Theory Unit 4 Review: Voice Leading & Cadences',
+    description:
+      'AP Music Theory Unit 4: SATB part-writing, voice leading errors, harmonic function and cadences, with a part-writing checker and a cadence ear trainer.',
+  },
+  '/study/ap-spanish-literature-and-culture/unit-4': {
+    title: 'AP Spanish Literature Unit 4 Review: Heredia, Bécquer, Bazán',
+    description:
+      'AP Spanish Literature Unit 4: En una tempestad, Rima LIII and Las medias rojas, with literary terms, verse scansion, context and comparison practice in Spanish.',
+  },
+  '/study/ap-physics-2/unit-12': {
+    title: 'AP Physics 2 Unit 12 Review: Magnetism & Electromagnetism',
+    description:
+      'AP Physics 2 Unit 12: magnetic fields and forces, wires, flux, Faraday’s and Lenz’s laws, with charge-path, wire-field and induction simulations and worked steps.',
+  },
+  '/study/ap-english-literature-and-composition/unit-5': {
+    title: 'AP English Literature Unit 5 Review: Poetry II',
+    description:
+      'AP English Literature Unit 5: form, connotation, imagery, extended metaphor, personification and allusion in seven poems, with a word-swap activity and checkpoints.',
+  },
+  '/study/ap-physics-c-electricity-and-magnetism/unit-11': {
+    title: 'AP Physics C E&M Unit 11 Review: Electric Circuits',
+    description:
+      'AP Physics C E&M Unit 11: current density, resistance, power, Kirchhoff\'s rules, capacitor networks and the RC differential equation, with six circuit simulations.',
+  },
+  '/study/ap-latin/unit-4': {
+    title: 'AP Latin Unit 4 Review: Vergil’s Aeneid, Books 1 and 2',
+    description:
+      'AP Latin Unit 4: Latin poetry, scanning dactylic hexameter, and Vergil’s Aeneid Books 1 and 2 (Juno, the storm, Dido, Laocoön), with scansion practice.',
+  },
+  '/study/ap-spanish-language-and-culture/unit-4': {
+    title: 'AP Spanish Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown Spanish words from context, follow interviews and instructions, connect three sources and write the full argumentative essay. Free.',
+  },
+  '/study/ap-french-language-and-culture/unit-4': {
+    title: 'AP French Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown French words from context, follow interviews and instructions, connect three sources and write the full argumentative essay. Free.',
+  },
+  '/study/ap-german-language-and-culture/unit-4': {
+    title: 'AP German Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown German words from context, follow interviews and instructions, connect three sources and write the full argumentative essay. Free.',
+  },
+  '/study/ap-italian-language-and-culture/unit-4': {
+    title: 'AP Italian Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown Italian words from context, follow interviews and instructions, connect three sources and write the full argumentative essay. Free.',
+  },
+  '/study/ap-chinese-language-and-culture/unit-4': {
+    title: 'AP Chinese Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown Chinese words from context, connect an interview, an article and a chart, and write a full story and email. Includes simulations. Free.',
+  },
+  '/study/ap-japanese-language-and-culture/unit-4': {
+    title: 'AP Japanese Unit 4: Science and Technology — Study Pack',
+    description:
+      'Work out unknown Japanese words from context, connect an interview, an article and a chart, and write a full story and email. Includes simulations. Free.',
+  },
+  '/study/ap-art-history/unit-5': {
+    title: 'AP Art History Unit 5 Review: Indigenous Americas',
+    description:
+      'All 14 required works from Chavín de Huántar to Maria Martínez, a simulation of sunrise at three sites, sorting practice and exam writing. Free.',
+  },
+  '/study/ap-european-history/unit-5': {
+    title: 'AP European History Unit 5 Review: French Revolution & Napoleon',
+    description:
+      'Count the votes of 1789 and follow Napoleon’s army through Russia. All nine topics, from Britain’s rise to Vienna and Romanticism, with checkpoints. Free.',
+  },
+  '/study/ap-music-theory/unit-5': {
+    title: 'AP Music Theory Unit 5 Review: Predominants and 6/4 Chords',
+    description:
+      'Build and hear progressions, fix the voice leading and learn the four 6/4 chords. IV, ii, vi, sevenths and the Phrygian half cadence, with checkpoints. Free.',
+  },
+  '/study/ap-spanish-literature-and-culture/unit-5': {
+    title: 'AP Spanish Literature Unit 5 Review: Generación del 98',
+    description:
+      'Review San Manuel Bueno, mártir, Nuestra América, A Roosevelt, Machado and El hijo with symbols, literary terms, two simulations and checkpoints. Free.',
+  },
+  '/study/ap-english-literature-and-composition/unit-6': {
+    title: 'AP English Literature Unit 6 Review: Longer Fiction II',
+    description:
+      'AP English Literature Unit 6: nonlinear plots, foils, unreliable narrators, symbols and complex arguments in Frankenstein and Gatsby, with a plot order simulation.',
+  },
+  '/study/ap-english-language-and-composition/unit-6': {
+    title: 'AP English Language Unit 6 Review: Synthesis, Bias, Tone',
+    description:
+      'AP English Language Unit 6: synthesizing sources, credibility, bias and limitations, revising a thesis for new evidence, and shifts in tone, with a thesis simulation.',
+  },
+  '/study/ap-environmental-science/unit-6': {
+    title: 'AP Environmental Science Unit 6 Review: Energy Resources',
+    description:
+      'AP Environmental Science Unit 6: fossil fuels, nuclear power, half-life, biomass, solar, hydro, wind and conservation, with energy math and three simulations.',
+  },
+  '/study/ap-us-history/unit-6': {
+    title: 'APUSH Unit 6 Review: The Gilded Age, 1865–1898',
+    description:
+      'APUSH Unit 6: western settlement, trusts, labor strikes, immigration, Jim Crow, reform and the Populists, with a farm-debt simulation built on real wheat prices.',
+  },
+  '/study/ap-world-history-modern/unit-6': {
+    title: 'AP World Unit 6 Review: Consequences of Industrialization',
+    description:
+      'Free AP World Unit 6 study pack: imperialism, resistance, export economies, the Opium Wars and migration, with a steamship sim and real cotton prices.',
+  },
+  '/study/ap-physics-c-mechanics/unit-5': {
+    title: 'AP Physics C Mechanics Unit 5 Review: Torque and Rotation',
+    description:
+      'Free AP Physics C: Mechanics Unit 5 study pack: rotational kinematics, torque as a cross product, rotational inertia integrals and massive pulleys, with sims.',
+  },
+  '/study/ap-physics-2/unit-13': {
+    title: 'AP Physics 2 Unit 13 Review: Geometric Optics',
+    description:
+      'Free AP Physics 2 Unit 13 study pack: reflection, Snell\'s law, total internal reflection, mirrors and lenses, with ray diagram simulations and worked examples.',
+  },
+  '/study/ap-comparative-government-and-politics/unit-4': {
+    title: 'AP Comparative Government Unit 4: Parties and Elections',
+    description:
+      'Free AP Comparative Government Unit 4 study pack: electoral systems, party systems, social movements and interest groups in six countries, with election simulations.',
+  },
+  '/study/ap-cybersecurity/unit-4': {
+    title: 'AP Cybersecurity Unit 4 Review: Securing Devices',
+    description:
+      'Free AP Cybersecurity Unit 4 study pack: malware, device risks, password hashing and salt, MFA, host firewalls and login logs, with simulations and checkpoints.',
+  },
+  '/study/ap-biology/unit-6': {
+    title: 'AP Biology Unit 6 Review: Gene Expression and Regulation',
+    description:
+      'Free AP Biology Unit 6 study pack: DNA replication, transcription, translation, operons, mutations and biotechnology, with four simulations and checkpoints.',
+  },
+  '/study/ap-physics-1/unit-6': {
+    title: 'AP Physics 1 Unit 6 Review: Rotational Energy and Momentum',
+    description:
+      'Free AP Physics 1 Unit 6 study pack: rotational energy, angular momentum, rolling and satellite orbits, with three simulations, worked examples and checkpoints.',
+  },
+  '/study/ap-macroeconomics/unit-5': {
+    title: 'AP Macroeconomics Unit 5 Review: Phillips Curve, Debt, Growth',
+    description:
+      'Free AP Macroeconomics Unit 5 study pack: policy mixes, the Phillips curve, money growth, the national debt, crowding out and economic growth, with simulations.',
+  },
+  '/study/ap-physics-c-electricity-and-magnetism/unit-12': {
+    title: 'AP Physics C E&M Unit 12 Review: Magnetic Fields',
+    description:
+      'Free AP Physics C: E&M Unit 12 study pack: magnetic force, the Hall effect, the Biot–Savart law and Ampère’s law, with worked integrals and simulations.',
+  },
+  '/study/ap-latin/unit-5': {
+    title: 'AP Latin Unit 5 Review: Vergil’s Aeneid, Books 4 to 12',
+    description:
+      'AP Latin Unit 5: Dido and Aeneas, the underworld, Turnus, Camilla and the end of Vergil’s Aeneid, with translations, scansion and essay practice. Free.',
+  },
+  '/study/ap-spanish-language-and-culture/unit-5': {
+    title: 'AP Spanish Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from an interview, a chart, a recipe and a classic text in Spanish, and practice your project presentation and Q&A. Includes simulations. Free.',
+  },
+  '/study/ap-french-language-and-culture/unit-5': {
+    title: 'AP French Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from an interview, a chart, a recipe and a classic text in French, and practice your project presentation and Q&A. Includes simulations. Free.',
+  },
+  '/study/ap-german-language-and-culture/unit-5': {
+    title: 'AP German Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from an interview, a chart, a recipe and a classic text in German, and practice your project presentation and Q&A. Includes simulations. Free.',
+  },
+  '/study/ap-italian-language-and-culture/unit-5': {
+    title: 'AP Italian Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from an interview, a chart, a recipe and a classic text in Italian, and practice your project presentation and Q&A. Includes simulations. Free.',
+  },
+  '/study/ap-chinese-language-and-culture/unit-5': {
+    title: 'AP Chinese Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from a letter, a chart, a recipe and a story in Chinese, and practice your project presentation and Q&A with two simulations. Free.',
+  },
+  '/study/ap-japanese-language-and-culture/unit-5': {
+    title: 'AP Japanese Unit 5: Contemporary Life — Study Pack',
+    description:
+      'Draw conclusions from a letter, a chart, a recipe and a story in Japanese, and practice your project presentation and Q&A with two simulations. Free.',
+  },
+  '/study/ap-chemistry/unit-7': {
+    title: 'AP Chemistry Unit 7 Review: Equilibrium, K, Q and Ksp',
+    description:
+      'Learn AP Chem Unit 7: equilibrium, Q and K, ICE tables, Le Châtelier’s principle, Ksp and the common-ion effect, with simulations and practice questions. Free.',
+  },
+  '/study/ap-human-geography/unit-6': {
+    title: 'AP Human Geography Unit 6 Review: Cities and Urban Land Use',
+    description:
+      'Learn AP HuG Unit 6: megacities, the rank-size rule, central places, city models, smart growth, redlining and gentrification, with simulations. Free.',
+  },
+  '/study/ap-calculus-ab/unit-7': {
+    title: 'AP Calculus AB Unit 7: Differential Equations Review',
+    description:
+      'Slope fields, separation of variables, particular solutions and exponential growth for AP Calculus AB, with two simulations and worked steps. Free.',
+  },
+  '/study/ap-calculus-bc/unit-7': {
+    title: 'AP Calculus BC Unit 7: Differential Equations Review',
+    description:
+      'Slope fields, Euler’s method, separation of variables, exponential and logistic growth for AP Calculus BC, with two simulations and worked steps. Free.',
+  },
+  '/study/ap-african-american-studies/unit-4': {
+    title: 'AP African American Studies Unit 4: Movements and Debates',
+    description:
+      'Civil rights, Black Power, redlining, Black feminism, hip-hop and Afrofuturism for AP African American Studies, with real voting and housing data. Free.',
+  },
+  '/study/ap-art-history/unit-6': {
+    title: 'AP Art History Unit 6: Africa, 1100–1980 CE Review',
+    description:
+      'All 14 required works of AP Art History Unit 6, from Great Zimbabwe to the Bundu mask, with form, function, attribution practice and a simulation. Free.',
+  },
+  '/study/ap-european-history/unit-6': {
+    title: 'AP European History Unit 6: Industrialization Review',
+    description:
+      'Industry, new classes, the Concert of Europe, 1848, ideologies and reform for AP European History Unit 6, with John Snow’s real cholera map to explore. Free.',
+  },
+  '/study/ap-music-theory/unit-6': {
+    title: 'AP Music Theory Unit 6: Nonchord Tones & Motives',
+    description:
+      'Free AP Music Theory Unit 6 lessons: passing tones, suspensions, motives and sequences, with three playable simulations, ear training and 16 checkpoints.',
+  },
+  '/study/ap-spanish-literature-and-culture/unit-6': {
+    title: 'AP Spanish Lit Unit 6: Lorca, Neruda, Guillén, Storni',
+    description:
+      'Free AP Spanish Literature Unit 6 lessons on all eight works: Bernarda Alba, Dragún, Lorca, Neruda, Guillén, Morejón, Burgos and Storni, with checkpoints.',
   },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js

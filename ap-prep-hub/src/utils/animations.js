@@ -6,43 +6,6 @@
 // Signature easing — fast start, smooth settle (ease-out-expo)
 export const easeOutExpo = [0.22, 1, 0.36, 1];
 
-// ── Page transitions ──────────────────────────────────────────
-// A quick fade in, no fade out: the old page used to fade out first
-// (mode="wait"), so every tab switch sat on a blank screen for ~0.45s. Opacity
-// only: a transform on the page wrapper re-anchors its position:fixed children.
-export const pageVariants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.15, ease: easeOutExpo } },
-};
-
-// ── Staggered list containers ─────────────────────────────────
-export const staggerContainer = (staggerMs = 0.06) => ({
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: staggerMs },
-  },
-});
-
-export const staggerItem = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.35, ease: easeOutExpo },
-  },
-};
-
-// ── Answer feedback ───────────────────────────────────────────
-export const shakeWrong = {
-  x: [0, -8, 8, -6, 6, -3, 3, 0],
-  transition: { duration: 0.4, ease: 'easeOut' },
-};
-
-export const popCorrect = {
-  scale: [1, 1.08, 1],
-  transition: { duration: 0.3, ease: easeOutExpo },
-};
-
 // ── Modal / overlay ───────────────────────────────────────────
 export const overlayVariants = {
   hidden: { opacity: 0 },

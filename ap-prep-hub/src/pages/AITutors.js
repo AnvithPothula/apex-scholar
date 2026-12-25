@@ -62,6 +62,7 @@ import { dragWidth, releaseSidebar, SIDEBAR_MIN, SIDEBAR_DEFAULT, SIDEBAR_HIDE_A
 import { apexSiteBrief } from '../constants/apexFeatures';
 import { languageDirective } from '../constants/languageDirective';
 import { getScoreModel } from '../constants/apScoreModels';
+import { getSubjectColor } from '../constants/subjectColors';
 import { subjectSlug, shortSubjectName, subjectName as officialName, subjectBlurb } from '../constants/subjects';
 import { getCurriculumData, getSubjectName, resolveSubjectKey } from '../constants/comprehensiveCurriculum';
 import {
@@ -737,7 +738,8 @@ const AITutors = () => {
     el.addEventListener('scroll', onScroll, { passive: true });
     // The student touching the chat (scrolling, pressing a widget's Play or
     // Next) ends the follow: a widget growing as it steps is not a new reply.
-    const onTouch = () => { awaitingReplyRef.current = false; stick = atBottom(); };
+    // Neither is the next question of a set, so a press on one never sticks.
+    const onTouch = (e) => { awaitingReplyRef.current = false; stick = atBottom() && !e.target.closest?.('[data-msg] button'); };
     const touchEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     touchEvents.forEach((t) => el.addEventListener(t, onTouch, { passive: true }));
 
@@ -752,6 +754,8 @@ const AITutors = () => {
       // chips (36 px) meant this never ran and the follow never ended.
       const replies = content.querySelectorAll(':scope > [data-msg]');
       const last = replies[replies.length - 1];
+      // A blank chat's starter cards are read from the top, not followed.
+      if (!last && !isTypingRef.current) { el.scrollTop = 0; return; }
       if (awaitingReplyRef.current && !isTypingRef.current && last && last.offsetHeight > el.clientHeight) {
         awaitingReplyRef.current = false;
         el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
@@ -781,7 +785,7 @@ const AITutors = () => {
     if (!el) return;
     requestAnimationFrame(() => {
       const c = chatContainerRef.current;
-      if (c) c.scrollTop = c.scrollHeight;
+      if (c) c.scrollTop = c.querySelector('[data-msg]') ? c.scrollHeight : 0;
     });
     // `loading`: a guest's chat opens while auth is still loading, before the
     // chat box exists, so a direct visit landed mid-history.
@@ -1571,7 +1575,7 @@ Example format (one object shown):
 Rules: "choices" must have exactly 4 strings. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above"). "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
 Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions. ${MCQ_RULES}${cedExclusionsFor(subjectName) ? `\n${cedExclusionsFor(subjectName)}` : ''}${mcqAsked}
 NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, DNA, CO2), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
-LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab, \\n → newline), which corrupts LaTeX.
+LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab), which corrupts LaTeX. The one exception is a real line break, such as between lines of code: write \\n with ONE backslash.
 YOUR ENTIRE RESPONSE MUST BE VALID JSON. NO OTHER TEXT.`
     : mode === 'Walkthrough'
     ? WALKTHROUGH_DIRECTIVE
@@ -1606,7 +1610,7 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
     : '';
 
   // Enhanced system prompt — compact to reduce per-call token usage
-  const studentName = user?.displayName || user?.fullName || '';
+  const studentName = (user?.displayName || user?.fullName || '').trim().split(/\s+/)[0];
   const personalization = user?.aiPersonalization || {};
   const styleMap = {
     professional: 'Use formal, precise academic language.',
@@ -1630,7 +1634,7 @@ ${citations.map(c => `- Page ${c.page}: ${c.snippet}`).join('\n')}
   const curriculumBlock = [budget.curriculum === 'full' ? curriculumContext : briefCurriculum(curriculumData), textsBrief(curriculumData)]
     .filter(Boolean).join('\n');
 
-  const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's name is ${studentName}. You may use their name once in this first reply, but answer their message in full; never reply with only a greeting.` : ''}
+  const systemPrompt = `You are an expert ${subjectName} tutor. You help with ${subjectName} and anything reasonably close to it (see SCOPE). Your goal: help the student score a 5.${studentName && (conversationHistory?.length || 0) < 2 ? `\nThe student's first name is ${studentName}. You may use it once in this first reply, but don't open with it or with a greeting; answer their message in full.` : ''}
 ${personalDirective ? `\n${personalDirective}` : ''}
 
 <course_reference>
@@ -1661,6 +1665,7 @@ MATH (LaTeX) — strict rules, no exceptions:
 - NEVER wrap math in code fences (no \`\`\`latex … \`\`\`, no \`\`\`math … \`\`\`)
 - NEVER nest $ inside $: write $\\sum_{n=0}^{\\infty}$, never $\\sum_{n=0}^{$\\infty$}$
 - NEVER leave a $ unclosed; every opening $ needs a closing $ on the same line
+- In a derivation, reread each line against the one above it: limits, bounds, signs and exponents must carry over unchanged (after n = x/h, h \\to 0 becomes n \\to \\infty and stays that way)
 - ALWAYS wrap any backslash command: $\\theta$, $\\frac{a}{b}$, $\\Rightarrow$, $\\int_a^b f(x)\\,dx$
 - For chemistry, wrap formulas: $\\text{CH}_3\\text{OH}$, $\\text{H}_2\\text{O}$ — never bare CH_3 or H2O
 - For Greek letters in prose, you can use Unicode (θ, π, α) OR LaTeX ($\\theta$) — pick one and be consistent within a response
@@ -1669,7 +1674,7 @@ SCOPE: be generous about what counts as ${subjectName}. Help with anything a ${s
 Only redirect when a request has nothing to do with this course (e.g. a calculus problem in an English tutor): then say "${boundaryLine}"
 If ambiguous: give a brief best-effort answer, then ask one clarifying question.
 
-RESPONSE STRUCTURE (default, when the student hasn't asked for a length or format): Direct analysis → 2-3 key concepts → AP application → One follow-up question.
+DEFAULT ORDER (when the student hasn't asked for a length or format): answer the question first, then the two or three ideas behind it, then how the exam asks about it, then one follow-up question. Write it as one natural explanation. If you use headings, each names its own topic ("Why the rate levels off"); never use the parts of this order, or words like "Direct analysis", "Key concepts" or "AP application", as headings.
 
 ${widgetDirective({ mode, subject: subjectName })}
 ${critiqueDirective}
@@ -1824,7 +1829,7 @@ BEFORE YOU REPLY, CHECK:
     // A large PDF can take seconds to read. Sending during that window shipped
     // the message with no attachment at all — silently.
     if (filesProcessing > 0) {
-      toast.info('Still reading your file — it will be ready in a moment.');
+      toast.info('Still reading your file. It will be ready in a moment.');
       return;
     }
 
@@ -1943,7 +1948,7 @@ BEFORE YOU REPLY, CHECK:
       setTimeout(() => setCopiedMessageId((id) => (id === messageId ? null : id)), 2000);
     } catch (e) {
       errorLogger.debug('Copy failed', { error: e?.message });
-      toast.error('Could not copy — select the text and copy manually.');
+      toast.error('Could not copy. Select the text and copy manually.');
     }
   };
 
@@ -2067,85 +2072,6 @@ BEFORE YOU REPLY, CHECK:
     return BookOpen;
   };
 
-  const getSubjectColor = (subjectId) => {
-    // Create thematic color mapping based on subject area
-    const colorMap = {
-      // Sciences - GREEN
-      'biology': 'from-success-500 to-emerald-600',
-      'chemistry': 'from-success-600 to-success-700',
-      'physics': 'from-emerald-500 to-success-600',
-      'environmental': 'from-success-400 to-emerald-500',
-      'psychology': 'from-success-500 to-teal-600',
-      
-      // Math - RED
-      'calculus': 'from-error-500 to-error-600',
-      'statistics': 'from-error-600 to-error-700',
-      'precalculus': 'from-error-400 to-error-500',
-      
-      // Computer Science - GREEN (as it's often considered STEM/Science)
-      'computer': 'from-success-600 to-emerald-700',
-      'programming': 'from-emerald-600 to-success-700',
-      
-      // English & Literature - BLUE
-      'english': 'from-blue-500 to-blue-600',
-      'literature': 'from-blue-600 to-blue-700',
-      'language': 'from-blue-400 to-blue-500',
-      'composition': 'from-blue-500 to-blue-600',
-      'chinese': 'from-blue-500 to-blue-600',
-      'french': 'from-blue-400 to-blue-500',
-      'german': 'from-blue-600 to-blue-700',
-      'italian': 'from-blue-500 to-blue-600',
-      'japanese': 'from-blue-400 to-blue-500',
-      'spanish': 'from-blue-500 to-blue-600',
-      'latin': 'from-blue-600 to-blue-700',
-      
-      // History & Social Sciences - ORANGE
-      'history': 'from-orange-500 to-orange-600',
-      'government': 'from-orange-600 to-orange-700',
-      'politics': 'from-orange-500 to-error-500',
-      'geography': 'from-orange-400 to-orange-500',
-      'humanGeography': 'from-orange-500 to-orange-600',
-      'worldHistory': 'from-orange-600 to-error-600',
-      'usHistory': 'from-orange-500 to-orange-600',
-      'europeanHistory': 'from-orange-500 to-orange-600',
-      
-      // Economics - ORANGE (Social Studies)
-      'economics': 'from-orange-500 to-orange-600',
-      'macroeconomics': 'from-orange-600 to-orange-700',
-      'microeconomics': 'from-orange-500 to-orange-600',
-      
-      // Arts - Keep creative colors (not in main 4 categories)
-      'art': 'from-purple-500 to-purple-600',
-      'studio': 'from-purple-500 to-purple-600',
-      'drawing': 'from-gray-500 to-gray-600',
-      'design': 'from-purple-500 to-purple-600',
-      'music': 'from-purple-500 to-purple-600',
-
-      // Other
-      'research': 'from-gray-600 to-gray-700',
-      'seminar': 'from-gray-500 to-gray-600'
-    };
-    
-    // Find matching color by checking if subject ID contains key terms
-    const subjectLower = subjectId?.toLowerCase() || '';
-    
-    for (const [key, color] of Object.entries(colorMap)) {
-      if (subjectLower.includes(key.toLowerCase())) {
-        return color;
-      }
-    }
-    
-    // Specific overrides for exact matches
-    if (subjectLower.includes('ap physics 1')) return 'from-success-500 to-emerald-600';
-    if (subjectLower.includes('ap physics 2')) return 'from-emerald-500 to-success-600';
-    if (subjectLower.includes('mechanics')) return 'from-success-600 to-emerald-700';
-    if (subjectLower.includes('electricity') || subjectLower.includes('magnetism')) return 'from-success-500 to-success-700';
-    if (subjectLower.includes('comparative')) return 'from-orange-500 to-orange-600';
-    
-    // Default fallback
-    return 'from-gray-500 to-gray-600';
-  };
-
   // Early return for subject selection
   if (!selectedSubject) {
     return (
@@ -2246,10 +2172,8 @@ BEFORE YOU REPLY, CHECK:
               </div>
             )}
             {conversations.map((conversation) => (
-              <motion.div
+              <div
                 key={conversation.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
                 className={`group relative p-3 rounded-lg cursor-pointer transition-all duration-200 ${
                   activeConversationId === conversation.id
                     ? 'bg-base-800 border border-border-strong'
@@ -2391,7 +2315,7 @@ BEFORE YOU REPLY, CHECK:
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -2405,7 +2329,7 @@ BEFORE YOU REPLY, CHECK:
             ~300px on a phone before any chat showed.) */}
         <div className="bg-base-850 border-b border-border">
           <div className="px-2 sm:px-4 py-1.5 sm:py-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 lg:flex-none">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 lg:flex-none [@media(max-height:500px)]:!flex-none">
               <Button
                 variant="ghost"
                 size="sm"
@@ -2444,17 +2368,18 @@ BEFORE YOU REPLY, CHECK:
                 <ChevronLeft strokeWidth={1.5} className="w-5 h-5" aria-hidden="true" />
                 <span className="hidden md:inline text-sm">Subjects</span>
               </Button>
-              <div className={`p-1.5 bg-gradient-to-br ${subjectColor} rounded-sm flex-shrink-0`} aria-hidden="true">
-                <SubjectIcon className="w-4 h-4 text-content-primary" />
+              <div className="p-1.5 rounded-sm flex-shrink-0" style={{ backgroundColor: subjectColor.accent }} aria-hidden="true">
+                {/* Black in both themes: the course colors are the same in both. */}
+                <SubjectIcon className="w-4 h-4 text-black" />
               </div>
               <h1 className="text-base sm:text-lg font-semibold font-display text-content-primary truncate">
                 {/* Phones get the course's fixed short form; the official name was cut off. */}
-                <span className="sm:hidden">{shortSubjectName(selectedSubject)}</span>
-                <span className="hidden sm:inline">{getSubjectName(selectedSubject)}</span>
+                <span className="sm:hidden [@media(max-height:500px)]:!inline">{shortSubjectName(selectedSubject)}</span>
+                <span className="hidden sm:inline [@media(max-height:500px)]:!hidden">{getSubjectName(selectedSubject)}</span>
               </h1>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-1.5 w-full lg:w-auto lg:ml-auto [@media(max-height:500px)]:w-auto overflow-x-auto no-scrollbar" role="group" aria-label="Tutor modes">
+            <div className="flex items-center gap-1 sm:gap-1.5 w-full lg:w-auto lg:ml-auto [@media(max-height:500px)]:!w-0 [@media(max-height:500px)]:flex-1 overflow-x-auto no-scrollbar" role="group" aria-label="Tutor modes">
               {TUTOR_MODES.map((mode, i) => {
                 // Summarize only works on an attached file, so it only shows
                 // once there is one (it used to sit greyed out all the time).
@@ -2520,8 +2445,8 @@ BEFORE YOU REPLY, CHECK:
                 data-msg
               >
                 <div className={`flex gap-3 ${chatWidth} min-w-0 ${message.type === 'user' ? 'flex-row-reverse' : ''}`}>
-                  {/* Avatar */}
-                  <div className="flex-shrink-0">
+                  {/* Avatar: hidden on phones, where it took a sixth of the width from graphs and tables */}
+                  <div className="hidden sm:block flex-shrink-0">
                     <div className={`w-10 h-10 rounded-sm flex items-center justify-center ${
                       message.type === 'user'
                         ? 'bg-base-750'
@@ -2547,7 +2472,7 @@ BEFORE YOU REPLY, CHECK:
                         ? 'bg-base-750 text-content-primary border border-border'
                         : 'bg-base-850 border border-border-strong'
                     }`}>
-                      <CardContent className="p-4">
+                      <CardContent className="p-3 sm:p-4">
                         {message.type === 'user' ? (
                           <div>
                             <p className="text-sm leading-relaxed whitespace-pre-wrap text-content-primary">
@@ -2614,7 +2539,8 @@ BEFORE YOU REPLY, CHECK:
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-2">
                           <div className="text-xs text-content-muted flex items-center gap-1.5 min-w-0 flex-1">
                             <span className="flex-shrink-0">
-                              {message.timestamp.toLocaleTimeString([], {
+                              {message.timestamp.toLocaleString([], {
+                                ...(message.timestamp.toDateString() === new Date().toDateString() ? {} : { month: 'short', day: 'numeric' }),
                                 hour: '2-digit',
                                 minute: '2-digit'
                               })}
@@ -2625,9 +2551,9 @@ BEFORE YOU REPLY, CHECK:
                             {message.type === 'ai' && message.model && (
                               <span
                                 className="truncate opacity-70"
-                                title={`Answered by ${message.model}`}
+                                title={`Answered by ${getModelLabel(message.model)}`}
                               >
-                                · {message.model}
+                                · {getModelLabel(message.model)}
                               </span>
                             )}
                           </div>
@@ -2730,13 +2656,14 @@ BEFORE YOU REPLY, CHECK:
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex gap-3"
+                // The saved answer's own widths, so it doesn't jump when it finishes.
+                className={`flex gap-3 ${chatWidth} min-w-0`}
               >
-                <div className="w-10 h-10 rounded-sm bg-base-800 border border-border flex items-center justify-center">
+                <div className="hidden sm:flex w-10 h-10 flex-shrink-0 rounded-sm bg-base-800 border border-border items-center justify-center">
                   <Bot strokeWidth={1.5} className="w-5 h-5 text-content-primary" />
                 </div>
-                <Card className="bg-base-850 border border-border-strong min-w-0 flex-1 max-w-2xl">
-                  <CardContent className="p-4">
+                <Card className={`bg-base-850 border border-border-strong min-w-0 flex-1 ${sidebarHidden ? 'max-w-4xl' : 'max-w-2xl'}`}>
+                  <CardContent className="p-3 sm:p-4">
                     {liveView && (
                       <MarkdownRenderer content={liveView.text} className="text-sm leading-relaxed text-content-primary" />
                     )}

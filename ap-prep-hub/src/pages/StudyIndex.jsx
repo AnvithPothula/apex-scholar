@@ -7,7 +7,7 @@ import { COURSES, courseUnits } from '../data/packs/catalog';
 import { nextUnit, joinCatalog } from '../utils/studyPack';
 import { loadAllPackProgress } from '../services/packProgress';
 import { flushOutbox } from '../services/lessonOutbox';
-import { TIMELINE_CATALOG } from '../data/timelines';
+import { TIMELINE_CATALOG } from '../data/timelines/catalog';
 
 const NEXT_LABEL = { continue: 'Continue here', next: 'Up next', review: 'Worth a review' };
 
@@ -120,27 +120,17 @@ export default function StudyIndex() {
       <h2 className="text-h3 font-semibold text-content-primary mt-8">Timelines</h2>
       <p className="text-body-sm text-content-secondary mt-1">Every key event, colour-coded by theme. Select an event for a short study note.</p>
       <div className="mt-3 grid sm:grid-cols-2 gap-2.5">
-        {TIMELINE_CATALOG.map((t) => {
-          const live = t.status === 'live';
-          const body = (
-            <>
-              <History className={`w-5 h-5 shrink-0 ${live ? 'text-primary-400' : 'text-content-disabled'}`} aria-hidden="true" />
-              <span className="flex-1 min-w-0">
-                <span className={`block text-body font-medium ${live ? 'text-content-primary' : 'text-content-muted'}`}>{t.title}</span>
-                <span className="block text-caption text-content-muted mt-0.5">{live ? t.subtitle : 'Coming soon'}</span>
-              </span>
-            </>
-          );
-          return live ? (
-            <Link key={t.slug} to={t.to}
-              className="w-full flex items-center gap-4 p-4 rounded-lg border border-border-strong bg-base-850 hover:border-primary-500 text-left transition-colors">
-              {body}
-              <ChevronRight className="w-4 h-4 text-content-muted shrink-0" aria-hidden="true" />
-            </Link>
-          ) : (
-            <div key={t.slug} className="w-full flex items-center gap-4 p-4 rounded-lg border border-border-subtle bg-base-900 text-left">{body}</div>
-          );
-        })}
+        {TIMELINE_CATALOG.map((t) => (
+          <Link key={t.slug} to={`/study/timelines/${t.slug}`}
+            className="w-full flex items-center gap-4 p-4 rounded-lg border border-border-strong bg-base-850 hover:border-primary-500 text-left transition-colors">
+            <History className="w-5 h-5 shrink-0 text-primary-400" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-body font-medium text-content-primary">{t.title}</span>
+              <span className="block text-caption text-content-muted mt-0.5">Interactive timeline</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-content-muted shrink-0" aria-hidden="true" />
+          </Link>
+        ))}
       </div>
       <h2 className="text-h3 font-semibold text-content-primary mt-8">Units by class</h2>
       <div className="mt-3 grid sm:grid-cols-2 gap-2.5">

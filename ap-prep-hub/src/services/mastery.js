@@ -262,8 +262,18 @@ export function focusArea(masteries = [], subjects = [], importance = () => 1) {
     .map((t) => ({ ...t, gap: gap({ subject: t.subject, label: t.unit, accuracy: (t.right / t.total) * 100 }, importance) }))
     .sort((x, y) => y.gap - x.gap || y.total - x.total)[0];
   return early ? {
-    label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100), count: early.total, early: true,
+    label: early.unit, subject: early.subject, accuracy: Math.round((early.right / early.total) * 100),
+    correct: early.right, total: early.total, count: early.total, early: true,
   } : measured;
+}
+
+/** The weak area in a sentence. FRQ areas are scored in points, so those get a percentage. */
+export function focusSummary({ subject, correct, total, count, accuracy, early }) {
+  const questions = count === 1 ? 'question' : 'questions';
+  const soFar = early ? ' so far' : '';
+  return total === count && Number.isInteger(correct)
+    ? `${subject}. You have answered ${correct} of ${count} ${questions} correctly${soFar}.`
+    : `${subject}. You scored ${accuracy}% across ${count} ${questions}${soFar}.`;
 }
 
 /** Practice-test setup opened on a weak area: its subject, and its unit unless it's a question type. */

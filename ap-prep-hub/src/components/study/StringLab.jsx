@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** Java's s.substring(from, to): the value, or the exception it throws. Exported for tests. */
 export function javaSubstring(s, from, to = s.length) {
@@ -26,8 +27,8 @@ export default function StringLab() {
     : <span className="text-content-primary">{q(r.value)}</span>);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · String methods</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>String methods</SimTitle>
       <label className="block text-body-sm text-content-primary">
         String s =
         <input value={s} maxLength={14} onChange={(e) => { setS(e.target.value); setFrom(0); setTo(Math.min(3, e.target.value.length)); }}
@@ -41,7 +42,7 @@ export default function StringLab() {
           </div>
         ))}
       </div>
-      <div className="grid sm:grid-cols-2 gap-3 mt-3">
+      <div className="grid wide:grid-cols-2 gap-3 mt-3">
         <label className="block text-body-sm text-content-primary">from = <strong className="font-mono">{from}</strong>
           <input type="range" min="0" max={s.length + 1} value={from} onChange={(e) => setFrom(Number(e.target.value))} className="w-full accent-primary-500" aria-label="from index" />
         </label>

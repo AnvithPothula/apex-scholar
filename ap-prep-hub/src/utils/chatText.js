@@ -6,6 +6,12 @@
 
 const GREETING = /^Hello! I'm your specialized AI tutor/;
 
+const SYMBOLS = {
+  infty: '∞', int: '∫', sum: '∑', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', degree: '°', circ: '°',
+  pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', lambda: 'λ', mu: 'μ', rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ', phi: 'φ', omega: 'ω', Omega: 'Ω',
+};
+const SUPERSCRIPT = { '-': '⁻', n: 'ⁿ', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+
 /** Strip LaTeX and Markdown down to readable text. */
 export function plainText(s) {
   return String(s ?? '')
@@ -15,6 +21,11 @@ export function plainText(s) {
     .replace(/\\[,;:! ]/g, ' ') // LaTeX spacing
     .replace(/\\(rightarrow|to)\b/g, '→')
     .replace(/\\(times|cdot)\b/g, '×')
+    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+    .replace(/\\(infty|int|sum|pm|leq?|geq?|neq?|approx|degree|circ|pi|theta|alpha|beta|gamma|delta|Delta|epsilon|lambda|mu|rho|sigma|Sigma|tau|phi|omega|Omega)(?![a-zA-Z])/g, (_, n) => SYMBOLS[n])
+    // \ln, \sin, \lim: the name is the maths
+    .replace(/\\(ln|log|exp|lim|max|min|(?:arc)?(?:sin|cos|tan)|sec|csc|cot|det)(?![a-zA-Z])/g, '$1')
+    .replace(/\^\{?(-?[\dn]+)\}?/g, (_, d) => [...d].map((c) => SUPERSCRIPT[c]).join(''))
     .replace(/\\[a-zA-Z]+/g, '') // any other command
     .replace(/[$_^{}]/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images

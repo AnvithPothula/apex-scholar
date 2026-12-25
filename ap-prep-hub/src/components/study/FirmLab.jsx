@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle, useSmooth, Slider, spread } from './plot';
 
 // Short-run costs of one perfectly competitive firm. Variable cost
 // TVC = w(q³ − 12q² + 60q) gives the textbook shapes: MC dips then rises
@@ -41,7 +42,7 @@ export function firm({ price, fixed = 98, w = 1 }) {
 
 const W = 300;
 const H = 230;
-const PAD = { l: 34, r: 30, t: 10, b: 28 };
+const PAD = { l: 34, r: 38, t: 10, b: 28 };
 const QMAX = 12;
 const PMAX = 120;
 const X = (q) => PAD.l + (q / QMAX) * (W - PAD.l - PAD.r);
@@ -76,19 +77,14 @@ const PRESETS = [[60, 'Profit'], [30, 'Loss, keep producing'], [20, 'Shut down']
  * shutdown rule and long-run adjustment added.
  */
 export default function FirmLab() {
-  const [price, setPrice] = useState(60);
-  const [fixed, setFixed] = useState(98);
-  const [w, setW] = useState(1);
+  const [priceSet, setPrice] = useState(60);
+  const [fixedSet, setFixed] = useState(98);
+  const [wSet, setW] = useState(1);
+  const { price, fixed, w } = useSmooth({ price: priceSet, fixed: fixedSet, w: wSet }); // the graph glides to new settings
   const f = firm({ price, fixed, w });
 
   const btn = 'px-2.5 py-1 rounded border text-body-sm border-border-strong text-content-secondary hover:bg-base-750';
-  const slider = (label, value, set, min, max, step, text) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{text}</strong></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={text} />
-    </label>
-  );
+  const slider = (label, value, set, min, max, step, text) => <Slider key={label} label={label} value={value} text={text} min={min} max={max} step={step} onChange={set} />;
 
   const mcFn = (q) => mc(q, w);
   const avcFn = (q) => avc(q, w);
@@ -98,9 +94,7 @@ export default function FirmLab() {
   const atcL = labelAt(atcFn);
   const pY = Y(Math.min(price, PMAX));
   // MR, ATC and AVC are labelled at the right edge; push them apart so none overlap.
-  const edge = [['MR=P', pY, 'fill-content-primary'], ['ATC', Y(atcL.p), 'fill-accent-400'], ['AVC', Y(avcL.p), 'fill-info-400']]
-    .sort((m, n) => m[1] - n[1]);
-  for (let i = 1; i < edge.length; i++) edge[i][1] = Math.max(edge[i][1], edge[i - 1][1] + 10);
+  const edge = spread([['MR=P', pY, 'fill-content-primary'], ['ATC', Y(atcL.p), 'fill-accent-400'], ['AVC', Y(avcL.p), 'fill-info-400']], PAD.t, Y(0));
   const profitable = f.profit > 0;
 
   const message = {
@@ -112,15 +106,15 @@ export default function FirmLab() {
   }[f.decision];
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · a perfectly competitive firm</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>a perfectly competitive firm</SimTitle>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Example prices">
         {PRESETS.map(([p, label]) => (
           <button key={p} type="button" onClick={() => setPrice(p)} className={btn}>{label} (P = ${p})</button>
         ))}
         <button type="button" onClick={() => setPrice(f.breakEvenPrice)} className={btn}>Long run (entry/exit)</button>
       </div>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start mt-3">
+      <div className="grid wide:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4 items-start mt-3">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-sm mx-auto block" role="img"
           aria-label={`Cost curves: at price ${money(price)} the firm produces ${f.q.toFixed(1)} units; economic profit ${money(f.profit)}`}>
           <defs>
@@ -139,16 +133,15 @@ export default function FirmLab() {
             <polyline points={curve(mcFn, 0.5)} className="stroke-warning-400" />
           </g>
           <line x1={X(0)} y1={pY} x2={X(QMAX)} y2={pY} className="stroke-content-primary" strokeWidth="1.5" strokeDasharray="5 3" />
-          <text x={X(mcL.q) + 3} y={Y(mcL.p) + 9} fontSize="10" className="fill-warning-400">MC</text>
-          {edge.map(([t, y, cls]) => <text key={t} x={X(QMAX) + 2} y={y + 3} fontSize="9" className={cls}>{t}</text>)}
+          <text x={X(mcL.q) + 3} y={Y(mcL.p) + 9} fontSize="11" className="fill-warning-400">MC</text>
+          {edge.map(([t, y, cls]) => <text key={t} x={X(QMAX) + 2} y={y + 3} fontSize="11" className={cls}>{t}</text>)}
           {f.q > 0 && <>
             <line x1={X(f.q)} y1={pY} x2={X(f.q)} y2={Y(0)} className="stroke-content-muted" strokeDasharray="2 2" />
             <circle cx={X(f.q)} cy={pY} r="3" className="fill-content-primary" />
-            <text x={X(f.q)} y={Y(0) + 11} fontSize="9" textAnchor="middle" className="fill-content-primary">q*</text>
+            <text x={X(f.q)} y={Y(0) + 11} fontSize="11" textAnchor="middle" className="fill-content-primary">q*</text>
           </>}
-          <text x={X(QMAX)} y={H - 4} fontSize="9" textAnchor="end" className="fill-content-muted">Output (q)</text>
-          <text x="4" y={PAD.t + 6} fontSize="9" className="fill-content-muted">$</text>
-          {[0, 40, 80, 120].map((p) => <text key={p} x={PAD.l - 4} y={Y(p) + 3} fontSize="8" textAnchor="end" className="fill-content-muted">{p}</text>)}
+          <text x={X(QMAX)} y={H - 4} fontSize="11" textAnchor="end" className="fill-content-muted">Output (q)</text>
+          {[0, 40, 80, 120].map((p) => <text key={p} x={PAD.l - 4} y={Y(p) + 3} fontSize="11" textAnchor="end" className="fill-content-muted">${p}</text>)}
         </svg>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-body-sm">
           <dt className="text-content-muted">Price = MR</dt><dd className="text-content-primary">{money(price)}</dd>
@@ -165,10 +158,10 @@ export default function FirmLab() {
           <dt className="text-content-muted">Break-even price</dt><dd className="text-content-primary">{money(f.breakEvenPrice)} (min ATC)</dd>
         </dl>
       </div>
-      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-2 mt-3">
-        {slider('Market price', price, setPrice, 0, 120, 1, money(price))}
-        {slider('Fixed cost', fixed, setFixed, 0, 200, 2, money(fixed))}
-        {slider('Input prices', w, setW, 0.75, 1.5, 0.05, w === 1 ? 'normal' : `×${w.toFixed(2)}`)}
+      <div className="grid wide:grid-cols-3 gap-x-6 gap-y-2 mt-3">
+        {slider('Market price', priceSet, setPrice, 0, 120, 1, money(priceSet))}
+        {slider('Fixed cost', fixedSet, setFixed, 0, 200, 2, money(fixedSet))}
+        {slider('Input prices', wSet, setW, 0.75, 1.5, 0.05, wSet === 1 ? 'normal' : `×${wSet.toFixed(2)}`)}
       </div>
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{message}</p>
     </div>

@@ -1,4 +1,6 @@
 import { getAvailableSubjects, getSubjectName } from '../constants/comprehensiveCurriculum';
+import { courseFor } from '../constants/subjects';
+import { getSubjectColor } from '../constants/subjectColors';
 
 /**
  * Forgiving site search: "csa", "comp sci", "calc bc", "apush", "phsyics"
@@ -181,3 +183,20 @@ export function searchItems(query, items, fields) {
 
 /** Subjects ({ id, name, ... }) matching the query, best first. */
 export const searchSubjects = (query, subjects) => searchItems(query, subjects, (s) => [s.name, s.id]);
+
+/**
+ * A class's color, or null when it isn't a course we know. Schoology names
+ * classes its own way ("AP US Gov't & Politics B", "AP® Lang/Comp A"), so an
+ * AP class with no exact match goes through the search, then again without a
+ * trailing section letter or number.
+ */
+export function classColor(className) {
+  const exact = courseFor(className)?.key;
+  if (exact) return getSubjectColor(exact).accent;
+  const q = normalize(String(className || '').replace(/['’]t\b/gi, 't'));
+  if (!/^ap /.test(q)) return null;
+  const subjects = getAvailableSubjects().map((id) => ({ id, name: getSubjectName(id) }));
+  const find = (text) => (text.length > 3 ? searchSubjects(text, subjects)[0]?.id : null);
+  const key = find(q) || find(q.replace(/ [a-z0-9]$/, ''));
+  return key ? getSubjectColor(key).accent : null;
+}

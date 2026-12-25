@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 const SETS = [
   { key: 'lower', label: 'a–z', size: 26 },
@@ -42,8 +43,8 @@ export default function PasswordSpace() {
   const lg = log10Space(mode, mode === 'words' ? words : length, alphabet);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · password search space</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>password search space</SimTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Password type">
         {[['chars', 'Random characters'], ['words', 'Random words (passphrase)']].map(([m, label]) => (
           <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m}

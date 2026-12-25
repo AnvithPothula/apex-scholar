@@ -19,6 +19,12 @@ describe('parseModelJson', () => {
 });
 
 describe('parseGraphSpec', () => {
+  it('reads sliders given as a list, and curves written as equations', () => {
+    const g = parseGraphSpec({ curves: [{ expr: 'y = a*x^2' }, 'f(x) = x'], params: [{ name: 'a', min: 0, max: 3, value: 2 }] });
+    expect(g.params.map((p) => [p.name, p.value])).toEqual([['a', 2]]);
+    expect(g.curves.map((c) => c.fn({ x: 3, a: 2 }))).toEqual([18, 3]);
+  });
+
   it('builds compiled curves and clamped params', () => {
     const g = parseGraphSpec(JSON.stringify({
       title: 'Sine', x: [-6.28, 6.28],
@@ -187,5 +193,20 @@ describe('graph y-range covers the sliders', () => {
     }));
     const [lo, hi] = fixedY(steep);
     expect(hi - lo).toBeLessThan(25);
+  });
+});
+
+describe('graph curve ends', () => {
+  const { withEdges } = require('../components/tutors/GraphWidget');
+  const pts = (f, xs) => xs.map((x) => [x, f(x)]);
+  it('reaches the end of a square root on both sides', () => {
+    const f = (x) => Math.sqrt(25 - x * x);
+    const out = withEdges(pts(f, [-7, -6, -4.9, 0, 4.9, 6, 7]), f).filter(([, y]) => Number.isFinite(y));
+    expect(out[0][0]).toBeCloseTo(-5, 5);
+    expect(out[out.length - 1][0]).toBeCloseTo(5, 5);
+  });
+  it('leaves a single hole open', () => {
+    const f = (x) => (x * x - 4) / (x - 2);
+    expect(withEdges(pts(f, [0, 1, 2, 3, 4]), f)).toHaveLength(5);
   });
 });

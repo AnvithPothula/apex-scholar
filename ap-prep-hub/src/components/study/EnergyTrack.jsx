@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/UIComponents';
+import { SimTitle, Slider } from './plot';
 
 /**
  * Track, in metres along the path s: a 30° frictionless ramp (top 2.5 m above the
@@ -158,17 +159,11 @@ export default function EnergyTrack({ preset = 'friction' }) {
     note = 'On smooth, level track nothing changes: no force does work along the motion, so K and speed stay constant.';
   }
 
-  const slider = (key, label, min, max, step, unit, fmt = f1) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{fmt(p[key])} {unit}</strong></span>
-      <input type="range" min={min} max={max} step={step} value={p[key]} onChange={(ev) => edit(key, Number(ev.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={`${p[key]} ${unit}`} />
-    </label>
-  );
+  const slider = (key, label, min, max, step, unit, fmt = f1) => <Slider key={key} label={label} value={p[key]} text={`${fmt(p[key])} ${unit}`.trim()} min={min} max={max} step={step} onChange={(v) => edit(key, v)} />;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · energy on a track</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>energy on a track</SimTitle>
 
       <svg viewBox="0 0 300 98" className="w-full max-w-lg mx-auto block" role="img"
         aria-label={`Cart at height ${f2(heightAt(st.s))} m moving at ${f2(speed)} m/s; spring compressed ${f2(compressionAt(st.s))} m`}>
@@ -176,17 +171,17 @@ export default function EnergyTrack({ preset = 'friction' }) {
         <line x1={pos(TRACK.RAMP).x} y1={FLOOR} x2={pos(TRACK.WALL).x} y2={FLOOR} className="stroke-border-strong" strokeWidth="2" />
         <rect x={pos(TRACK.ROUGH[0]).x} y={FLOOR - 1} width={(TRACK.ROUGH[1] - TRACK.ROUGH[0]) * PX} height="5"
           className="fill-warning-400" style={{ opacity: p.mu > 0 ? 0.7 : 0.15 }} />
-        <text x={pos(8).x} y={FLOOR + 13} fontSize="9" textAnchor="middle" className="fill-content-muted">{p.mu > 0 ? `rough, μ = ${p.mu}` : 'smooth'}</text>
+        <text x={pos(8).x} y={FLOOR + 13} fontSize="11" textAnchor="middle" className="fill-content-muted">{p.mu > 0 ? `rough, μ = ${p.mu}` : 'smooth'}</text>
         <rect x={pos(TRACK.WALL).x} y={FLOOR - 16} width="4" height="16" className="fill-content-muted" />
         <path d={springPath(xSpring, pos(TRACK.WALL).x, FLOOR - 5)} fill="none" strokeWidth="1.5" className="stroke-accent-400" />
         {/* Release height marker */}
         <line x1={pos(startState(p).s).x - 4} x2={pos(startState(p).s).x + 30} y1={pos(startState(p).s).y - 5} y2={pos(startState(p).s).y - 5}
           strokeDasharray="2 2" className="stroke-content-muted" strokeWidth="0.8" />
-        <text x={pos(startState(p).s).x + 32} y={pos(startState(p).s).y - 3} fontSize="9" className="fill-content-muted">h = {f1(p.h)} m</text>
+        <text x={pos(startState(p).s).x + 32} y={pos(startState(p).s).y - 3} fontSize="11" className="fill-content-muted">h = {f1(p.h)} m</text>
         {zeroTop && (
           <g>
             <line x1="0" x2="300" y1={FLOOR - TRACK.H * PX} y2={FLOOR - TRACK.H * PX} strokeDasharray="4 3" className="stroke-success-400" strokeWidth="0.8" />
-            <text x="296" y={FLOOR - TRACK.H * PX - 3} textAnchor="end" className="fill-success-400" fontSize="9">U = 0 here</text>
+            <text x="296" y={FLOOR - TRACK.H * PX - 3} textAnchor="end" className="fill-success-400" fontSize="11">U = 0 here</text>
           </g>
         )}
         <g transform={`translate(${cart.x} ${cart.y}) rotate(${onRamp ? 30 : 0})`}>
@@ -230,8 +225,8 @@ export default function EnergyTrack({ preset = 'friction' }) {
             <g key={label}>
               <rect x={x} width="40" y={hgt >= 0 ? mid - hgt : mid} height={Math.abs(hgt)} className={cls} rx="1.5"
                 style={{ opacity: i === 4 ? 0.6 : 0.9 }} />
-              <text x={x + 20} y={hgt >= 0 ? mid - hgt - 4 : mid - hgt + 10} fontSize="9" textAnchor="middle" className="fill-content-primary tabular-nums">{f1(v)} J</text>
-              <text x={x + 20} y={signed ? 166 : mid + 16} fontSize="9" textAnchor="middle" className="fill-content-secondary">{label}</text>
+              <text x={x + 20} y={hgt >= 0 ? mid - hgt - 4 : mid - hgt + 10} fontSize="11" textAnchor="middle" className="fill-content-primary tabular-nums">{f1(v)} J</text>
+              <text x={x + 20} y={signed ? 166 : mid + 16} fontSize="11" textAnchor="middle" className="fill-content-secondary">{label}</text>
             </g>
           );
         })}
@@ -244,7 +239,7 @@ export default function EnergyTrack({ preset = 'friction' }) {
 
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{note}</p>
 
-      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 mt-3">
+      <div className="grid wide:grid-cols-2 gap-x-6 gap-y-3 mt-3">
         {slider('h', 'Release height h', 0.5, 2.5, 0.1, 'm')}
         {slider('m', 'Mass m', 0.5, 2, 0.5, 'kg')}
         {slider('mu', 'Friction on the patch μ', 0, 0.5, 0.05, '', (n) => n.toFixed(2))}

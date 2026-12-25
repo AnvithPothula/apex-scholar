@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * Free speech lab (AP U.S. Government Unit 3, topics 3.3 and 3.7).
@@ -121,10 +122,10 @@ export default function SpeechLab() {
   const r = speechRuling({ actor, speech, limit, immediate, disrupt, test });
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · is this speech protected?</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>is this speech protected?</SimTitle>
       <Choice label="Who is limiting the speech?" options={ACTORS} value={actor} onChange={setActor} />
-      <Choice label="What was said?" options={SPEECH} value={speech} onChange={setSpeech} cols="grid-cols-1 sm:grid-cols-3" />
+      <Choice label="What was said?" options={SPEECH} value={speech} onChange={setSpeech} cols="grid-cols-1 wide:grid-cols-3" />
       <Choice label="How is it limited?" options={LIMITS} value={limit} onChange={setLimit} />
       {actor === 'school' && limit === 'message' && (
         <Check label="It substantially disrupts classes" checked={disrupt} onChange={setDisrupt} />

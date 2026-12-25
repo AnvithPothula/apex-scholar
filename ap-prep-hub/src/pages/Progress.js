@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Star, TrendingUp, Target, BookOpen, Zap, Clock, BarChart3, AlertCircle, ChevronRight, Download } from 'lucide-react';
+import { Star, BookOpen, AlertCircle, ChevronRight, Download } from 'lucide-react';
 import { Card, Button, Badge } from '../components/ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import dataService from '../services/dataService';
 import { buildActivityMap, totalStudyMinutes, daysActiveSince, sessionsNotInTests } from '../services/activityMap';
 import { currentWorkOnly } from '../services/academicYear';
 import geminiService from '../services/geminiService';
-import { masteryBySubject, topicsFromResponses, practiceLink } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink, focusSummary } from '../services/mastery';
 import { studyFocus } from '../services/studyFocus';
 import StartHere from '../components/practice/StartHere';
 import { getMyResponses } from '../services/responseLog';
@@ -419,23 +419,12 @@ const ProgressPage = () => {
     red: 'var(--color-error-400)',
   }[level] || 'var(--color-text-muted)');
 
-  const BentoStatCard = ({ icon: Icon, label, value, change, changeLabel, color = "text-content-primary", iconBg = "bg-base-800" }) => (
-    <Card className="p-5 flex flex-col justify-between">
-      <div className="flex items-center gap-2 mb-3">
-        <div className={cn("p-2 rounded-sm", iconBg)}>
-          <Icon className={cn("w-4 h-4", color)} strokeWidth={1.5} />
-        </div>
-        <span className="text-caption text-content-muted">{label}</span>
-      </div>
-      <div>
-        <p className="text-h2 font-display text-content-primary">{value}</p>
-        {change && (
-          <p className={cn("text-caption mt-1", change.startsWith('+') && change !== '+0%' ? 'text-success-400' : 'text-content-muted')}>
-            {change} {changeLabel}
-          </p>
-        )}
-      </div>
-    </Card>
+  const Figure = ({ label, value, note, noteClass }) => (
+    <div>
+      <p className="text-body-sm text-content-muted">{label}</p>
+      <p className="text-h2 font-display text-content-primary">{value}</p>
+      {note && <p className={cn('text-caption mt-1', noteClass)}>{note}</p>}
+    </div>
   );
 
   const CircularProgressRing = ({ percentage, size = 72, strokeW = 5, color = "var(--color-text-primary)" }) => {
@@ -543,7 +532,7 @@ const ProgressPage = () => {
     );
   };
 
-  // Skeleton that mirrors the bento layout structure
+  // Skeleton that mirrors the page's layout
   const DashboardSkeleton = () => (
     <div className="py-4 space-y-8">
       {/* Tab bar skeleton */}
@@ -554,19 +543,17 @@ const ProgressPage = () => {
         </div>
       </div>
 
-      {/* Bento stat grid skeleton */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-        <div className="md:col-span-1 md:row-span-2 lg:col-span-2 lg:row-span-2 bg-base-850 border border-border rounded-md p-6">
-          <div className="h-4 w-24 bg-base-800 rounded mb-6" />
-          <div className="h-12 w-20 bg-base-800 rounded mb-3" />
-          <div className="h-4 w-32 bg-base-800 rounded" />
+      {/* Figures and activity skeleton */}
+      <div className="bg-base-850 border border-border rounded-md p-6 animate-pulse">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i}>
+              <div className="h-3 w-24 bg-base-800 rounded mb-3" />
+              <div className="h-7 w-20 bg-base-800 rounded" />
+            </div>
+          ))}
         </div>
-        {[1, 2, 3].map(i => (
-          <div key={i} className="bg-base-850 border border-border rounded-md p-5">
-            <div className="h-3 w-16 bg-base-800 rounded mb-4" />
-            <div className="h-7 w-20 bg-base-800 rounded" />
-          </div>
-        ))}
+        <div className="h-32 max-w-sm bg-base-800 rounded" />
       </div>
 
       {/* Chart + performance skeleton */}
@@ -614,22 +601,15 @@ const ProgressPage = () => {
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 md:mb-8 gap-4"
         >
           <div>
-            <div className="flex items-center gap-2 sm:gap-3 md:gap-4 mb-2 sm:mb-4">
-              <div className="p-2 sm:p-3 md:p-4 bg-base-750 rounded-sm md:rounded-md shadow-raised">
-                <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-content-primary" strokeWidth={1.5} />
-              </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary font-display">
-                Progress
-              </h1>
-            </div>
-            <p className="text-sm sm:text-base md:text-lg text-content-secondary">
-              Your study analytics and AI recommendations.
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary font-display mb-2">
+              Progress
+            </h1>
+            <p className="text-sm sm:text-base text-content-secondary">
+              What you have studied, and what to work on next.
             </p>
           </div>
           <div className="flex gap-3 print:hidden">
@@ -641,7 +621,7 @@ const ProgressPage = () => {
               Export Report
             </Button>
           </div>
-        </motion.div>
+        </div>
 
 
         {isLoading ? (
@@ -651,29 +631,20 @@ const ProgressPage = () => {
                 {/* ── Focus next: the one measured weak spot + the review queue ──
                     Leads the page because it is the only part that tells the
                     student what to actually DO next. */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <div
                   className="mb-8"
                 >
                   <Card className="p-6 border-border-strong/40">
                     <div className="flex flex-col md:flex-row md:items-center gap-5 justify-between">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Target className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
-                          <span className="text-caption text-content-muted uppercase tracking-wider">
-                            Focus next
-                          </span>
-                        </div>
+                        <p className="text-body-sm text-content-muted mb-1">Focus next</p>
                         {focus ? (
                           <>
                             <p className="text-h3 font-display text-content-primary">
                               {focus.label}
                             </p>
                             <p className="text-body-sm text-content-secondary mt-1">
-                              {focus.subject} — {focus.accuracy}% correct across {focus.count}{' '}
-                              {focus.count === 1 ? 'question' : 'questions'}
-                              {focus.early ? ' so far; a few more questions will confirm it.' : '.'}
+                              {focusSummary(focus)}{focus.early ? ' A few more questions will confirm it.' : ''}
                             </p>
                             <StartHere start={focus.start} />
                           </>
@@ -703,81 +674,37 @@ const ProgressPage = () => {
                       </div>
                     </div>
                   </Card>
-                </motion.div>
+                </div>
 
-                {/* ── Bento Stat Grid ── */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 }}
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
-                >
-                  {/* Hero: study activity (spans 2×2 on lg). No streak count: streaks and
-                      badges were removed (2026-11) as engagement pressure on minors. */}
-                  <Card className="p-6 md:col-span-1 md:row-span-2 lg:col-span-2 lg:row-span-2 flex flex-col justify-between bg-base-900 border-border-strong/30">
-                    <div>
-                      <div className="flex items-center gap-2 mb-4">
-                        <div className="p-2 bg-accent-900 rounded-sm">
-                          <Zap className="w-5 h-5 text-accent-400" strokeWidth={1.5} />
-                        </div>
-                        <span className="text-caption text-content-muted uppercase tracking-wider">Last 30 days</span>
-                      </div>
-                      <p className="text-display font-display text-content-primary">
-                        {progressData.overall.activeDays30 ?? 0}
-                      </p>
-                      <p className="text-h3 text-content-secondary font-body">{progressData.overall.activeDays30 === 1 ? 'day studied' : 'days studied'}</p>
-                    </div>
-                    <div className="mt-4 pt-4 border-t border-border-subtle">
-                      <ActivityCalendar activityData={progressData.activityMap || {}} />
-                    </div>
-                  </Card>
-
-                  {/* Study Time */}
-                  <BentoStatCard
-                    icon={Clock}
-                    label="Study Time"
-                    value={progressData.overall.totalStudyTime}
-                    color="text-content-primary"
-                    iconBg="bg-base-800"
-                  />
-
-                  {/* Questions */}
-                  <BentoStatCard
-                    icon={Target}
-                    label="Questions"
-                    value={progressData.overall.questionsAnswered}
-                    color="text-success-400"
-                    iconBg="bg-success-900"
-                  />
-
-                  {/* Accuracy */}
-                  <BentoStatCard
-                    icon={TrendingUp}
-                    label="Accuracy"
-                    value={`${progressData.overall.accuracy}%`}
-                    change={progressData.overall.improvement}
-                    changeLabel="this week vs. the 3 weeks before"
-                    color="text-content-primary"
-                    iconBg="bg-base-800"
-                  />
-                </motion.div>
+                {/* ── Figures, with the activity grid under them. No streak count: streaks and
+                    badges were removed (2026-11) as engagement pressure on minors. ── */}
+                <Card className="p-6 mb-8">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <Figure label="Days studied, last 30" value={progressData.overall.activeDays30 ?? 0} />
+                    <Figure label="Study time" value={progressData.overall.totalStudyTime} />
+                    <Figure label="Questions" value={progressData.overall.questionsAnswered} />
+                    <Figure
+                      label="Accuracy"
+                      value={`${progressData.overall.accuracy}%`}
+                      note={progressData.overall.improvement && `${progressData.overall.improvement} this week vs. the 3 weeks before`}
+                      noteClass={/^\+(?!0%)/.test(progressData.overall.improvement || '') ? 'text-success-400' : 'text-content-muted'}
+                    />
+                  </div>
+                  <div className="mt-6 pt-6 border-t border-border-subtle">
+                    <ActivityCalendar activityData={progressData.activityMap || {}} />
+                  </div>
+                </Card>
 
                 {/* ── Charts Section ── */}
                 <div className="grid md:grid-cols-2 gap-6 md:gap-8 mb-6 md:mb-8">
                   {/* Weekly Activity Chart */}
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
+                  <div
                   >
                     <WeeklyActivityChart data={progressData.weeklyActivity} />
-                  </motion.div>
+                  </div>
 
                   {/* At a Glance */}
-                  <motion.div
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
+                  <div
                   >
                     <Card className="p-6">
                       <h3 className="text-h4 font-display text-content-primary mb-4">At a Glance</h3>
@@ -792,14 +719,11 @@ const ProgressPage = () => {
                         </div>
                       </div>
                     </Card>
-                  </motion.div>
+                  </div>
                 </div>
 
                 {/* ── Subject Progress (Circular Rings + Tag Cloud) ── */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
+                <div
                   className="mb-8"
                 >
                   <h2 className="text-2xl font-bold text-content-primary mb-6">By Subject</h2>
@@ -811,11 +735,8 @@ const ProgressPage = () => {
                   )}
                   <div className="space-y-4">
                     {progressData.subjects.map((subject, index) => (
-                      <motion.div
+                      <div
                         key={index}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 + index * 0.1 }}
                       >
                         <Card className="p-6">
                           <div className="flex items-start gap-5">
@@ -845,15 +766,8 @@ const ProgressPage = () => {
                                   Continue
                                 </Button>
                               </div>
-                              <div className="flex items-center gap-3 text-caption text-content-muted mb-3">
-                                <span className="flex items-center gap-1">
-                                  <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                  {subject.timeSpent}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Target className="w-3.5 h-3.5" strokeWidth={1.5} />
-                                  {subject.questionsAnswered} questions
-                                </span>
+                              <div className="text-caption text-content-muted mb-3">
+                                {subject.timeSpent} · {subject.questionsAnswered} questions
                               </div>
 
                               {/* Measured strengths and weaknesses (graded questions only) */}
@@ -911,16 +825,13 @@ const ProgressPage = () => {
                             </div>
                           </div>
                         </Card>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
-                </motion.div>
+                </div>
 
                 {/* ── Recommended Next ── */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
+                <div
                 >
                   <h2 className="text-2xl font-bold text-content-primary mb-6">Recommended Next</h2>
                   {!progressData.recommendations && (
@@ -928,8 +839,8 @@ const ProgressPage = () => {
                   )}
                   {progressData.recommendations?.length === 0 && (
                     <EmptySection>
-                      Recommendations appear once there is graded work to learn from — they are built
-                      from your measured weak areas, not generic study tips.
+                      Recommendations appear once there is graded work to learn from. They are built
+                      from your measured weak areas.
                     </EmptySection>
                   )}
                   <div className="space-y-4">
@@ -965,7 +876,7 @@ const ProgressPage = () => {
                             <div>
                               {/* The model often returns the same sentence as topic and action. */}
                               <h3 className="font-semibold text-content-primary">
-                                {rec.topic && rec.topic !== rec.action && rec.topic.length < 60 ? `${rec.subject} — ${rec.topic}` : rec.subject}
+                                {rec.topic && rec.topic !== rec.action && rec.topic.length < 60 ? `${rec.subject}: ${rec.topic}` : rec.subject}
                               </h3>
                               <p className="text-content-muted">{rec.action}</p>
                             </div>
@@ -983,7 +894,7 @@ const ProgressPage = () => {
                       </Card>
                     ))}
                   </div>
-                </motion.div>
+                </div>
           </>
         ) : (
           /* ── Not Logged In: Blurred Mock Dashboard ── */
@@ -1036,16 +947,12 @@ const ProgressPage = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="relative max-w-md w-full mx-4"
               >
-                <div className="empty-state-pattern" />
                 <Card className="relative z-10 p-8 text-center bg-base-850/95 backdrop-blur-sm border-border-strong shadow-floating">
-                  <div className="p-3 bg-base-800 rounded-md w-fit mx-auto mb-4">
-                    <BarChart3 className="w-8 h-8 text-content-primary" strokeWidth={1.5} />
-                  </div>
                   <h2 className="text-h2 font-display text-content-primary mb-2">
                     See your progress
                   </h2>
                   <p className="text-body text-content-secondary mb-6">
-                    Create a free account to unlock analytics and AI study recommendations.
+                    Your accuracy and weak spots in each AP subject are saved to your account. Accounts are free.
                   </p>
                   <Button
                     onClick={() => navigate('/login', { state: { from: location } })}

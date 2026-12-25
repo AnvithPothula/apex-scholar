@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Brain } from 'lucide-react';
 import ProgressIndicator from '../ui/ProgressIndicator';
 
 /**
@@ -21,12 +20,7 @@ const ScoringScreen = () => {
         animate={{ opacity: 1, scale: 1 }}
         className="text-center w-full max-w-sm"
       >
-        <div className="relative mb-8">
-          <div className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-content-muted border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Brain strokeWidth={1.5} className="w-10 h-10 sm:w-12 sm:h-12 text-content-primary" />
-          </div>
-        </div>
+        <div className="w-16 h-16 mb-8 border-4 border-content-muted border-t-transparent rounded-full animate-spin mx-auto"></div>
 
         <h2 className="text-2xl sm:text-3xl font-bold text-content-primary mb-3">Grading your test</h2>
         <p className="text-content-secondary mb-8">

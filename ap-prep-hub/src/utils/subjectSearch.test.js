@@ -1,4 +1,5 @@
-import { searchSubjects, searchItems, matchesSearch, normalize } from './subjectSearch';
+import { searchSubjects, searchItems, matchesSearch, normalize, classColor } from './subjectSearch';
+import { getSubjectColor } from '../constants/subjectColors';
 import { getAvailableSubjects, getSubjectName } from '../constants/comprehensiveCurriculum';
 
 const SUBJECTS = getAvailableSubjects().map((id) => ({ id, name: getSubjectName(id) }));
@@ -100,4 +101,19 @@ describe('subject search', () => {
       expect(matchesSearch('napoleon', 'Treaty of Versailles signed')).toBe(false);
     });
   });
+});
+
+describe('classColor', () => {
+  const color = (key) => getSubjectColor(key).accent;
+  it.each([
+    ['AP Calculus AB', 'calculusAB'],
+    ["AP US Gov't & Politics B", 'usGovernmentPolitics'],
+    ['AP Government', 'usGovernmentPolitics'],
+    ['AP® Lang/Comp B', 'englishLanguageAndComposition'],
+    ['AP Comp Sci A', 'computerScienceA'],
+    ['AP Biology A', 'biology'],
+    ['APUSH', 'usHistory'],
+  ])('%s', (name, key) => expect(classColor(name)).toBe(color(key)));
+  it.each([['Concert Band'], [''], [undefined], ['AP Study Hall']])('no color for %s', (name) => expect(classColor(name)).toBeNull());
+  it('gives Calculus AB and US Gov different colors', () => expect(color('calculusAB')).not.toBe(color('usGovernmentPolitics')));
 });

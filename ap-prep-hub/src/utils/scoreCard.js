@@ -63,9 +63,9 @@ export function scoreCardLines({ subject, result }) {
 /** Caption for the native share sheet. Mirrors the card so they can't disagree. */
 export function shareCaption(lines) {
   if (!lines) return '';
-  const parts = [`${lines.subject}: estimated ${lines.score}/5`, `(${lines.composite})`];
-  if (lines.next) parts.push(`— ${lines.next}`);
-  return `${parts.join(' ')}\n\nEstimate from apex-scholar.com — College Board doesn't publish cut points, so this is a projection, not a result.`;
+  const parts = [`${lines.subject}: estimated ${lines.score}/5 (${lines.composite}).`];
+  if (lines.next) parts.push(`${lines.next}.`);
+  return `${parts.join(' ')}\n\nEstimate from apex-scholar.com. College Board doesn't publish cut points, so this is a projection, not a result.`;
 }
 
 /** `AP Biology` -> `ap-biology-score-card.png` */

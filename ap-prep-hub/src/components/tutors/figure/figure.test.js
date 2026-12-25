@@ -213,10 +213,10 @@ describe('labs', () => {
   });
 
   it('lists labs by subject', () => {
-    expect(labsFor('AP Statistics').map(([n]) => n)).toEqual(['law-large-numbers', 'clt-lab', 'ci-lab', 'power-lab', 'outlier-pull']);
-    expect(labsFor('AP Physics 2').map(([n]) => n)).toEqual(['pv-process', 'field-map']);
-    expect(labsFor('AP Calculus BC').map(([n]) => n)).toEqual(['polar-lab', 'parametric-lab', 'series-lab', 'implicit-lab', 'inverse-lab']);
-    expect(labsFor('AP Precalculus').map(([n]) => n)).toEqual(['unit-circle-lab', 'polar-lab']);
-    expect(labsFor('AP Art History')).toEqual([]);
+    expect(labsFor('AP Statistics').map(([n]) => n)).toEqual(['law-large-numbers', 'clt-lab', 'ci-lab', 'power-lab', 'outlier-pull', 'regression-lab', 'squares-lab', 'corr-lab', 'distribution-lab', 't-lab', 'pairs-lab']);
+    expect(labsFor('AP Physics 2').map(([n]) => n)).toEqual(['pv-process', 'field-map', 'coulomb-lab', 'charging-lab', 'capacitor-lab', 'plate-lab', 'wire-lab', 'magnet-force-lab', 'wire-field-lab', 'induction-lab', 'circuit-lab', 'voltage-loop-lab', 'rc-lab', 'snell-lab', 'rough-mirror-lab', 'image-lab']);
+    expect(labsFor('AP Calculus BC').map(([n]) => n)).toEqual(['polar-lab', 'parametric-lab', 'series-lab', 'limit-lab', 'derivative-lab', 'riemann-lab', 'net-area-lab', 'usub-lab', 'improper-lab', 'slope-field-lab', 'slope-match-lab', 'related-rates-lab', 'particle-lab', 'linearization-lab', 'mvt-lab', 'candidates-lab', 'three-graphs-lab', 'optimize-lab', 'rational-lab', 'implicit-lab', 'inverse-lab']);
+    expect(labsFor('AP Precalculus').map(([n]) => n)).toEqual(['unit-circle-lab', 'polar-lab', 'trace-lab', 'conic-lab', 'vector-lab', 'transform-lab', 'markov-lab', 'derivative-lab', 'rational-lab', 'regression-lab']);
+    expect(labsFor('AP Nothing Yet')).toEqual([]);
   });
 });

@@ -561,6 +561,7 @@ REQUIRED DETAILED FEEDBACK:
 4. Specific suggestions aligned with AP requirements
 5. Reference specific parts of the student's response
 6. Identify at least 2 strengths and 3 areas for improvement
+7. Write any maths as LaTeX inside $...$ with no quotation marks around it. This is JSON, so double every LaTeX backslash (but a line break stays \\n): "$\\\\frac{1}{x^2}$"
 
 Format as JSON:
 {

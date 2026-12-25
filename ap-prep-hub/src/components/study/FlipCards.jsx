@@ -129,7 +129,7 @@ export default function FlipCards({ cards = [], deckName = 'Learn flashcards', s
   const toggle = (i) => setFlipped((f) => ({ ...f, [i]: !f[i] }));
   return (
     <div className="my-5">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-2">Flashcards · tap to flip</p>
+      <p className="text-label text-content-muted mb-2">Flashcards · tap to flip</p>
       <div className="grid sm:grid-cols-2 gap-2.5">
         {cards.map((c, i) => (
           <button

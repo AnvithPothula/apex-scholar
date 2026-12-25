@@ -12,16 +12,14 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { FileQuestion, Zap, RotateCcw, ChevronRight, Target, Users, Calculator, Stethoscope, BookOpen } from 'lucide-react';
-import { Card, Badge, Button } from '../components/ui/UIComponents';
+import { Link, useNavigate } from 'react-router-dom';
+import { Card, Button } from '../components/ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
 import { createPageUrl } from '../utils/helpers';
 import { PACKS } from '../data/packs';
 import srs, { dueCards } from '../services/srs';
 import dataService from '../services/dataService';
-import { masteryBySubject, topicsFromResponses, practiceLink } from '../services/mastery';
+import { masteryBySubject, topicsFromResponses, practiceLink, focusSummary } from '../services/mastery';
 import { studyFocus } from '../services/studyFocus';
 import StartHere from '../components/practice/StartHere';
 import { getMyResponses } from '../services/responseLog';
@@ -75,7 +73,6 @@ export default function Practice() {
   const tiles = [
     {
       key: 'tests',
-      icon: FileQuestion,
       title: 'Practice Tests',
       body: 'Full-length, exam-format tests with AI scoring and FRQ grading.',
       to: createPageUrl('PracticeTests'),
@@ -83,7 +80,6 @@ export default function Practice() {
     },
     {
       key: 'study',
-      icon: BookOpen,
       title: 'Learn',
       body: 'Unit lessons with flashcards, simulations and checkpoints, plus interactive timelines.',
       to: '/study',
@@ -91,7 +87,6 @@ export default function Practice() {
     },
     {
       key: 'review',
-      icon: RotateCcw,
       title: 'Review',
       body: 'Questions you missed, resurfaced on a spaced schedule until they stick.',
       to: createPageUrl('Review'),
@@ -99,7 +94,6 @@ export default function Practice() {
     },
     {
       key: 'cards',
-      icon: Zap,
       title: 'Flashcards',
       body: 'Build a deck, study it, or grab a public one.',
       to: createPageUrl('Flashcards'),
@@ -109,7 +103,6 @@ export default function Practice() {
       // Diagnostics belongs on this hub: it is the "where do I even start"
       // entry point, and it was previously reachable only by URL.
       key: 'diagnostics',
-      icon: Stethoscope,
       title: 'Diagnostics',
       body: 'A short assessment that finds which units you are weakest in.',
       to: createPageUrl('Diagnostics'),
@@ -117,7 +110,6 @@ export default function Practice() {
     },
     {
       key: 'calculator',
-      icon: Calculator,
       title: 'AP Score Calculator',
       body: 'Turn raw section scores into an estimated 1–5, and see the curve behind it.',
       to: createPageUrl('ApScoreCalculator'),
@@ -125,7 +117,6 @@ export default function Practice() {
     },
     {
       key: 'classes',
-      icon: Users,
       title: 'Classes',
       body: 'Join your class or club with a link and compare progress on a shared leaderboard.',
       to: createPageUrl('Classes'),
@@ -136,66 +127,47 @@ export default function Practice() {
   return (
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
-        <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="mb-6 md:mb-8">
+        <div className="mb-6 md:mb-8">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-content-primary mb-2">
             Practice
           </h1>
           <p className="text-sm sm:text-base text-content-secondary">
             Learn a unit, then get graded on it.
           </p>
-        </motion.div>
+        </div>
 
         {focus && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="mb-6"
           >
             <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <Target className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
-                  <span className="text-caption text-content-muted uppercase tracking-wider">Weakest area</span>
-                </div>
+                <p className="text-body-sm text-content-muted mb-1">Weakest area</p>
                 <p className="text-h4 font-display text-content-primary">{focus.label}</p>
                 <p className="text-body-sm text-content-secondary mt-0.5">
-                  {focus.subject} — {focus.accuracy}% correct across {focus.count}{' '}
-                  {focus.count === 1 ? 'question' : 'questions'}{focus.early ? ' so far' : ''}.
+                  {focusSummary(focus)}
                 </p>
                 <StartHere start={focus.start} />
               </div>
               {/* Naming the weak spot with nothing to click left the student to find it again in the setup. */}
               <Button variant="primary" className="shrink-0" onClick={() => navigate(practiceLink(focus))}>Practice this</Button>
             </Card>
-          </motion.div>
+          </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((t, i) => (
-            <motion.div
+          {tiles.map((t) => (
+            <Link
               key={t.key}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 * i }}
+              to={t.to}
+              className="block h-full rounded-md border border-border bg-base-850 hover:bg-base-800 hover:border-border-strong transition-colors p-5 focus:outline-none focus:ring-2 focus:ring-content-muted"
             >
-              <button
-                type="button"
-                onClick={() => navigate(t.to)}
-                className="w-full h-full text-left rounded-md border border-border bg-base-850 hover:bg-base-800 hover:border-border-strong transition-colors p-5 focus:outline-none focus:ring-2 focus:ring-content-muted"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="p-2 rounded-sm bg-base-800">
-                    <t.icon className="w-5 h-5 text-content-primary" strokeWidth={1.5} />
-                  </div>
-                  {t.meta && <Badge variant="secondary" className="text-xs">{t.meta}</Badge>}
-                </div>
-                <h2 className="text-h4 font-display text-content-primary mb-1 flex items-center gap-1">
-                  {t.title}
-                  <ChevronRight className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
-                </h2>
-                <p className="text-body-sm text-content-secondary">{t.body}</p>
-              </button>
-            </motion.div>
+              <div className="flex items-baseline justify-between gap-3 mb-1">
+                <h2 className="text-h4 font-display text-content-primary">{t.title}</h2>
+                {t.meta && <span className="text-body-sm text-content-muted whitespace-nowrap">{t.meta}</span>}
+              </div>
+              <p className="text-body-sm text-content-secondary">{t.body}</p>
+            </Link>
           ))}
         </div>
       </div>

@@ -7,7 +7,8 @@
  * pérdida de Alhama", with their CED themes, comparative works and literary
  * terms. Both works are medieval and public domain; quotations are short.
  * Written mainly in Spanish (the exam is entirely in Spanish) with English
- * glosses. The CED gives no unit weighting. Activity: a literary-terms sort.
+ * glosses. The CED gives no unit weighting. Activities: scansion-lab
+ * (counting syllables with sinalefa) and a literary-terms sort.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -229,6 +230,7 @@ En **1482**, tropas cristianas tomaron **Alhama**, una ciudad clave del reino mu
 - **Las sociedades en contacto**, **las relaciones de poder**, **el imperialismo** (la expansión cristiana sobre Granada).
 - Comparar con: *La rendición de Granada* (pintura de Francisco Pradilla y Ortiz, 1882), "Abenámar y el rey don Juan" (romance anónimo) y "Prendimiento de Antoñito el Camborio en el camino de Sevilla" de **Federico García Lorca**, que retoma la forma del romance en el siglo XX.`,
       blocks: [
+        { type: 'sim', sim: 'scansion-lab', props: { preset: 'rey' } },
         {
           type: 'sim',
           sim: 'sort-buckets',

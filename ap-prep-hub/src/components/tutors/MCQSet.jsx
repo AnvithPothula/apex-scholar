@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MCQCard from './MCQCard.jsx';
 
@@ -43,6 +43,17 @@ export default function MCQSet({ mcqs, onSelect, onPractice, saveKey }) {
     const first = mcqs.findIndex((_, i) => picked[i] === undefined);
     return first === -1 ? (n > 1 ? n : 0) : first;
   });
+  // Next sits under a long question, so the new one opened with its first lines
+  // scrolled off. Bring its top back, but only when it is off the screen.
+  const root = useRef(null);
+  const opened = useRef(idx);
+  useEffect(() => {
+    if (opened.current === idx) return;
+    opened.current = idx;
+    const el = root.current;
+    const pane = el?.closest('.overflow-y-auto');
+    if (el && el.getBoundingClientRect().top < (pane ? pane.getBoundingClientRect().top : 0)) el.scrollIntoView?.({ block: 'start' });
+  }, [idx]);
   const answered = Object.keys(picked).length;
   const done = answered === n;
   const showResults = n > 1 && idx === n;
@@ -60,7 +71,7 @@ export default function MCQSet({ mcqs, onSelect, onPractice, saveKey }) {
   return (
     // Fixed width (capped to the bubble), like the tutor's widgets: a chat
     // bubble shrinks to its content, so the results page came out narrow.
-    <div className="w-[36rem] max-w-full">
+    <div ref={root} className="w-[36rem] max-w-full scroll-mt-3">
       {mcqs.map((mcq, i) => (
         <div key={i} hidden={i !== idx}>
           <MCQCard mcq={mcq} initial={picked[i] ?? null} onSelect={(choice) => choose(i, mcq, choice)} />

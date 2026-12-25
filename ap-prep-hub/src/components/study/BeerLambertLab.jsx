@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // Spectrophotometry and A = εbc (AP Chemistry 3.11–3.13). Modeled on the
 // "Beer-Lambert Law Calibration Curve Builder" MicroSim in Dan McCreary's
@@ -64,8 +65,8 @@ export default function BeerLambertLab() {
   const off = r.reported != null && r.trueA > 0.001 ? Math.round(100 * (r.reported / c - 1)) : 0;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · spectrophotometer</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>spectrophotometer</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Solution">
         {DYES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={dye === x.id} onClick={() => pick(x.id)} className={btn(dye === x.id)}>{x.label}</button>)}
       </div>
@@ -74,17 +75,17 @@ export default function BeerLambertLab() {
         <rect x={120} y="10" width={30 * b} height="50" rx="3" fill={d.color} fillOpacity={Math.min(0.9, 0.08 + c * 0.08)} stroke="currentColor" className="text-content-muted" />
         <rect x={130 + 30 * b} y="31" width="80" height="8" fill="currentColor" className="text-warning-400" fillOpacity={Math.max(0.05, r.T / 100)} />
         <rect x="272" y="22" width="20" height="26" rx="3" fill="currentColor" className="text-content-secondary" />
-        <text x="65" y="24" textAnchor="middle" fontSize="9" fill="currentColor" className="text-content-muted">{nm} nm in</text>
-        <text x={170 + 30 * b} y="24" textAnchor="middle" fontSize="9" fill="currentColor" className="text-content-muted">{r.T.toFixed(0)}% out</text>
-        <text x="282" y="62" textAnchor="middle" fontSize="9" fill="currentColor" className="text-content-muted">detector</text>
+        <text x="65" y="24" textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">{nm} nm in</text>
+        <text x={170 + 30 * b} y="24" textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">{r.T.toFixed(0)}% out</text>
+        <text x="298" y="62" textAnchor="end" fontSize="11" fill="currentColor" className="text-content-muted">detector</text>
       </svg>
       <svg viewBox={`0 0 ${SW} ${SH}`} className="w-full max-w-md mx-auto block mt-1" role="img" aria-label={`Absorption spectrum of ${d.label}, peak at ${d.peak} nm`}>
         <line x1="24" y1={SH - 18} x2={SW - 8} y2={SH - 18} stroke="currentColor" className="text-content-muted" />
         <polyline points={spectrum} fill="none" stroke={d.color} strokeWidth="2" />
         <line x1={sx(nm)} y1="8" x2={sx(nm)} y2={SH - 18} stroke="currentColor" strokeDasharray="3 2" className="text-warning-400" />
-        <text x={sx(L0)} y={SH - 5} fontSize="9" fill="currentColor" className="text-content-muted">400 nm</text>
-        <text x={sx(L1)} y={SH - 5} textAnchor="end" fontSize="9" fill="currentColor" className="text-content-muted">700 nm</text>
-        <text x={(SW + 16) / 2} y={SH - 5} textAnchor="middle" fontSize="9" fill="currentColor" className="text-content-muted">ε vs wavelength</text>
+        <text x={sx(L0)} y={SH - 5} fontSize="11" fill="currentColor" className="text-content-muted">400 nm</text>
+        <text x={sx(L1)} y={SH - 5} textAnchor="end" fontSize="11" fill="currentColor" className="text-content-muted">700 nm</text>
+        <text x={(SW + 16) / 2} y={SH - 5} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">ε vs wavelength</text>
       </svg>
       <div className="space-y-2 my-3">
         {[['Concentration, c', c, setC, 0, 10, 0.5, ' µM'], ['Wavelength, λ', nm, setNm, 400, 700, 5, ' nm']].map(([label, value, set, min, max, step, unit]) => (

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // Frame one argument (turn an old rail line into a trail) with an opening and
 // a closing, then change who it is for. The same sentences fit one rhetorical
@@ -196,15 +197,15 @@ export default function FrameBuilder() {
   const r = scoreFrame(s, o, c);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Open and close an argument</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Open and close an argument</SimTitle>
       <Choice label="1. Rhetorical situation" options={SITUATIONS.map((x) => x.label)} value={s} onChange={setS} />
       <p className="text-body-sm text-content-secondary mb-3 -mt-1">{SITUATIONS[s].who}</p>
       <Choice label="2. Opening" options={OPENINGS.map((x) => x.label)} value={o} onChange={setO} />
       <Choice label="3. Closing" options={CLOSINGS.map((x) => x.label)} value={c} onChange={setC} />
 
       <div className="rounded border border-border bg-base-900 p-3 mb-3 space-y-2">
-        <p className="text-caption text-content-muted uppercase tracking-wide">Your frame</p>
+        <p className="text-caption text-content-muted">Your frame</p>
         <p className="text-body-sm text-info-400">{OPENINGS[o].text}</p>
         <p className="text-body-sm text-content-primary"><span className="font-semibold">Thesis:</span> {THESIS}</p>
         <p className="text-caption text-content-muted">[body paragraphs]</p>

@@ -37,11 +37,13 @@ export default function OverdueTasksBanner({
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <span className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-warning-400" strokeWidth={1.5} />
-            <span className="text-sm font-medium text-warning-400">
-              {tasks.length} overdue task{tasks.length !== 1 ? 's' : ''}
+            <AlertTriangle className="w-4 h-4 shrink-0 text-warning-400" strokeWidth={1.5} />
+            <span className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+              <span className="text-sm font-medium text-warning-400">
+                {tasks.length} overdue task{tasks.length !== 1 ? 's' : ''}
+              </span>
+              <span className="text-xs text-content-muted">Choose what to do with them</span>
             </span>
-            <span className="text-xs text-content-muted">— tap to manage</span>
           </span>
           {isExpanded ? (
             <ChevronUp className="w-4 h-4 text-content-muted" strokeWidth={1.5} />

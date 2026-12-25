@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Legend, SimTitle, useSmooth, Slider } from './plot';
 
 // Enzyme activity vs temperature, pH, substrate and inhibitors (AP Bio 3.1–3.2).
 // Modeled on the "Enzyme Kinetics Explorer" and "Temperature and pH Effects on
@@ -60,6 +61,36 @@ const curve = (opts) => Array.from({ length: S_MAX + 1 }, (_, s) => `${px(s).toF
 
 const btn = (on) => `px-3 py-1.5 rounded-md text-body-sm border ${on ? 'border-primary-500 bg-base-800 text-content-primary' : 'border-border-strong text-content-secondary'}`;
 
+/**
+ * What ten enzyme molecules are doing at one instant, for the picture: the busy
+ * share is the reaction rate, the rest are blocked by the inhibitor, denatured
+ * or free. Exported for tests.
+ */
+export function sites({ rate, fT, fPH, inhibitor, temp, optT, substrate }) {
+  const lost = Math.round(10 * (1 - fPH * (temp > optT ? fT : 1)));
+  const busy = Math.min(10 - lost, Math.round(rate / 10));
+  const share = inhibitor === 'none' ? 0 : inhibitor === 'competitive' ? 0.7 * (1 - substrate / (substrate + S_MAX / 2)) : 0.5;
+  const blocked = Math.min(10 - lost - busy, Math.round((10 - lost) * share));
+  return [...Array(busy).fill('busy'), ...Array(blocked).fill('blocked'), ...Array(10 - lost - busy - blocked).fill('free'), ...Array(lost).fill('denatured')];
+}
+
+const KIND = { busy: 'bound to substrate', blocked: 'blocked by inhibitor', free: 'free', denatured: 'denatured' };
+
+/** One enzyme: a disc with a notch (the active site) that a round substrate fits. */
+function Enzyme({ kind, inhibitor }) {
+  const body = kind === 'denatured'
+    ? 'M6 22 C2 12 12 8 15 13 C19 4 30 7 27 15 C36 14 35 26 27 25 C24 33 14 32 14 25 C10 29 5 27 6 22 Z'
+    : 'M20 3 A16 16 0 1 0 36 19 L27 19 A8 8 0 0 1 20 11 Z';
+  return (
+    <svg viewBox="0 0 40 40" className="w-full" aria-hidden="true">
+      <path d={body} className={kind === 'denatured' ? 'fill-content-disabled' : 'fill-primary-500'} opacity={kind === 'free' ? 0.65 : 1} />
+      {kind === 'busy' && <circle cx="28" cy="11" r="7" className="fill-warning-400" />}
+      {kind === 'blocked' && inhibitor === 'competitive' && <rect x="22" y="5" width="12" height="12" rx="2" className="fill-error-400" />}
+      {kind === 'blocked' && inhibitor === 'noncompetitive' && <rect x="2" y="25" width="12" height="12" rx="2" className="fill-error-400" />}
+    </svg>
+  );
+}
+
 export default function EnzymeLab() {
   const [enzyme, setEnzyme] = useState('amylase');
   const [temp, setTemp] = useState(37);
@@ -68,17 +99,14 @@ export default function EnzymeLab() {
   const [inhibitor, setInhibitor] = useState('none');
   const opts = { enzyme, temp, ph, inhibitor };
   const r = enzymeRate({ ...opts, substrate });
+  const shown = sites({ ...r, inhibitor, temp, substrate, optT: ENZYMES.find((e) => e.id === enzyme).optT });
+  const d = useSmooth({ temp, ph, substrate });
   const pick = (id) => { setEnzyme(id); setPh(ENZYMES.find((e) => e.id === id).optPH); };
-  const slider = (label, value, set, min, max, step, unit) => (
-    <label className="block text-body-sm text-content-secondary">
-      <span className="flex justify-between"><span>{label}</span><span className="font-semibold text-content-primary">{value}{unit}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="w-full accent-primary-500" aria-label={label} />
-    </label>
-  );
+  const slider = (label, value, set, min, max, step, unit) => <Slider key={label} label={label} value={value} text={`${value}${unit}`} min={min} max={max} step={step} onChange={set} />;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · enzyme activity</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>enzyme activity</SimTitle>
       <div className="flex flex-wrap gap-2 mb-2" role="radiogroup" aria-label="Enzyme">
         {ENZYMES.map((e) => <button key={e.id} type="button" role="radio" aria-checked={enzyme === e.id} onClick={() => pick(e.id)} className={btn(enzyme === e.id)}>{e.label}</button>)}
       </div>
@@ -89,14 +117,18 @@ export default function EnzymeLab() {
           </button>
         ))}
       </div>
+      <div className="grid grid-cols-10 gap-0.5 max-w-md mx-auto" role="img" aria-label={`Ten enzymes: ${Object.keys(KIND).map((k) => [k, shown.filter((x) => x === k).length]).filter(([, c]) => c).map(([k, c]) => `${c} ${KIND[k]}`).join(', ')}`}>
+        {shown.map((k, i) => <Enzyme key={i} kind={k} inhibitor={inhibitor} />)}
+      </div>
+      <Legend items={[['bg-warning-400', 'substrate in the active site'], ...(inhibitor === 'none' ? [] : [['bg-error-400', 'inhibitor']]), ...(shown.includes('denatured') ? [['bg-content-disabled', 'denatured']] : [])]} />
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block" role="img" aria-label={`Rate ${r.rate}% of maximum at substrate ${substrate}`}>
         <line x1={PAD} y1={py(0)} x2={W - 6} y2={py(0)} stroke="currentColor" className="text-content-muted" />
         <line x1={PAD} y1={py(0)} x2={PAD} y2={8} stroke="currentColor" className="text-content-muted" />
-        <text x={(W + PAD) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="currentColor" className="text-content-muted">Substrate concentration →</text>
-        <text x={10} y={py(50)} textAnchor="middle" fontSize="10" fill="currentColor" className="text-content-muted" transform={`rotate(-90 10 ${py(50)})`}>Rate</text>
+        <text x={(W + PAD) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">Substrate concentration →</text>
+        <text x={10} y={py(50)} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted" transform={`rotate(-90 10 ${py(50)})`}>Rate</text>
         <polyline points={curve({ enzyme, temp: 37, ph: ENZYMES.find((e) => e.id === enzyme).optPH })} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" className="text-content-muted" />
-        <polyline points={curve(opts)} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-primary-400" />
-        <circle cx={px(substrate)} cy={py(r.rate)} r="5" fill="currentColor" className="text-warning-400" />
+        <polyline points={curve({ ...opts, temp: d.temp, ph: d.ph })} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-primary-400" />
+        <circle cx={px(d.substrate)} cy={py(enzymeRate({ ...opts, ...d }).rate)} r="6" fill="currentColor" className="text-warning-400" />
       </svg>
       <p className="text-caption text-content-muted text-center mb-3">Dashed: best conditions, no inhibitor. Solid: your conditions.</p>
       <div className="space-y-2 mb-3">

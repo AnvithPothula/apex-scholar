@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // Build one body paragraph for "start school at 8:30" and see how an AP reader
 // would judge its evidence and commentary. Each piece of evidence carries its
@@ -85,7 +86,7 @@ const on = 'border-primary-500 bg-primary-900/40 text-primary-400 font-semibold'
 const off = 'border-border-strong bg-base-800 text-content-secondary';
 const C_LABELS = ['Restate the claim', 'Summarize the evidence', 'Explain how it supports the claim'];
 
-function Choice({ label, options, value, onChange }) {
+export function Choice({ label, options, value, onChange }) {
   return (
     <div className="mb-3">
       <p className="text-body-sm font-semibold text-content-primary mb-1.5">{label}</p>
@@ -106,15 +107,15 @@ export default function ParagraphBuilder() {
   const r = scoreParagraph(e, i, c);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Build a body paragraph</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Build a body paragraph</SimTitle>
       <p className="text-body-sm text-content-secondary mb-3"><span className="font-semibold text-content-primary">Thesis:</span> {CLAIM}</p>
       <Choice label="1. Evidence" options={EVIDENCE.map((x) => x.label)} value={e} onChange={setE} />
       <Choice label="2. How you introduce it" options={INTROS} value={i} onChange={setI} />
       <Choice label="3. Commentary" options={C_LABELS} value={c} onChange={setC} />
 
       <div className="rounded border border-border bg-base-900 p-3 mb-3">
-        <p className="text-caption text-content-muted uppercase tracking-wide mb-1">Your paragraph</p>
+        <p className="text-caption text-content-muted mb-1">Your paragraph</p>
         <p className="text-body-sm text-content-primary">
           {TOPIC} <span className="text-info-400">{ev.intro[i]}</span> <span className="text-success-400">{ev.commentary[c]}</span>
         </p>

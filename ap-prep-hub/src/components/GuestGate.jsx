@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/UIComponents';
 import GoogleIcon from './ui/GoogleIcon';
@@ -12,7 +11,7 @@ import { createPageUrl } from '../utils/helpers';
  *
  *   Signed-in user  → renders {children} normally.
  *   Guest (no user) → renders a blurred decorative preview of the feature
- *                      behind a centered "sign in to unlock" upsell card.
+ *                      behind a centered sign-in card.
  *
  * The real feature component is intentionally NOT mounted for guests: pages
  * like SmartScheduler/PracticeTests assume an authenticated user and read
@@ -37,8 +36,6 @@ export default function GuestGate({ feature, children }) {
   // Auth still resolving (ProtectedRoute shows the spinner) — render nothing
   // rather than flash the upsell at a user who's actually logged in.
   if (!isGuest) return null;
-
-  const Icon = feature?.icon || Lock;
 
   const handleGoogle = async () => {
     setBusy(true);
@@ -99,29 +96,19 @@ export default function GuestGate({ feature, children }) {
         </div>
       )}
 
-      {/* Upsell card */}
+      {/* Sign-in card */}
       <div className="relative z-10 flex items-center justify-center min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] p-4">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.25 }}
-          className="w-full max-w-md bg-base-850 border border-border rounded-md shadow-floating p-6 sm:p-8 text-center"
+          className="w-full max-w-md bg-base-850 border border-border rounded-md shadow-floating p-6 sm:p-8"
         >
-          <div className="mx-auto w-12 h-12 rounded-md bg-content-primary/10 flex items-center justify-center mb-4">
-            <Icon className="w-6 h-6 text-content-muted" strokeWidth={1.5} />
-          </div>
-
-          <span className="inline-block mb-3 px-2.5 py-0.5 rounded-full bg-success-900 text-success-400 text-xs font-semibold">
-            100% free · No credit card
-          </span>
           <h1 className="text-lg sm:text-xl font-display font-semibold text-content-primary mb-1.5">
-            {feature?.heading || (feature?.title ? `Unlock ${feature.title} for free` : 'Sign in free to continue')}
+            {feature?.heading || 'Sign in to continue'}
           </h1>
           <p className="text-sm text-content-secondary leading-relaxed mb-6">
-            {/* Bold every "free" so it can't be missed in the blurb. */}
-            {(feature?.blurb || 'Create a free account to unlock this feature, save your progress, and sync across devices.')
-              .split(/(for free|free)/)
-              .map((part, i) => (i % 2 ? <strong key={i} className="font-semibold text-content-primary">{part}</strong> : part))}
+            {feature?.blurb || 'Your work is saved to your account, so you can pick it up on any device.'} Accounts are free.
           </p>
 
           {error && (
@@ -158,7 +145,7 @@ export default function GuestGate({ feature, children }) {
           {/* Study packs and the score calculator are public too; the only way out
               used to be AI Tutors, so guests never found them. */}
           <p className="mt-5 text-xs text-content-muted">
-            Keep exploring as a guest:{' '}
+            These work without an account:{' '}
             {/* Real links, so crawlers can follow them too. */}
             {[['AI Tutors', createPageUrl('AITutors')], ['Study packs', '/study'], ['Score calculator', createPageUrl('ApScoreCalculator')]].map(([label, to], i) => (
               <React.Fragment key={to}>
@@ -178,7 +165,6 @@ export default function GuestGate({ feature, children }) {
           <ul className="space-y-2 text-sm text-content-secondary leading-relaxed list-disc pl-5">
             {feature.about.map((line) => <li key={line}>{line}</li>)}
           </ul>
-          <p className="mt-4 text-sm text-content-secondary">Free for every student, with no trial and no credit card.</p>
         </section>
       )}
     </div>

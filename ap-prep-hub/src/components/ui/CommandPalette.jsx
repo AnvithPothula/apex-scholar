@@ -165,7 +165,7 @@ export default function CommandPalette() {
               ) : (
                 Object.entries(grouped).map(([category, items]) => (
                   <div key={category}>
-                    <p className="px-4 py-1 text-[11px] uppercase tracking-wider text-content-muted font-semibold">{category}</p>
+                    <p className="px-4 py-1 text-[11px] text-content-muted font-semibold">{category}</p>
                     {items.map((item) => {
                       const globalIdx = filtered.indexOf(item);
                       const Icon = item.icon;

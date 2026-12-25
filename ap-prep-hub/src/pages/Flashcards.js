@@ -15,6 +15,7 @@ import geminiService, { RateLimitError } from '../services/geminiService';
 import dataService from '../services/dataService';
 import srs from '../services/srs';
 import MarkdownRenderer from '../components/MarkdownRenderer';
+import LaTeXRenderer from '../components/LaTeXRenderer';
 import ModelSelector, { getDefaultModel, saveSelectedModel } from '../components/ui/ModelSelector';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
@@ -188,7 +189,7 @@ const FlashcardsPage = () => {
       // Generate flashcards using Gemini AI
       const flashcards = await geminiService.generateFlashcards(
         AP_SUBJECTS[createSubject]?.name || createSubject,
-        createTopic,
+        createDescription.trim() ? `${createTopic} (include: ${createDescription.trim()})` : createTopic,
         20,
         'medium'
       );
@@ -736,12 +737,14 @@ const FlashcardsPage = () => {
         // Main Flashcards Interface
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <div className="text-center mb-6 sm:mb-8 md:mb-12">
-          <h1 className="text-2xl font-display font-semibold text-content-primary mb-2">Flashcards</h1>
-          <p className="text-sm sm:text-base text-content-secondary">
-            Create and study flashcard decks.
-          </p>
-          <div className="mt-3 flex justify-center">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6 md:mb-8">
+          <div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-content-primary mb-2">Flashcards</h1>
+            <p className="text-sm sm:text-base text-content-secondary">
+              Create and study flashcard decks.
+            </p>
+          </div>
+          <div className="shrink-0">
             <ModelSelector
               value={selectedModel}
               onChange={(m) => { setSelectedModel(m); saveSelectedModel(m); }}
@@ -751,7 +754,7 @@ const FlashcardsPage = () => {
 
         {/* Tabs: My Decks / Public */}
         <div className="mb-6 sm:mb-8">
-          <div className="flex justify-center mb-6">
+          <div className="flex mb-4">
             <div className="flex bg-base-850 p-1 rounded-lg border border-border">
               <button
                 onClick={() => setActiveTab('my')}
@@ -780,26 +783,26 @@ const FlashcardsPage = () => {
 
           {/* Search Bar (context-aware) */}
           {activeTab === 'my' ? (
-            <div className="relative max-w-2xl mx-auto">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-content-muted" strokeWidth={1.5} />
+            <div className="relative max-w-2xl">
               <Input
+                icon={Search}
                 placeholder="Search your flashcard collections..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 text-center"
+                className="pl-12"
               />
             </div>
           ) : (
-            <div className="max-w-3xl mx-auto space-y-3">
+            <div className="max-w-3xl space-y-3">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-content-muted" strokeWidth={1.5} />
                   <Input
+                    icon={Search}
                     placeholder="Search public flashcards by topic, title, or description..."
                     value={publicSearchQuery}
                     onChange={(e) => setPublicSearchQuery(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') searchPublicDecks(); }}
-                    className="pl-10"
+                    className="pl-12"
                   />
                 </div>
                 <div className="w-full sm:w-48">
@@ -829,10 +832,7 @@ const FlashcardsPage = () => {
 
         {/* My Flashcards Section */}
         {activeTab === 'my' && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="mb-12"
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
@@ -884,7 +884,7 @@ const FlashcardsPage = () => {
             >
               <Card className="p-6">
                 <h3 className="text-lg font-semibold text-content-primary mb-4">Create AI Flashcards</h3>
-                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm font-medium text-content-secondary mb-2">
                       Subject
@@ -939,7 +939,7 @@ const FlashcardsPage = () => {
                   <div className="flex items-center gap-1.5">
                     {isPublicDeck ? <Globe className="w-4 h-4 text-content-muted" strokeWidth={1.5} /> : <Lock className="w-4 h-4 text-content-muted" strokeWidth={1.5} />}
                     <span className="text-sm text-content-secondary">
-                      {isPublicDeck ? 'Public — anyone can find and copy this deck' : 'Private — only you can see this deck'}
+                      {isPublicDeck ? 'Public: anyone can find and copy this deck' : 'Private: only you can see this deck'}
                     </span>
                   </div>
                 </div>
@@ -989,7 +989,7 @@ const FlashcardsPage = () => {
             >
               <Card className="p-6">
                 <h3 className="text-lg font-semibold text-content-primary mb-4">Create Manual Flashcards</h3>
-                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm font-medium text-content-secondary mb-2">
                       Deck Title
@@ -1038,10 +1038,8 @@ const FlashcardsPage = () => {
                   </div>
                   
                   {manualCards.map((card, index) => (
-                    <motion.div
+                    <div
                       key={index}
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
                       className="p-4 bg-base-800/30 rounded-lg border border-border-strong"
                     >
                       <div className="flex items-center justify-between mb-3">
@@ -1081,7 +1079,7 @@ const FlashcardsPage = () => {
                           />
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
 
@@ -1104,7 +1102,7 @@ const FlashcardsPage = () => {
                   <div className="flex items-center gap-1.5">
                     {isPublicDeck ? <Globe className="w-4 h-4 text-content-muted" strokeWidth={1.5} /> : <Lock className="w-4 h-4 text-content-muted" strokeWidth={1.5} />}
                     <span className="text-sm text-content-secondary">
-                      {isPublicDeck ? 'Public — anyone can find and copy this deck' : 'Private — only you can see this deck'}
+                      {isPublicDeck ? 'Public: anyone can find and copy this deck' : 'Private: only you can see this deck'}
                     </span>
                   </div>
                 </div>
@@ -1167,20 +1165,17 @@ const FlashcardsPage = () => {
           {/* User Collections */}
           {user ? (
             filteredUserCollections.length > 0 ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredUserCollections.map((collection) => (
-                  <motion.div
+                  <div
                     key={collection.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ scale: 1.02 }}
                     className="cursor-pointer"
                   >
-                    <Card className="p-6 h-full hover:bg-base-850/50 transition-all duration-200 group">
+                    <Card className="p-6 h-full hover:bg-base-800 hover:border-border-strong transition-colors duration-150 group">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2 flex-wrap">
-                            <h3 className="text-lg font-bold text-content-primary group-hover:text-content-muted transition-colors truncate">
+                            <h3 className="text-lg font-bold text-content-primary group-hover:text-content-muted transition-colors min-w-0 line-clamp-2 break-words">
                               {courseTitle(collection.title)}
                             </h3>
                             <button
@@ -1255,7 +1250,7 @@ const FlashcardsPage = () => {
                         </Button>
                       </div>
                     </Card>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             ) : activeFolder !== null || (searchQuery && userCollections.length) ? (
@@ -1269,7 +1264,7 @@ const FlashcardsPage = () => {
               <Card className="p-8 text-center">
                 <BookOpen className="w-16 h-16 text-content-muted mx-auto mb-4" strokeWidth={1.5} />
                 <h3 className="text-xl font-bold text-content-secondary mb-2">No flashcards yet</h3>
-                <p className="text-content-muted mb-6">Create your first AI-powered flashcard collection to get started.</p>
+                <p className="text-content-muted mb-6">Write your own cards, or have the AI make a set from your notes or a topic.</p>
                 <Button
                   onClick={() => setShowCreateForm(true)}
                   className="bg-content-primary text-base-950 hover:opacity-90"
@@ -1292,15 +1287,12 @@ const FlashcardsPage = () => {
               </Button>
             </Card>
           )}
-        </motion.div>
+        </div>
         )}
 
         {/* Public Flashcards Section */}
         {activeTab === 'public' && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="mb-12"
         >
           <div className="flex items-center gap-2 mb-6">
@@ -1313,18 +1305,15 @@ const FlashcardsPage = () => {
               <div className="w-8 h-8 border-2 border-content-primary border-t-transparent rounded-full animate-spin" />
             </div>
           ) : publicDecks.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {publicDecks.map((deck) => (
-                <motion.div
+                <div
                   key={deck.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  whileHover={{ scale: 1.02 }}
                 >
-                  <Card className="p-6 h-full hover:bg-base-850/50 transition-all duration-200 group">
+                  <Card className="p-6 h-full hover:bg-base-800 hover:border-border-strong transition-colors duration-150 group">
                     <div className="mb-4">
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-lg font-bold text-content-primary group-hover:text-content-muted transition-colors truncate">
+                        <h3 className="text-lg font-bold text-content-primary group-hover:text-content-muted transition-colors min-w-0 line-clamp-2 break-words">
                           {courseTitle(deck.title)}
                         </h3>
                         <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-base-800 text-content-muted whitespace-nowrap">
@@ -1392,7 +1381,7 @@ const FlashcardsPage = () => {
                       </Button>
                     </div>
                   </Card>
-                </motion.div>
+                </div>
               ))}
             </div>
           ) : (
@@ -1414,7 +1403,7 @@ const FlashcardsPage = () => {
               )}
             </Card>
           )}
-        </motion.div>
+        </div>
         )}
       </div>
       )}
@@ -1463,13 +1452,13 @@ const FlashcardsPage = () => {
                     <>
                       <Globe className="w-4 h-4" strokeWidth={1.5} />
                       <span className="text-sm font-medium">Public</span>
-                      <span className="text-xs text-content-muted ml-1">— Anyone can find and copy this deck</span>
+                      <span className="text-xs text-content-muted ml-1">Anyone can find and copy this deck</span>
                     </>
                   ) : (
                     <>
                       <Lock className="w-4 h-4" strokeWidth={1.5} />
                       <span className="text-sm font-medium">Private</span>
-                      <span className="text-xs text-content-muted ml-1">— Only you can see this deck</span>
+                      <span className="text-xs text-content-muted ml-1">Only you can see this deck</span>
                     </>
                   )}
                 </button>
@@ -1491,8 +1480,8 @@ const FlashcardsPage = () => {
                         </Button>
                       </div>
                       <div className="text-sm text-content-muted">
-                        <div className="mb-1"><strong>Q:</strong> {card.question}</div>
-                        <div><strong>A:</strong> {card.answer}</div>
+                        <div className="mb-1"><strong>Q:</strong> <LaTeXRenderer inline content={card.question} /></div>
+                        <div><strong>A:</strong> <LaTeXRenderer inline content={card.answer} /></div>
                       </div>
                     </div>
                   ))}

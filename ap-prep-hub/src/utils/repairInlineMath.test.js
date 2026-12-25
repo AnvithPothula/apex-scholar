@@ -1,4 +1,5 @@
-import { repairInlineMath } from './latexPreprocess';
+import katex from 'katex';
+import { preprocessContent, repairInlineMath } from './latexPreprocess';
 
 // Strings from real Practice MCQ sets (Nov 2026) where the model broke its $ pairs.
 test.each([
@@ -18,4 +19,17 @@ test('well-formed maths and money are left alone', () => {
     'plain text',
     '$$x^2$$',
   ]) expect(repairInlineMath(s)).toBe(s);
+});
+
+// A generated Calc AB question (2026-12-22) opened its $ and never closed it.
+it('closes maths that was opened and never closed', () => {
+  const body = '\\frac{d}{dx}\\left[\\int_{0}^{x^2} \\cos(t^2) dt\\right]';
+  const fixed = `What is the derivative $${body}$?`;
+  expect(preprocessContent(`What is the derivative $${body}?`)).toBe(fixed);
+  expect(repairInlineMath(`What is the derivative $${body}?`)).toBe(fixed);
+  expect(() => katex.renderToString(body)).not.toThrow();
+  expect(preprocessContent('If $x = 2$, then $\\frac{1}{x} is positive. Why?')).toBe('If $x = 2$, then $\\frac{1}{x}$ is positive. Why?');
+  expect(preprocessContent('So $f(x) = \\begin{cases} 1 & \\text{if this holds} \\end{cases}')).toBe('So $f(x) = \\begin{cases} 1 & \\text{if this holds} \\end{cases}$');
+  // Well-formed text and money stay as they are.
+  for (const t of ['Let $a \\le b$ and $c$.', 'It costs \\$5 and $\\frac{1}{2}$ more.']) expect(preprocessContent(t)).toBe(t);
 });

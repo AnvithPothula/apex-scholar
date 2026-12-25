@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // William Carlos Williams, "The Red Wheelbarrow" (1923), public domain in the US.
 export const WORDS = ['so', 'much', 'depends', 'upon', 'a', 'red', 'wheel', 'barrow', 'glazed', 'with', 'rain', 'water', 'beside', 'the', 'white', 'chickens'];
@@ -48,8 +49,8 @@ export default function LineBreakLab() {
   let n = -1;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Line and stanza breaks</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Line and stanza breaks</SimTitle>
       <div className="flex flex-wrap gap-2 mb-4">
         {Object.entries(PRESETS).map(([k, p]) => (
           <button key={k} type="button" aria-pressed={preset === k} onClick={() => setBreaks(p.breaks)}

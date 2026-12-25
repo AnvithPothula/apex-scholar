@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * Reinforcement schedules (AP Psychology 3.8.A.5) as cumulative records:
@@ -83,8 +84,8 @@ export default function ScheduleLab() {
   const line = r.points.map((v, t) => `${px(t).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · reinforcement schedules</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>reinforcement schedules</SimTitle>
       <div className="flex flex-wrap gap-2 mb-2" role="radiogroup" aria-label="Schedule">
         {SCHEDULES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={id === x.id} onClick={() => setId(x.id)} className={btn(id === x.id)}>{x.label}</button>)}
       </div>
@@ -93,18 +94,18 @@ export default function ScheduleLab() {
       </button>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block" role="img" aria-label={`${s.label}: ${r.responses} responses, ${r.reinforcers} reinforcers`}>
         {ext && <rect x={px(TICKS)} y={8} width={px(xMax) - px(TICKS)} height={py(0) - 8} fill="currentColor" className="text-base-750" />}
-        {ext && <text x={(px(TICKS) + px(xMax)) / 2} y={py(0) - 6} textAnchor="middle" fontSize="10" fill="currentColor" className="text-content-muted">no rewards</text>}
+        {ext && <text x={(px(TICKS) + px(xMax)) / 2} y={py(0) - 6} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">no rewards</text>}
         <line x1={PAD} y1={py(0)} x2={W - 6} y2={py(0)} stroke="currentColor" className="text-content-muted" />
         <line x1={PAD} y1={py(0)} x2={PAD} y2={8} stroke="currentColor" className="text-content-muted" />
         <text x={(W + PAD) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted">Time →</text>
         <text x={11} y={py(yMax / 2)} textAnchor="middle" fontSize="11" fill="currentColor" className="text-content-muted" transform={`rotate(-90 11 ${py(yMax / 2)})`}>Total responses</text>
-        <text x={PAD + 3} y={py(yMax) + 9} fontSize="10" fill="currentColor" className="text-content-muted">{yMax}</text>
+        <text x={PAD + 3} y={py(yMax) + 9} fontSize="11" fill="currentColor" className="text-content-muted">{yMax}</text>
         <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" className="text-primary-400" />
         {id !== 'crf' && r.rewards.map((t) => (
           <line key={t} x1={px(t)} y1={py(r.points[t])} x2={px(t) + 4} y2={py(r.points[t]) + 5} stroke="currentColor" strokeWidth="1.5" className="text-warning-400" />
         ))}
       </svg>
-      <p className="text-caption text-content-muted text-center mb-3">{id === 'crf' ? 'Every response is reinforced, so no ticks are drawn.' : 'Each yellow tick is a reinforcer. A steeper line means faster responding.'}</p>
+      <p className="text-caption text-content-muted text-center mb-3">{id === 'crf' ? 'Every response is reinforced, so no ticks are drawn.' : 'Each tick is a reinforcer. A steeper line means faster responding.'}</p>
       <div className="rounded bg-base-800 p-3" aria-live="polite">
         <div className="grid grid-cols-2 gap-2 text-body-sm mb-2">
           <span className="text-content-secondary">Responses</span><span className="font-semibold text-content-primary text-right">{r.responses}</span>

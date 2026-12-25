@@ -225,13 +225,8 @@ const SubjectCard = React.forwardRef(({ subject, isUserSubject }, ref) => (
   <motion.div ref={ref} layout exit={{ opacity: 0, y: -15 }}>
     <Link to={tutorPath(subject.id)} className="block h-full rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-content-muted">
       <Card
-        className={`h-full bg-base-850/80 backdrop-blur-sm border transition-all duration-200 relative rounded-md overflow-hidden hover:shadow-lg ${subject.color.border} ${subject.color.glow}`}
+        className="h-full bg-base-850 hover:bg-base-800 hover:border-border-strong transition-colors rounded-md"
       >
-        {/* Category color stripe at top for user subjects */}
-        {isUserSubject && (
-          <div className="h-0.5" style={{ backgroundColor: subject.color.accent }} />
-        )}
-
         <CardContent className="p-0">
           <div className={isUserSubject ? 'p-5' : 'p-4'}>
             <div className={`flex items-start gap-3 mb-2 ${isUserSubject ? 'text-base' : 'text-sm'}`}>

@@ -60,7 +60,7 @@ const MCQCard = ({ mcq, onSelect, disabled, initial = null }) => {
             ? 'bg-success-900/30 text-success-300'
             : 'bg-error-900/30 text-error-300'
         }`}>
-          {selectedIdx === correctIndex ? '✓ Correct!' : `✗ Incorrect — the answer is ${String.fromCharCode(65 + correctIndex)}.`}
+          {selectedIdx === correctIndex ? '✓ Correct!' : `✗ Incorrect. The answer is ${String.fromCharCode(65 + correctIndex)}.`}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
-import { Plus, Calendar, Brain, Settings2 } from "lucide-react";
+import { Plus, Calendar, ChevronDown, ListTodo, Settings2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { addDoc, collection, query, orderBy, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
@@ -7,6 +7,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { useConfirm } from "../contexts/ConfirmContext";
 import errorLogger from "../utils/errorLogger";
+import { classColor } from "../utils/subjectSearch";
 import { db } from "../config/firestore";
 import { TaskCard } from "../components/scheduler/TaskCard.jsx";
 import { TaskModal } from "../components/scheduler/TaskModal.jsx";
@@ -94,6 +95,7 @@ export default function SmartScheduler() {
   const confirm = useConfirm();
   const [tasks, setTasks] = useState([]);
   const [tasksLoaded, setTasksLoaded] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false); // phones only; from md up the list always shows
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [aiSchedule, setAiSchedule] = useState([]);
@@ -645,7 +647,7 @@ export default function SmartScheduler() {
                     <p className="text-sm text-content-primary">
                       New assignments came in from your class calendar.
                       <span className="block text-xs text-content-secondary mt-1">
-                        Click "Generate Smart Schedule" to include them in your schedule.
+                        Press “Plan my week” to include them.
                       </span>
                     </p>
                   </div>
@@ -667,9 +669,8 @@ export default function SmartScheduler() {
             onClick={() => generateIntelligentSchedule(false)}
             disabled={isLoadingPreferences || !scheduler || isGenerating}
           >
-            <Brain strokeWidth={1.5} size={14} className="mr-2"/>
             <span className="truncate">
-              {isLoadingPreferences ? 'Loading...' : isGenerating ? 'Generating...' : 'Generate Smart Schedule'}
+              {isLoadingPreferences ? 'Loading...' : isGenerating ? 'Planning...' : 'Plan my week'}
             </span>
           </Button>
           
@@ -701,7 +702,29 @@ export default function SmartScheduler() {
           <APExamDashboard />
         </div>
         
-        <div className="flex-1 overflow-hidden">
+        {/* Below md the page scrolls as one, so an open list would push the
+            schedule thousands of pixels down. */}
+        {tasks.length > 0 && (
+          <div className="md:hidden px-3 sm:px-4 pb-4">
+            <button
+              type="button"
+              aria-expanded={tasksOpen}
+              aria-controls="task-list"
+              onClick={() => setTasksOpen((open) => !open)}
+              className="w-full flex items-center gap-3 rounded-lg border border-border bg-base-850 p-4 text-left"
+            >
+              <ListTodo className="w-5 h-5 shrink-0 text-content-muted" strokeWidth={1.5} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-body-sm font-medium text-content-primary">Tasks</span>
+                <span className="block text-body-sm text-content-secondary">
+                  {tasks.length - doneTaskIds.size} to do{doneTaskIds.size > 0 && ` · ${doneTaskIds.size} done`}
+                </span>
+              </span>
+              <ChevronDown className={`w-4 h-4 shrink-0 text-content-muted transition-transform ${tasksOpen ? 'rotate-180' : ''}`} strokeWidth={1.5} />
+            </button>
+          </div>
+        )}
+        <div id="task-list" className={`flex-1 overflow-hidden ${tasks.length > 0 && !tasksOpen ? 'max-md:hidden' : ''}`}>
           <ScrollArea className="h-full px-3 sm:px-4">
             <div className="space-y-1 sm:space-y-2 pb-4">
               {tasks.map((task) => (
@@ -737,7 +760,7 @@ export default function SmartScheduler() {
       <div className="flex-1 bg-base-950 min-h-0">
         <div className="p-4 sm:p-6 h-full flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
-            <h3 className="text-lg sm:text-xl font-semibold font-display text-content-primary whitespace-nowrap">AI Study Schedule</h3>
+            <h3 className="text-lg sm:text-xl font-semibold font-display text-content-primary whitespace-nowrap">Your schedule</h3>
             <div className="flex items-center gap-2">
               {/* The toggle used to hide until a schedule existed, so deadlines
                   and exam dates had no calendar to show on. */}
@@ -787,11 +810,10 @@ export default function SmartScheduler() {
             </div>
           ) : scheduleViewMode === 'list' && (!Array.isArray(aiSchedule) || aiSchedule.length === 0) ? (
             <div className="text-center py-12 sm:py-16">
-              <Brain strokeWidth={1.5} size={48} className="sm:w-16 sm:h-16 mx-auto mb-4 text-content-disabled"/>
               <h4 className="text-base sm:text-lg font-medium text-content-secondary mb-2">No schedule yet</h4>
               {tasks.length === 0 ? (
                 <div>
-                  <p className="text-content-muted text-sm mb-4">Add tasks with deadlines, then generate a study schedule.</p>
+                  <p className="text-content-muted text-sm mb-4">Add tasks with deadlines, then plan your week around them.</p>
                   <Button
                     onClick={handleCreateTask}
                     className="bg-content-primary text-base-950 hover:opacity-90"
@@ -808,8 +830,7 @@ export default function SmartScheduler() {
                     disabled={isLoadingPreferences || !scheduler}
                     className="bg-content-primary text-base-950 hover:opacity-90"
                   >
-                    <Brain strokeWidth={1.5} size={16} className="mr-2"/>
-                    Generate Smart Schedule
+                    Plan my week
                   </Button>
                 </div>
               )}
@@ -830,7 +851,6 @@ export default function SmartScheduler() {
                   return (
                     <div key={dayIndex} className="bg-base-850 rounded-lg p-3 sm:p-4">
                       <h4 className="font-medium text-content-primary mb-2 sm:mb-3 flex items-center text-sm sm:text-base">
-                        <Calendar strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 mr-2"/>
                         {format(date, 'EEEE, MMM d')}
                         <span className="ml-2 text-xs text-content-muted">({daySchedule.length} {daySchedule.length === 1 ? 'session' : 'sessions'})</span>
                       </h4>
@@ -840,7 +860,7 @@ export default function SmartScheduler() {
                           No sessions scheduled for this day
                         </div>
                       ) : (
-                        <div className="space-y-1 sm:space-y-2">
+                        <div className="space-y-3 sm:space-y-4">
                           {daySchedule.map((item, index) => {
                             if (!item) return null;
 
@@ -854,11 +874,8 @@ export default function SmartScheduler() {
                                 type="button"
                                 key={uniqueKey}
                                 onClick={() => handleScheduleItemClick(item)}
-                                className={`w-full text-left p-2 sm:p-3 rounded border-l-4 hover:bg-base-750 ${
-                                  done
-                                    ? 'bg-success-900 border-success-500 opacity-60'
-                                    : 'bg-base-800 border-content-muted'
-                                }`}
+                                className={`w-full text-left pl-3 border-l-4 border-content-muted hover:bg-base-800 ${done ? 'opacity-60' : ''}`}
+                                style={{ borderLeftColor: classColor(item.subject) || undefined }}
                               >
                                 <div className="flex items-center justify-between">
                                   <div className="flex-1 min-w-0">

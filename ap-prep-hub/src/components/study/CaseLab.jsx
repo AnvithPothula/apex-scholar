@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 export const NOUNS = [
   { nom: 'puella', acc: 'puellam', en: 'girl' },
@@ -53,8 +54,8 @@ export default function CaseLab() {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · case lab</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>case lab</SimTitle>
       <div className="grid grid-cols-3 gap-2">
         {select('Subject', s, setS, NOUNS.map((n) => n.en))}
         {select('Object', o === s ? (s + 1) % NOUNS.length : o, setO, NOUNS.map((n) => n.en))}

@@ -33,8 +33,6 @@ export const LogoMark: React.FC<{ size?: number; glow?: boolean }> = ({
           width: "100%",
           height: "100%",
           objectFit: "contain",
-          // The artwork's corners are opaque black; round them off like an app icon.
-          borderRadius: "22%",
         }}
       />
     </div>

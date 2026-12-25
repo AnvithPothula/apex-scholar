@@ -481,6 +481,7 @@ Binomial probabilities can also be estimated by simulation: simulate many sets o
 
 Sort the situations below.`,
       blocks: [
+        { type: 'sim', sim: 'distribution-lab', props: { preset: 'binomial' } },
         {
           type: 'sim',
           sim: 'sort-buckets',
@@ -585,7 +586,7 @@ ${steps({
 - Most extreme $p\%$ on both sides: put half in each tail, $\tfrac{1}{2}\left(\tfrac{p}{100}\right)$. The middle 90% of heights runs from $64.5 \pm 1.645(2.5)$: about 60.4 to 68.6 in.
 
 Percentiles and proportions compare positions within or across normal distributions: a value at the 84th percentile beat about 84% of its distribution.`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'distribution-lab', props: { preset: 'normal' } }],
       precheck: {
         question: 'Test scores are approximately normal with mean 70 and SD 8. About what percent of scores are between 54 and 86?',
         choices: ['95%', '68%', '99.7%', '47.5%'],

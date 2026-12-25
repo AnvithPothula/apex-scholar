@@ -2,15 +2,16 @@ import { searchItems } from '../utils/subjectSearch';
 import React, { useState, useEffect } from 'react';
 import useScrollTopOn from '../hooks/useScrollTopOn';
 import useDocumentMeta from '../hooks/useDocumentMeta';
-import { motion } from 'framer-motion';
-import { Brain, Target, TrendingUp, Clock, Play, ArrowRight, Search, CheckCircle, BarChart3, Award, X, AlertCircle, Lightbulb, BookOpen, ChevronDown } from 'lucide-react';
-import { Button, Card, Badge, Input } from '../components/ui/UIComponents';
+import { ArrowRight, Search, CheckCircle, X, AlertCircle, Lightbulb, BookOpen, ChevronDown } from 'lucide-react';
+import { Button, Card, Input } from '../components/ui/UIComponents';
 import ProgressIndicator from '../components/ui/ProgressIndicator';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { packForSubject } from '../data/packs';
-import { AP_SUBJECTS, subjectName, subjectSlug } from '../constants/subjects';
+import { subjectName, subjectSlug } from '../constants/subjects';
+import { DIAGNOSTIC_SUBJECTS } from '../constants/diagnosticSubjects';
+import LaTeXRenderer from '../components/LaTeXRenderer';
 import geminiService, { RateLimitError } from '../services/geminiService';
 import { getBankQuestions } from '../services/questionBank';
 import errorLogger from '../utils/errorLogger';
@@ -19,21 +20,6 @@ import { recordPracticeTest } from '../services/activityTracker';
 import { levelFor, missedTopics as findMissedTopics } from '../services/mastery';
 import srs from '../services/srs';
 import { logResponses } from '../services/responseLog';
-
-// Subjects to exclude from diagnostics (no standard exam format or not suitable for practice tests)
-const EXCLUDED_SUBJECTS = [
-  'AP Music Theory',
-  'AP Research', 
-  'AP Seminar',
-  'AP 2-D Art and Design',
-  'AP 3-D Art and Design', 
-  'AP Drawing'
-];
-
-// Filtered subjects for diagnostics
-const DIAGNOSTIC_SUBJECTS = Object.fromEntries(
-  Object.entries(AP_SUBJECTS).filter(([key]) => !EXCLUDED_SUBJECTS.includes(key))
-);
 
 // Subject categories for better organization
 const SUBJECT_CATEGORIES = {
@@ -303,13 +289,13 @@ const DiagnosticTypes = () => {
     const recommendations = [];
 
     if (accuracy < 50) {
-      recommendations.push('Start with the course framework rather than practice questions — at this score the gaps are in the fundamentals, not in exam technique');
+      recommendations.push('Start with the course framework rather than practice questions. At this score the gaps are in the fundamentals, not in exam technique');
       recommendations.push('Work through one unit at a time and re-test that unit before moving on');
     } else if (accuracy < 70) {
       recommendations.push('Drill the topics you missed, then re-take this diagnostic to see if the score moves');
       recommendations.push('Read the explanation for every question you got wrong, not just the ones you guessed');
     } else {
-      recommendations.push('Solid base — move on to full-length practice tests for timing and stamina');
+      recommendations.push('Solid base. Move on to full-length practice tests for timing and stamina');
       recommendations.push('Use the review queue to keep the topics you already know from fading');
     }
 
@@ -373,7 +359,7 @@ const DiagnosticTypes = () => {
             <Card className="p-6 sm:p-12 text-center">
               <div className="w-16 h-16 border-4 border-content-muted border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
               <h2 className="text-xl sm:text-2xl font-bold text-content-primary mb-3">Generating diagnostic questions</h2>
-              <p className="text-content-muted mb-8">Writing personalized questions for {takingDiagnostic.name}.</p>
+              <p className="text-content-muted mb-8">Writing questions for {takingDiagnostic.name}.</p>
               {/* Elapsed time, because this is a multi-second AI call and a bare
                   spinner is indistinguishable from a hang. */}
               <ProgressIndicator label="Generating" className="max-w-sm mx-auto" />
@@ -464,7 +450,7 @@ const DiagnosticTypes = () => {
                     <ul className="space-y-2">
                       {diagnosticResult.weaknesses.map((weakness, index) => (
                         <li key={index} className="text-content-secondary flex items-center">
-                          <AlertCircle className="w-4 h-4 text-accent-400 mr-2" />
+                          <AlertCircle className="w-4 h-4 shrink-0 text-accent-400 mr-2" />
                           {weakness}
                         </li>
                       ))}
@@ -481,7 +467,7 @@ const DiagnosticTypes = () => {
                       <ul className="space-y-2">
                         {diagnosticResult.missedTopics.map((m, i) => (
                           <li key={i} className="text-content-secondary flex items-center">
-                            <AlertCircle className="w-4 h-4 text-accent-400 mr-2" />
+                            <AlertCircle className="w-4 h-4 shrink-0 text-accent-400 mr-2" />
                             {m}
                           </li>
                         ))}
@@ -505,7 +491,7 @@ const DiagnosticTypes = () => {
                 <ul className="space-y-2">
                   {diagnosticResult.recommendations.map((rec, index) => (
                     <li key={index} className="text-content-secondary flex items-center">
-                      <ArrowRight className="w-4 h-4 text-content-secondary mr-2" />
+                      <ArrowRight className="w-4 h-4 shrink-0 text-content-secondary mr-2" />
                       {rec}
                     </li>
                   ))}
@@ -551,9 +537,9 @@ const DiagnosticTypes = () => {
                             ) : (
                               <X className="w-4 h-4 text-error-400 mt-1 shrink-0" />
                             )}
-                            <p className="text-content-primary font-medium min-w-0 whitespace-pre-line">
-                              {qi + 1}. {q.question}
-                            </p>
+                            <div className="text-content-primary font-medium min-w-0 whitespace-pre-line">
+                              {qi + 1}. <LaTeXRenderer inline content={q.question} />
+                            </div>
                           </div>
                           <div className="space-y-2 ml-6">
                             {q.choices.map((choice, ci) => {
@@ -571,13 +557,13 @@ const DiagnosticTypes = () => {
                                 >
                                   <p className="text-content-primary">
                                     <span className="font-medium mr-2">{String.fromCharCode(65 + ci)}.</span>
-                                    {choice}
+                                    <LaTeXRenderer inline content={choice} />
                                     <span className="ml-2 text-content-muted">
                                       {isAnswer ? '(correct answer)' : '(your answer)'}
                                     </span>
                                   </p>
                                   {q.explanations?.[ci] && (
-                                    <p className="text-content-secondary mt-2">{q.explanations[ci]}</p>
+                                    <div className="text-content-secondary mt-2"><LaTeXRenderer content={q.explanations[ci]} /></div>
                                   )}
                                 </div>
                               );
@@ -660,7 +646,7 @@ const DiagnosticTypes = () => {
               {questions[currentQuestionIndex] && (
                 <Card className="p-8 mb-6">
                   <h2 className={`text-content-primary mb-6 whitespace-pre-line ${questions[currentQuestionIndex].question.includes('\n\n') ? 'text-body font-medium leading-relaxed' : 'text-xl font-bold'}`}>
-                    {questions[currentQuestionIndex].question}
+                    <LaTeXRenderer content={questions[currentQuestionIndex].question} />
                   </h2>
                   <div className="space-y-3">
                     {questions[currentQuestionIndex].choices.map((choice, index) => (
@@ -674,7 +660,7 @@ const DiagnosticTypes = () => {
                         }`}
                       >
                         <span className="font-medium mr-3">{String.fromCharCode(65 + index)}.</span>
-                        {choice}
+                        <LaTeXRenderer inline content={choice} />
                       </button>
                     ))}
                   </div>
@@ -703,42 +689,30 @@ const DiagnosticTypes = () => {
         // Main Diagnostics Page
         <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6 sm:mb-8 md:mb-12"
-        >
-          <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
-            <div className="p-2 sm:p-3 md:p-4 bg-base-750 rounded-sm md:rounded-md shadow-raised">
-              <Brain className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-content-primary" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary font-display">
-              AI Diagnostics
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base md:text-lg text-content-secondary max-w-3xl mx-auto px-2">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary font-display mb-2">
+            Diagnostics
+          </h1>
+          <p className="text-sm sm:text-base text-content-secondary max-w-2xl">
             A quick 15-question check for each of {Object.keys(DIAGNOSTIC_SUBJECTS).length} AP subjects. See which
             topics you already know and which ones to study first.
           </p>
-        </motion.div>
+        </div>
 
         {/* Search and Filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="mb-8"
         >
           <Card className="p-6">
-            <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex flex-col gap-4">
               {/* Search */}
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-content-muted" />
+              <div className="relative">
                 <Input
-                  placeholder="Search AP subjects for diagnostic assessment..."
+                  icon={Search}
+                  placeholder="Search AP subjects"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-12"
                 />
               </div>
 
@@ -764,16 +738,13 @@ const DiagnosticTypes = () => {
               {filteredSubjects.length} diagnostic{filteredSubjects.length !== 1 ? 's' : ''} available
             </div>
           </Card>
-        </motion.div>
+        </div>
 
-        {/* Popular Diagnostics */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+        {/* Popular subjects */}
+        <div
           className="mb-8"
         >
-          <h2 className="text-xl font-bold text-content-primary mb-4">Popular Diagnostics</h2>
+          <h2 className="text-xl font-bold text-content-primary mb-4">Popular</h2>
           <div className="grid md:grid-cols-4 gap-4">
             {['AP Calculus AB', 'AP Biology', 'AP U.S. History', 'AP Chemistry'].map((subjectName) => {
               const subjectEntry = Object.entries(DIAGNOSTIC_SUBJECTS).find(([key]) => key === subjectName);
@@ -783,7 +754,7 @@ const DiagnosticTypes = () => {
               return (
                 // Card renders a plain <div>, so a bare onClick was unreachable
                 // by keyboard and unannounced to screen readers.
-                <Card key={key} className="p-4 hover:bg-base-850 transition-colors cursor-pointer group focus:outline-none focus:ring-2 focus:ring-content-muted"
+                <Card key={key} className="p-4 flex flex-col hover:bg-base-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-content-muted"
                       role="button"
                       tabIndex={0}
                       aria-label={`Start ${subject.name} diagnostic`}
@@ -794,23 +765,14 @@ const DiagnosticTypes = () => {
                         }
                       }}
                       onClick={() => handleStartDiagnostic(key)}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Badge variant="secondary" className="text-xs">Popular</Badge>
-                    {/* A hardcoded "1.2k+ taken" used to sit here, identical on
-                        every card regardless of reality. Invented engagement
-                        numbers are not worth the trust they cost. */}
-                  </div>
-                  <h3 className="font-semibold text-content-primary mb-2 group-hover:text-content-primary transition-colors">
+                  <h3 className="font-semibold text-content-primary mb-2">
                     {subject.name}
                   </h3>
                   <p className="text-sm text-content-muted mb-4">
-                    Comprehensive diagnostic covering all major concepts and skills.
+                    {subject.description}
                   </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-content-muted text-sm">
-                      <Clock className="w-4 h-4" />
-                      <span>15-20 min</span>
-                    </div>
+                  <div className="mt-auto flex items-center justify-between">
+                    <span className="text-content-muted text-sm">15-20 min</span>
                     {/* Visual affordance only — the whole card is the button, so
                         a real nested <Button> would be an invalid nested control
                         and a second tab stop for the same action. */}
@@ -818,7 +780,6 @@ const DiagnosticTypes = () => {
                       aria-hidden="true"
                       className="inline-flex items-center h-8 px-3 text-xs rounded-md bg-content-primary text-base-950 font-medium"
                     >
-                      <Play className="w-4 h-4 mr-1" />
                       Start
                     </span>
                   </div>
@@ -826,23 +787,16 @@ const DiagnosticTypes = () => {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
         {/* All Diagnostics Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+        <div
         >
-          <h2 className="text-xl font-bold text-content-primary mb-6">All Diagnostic Assessments</h2>
+          <h2 className="text-xl font-bold text-content-primary mb-4">All subjects</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredSubjects.map(([key, subject], index) => (
-              <motion.div
+              <div
                 key={key}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * (index % 6) }}
-                whileHover={{ scale: 1.02 }}
                 className="cursor-pointer"
               >
                 {/* The wrapper already had cursor-pointer and the Start button
@@ -855,39 +809,13 @@ const DiagnosticTypes = () => {
                 <Card
                   role="presentation"
                   onClick={() => handleStartDiagnostic(key)}
-                  className="p-6 h-full hover:bg-base-850 transition-all duration-200 group border-border hover:border-border-strong">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-lg font-bold text-content-primary group-hover:text-content-primary transition-colors">
-                          {subject.name}
-                        </h3>
-                      </div>
-                      <p className="text-sm text-content-muted leading-relaxed mb-4">
-                        {subject.description || `Comprehensive diagnostic covering fundamental concepts, skills, and real-world applications for ${subject.name}.`}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Diagnostic Info */}
-                  <div className="grid grid-cols-2 gap-4 mb-4 text-xs">
-                    <div className="flex items-center gap-2 text-content-muted">
-                      <Clock className="w-4 h-4" />
-                      <span>15 questions</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-content-muted">
-                      <BarChart3 className="w-4 h-4" />
-                      <span>Spread across topics</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-content-muted">
-                      <Target className="w-4 h-4" />
-                      <span>Skill assessment</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-content-muted">
-                      <TrendingUp className="w-4 h-4" />
-                      <span>Study plan</span>
-                    </div>
-                  </div>
+                  className="p-6 h-full flex flex-col hover:bg-base-800 transition-colors">
+                  <h3 className="text-lg font-bold text-content-primary mb-2">
+                    {subject.name}
+                  </h3>
+                  <p className="text-sm text-content-muted leading-relaxed mb-4">
+                    {subject.description}
+                  </p>
 
                   {/* Action Button */}
                   <Button
@@ -895,15 +823,13 @@ const DiagnosticTypes = () => {
                       e.stopPropagation();
                       handleStartDiagnostic(key);
                     }}
-                    className="w-full"
+                    className="w-full mt-auto"
                     aria-label={`Start ${subject.name} diagnostic`}
                   >
-                    <Brain className="w-4 h-4 mr-2" />
-                    Start Diagnostic
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                    Start diagnostic
                   </Button>
                 </Card>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -926,75 +852,37 @@ const DiagnosticTypes = () => {
               </Button>
             </div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Benefits Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mt-12"
-        >
-          <Card className="p-8 bg-base-800 border-content-muted/30">
-            <h2 className="text-2xl font-bold text-content-primary mb-6 text-center">
-              Why Take AI Diagnostic Assessments?
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="text-center">
-                <div className="p-3 bg-success-500/20 rounded-lg w-fit mx-auto mb-4">
-                  <CheckCircle className="w-6 h-6 text-success-400" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Identify Knowledge Gaps</h3>
-                <p className="text-sm text-content-muted">
-                  Quickly discover which topics you've mastered and which need more attention
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="p-3 bg-content-primary/20 rounded-lg w-fit mx-auto mb-4">
-                  <TrendingUp className="w-6 h-6 text-content-muted" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Track Progress</h3>
-                <p className="text-sm text-content-muted">
-                  Monitor your improvement over time with detailed analytics and insights
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="p-3 bg-base-800 rounded-lg w-fit mx-auto mb-4">
-                  <Award className="w-6 h-6 text-content-muted" />
-                </div>
-                <h3 className="font-semibold text-content-primary mb-2">Optimize Study Time</h3>
-                <p className="text-sm text-content-muted">
-                  Focus your efforts on areas where you'll see the biggest improvement
-                </p>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
+        {/* What the results are for */}
+        <section className="mt-12 max-w-2xl">
+          <h2 className="text-xl font-bold text-content-primary mb-2">What you get</h2>
+          <p className="text-content-secondary">
+            A score for each topic, the ones to study first, and an explanation for every question.
+            Anything you miss goes into Review and comes back until you get it right.
+          </p>
+        </section>
 
         {/* Call to Action */}
         {!user && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
+          <div
             className="mt-12 text-center"
           >
             <Card className="p-8 bg-base-800 border-content-muted/30">
               <h2 className="text-2xl font-bold text-content-primary mb-4">
-                Sign Up to Save Your Results
+                Sign up to save your results
               </h2>
               <p className="text-lg text-content-secondary mb-6 max-w-2xl mx-auto">
-                Create a free account to track your diagnostic results over time, 
-                get personalized study recommendations, and access detailed analytics.
+                Your results, and what to study next, are saved to your account. Accounts are free.
               </p>
               <Button
                 onClick={() => navigate('/login', { state: { from: location } })}
                 className="bg-content-primary hover:bg-content-primary px-8 py-3 text-lg"
               >
-                Get Started Free
+                Create an account
               </Button>
             </Card>
-          </motion.div>
+          </div>
         )}
       </div>
       )}

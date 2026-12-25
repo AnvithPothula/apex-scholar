@@ -1,4 +1,5 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
+import { Picker, Readout, SimCard, Slider, useFrame, useSmooth } from './plot';
 
 // Ideal vs real gas (AP Chemistry 3.4–3.6). Modeled on the "Ideal Gas Law
 // Interactive Simulator" MicroSim in Dan McCreary's Chemistry (CC BY-NC-SA
@@ -30,68 +31,67 @@ export function gasState({ gas = 'N2', n = 1, T = 300, V = 10 }) {
   return { ideal, real, z, notes };
 }
 
-/** Particle snapshot: count from n, spread over a box whose width tracks V, arrows whose length tracks speed (√(T/M)). */
-export function particles({ n, V, T, M }, boxW, boxH) {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const count = Math.round(n * 10);
-  const speed = 9 * Math.sqrt(T / M / (300 / 28)); // N₂ at 300 K draws 9 px arrows
-  return Array.from({ length: count }, () => {
-    const ang = rnd() * 2 * Math.PI;
-    return { x: 6 + rnd() * (boxW - 12), y: 6 + rnd() * (boxH - 12), dx: Math.cos(ang) * speed, dy: Math.sin(ang) * speed };
-  });
+/** Typical speed in the drawing (px/s): √(T/M), so N₂ at 300 K crosses the full box in about 3 s. */
+export const drawSpeed = (T, M) => 90 * Math.sqrt(T / M / (300 / 28));
+
+/** Move one particle for dt seconds inside a w × h box, bouncing off the walls. Positions are 0–1 of the box, so the piston can move freely. */
+export function bounce(d, dt, speed, w, h) {
+  const go = (pos, dir, size) => {
+    let p = pos + (dir * speed * dt) / size;
+    let v = dir;
+    if (p < 0) { p = Math.min(1, -p); v = Math.abs(v); }
+    if (p > 1) { p = Math.max(0, 2 - p); v = -Math.abs(v); }
+    return [p, v];
+  };
+  const [x, vx] = go(d.x, d.vx, w);
+  const [y, vy] = go(d.y, d.vy, h);
+  return { ...d, x, y, vx, vy };
 }
 
+const MAX_DOTS = 30; // 3 mol, 0.1 mol each
+const START = Array.from({ length: MAX_DOTS }, (_, i) => {
+  const a = i * 2.39996;
+  const k = 0.6 + 0.8 * ((i * 0.7548777) % 1); // molecules at one temperature have a spread of speeds
+  return { x: (i * 0.618034 + 0.1) % 1, y: (i * 0.7548777 + 0.3) % 1, vx: Math.cos(a) * k, vy: Math.sin(a) * k };
+});
+
 const fmt = (p) => (!Number.isFinite(p) ? '—' : p >= 100 ? p.toFixed(0) : p >= 10 ? p.toFixed(1) : p.toFixed(2));
-const btn = (on) => `px-3 py-1.5 rounded-md text-body-sm border ${on ? 'border-primary-500 bg-base-800 text-content-primary' : 'border-border-strong text-content-secondary'}`;
-const W = 300, H = 120, MAXW = 260;
+const W = 320, H = 150, PAD = 8, R_DOT = 4, MAXW = W - 2 * PAD - 60;
 
 export default function GasLab() {
-  const clip = `gas${useId().replace(/[^a-z0-9]/gi, '')}`;
   const [gas, setGas] = useState('N2');
   const [n, setN] = useState(1);
   const [T, setT] = useState(300);
   const [V, setV] = useState(10);
+  const [dots, setDots] = useState(START);
   const g = GASES.find((x) => x.id === gas);
   const s = gasState({ gas, n, T, V });
-  const boxW = 30 + (MAXW - 30) * (V / 25);
-  const dots = particles({ n, V, T, M: g.M }, boxW, H - 20);
-  const slider = (label, value, set, min, max, step, unit) => (
-    <label className="block text-body-sm text-content-secondary">
-      <span className="flex justify-between"><span>{label}</span><span className="font-semibold text-content-primary">{value}{unit}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="w-full accent-primary-500" aria-label={label} />
-    </label>
-  );
+  const d = useSmooth({ w: 34 + (MAXW - 34) * (V / 25), heat: (T - 100) / 500 });
+  const inner = [d.w - 2 * R_DOT, H - 2 * PAD - 2 * R_DOT];
+  const ref = useFrame((dt) => setDots((all) => all.map((x) => bounce(x, dt, drawSpeed(T, g.M), ...inner))));
+  const count = Math.round(n * 10);
+  const hot = d.heat;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · ideal and real gases</p>
-      <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Gas">
-        {GASES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={gas === x.id} onClick={() => setGas(x.id)} className={btn(gas === x.id)}>{x.label}</button>)}
-      </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block" role="img" aria-label={`${Math.round(n * 10)} particles in ${V} L at ${T} K`}>
-        <clipPath id={clip}><rect x="10" y="10" width={boxW} height={H - 20} /></clipPath>
-        <rect x="10" y="10" width={boxW} height={H - 20} fill="none" stroke="currentColor" strokeWidth="2" className="text-content-muted" />
-        <rect x={10 + boxW} y="6" width="6" height={H - 12} fill="currentColor" className="text-content-secondary" />
-        <g clipPath={`url(#${clip})`}>{dots.map((d, i) => (
-          <g key={i} transform="translate(10 10)">
-            <line x1={d.x} y1={d.y} x2={d.x + d.dx} y2={d.y + d.dy} stroke="currentColor" strokeWidth="1" className="text-warning-400" />
-            <circle cx={d.x} cy={d.y} r="3" fill="currentColor" className="text-primary-400" />
-          </g>
-        ))}</g>
+    <SimCard title="ideal and real gases">
+      <Picker label="Gas" list={GASES} id={gas} onPick={setGas} />
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block" role="img" aria-label={`${count} particles in ${V} L at ${T} K`}>
+        <rect x={PAD} y={PAD} width={d.w} height={H - 2 * PAD} className="fill-info-900" opacity={1 - hot} />
+        <rect x={PAD} y={PAD} width={d.w} height={H - 2 * PAD} className="fill-error-900" opacity={hot} />
+        {dots.slice(0, count).map((x, i) => (
+          <circle key={i} cx={PAD + R_DOT + x.x * inner[0]} cy={PAD + R_DOT + x.y * inner[1]} r={R_DOT} className="fill-primary-400" />
+        ))}
+        <path d={`M${W - PAD} ${PAD} H${PAD} V${H - PAD} H${W - PAD}`} fill="none" strokeWidth="3" strokeLinejoin="round" className="stroke-content-muted" />
+        <rect x={PAD + d.w} y={PAD + 1.5} width="9" height={H - 2 * PAD - 3} rx="2" className="fill-content-secondary" />
+        <rect x={PAD + d.w + 9} y={H / 2 - 4} width={Math.max(0, W - PAD - d.w - 9)} height="8" className="fill-border-strong" />
       </svg>
-      <p className="text-caption text-content-muted text-center mb-3">Each dot is 0.1 mol. The piston sits at the volume; arrow length shows average speed.</p>
-      <div className="space-y-2 mb-3">
-        {slider('Moles, n', n, setN, 0.5, 3, 0.5, ' mol')}
-        {slider('Temperature, T', T, setT, 100, 600, 10, ' K')}
-        {slider('Volume, V', V, setV, 0.2, 25, 0.2, ' L')}
-      </div>
-      <div className="rounded bg-base-800 p-3" aria-live="polite">
-        <div className="flex justify-between gap-3 text-body-sm"><span className="text-content-secondary">Ideal pressure, nRT/V</span><span className="font-semibold text-content-primary whitespace-nowrap">{fmt(s.ideal)} atm</span></div>
-        <div className="flex justify-between gap-3 text-body-sm"><span className="text-content-secondary">Real {g.label} pressure</span><span className="font-semibold text-content-primary whitespace-nowrap">{fmt(s.real)} atm</span></div>
-        <div className="flex justify-between gap-3 text-body-sm mb-2"><span className="text-content-secondary">PV/nRT (1 = ideal)</span><span className="font-semibold text-content-primary whitespace-nowrap">{Number.isFinite(s.z) ? s.z.toFixed(2) : '—'}</span></div>
-        <ul className="list-disc pl-5 text-body-sm text-content-secondary space-y-0.5">{s.notes.map((t) => <li key={t}>{t}</li>)}</ul>
-      </div>
-    </div>
+      <p className="text-caption text-content-muted text-center">Each dot is 0.1 mol. Heavier molecules move more slowly at the same temperature.</p>
+      <Slider label="Moles, n" value={n} text={`${n} mol`} min="0.5" max="3" step="0.5" onChange={setN} />
+      <Slider label="Temperature, T" value={T} text={`${T} K`} min="100" max="600" step="10" onChange={setT} />
+      <Slider label="Volume, V" value={V} text={`${V} L`} min="0.2" max="25" step="0.2" onChange={setV} />
+      <Readout rows={[['Ideal pressure, nRT/V', `${fmt(s.ideal)} atm`], [`Real ${g.label} pressure`, `${fmt(s.real)} atm`], ['PV/nRT (1 = ideal)', Number.isFinite(s.z) ? s.z.toFixed(2) : '—']]}>
+        <ul className="list-disc pl-5 space-y-0.5">{s.notes.map((t) => <li key={t}>{t}</li>)}</ul>
+      </Readout>
+    </SimCard>
   );
 }

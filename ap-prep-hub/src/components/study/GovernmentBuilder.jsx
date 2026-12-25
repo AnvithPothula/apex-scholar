@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // Give the national government powers the Articles of Confederation lacked
 // and see which crises of the 1780s each one solves and which Anti-Federalist
@@ -69,8 +70,8 @@ export default function GovernmentBuilder() {
   const preset = (p) => { setPowers(p.on); setRights(p.rights); };
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Build a national government</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Build a national government</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3">
         {PRESETS.map((p) => (
           <button key={p.label} type="button" onClick={() => preset(p)} className={`${btn} ${off}`}>{p.label}</button>

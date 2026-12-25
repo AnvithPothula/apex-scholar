@@ -310,7 +310,7 @@ export default function DeveloperSettings({ onClose }) {
                                 <div className="space-y-4">
                                     {STAT_GROUPS.map((group) => (
                                         <div key={group.key}>
-                                            <p className="text-xs uppercase tracking-wide text-content-muted mb-2">{group.label}</p>
+                                            <p className="text-xs text-content-muted mb-2">{group.label}</p>
                                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                                 {group.items.map((item) => {
                                                     const value = siteStats[group.key]?.[item.key];

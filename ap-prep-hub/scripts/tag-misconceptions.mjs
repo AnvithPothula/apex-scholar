@@ -18,6 +18,7 @@
  * `ruleTags()`, an independent regex read of the stored explanation. Agreement
  * where the rule is confident is a precision estimate that costs no labelling.
  */
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,6 +93,11 @@ async function callModel(prompt) {
   return JSON.parse(text);
 }
 
+// What a tag was made from. Questions get rewritten in place, so a tag only
+// counts as done while the question still matches the one the model read.
+const fingerprint = (q) => createHash('sha1')
+  .update(JSON.stringify([q.question, q.choices, q.correctAnswer])).digest('hex').slice(0, 12);
+
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 function buildPrompt(item) {
   const key = item.stored_answer ?? item.correctAnswer;
@@ -143,9 +149,11 @@ if (args.firestore && !args.force) {
   const { getAdminApp } = await import(path.join(ROOT, 'netlify/lib/firebaseAdmin.js'));
   const done = new Map();
   (await getAdminApp().app.firestore().collection('questionBankTags').get())
-    .forEach((d) => done.set(d.id, new Set(Object.keys(d.data().items || {}))));
+    .forEach((d) => done.set(d.id, d.data()));
   const before = items.length;
-  items = items.filter((i) => !done.get(i.source_bundle)?.has(String(i.bundleIndex)));
+  const tagsOf = (i) => done.get(i.source_bundle)?.items?.[i.bundleIndex];
+  items = items.filter((i) => !tagsOf(i) || done.get(i.source_bundle).from?.[i.bundleIndex] !== fingerprint(i))
+    .sort((a, b) => !!tagsOf(a) - !!tagsOf(b)); // never tagged first, then the ones rewritten since
   if (before !== items.length) console.log(`resuming: ${before - items.length} already tagged, ${items.length} to go`);
 }
 
@@ -164,55 +172,67 @@ if (args.apply) {
   flushDb = app.firestore();
 }
 
-let pending = new Map();   // bundleId -> { [itemIndex]: tags }
+let pending = new Map();   // bundleId -> { items: { [itemIndex]: tags }, from: { [itemIndex]: fingerprint } }
 let applied = 0;
 
 async function flush() {
   if (!flushDb || !pending.size) return;
-  for (const [bundle, items_] of pending) {
+  const batch = pending;
+  pending = new Map(); // swapped first: other workers keep queueing while this writes
+  for (const [bundle, { items: items_, from }] of batch) {
     // merge:true deep-merges the `items` map, so repeated partial flushes
     // accumulate instead of overwriting earlier ones in the same bundle.
     await flushDb.collection('questionBankTags').doc(bundle).set(
-      { items: items_, taggedAt: new Date(), model: lastModel, taxonomyVersion: 1 },
+      { items: items_, from, taggedAt: new Date(), model: lastModel, taxonomyVersion: 1 },
       { merge: true }
     );
     applied += Object.keys(items_).length;
   }
-  pending = new Map();
 }
 
 const results = [];
 let failed = 0;
-for (let n = 0; n < items.length; n++) {
-  const item = items[n];
-  try {
-    const tags = (await callModel(buildPrompt(item))).filter((t) => isTag(t.tag));
-    results.push({ id: item.id, subject: item.subject, tags });
-  } catch (e) {
-    if (e instanceof BudgetExhaustedError) {
-      // Today's share is spent. Stop here; everything tagged so far is saved
-      // by the final flush, and --resume picks up the rest tomorrow.
-      console.log(`\n  stopping: ${e.message}`);
-      break;
+let next = 0;
+let finished = 0;
+let spent = false;
+async function worker() {
+  while (!spent && next < items.length) {
+    const item = items[next++];
+    const key = item.stored_answer ?? item.correctAnswer;
+    let tags = [];
+    try {
+      tags = (await callModel(buildPrompt(item)))
+        .filter((t) => isTag(t.tag) && t.choiceIndex !== key && item.choices[t.choiceIndex] !== undefined);
+      results.push({ id: item.id, subject: item.subject, tags });
+    } catch (e) {
+      if (e instanceof BudgetExhaustedError) {
+        // Today's share is spent. Stop here; everything tagged so far is saved
+        // by the final flush, and a re-run picks up the rest tomorrow.
+        if (!spent) console.log(`\n  stopping: ${e.message}`);
+        spent = true;
+        break;
+      }
+      failed++;
+      results.push({ id: item.id, subject: item.subject, tags: [], error: e.message });
     }
-    failed++;
-    results.push({ id: item.id, subject: item.subject, tags: [], error: e.message });
+    if (flushDb && tags.length && item.source_bundle) {
+      if (!pending.has(item.source_bundle)) pending.set(item.source_bundle, { items: {}, from: {} });
+      const p = pending.get(item.source_bundle);
+      p.items[item.bundleIndex] = tags.map((t) => ({
+        choiceIndex: t.choiceIndex, tag: t.tag, concept: String(t.concept || '').slice(0, 80),
+      }));
+      p.from[item.bundleIndex] = fingerprint(item);
+    }
+    finished++;
+    if (finished % 25 === 0) await flush();
+    if (finished % 10 === 0 || finished === items.length) {
+      process.stdout.write(`\r  ${finished}/${items.length} (${failed} failed, ${applied} saved)          `);
+    }
   }
-  // Queue this item's tags for the next flush.
-  const last = results[results.length - 1];
-  if (flushDb && last?.tags?.length && item.source_bundle) {
-    if (!pending.has(item.source_bundle)) pending.set(item.source_bundle, {});
-    pending.get(item.source_bundle)[String(item.bundleIndex)] = last.tags.map((t) => ({
-      choiceIndex: t.choiceIndex, tag: t.tag, concept: String(t.concept || '').slice(0, 80),
-    }));
-  }
-  if ((n + 1) % 25 === 0) await flush();
-
-  if ((n + 1) % 10 === 0 || n === items.length - 1) {
-    process.stdout.write(`\r  ${n + 1}/${items.length} (${failed} failed, ${applied} saved)          `);
-  }
-  // No fixed sleep: the pool paces each key to its per-minute limit.
 }
+// No fixed sleep: the pool paces each key to its per-minute limit. A few at a
+// time keeps well under it, so students still get answers during a run.
+await Promise.all(Array.from({ length: Number(args.workers) || 4 }, worker));
 console.log(`\n  quota used today: ${pool.summary()}`);
 console.log('\n');
 

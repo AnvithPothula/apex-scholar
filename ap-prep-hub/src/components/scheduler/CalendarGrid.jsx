@@ -26,15 +26,17 @@ import { db } from '../../config/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import { examTopRem } from '../../utils/examTime';
 import { insertBreaks } from '../../utils/scheduleBreaks';
+import { classColor } from '../../utils/subjectSearch';
 
 // Only shades the theme defines (400/500/900). The old `bg-warning-900/50` and
 // `text-warning-200` classes don't exist, so every session drew as bare text.
+// The bar on the left is the class's color, so difficulty is only the tint.
 const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
-      case "Easy": return "bg-success-900 border-success-500";
-      case "Medium": return "bg-warning-900 border-warning-500";
-      case "Hard": return "bg-error-900 border-error-500";
-      default: return "bg-base-800 border-border-strong";
+      case "Easy": return "bg-success-900";
+      case "Medium": return "bg-warning-900";
+      case "Hard": return "bg-error-900";
+      default: return "bg-base-800";
     }
 };
 
@@ -108,8 +110,9 @@ const WeekViewTask = ({ task, onTaskClick }) => {
                 left: '0.25rem',
                 right: '0.25rem',
                 zIndex: 20,
+                borderLeftColor: classColor(task.subject) || undefined,
             }}
-            className={`p-2 rounded-sm border-l-4 text-xs font-medium cursor-pointer transition-all duration-200 overflow-hidden shadow-raised hover:shadow-floating ${getDifficultyColor(task.difficulty)} ${task.completed ? 'opacity-60' : ''}`}
+            className={`p-2 rounded-sm border-l-4 border-content-muted text-xs font-medium cursor-pointer transition-all duration-200 overflow-hidden shadow-raised hover:shadow-floating ${getDifficultyColor(task.difficulty)} ${task.completed ? 'opacity-60' : ''}`}
             role="button"
             tabIndex={0}
             aria-label={`${task.name}, ${format(start, 'h:mm a')} to ${format(end, 'h:mm a')}${task.completed ? ', done' : ''}`}
@@ -275,7 +278,7 @@ export default function CalendarGrid({
               <div key={d.toISOString()} data-today={isTodayDateFns(d) || undefined} data-selected={isSameDay(d, currentDate) || undefined} className="p-4 text-center border-b border-border-subtle bg-base-900 sticky top-0 z-40">
                 <div className="font-semibold text-content-primary flex items-center justify-center gap-2">
                   {format(d, "EEE")}
-                  {exams.length > 0 && <div className="w-2 h-2 bg-error-500 rounded-full animate-pulse" title={examTitle(exams)}></div>}
+                  {exams.length > 0 && <div className="w-2 h-2 bg-error-500 rounded-full" title={examTitle(exams)}></div>}
                 </div>
                 <div
                   className={`text-lg mt-1 w-8 h-8 rounded-full flex items-center justify-center mx-auto ${
@@ -439,7 +442,7 @@ export default function CalendarGrid({
                   {format(day, 'd')}
                 </button>
                 {exams.length > 0 && (
-                  <div className="hidden sm:block w-2 h-2 bg-error-500 rounded-full animate-pulse" title={examTitle(exams)}></div>
+                  <div className="hidden sm:block w-2 h-2 bg-error-500 rounded-full" title={examTitle(exams)}></div>
                 )}
               </div>
 
@@ -480,15 +483,13 @@ export default function CalendarGrid({
                 
                 {/* Review Schedule Items */}
                 {reviewItems.map((item, index) => (
-                  <motion.div
+                  <div
                     key={`review-${index}`}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
                     className="bg-info-900 border-l-2 border-info-400 p-1 rounded-sm text-xs text-content-primary truncate"
                     title={item.description}
                   >
                     📚 {item.unit || 'Review'}
-                  </motion.div>
+                  </div>
                 ))}
 
                 {getDeadlinesForDate(day).map((t) => <DueChip key={`due-${t.id}`} task={t} onClick={onDeadlineClick} />)}
@@ -501,7 +502,8 @@ export default function CalendarGrid({
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
-                    className={`border-l-2 p-1 rounded-sm truncate cursor-pointer text-xs text-content-primary ${getDifficultyColor(task.difficulty)} ${task.completed ? 'line-through opacity-60' : ''}`}
+                    style={{ borderLeftColor: classColor(task.subject) || undefined }}
+                    className={`border-l-4 border-content-muted p-1 rounded-sm truncate cursor-pointer text-xs text-content-primary ${getDifficultyColor(task.difficulty)} ${task.completed ? 'line-through opacity-60' : ''}`}
                     role="button"
                     tabIndex={0}
                     onClick={(e) => { e.stopPropagation(); onTaskClick(task); }}

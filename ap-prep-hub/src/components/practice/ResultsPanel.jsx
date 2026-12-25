@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { RotateCw, Brain, CheckCircle, X, Target, TrendingUp, Trophy, FileQuestion, HelpCircle, Printer, Sparkles, MinusCircle } from 'lucide-react';
+import { RotateCw, CheckCircle, X, Target, TrendingUp, Trophy, FileQuestion, HelpCircle, Printer, MinusCircle } from 'lucide-react';
 import { Button, Card, Badge, Input } from '../ui/UIComponents';
 import { createPageUrl } from '../../utils/helpers';
 import { estimateForSavedTest, calculatorUrl } from '../../utils/testToScore';
@@ -11,7 +10,6 @@ import LaTeXRenderer from '../LaTeXRenderer';
 import { buildRubricItems, attachScoresToRubric } from '../../utils/testUtils';
 import { buildWhyWrongPrompt, missFromResult, resultStatus, wasSkipped } from '../../utils/whyWrong';
 import SourcePane, { hasSourceMaterial } from './SourcePane';
-import { staggerContainer, staggerItem, shakeWrong, popCorrect } from '../../utils/animations';
 
 const ResultsPanel = ({
   testResults,
@@ -81,9 +79,7 @@ const ResultsPanel = ({
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Results Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="text-center mb-6 sm:mb-8 md:mb-12"
         >
           <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
@@ -97,16 +93,13 @@ const ResultsPanel = ({
           <p className="text-sm sm:text-base md:text-lg text-content-secondary">
             {selectedSubject} • {selectedSection === 'mcq' ? 'Multiple Choice' : selectedSection === 'frq' ? 'Free Response' : 'Full Test'}
           </p>
-        </motion.div>
+        </div>
 
         {/* Missed questions are already queued for spaced repetition by
             PracticeTests. Offer the queue here — right after a test is the
             moment of highest intent to fix what you got wrong. */}
         {missedCount > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
+          <div
             className="mb-6 md:mb-8"
           >
             <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -130,7 +123,7 @@ const ResultsPanel = ({
                 Review now
               </Button>
             </Card>
-          </motion.div>
+          </div>
         )}
 
         {ungradedCount > 0 && (
@@ -163,10 +156,7 @@ const ResultsPanel = ({
 
         {/* Score Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-6 md:mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+          <div
           >
             <Card className="p-3 sm:p-4 md:p-6 text-center">
               <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary mb-1 md:mb-2">
@@ -177,7 +167,7 @@ const ResultsPanel = ({
                   so it is still labelled an estimate. */}
               <p className="text-content-secondary mb-1">Estimated AP Score</p>
               <p className="text-sm text-content-muted">
-                Rough estimate — not a College Board score
+                Rough estimate, not a College Board score
               </p>
               {/* Opens the calculator on this subject with the sliders set from
                   this test, so the student can see how far they were from the
@@ -200,12 +190,9 @@ const ResultsPanel = ({
                 </>
               )}
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
           >
             <Card className="p-3 sm:p-4 md:p-6 text-center">
               <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-success-400 mb-1 md:mb-2">
@@ -216,12 +203,9 @@ const ResultsPanel = ({
                 {safeTestResults.score} / {safeTestResults.totalPoints} points
               </p>
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
           >
             <Card className="p-3 sm:p-4 md:p-6 text-center">
               <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-content-primary mb-1 md:mb-2">
@@ -232,12 +216,9 @@ const ResultsPanel = ({
                 ? <p className="text-sm text-warning-400">{safeTestResults.overtimeMinutes} min over the time limit</p>
                 : <p className="text-sm text-content-muted">Time Management</p>}
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
+          <div
           >
             <Card className="p-3 sm:p-4 md:p-6 text-center">
               <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-warning-400 mb-1 md:mb-2">
@@ -248,15 +229,12 @@ const ResultsPanel = ({
                 of {questions.length} total
               </p>
             </Card>
-          </motion.div>
+          </div>
         </div>
 
         {/* Section Breakdown */}
         {safeTestResults.breakdown && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
             className="mb-8"
           >
             <Card className="p-6">
@@ -291,14 +269,11 @@ const ResultsPanel = ({
                 ))}
               </div>
             </Card>
-          </motion.div>
+          </div>
         )}
 
         {/* Question Review */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+        <div
         >
           <Card className="p-4 sm:p-8">
             <h2 className="text-2xl font-bold text-content-primary mb-6 flex items-center gap-3">
@@ -306,17 +281,11 @@ const ResultsPanel = ({
               Question Review
             </h2>
 
-            <motion.div
-              className="space-y-6"
-              variants={staggerContainer(0.08)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
-            >
+            <div className="space-y-6">
               {questions.map((question, index) => {
                 const result = resultFor(question);
                 const status = resultStatus(result);
-                // Skipped and partial credit are not "wrong": no red X, no shake.
+                // Skipped and partial credit are not "wrong": no red X.
                 const look = {
                   correct: { box: 'bg-success-500', icon: <CheckCircle strokeWidth={1.5} className="w-5 h-5 text-base-950" /> },
                   partial: { box: 'bg-warning-500', icon: <CheckCircle strokeWidth={1.5} className="w-5 h-5 text-base-950" /> },
@@ -326,10 +295,8 @@ const ResultsPanel = ({
                 }[status];
 
                 return (
-                  <motion.div
+                  <div
                     key={question.id}
-                    variants={staggerItem}
-                    animate={status === 'correct' ? popCorrect : status === 'wrong' ? shakeWrong : undefined}
                     className="border border-border rounded-lg p-4 sm:p-6">
                     <div className="flex items-start gap-3 sm:gap-4 mb-4">
                       <div className={`p-2 rounded-lg shrink-0 ${look.box}`}>{look.icon}</div>
@@ -485,7 +452,7 @@ const ResultsPanel = ({
                                             {result.strengths.map((strength, idx) => (
                                               <li key={idx} className="flex items-start gap-2">
                                                 <CheckCircle strokeWidth={1.5} className="w-4 h-4 text-success-400 mt-0.5 flex-shrink-0" />
-                                                {renderSafeValue(strength)}
+                                                <div className="min-w-0"><LaTeXRenderer content={renderSafeValue(strength)} /></div>
                                               </li>
                                             ))}
                                           </ul>
@@ -499,7 +466,7 @@ const ResultsPanel = ({
                                             {result.improvements.map((improvement, idx) => (
                                               <li key={idx} className="flex items-start gap-2">
                                                 <Target strokeWidth={1.5} className="w-4 h-4 text-warning-400 mt-0.5 flex-shrink-0" />
-                                                {renderSafeValue(improvement)}
+                                                <div className="min-w-0"><LaTeXRenderer content={renderSafeValue(improvement)} /></div>
                                               </li>
                                             ))}
                                           </ul>
@@ -533,7 +500,7 @@ const ResultsPanel = ({
                                     </div>
                                     {merged.items.map((it, idx) => (
                                       <div key={idx} className={`flex items-center justify-between px-3 py-2 rounded-md ${it.earned > 0 ? 'bg-success-900 border border-success-500/30' : 'bg-base-800 border border-border-strong'}`}>
-                                        <div className="text-content-primary text-sm font-medium">{it.label}</div>
+                                        <div className="text-content-primary text-sm font-medium min-w-0"><LaTeXRenderer content={it.label} /></div>
                                         <div className={`text-xs font-semibold ${it.earned > 0 ? 'text-success-400' : 'text-content-muted'}`}>
                                           {result?.ungraded ? `${it.maxPoints} pts` : `${Math.round(it.earned)}/${it.maxPoints} pts`}
                                         </div>
@@ -548,7 +515,7 @@ const ResultsPanel = ({
                                         <div className="flex flex-wrap gap-2">
                                           {question.rubric.keyTerms.map((term, termIndex) => (
                                             <Badge key={termIndex} variant="secondary">
-                                              {renderSafeValue(term)}
+                                              <LaTeXRenderer inline content={renderSafeValue(term)} />
                                             </Badge>
                                           ))}
                                         </div>
@@ -606,8 +573,7 @@ const ResultsPanel = ({
                               {tutorResponse && (
                                 <div className="p-4 bg-base-800 border border-border-strong rounded-lg">
                                   <h5 className="font-medium text-content-primary mb-2 flex items-center gap-2">
-                                    <Brain strokeWidth={1.5} className="w-4 h-4" />
-                                    AI Tutor Response:
+                                    AI tutor
                                   </h5>
                                   <MarkdownRenderer content={renderSafeValue(tutorResponse)} />
                                 </div>
@@ -621,7 +587,6 @@ const ResultsPanel = ({
                                   onClick={() => askWhyWrong(question, result)}
                                   size="sm"
                                 >
-                                  <Sparkles strokeWidth={1.5} className="w-4 h-4 mr-2" />
                                   Why was I wrong?
                                 </Button>
                               )}
@@ -639,18 +604,15 @@ const ResultsPanel = ({
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </div>
           </Card>
-        </motion.div>
+        </div>
 
         {/* Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+        <div
           className="mt-8 flex flex-wrap gap-4 justify-center"
         >
           <Button onClick={resetTest}>
@@ -664,7 +626,7 @@ const ResultsPanel = ({
             <Printer strokeWidth={1.5} className="w-5 h-5 mr-2" />
             Print or save as PDF
           </Button>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

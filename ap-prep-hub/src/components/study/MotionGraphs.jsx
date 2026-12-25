@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../ui/UIComponents';
+import { SimTitle } from './plot';
 
 const T_END = 8; const SEG = 2; // four 2 s segments
 const A_STEPS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
@@ -49,7 +50,7 @@ export const PRESETS = {
   'negative-direction': { label: 'Moving in −x', v0: -1, a: [-1, 0, 1, 0.5] },
 };
 
-const W = 300; const GH = 82; const L = 34; const R = 8; const T = 8; const B = 16;
+const W = 300; const GH = 88; const L = 34; const R = 8; const T = 8; const B = 20;
 const tx = (t) => L + (t / T_END) * (W - L - R);
 const f1 = (n) => (Math.abs(n) < 0.05 ? '0.0' : n.toFixed(1).replace('-', '−'));
 const signed = (n, unit) => `${n > 0.05 ? '+' : ''}${f1(n)} ${unit}`;
@@ -84,13 +85,13 @@ function Graph({ title, unit, color, values, target, cursor, shadeTo, tangent, s
       {r.ticks.map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} className={v === 0 ? 'stroke-border-strong' : 'stroke-border-subtle'} strokeWidth={v === 0 ? 1 : 0.5} />
-          <text x={L - 3} y={sy(v) + 3} fontSize="8" textAnchor="end" className="fill-content-muted">{String(v).replace('-', '−')}</text>
+          <text x={L - 3} y={sy(v) + 3} fontSize="11" textAnchor="end" className="fill-content-muted">{String(v).replace('-', '−')}</text>
         </g>
       ))}
       {[0, 2, 4, 6, 8].map((t) => (
         <g key={t}>
           <line x1={tx(t)} x2={tx(t)} y1={T} y2={GH - B} className="stroke-border-subtle" strokeWidth="0.5" strokeDasharray={t % SEG ? undefined : '2 2'} />
-          <text x={tx(t)} y={GH - 5} fontSize="8" textAnchor="middle" className="fill-content-muted">{t} s</text>
+          <text x={tx(t) + (t ? 0 : 2)} y={GH - 3} fontSize="11" textAnchor={t ? (t === 8 ? 'end' : 'middle') : 'start'} className="fill-content-muted">{t} s</text>
         </g>
       ))}
       {shade && (
@@ -195,8 +196,8 @@ export default function MotionGraphs({ preset = 'turnaround' }) {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · motion graphs</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>motion graphs</SimTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Motion stories">
         {Object.entries(PRESETS).map(([k, p]) => (
           <button key={k} type="button" onClick={() => { setTarget(null); edit({ v0: p.v0, a: p.a }); }}
@@ -224,7 +225,7 @@ export default function MotionGraphs({ preset = 'turnaround' }) {
         {trackR.ticks.map((x) => (
           <g key={x}>
             <line x1={px(x)} x2={px(x)} y1="37" y2="43" className="stroke-border-strong" />
-            <text x={px(x)} y="60" fontSize="8" textAnchor="middle" className="fill-content-muted">{String(x).replace('-', '−')} m</text>
+            <text x={px(x)} y="60" fontSize="11" textAnchor={px(x) < 25 ? 'start' : px(x) > W - 25 ? 'end' : 'middle'} className="fill-content-muted">{String(x).replace('-', '−')} m</text>
           </g>
         ))}
         {dots.map((d, i) => <circle key={i} cx={px(d.x)} cy={d.back ? 47 : 40} r="2.2" className={d.back ? 'fill-accent-400' : 'fill-content-secondary'} style={{ opacity: i <= t + 1e-9 ? 1 : 0.3 }} />)}
@@ -248,7 +249,7 @@ export default function MotionGraphs({ preset = 'turnaround' }) {
       </div>
       {target
         ? <p className="text-caption text-content-muted text-center mt-1"><span className="text-warning-400">┅</span> target position graph. Set v₀ and the four accelerations to match it, then check.</p>
-        : <p className="text-caption text-content-muted text-center mt-1">White line: tangent to x–t (its slope is v). Shading: area under v–t from 0 to t (<span className="text-success-400">+</span> above the axis, <span className="text-error-400">−</span> below).</p>}
+        : <p className="text-caption text-content-muted text-center mt-1">Short straight line: tangent to x–t (its slope is v). Shading: area under v–t from 0 to t (<span className="text-success-400">+</span> above the axis, <span className="text-error-400">−</span> below).</p>}
 
       <label className="block mt-3">
         <span className="text-body-sm text-content-primary">Time: <strong>{f1(t)} s</strong></span>
@@ -256,7 +257,7 @@ export default function MotionGraphs({ preset = 'turnaround' }) {
           className="w-full mt-1 accent-primary-500" aria-valuetext={`${f1(t)} seconds`} />
       </label>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 text-center">
+      <div className="grid grid-cols-2 wide:grid-cols-4 gap-2 mt-2 text-center">
         {[['Position x', `${f1(now.x)} m`], ['Velocity v = slope of x–t', `${f1(now.v)} m/s`], ['Acceleration a', `${f1(now.a)} m/s²`],
           ['Area under v–t = Δx', `${f1(areaUnderV(t, m))} m`]].map(([label, value]) => (
           <div key={label} className="p-2 rounded-md bg-base-800">
@@ -266,8 +267,8 @@ export default function MotionGraphs({ preset = 'turnaround' }) {
         ))}
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 mt-3">
-        <label className="block sm:col-span-2">
+      <div className="grid wide:grid-cols-2 gap-x-6 gap-y-3 mt-3">
+        <label className="block wide:col-span-2">
           <span className="text-body-sm text-content-primary">Starting velocity v₀: <strong>{signed(m.v0, 'm/s')}</strong></span>
           <input type="range" min="-4" max="4" step="1" value={m.v0} onChange={(e) => edit({ ...m, v0: Number(e.target.value) })}
             className="w-full mt-1 accent-primary-500" aria-valuetext={`${m.v0} meters per second`} />

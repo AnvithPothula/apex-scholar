@@ -14,7 +14,7 @@
  * The textbook map lists only partial matches (US geography and public
  * health chapters at a different level), so this is written from the CED.
  * The population-pyramid simulation is a simplified stable-population model,
- * labelled as such. Country figures are rounded and described as approximate.
+ * labelled as such; demographic-lab is rebuilt from Dan McCreary's "Ecology". Country figures are rounded and described as approximate.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -31,6 +31,17 @@ const pack = {
     'Where people live, how fast their numbers change, and why they move shape everything else in human geography. This unit ' +
     'covers population density and distribution, population pyramids, the demographic transition, theories and policies about ' +
     'growth, aging, and the causes and effects of migration.',
+  license: 'CC BY-NC-SA 4.0',
+  credits: [
+    {
+      title: 'Ecology',
+      author: 'Dan McCreary',
+      url: 'https://dmccreary.github.io/ecology/',
+      license: 'CC BY-NC-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+      note: 'The demographic transition simulation is rebuilt from its MicroSim.',
+    },
+  ],
   sections: [
     {
       id: '2.1–2.2',
@@ -236,8 +247,8 @@ It explains **why death rates change**, and roughly matches the DTM:
 4. **Delayed degenerative diseases**: medicine extends life with chronic disease.
 5. Some add a stage of **reemerging infectious diseases** (antibiotic resistance, pandemics).
 
-Try the model below: start at stage 1, then raise life expectancy, then lower the birth rate.`,
-      blocks: [{ type: 'sim', sim: 'population-pyramid' }],
+Play the four stages in the first simulation. Then see the same change in a pyramid: raise life expectancy first, and lower the birth rate after that.`,
+      blocks: [{ type: 'sim', sim: 'demographic-lab' }, { type: 'sim', sim: 'population-pyramid' }],
       precheck: {
         question: 'A country has a crude birth rate of 25 and a crude death rate of 7. What is its rate of natural increase?',
         choices: ['1.8%', '18%', '3.2%', '0.32%'],

@@ -634,7 +634,7 @@ export const GENERIC_MODEL = {
   compositeMax: 100,
   cutoffs: { 5: 75, 4: 60, 3: 45, 2: 30 },
   cutoffConfidence: 'extrapolated',
-  note: 'No subject-specific model yet — this is a generic 50/50 curve and is less accurate.',
+  note: 'No subject-specific model yet, so this is a generic 50/50 curve and is less accurate.',
   generic: true,
 };
 

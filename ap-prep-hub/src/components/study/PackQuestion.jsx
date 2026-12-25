@@ -26,7 +26,7 @@ export default function PackQuestion({ q, label, onAnswer, answered: initial = n
 
   return (
     <div className="my-4 p-4 rounded-lg border border-border-strong bg-base-850">
-      {label && <p className="text-label text-content-muted uppercase tracking-wide mb-2">{label}</p>}
+      {label && <p className="text-label text-content-muted mb-2">{label}</p>}
       <MarkdownRenderer content={q.question} className="text-body text-content-primary mb-3" />
       <div className="space-y-2" role="radiogroup" aria-label="Answer choices">
         {q.choices.map((c, i) => {

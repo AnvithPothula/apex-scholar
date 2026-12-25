@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { avc, mc, money } from './FirmLab';
+import { SimTitle, Slider, useSmooth, spread } from './plot';
 
 // The same cost curves as the Unit 3 firm (TVC = q³ − 12q² + 60q), now facing
 // a downward-sloping demand curve P = a − bq, so MR = a − 2bq.
@@ -59,7 +60,7 @@ export function longRunDemand(b, fixed = 98) {
 
 const W = 300;
 const H = 230;
-const PAD = { l: 34, r: 30, t: 10, b: 28 };
+const PAD = { l: 42, r: 30, t: 10, b: 28 };
 const QMAX = 12;
 const PMAX = 150;
 const X = (q) => PAD.l + (q / QMAX) * (W - PAD.l - PAD.r);
@@ -82,23 +83,18 @@ const MODES = [['monopoly', 'Single-price monopoly'], ['perfect', 'Perfect price
  */
 export default function MonopolyLab({ preset = 'monopoly' }) {
   const start = preset === 'moncomp' ? { a: 100, b: 6, fixed: 98 } : { a: 120, b: 8, fixed: 98 };
-  const [a, setA] = useState(start.a);
-  const [b, setB] = useState(start.b);
-  const [fixed, setFixed] = useState(start.fixed);
+  const [aSet, setA] = useState(start.a);
+  const [bSet, setB] = useState(start.b);
+  const [fixedSet, setFixed] = useState(start.fixed);
   const [mode, setMode] = useState(preset === 'discrimination' ? 'perfect' : 'monopoly');
+  const { a, b, fixed } = useSmooth({ a: aSet, b: bSet, fixed: fixedSet }); // the graph glides to new settings
   const r = marketPower({ a, b, fixed, mode });
   const D = (q) => a - b * q;
   const atc = (q) => avc(q, 1) + fixed / q;
 
   const btn = (on) => `px-2.5 py-1 rounded border text-body-sm ${on ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary hover:bg-base-750'}`;
-  const slider = (label, value, set, min, max, step, text) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{text}</strong></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={text} />
-    </label>
-  );
-  const longRun = () => { setMode('monopoly'); setA(Math.round(longRunDemand(b, fixed) * 100) / 100); };
+  const slider = (label, value, set, min, max, step, text) => <Slider key={label} label={label} value={value} text={text} min={min} max={max} step={step} onChange={set} />;
+  const longRun = () => { setMode('monopoly'); setA(Math.round(longRunDemand(bSet, fixedSet) * 100) / 100); };
 
   // Shaded areas
   const shapes = [];
@@ -119,8 +115,6 @@ export default function MonopolyLab({ preset = 'monopoly' }) {
   const edge = [['ATC', Y(atc(QMAX)), 'fill-accent-400']];
   if (dEndQ >= QMAX) edge.push(['D', Y(D(QMAX)), 'fill-info-400']);
   if (mode === 'monopoly' && mrEndQ >= QMAX) edge.push(['MR', Y(a - 2 * b * QMAX), 'fill-content-secondary']);
-  edge.sort((m, n) => m[1] - n[1]);
-  for (let i = 1; i < edge.length; i++) edge[i][1] = Math.max(edge[i][1], edge[i - 1][1] + 10);
 
   const eff = mode === 'perfect' ? 'P = MC for the last unit, so output is efficient; every buyer pays their maximum, so consumer surplus is zero and there is no deadweight loss.'
     : 'Price is above marginal cost, so output is below the efficient level: the red area is deadweight loss.';
@@ -129,15 +123,15 @@ export default function MonopolyLab({ preset = 'monopoly' }) {
     : `${eff}${productive}${Math.abs(r.profit) < 0.5 ? ` Economic profit is zero: in monopolistic competition, this is long-run equilibrium, with demand tangent to ATC${r.q < 7 ? ' and excess capacity' : ''}.` : ''}`;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · a firm with market power</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>a firm with market power</SimTitle>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pricing">
         {MODES.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={btn(mode === k)}>{label}</button>
         ))}
         <button type="button" onClick={longRun} className={btn(false)}>Long run (monopolistic competition)</button>
       </div>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start mt-3">
+      <div className="grid wide:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4 items-start mt-3">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-sm mx-auto block" role="img"
           aria-label={`Demand, marginal revenue and cost: output ${r.q.toFixed(1)}, ${r.price ? `price ${money(r.price)}` : 'no single price'}, economic profit ${money(r.profit)}, deadweight loss ${money(r.dwl)}`}>
           <defs>
@@ -158,16 +152,15 @@ export default function MonopolyLab({ preset = 'monopoly' }) {
             <line x1={X(0)} y1={Y(r.price)} x2={X(r.q)} y2={Y(r.price)} className="stroke-content-primary" strokeDasharray="2 2" />
             <line x1={X(r.q)} y1={Y(r.price)} x2={X(r.q)} y2={Y(0)} className="stroke-content-muted" strokeDasharray="2 2" />
             <circle cx={X(r.q)} cy={Y(r.price)} r="3" className="fill-content-primary" />
-            <text x={PAD.l - 4} y={Y(r.price) + 3} fontSize="8" textAnchor="end" className="fill-content-primary">P</text>
+            <text x={PAD.l - 4} y={Y(r.price) + 3} fontSize="11" textAnchor="end" className="fill-content-primary">P</text>
           </>}
-          {r.q > 0 && <text x={X(r.q)} y={Y(0) + 11} fontSize="9" textAnchor="middle" className="fill-content-primary">q*</text>}
-          {mode === 'monopoly' && mrEndQ < QMAX && <text x={X(mrEndQ)} y={Y(0) - 4} fontSize="9" textAnchor="middle" className="fill-content-secondary">MR</text>}
-          {dEndQ < QMAX && <text x={X(dEndQ)} y={Y(0) - 4} fontSize="9" textAnchor="middle" className="fill-info-400">D</text>}
-          {edge.map(([t, y, cls]) => <text key={t} x={X(QMAX) + 2} y={y + 3} fontSize="9" className={cls}>{t}</text>)}
-          <text x={X(Math.min(QMAX, 4 + Math.sqrt(Math.max(0, (PMAX - 12) / 3)))) - 6} y={Y(PMAX) + 10} fontSize="9" textAnchor="end" className="fill-warning-400">MC</text>
-          <text x={X(QMAX)} y={H - 4} fontSize="9" textAnchor="end" className="fill-content-muted">Output (q)</text>
-          <text x="4" y={PAD.t + 6} fontSize="9" className="fill-content-muted">$</text>
-          {[0, 50, 100, 150].map((p) => <text key={p} x={PAD.l - 12} y={Y(p) + 3} fontSize="8" textAnchor="end" className="fill-content-muted">{p}</text>)}
+          {r.q > 0 && <text x={X(r.q)} y={Y(0) + 11} fontSize="11" textAnchor="middle" className="fill-content-primary">q*</text>}
+          {mode === 'monopoly' && mrEndQ < QMAX && <text x={X(mrEndQ) + 4} y={Y(0) - 5} fontSize="11" className="fill-content-secondary">MR</text>}
+          {dEndQ < QMAX && <text x={X(dEndQ) + 3} y={Y(0) - 5} fontSize="11" className="fill-info-400">D</text>}
+          {spread(edge, PAD.t, Y(0) - 3).map(([t, y, cls]) => <text key={t} x={X(QMAX) + 2} y={y + 3} fontSize="11" className={cls}>{t}</text>)}
+          <text x={X(Math.min(QMAX, 4 + Math.sqrt(Math.max(0, (PMAX - 12) / 3)))) - 6} y={Y(PMAX) + 10} fontSize="11" textAnchor="end" className="fill-warning-400">MC</text>
+          <text x={X(QMAX)} y={H - 4} fontSize="11" textAnchor="end" className="fill-content-muted">Output (q)</text>
+          {[0, 50, 100, 150].map((p) => <text key={p} x={PAD.l - 12} y={Y(p) + 3} fontSize="11" textAnchor="end" className="fill-content-muted">${p}</text>)}
         </svg>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-body-sm">
           <dt className="text-content-muted">Output</dt><dd className="text-content-primary">{r.shutdown ? '0 (shut down)' : `${r.q.toFixed(1)} units${mode === 'monopoly' ? ' (MR = MC)' : ' (P = MC)'}`}</dd>
@@ -183,10 +176,10 @@ export default function MonopolyLab({ preset = 'monopoly' }) {
           <dt className="text-content-muted">Efficient output</dt><dd className="text-content-primary">{r.qEff.toFixed(1)} units (P = MC)</dd>
         </dl>
       </div>
-      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-2 mt-3">
-        {slider('Demand (price at q = 0)', a, setA, 40, 150, 1, money(a))}
-        {slider('Demand steepness', b, setB, 4, 14, 0.5, `${b} per unit`)}
-        {slider('Fixed cost', fixed, setFixed, 0, 200, 2, money(fixed))}
+      <div className="grid wide:grid-cols-3 gap-x-6 gap-y-2 mt-3">
+        {slider('Demand intercept', aSet, setA, 40, 150, 1, money(aSet))}
+        {slider('Steepness', bSet, setB, 4, 14, 0.5, `$${bSet} a unit`)}
+        {slider('Fixed cost', fixedSet, setFixed, 0, 200, 2, money(fixedSet))}
       </div>
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{message}</p>
     </div>

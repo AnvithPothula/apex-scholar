@@ -1,6 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Play, Brain, Clock, Settings } from 'lucide-react';
 import { Button, Card, Input, cardA11yProps } from '../ui/UIComponents';
 import CustomDropdown from '../ui/CustomDropdown';
 import ModelSelector, { saveSelectedModel } from '../ui/ModelSelector';
@@ -56,44 +54,31 @@ const SetupPanel = ({
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6 sm:mb-8 md:mb-12"
-        >
-          <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4 mb-3 sm:mb-4 md:mb-6">
-            <div className="p-2 sm:p-3 md:p-4 bg-base-750 rounded-sm md:rounded-md shadow-raised">
-              <Brain strokeWidth={1.5} className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-content-primary" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-content-primary">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6 md:mb-8">
+          <div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-content-primary mb-2">
               AI Practice Tests
             </h1>
+            <p className="text-sm sm:text-base text-content-secondary max-w-2xl">
+              A full exam or one section, with question types, counts and timing from the current
+              College Board format. You get a predicted AP score, and you can ask the tutor about any question in review.
+            </p>
           </div>
-          <p className="text-sm sm:text-base md:text-lg text-content-secondary max-w-3xl mx-auto px-2">
-            A full exam or one section, with question types, counts and timing from the current
-            College Board format. You get a predicted AP score, and you can ask the tutor about any question in review.
-          </p>
-          <div className="mt-3 flex justify-center">
+          <div className="shrink-0">
             <ModelSelector
               value={selectedModel}
               onChange={(m) => { setSelectedModel(m); saveSelectedModel(m); }}
             />
           </div>
-        </motion.div>
+        </div>
 
         {/* Test Configuration */}
         <div className={`grid gap-4 sm:gap-6 md:gap-8 mb-6 ${testHistory.length > 0 ? 'md:grid-cols-2' : 'max-w-2xl mx-auto'}`}>
           {/* Left Column - Configuration */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
           >
             <Card className="p-4 sm:p-8">
-              <h2 className="text-2xl font-bold text-content-primary mb-6 flex items-center gap-3">
-                <Settings strokeWidth={1.5} className="w-6 h-6 text-content-primary" />
-                Test Configuration
-              </h2>
+              <h2 className="text-xl font-bold text-content-primary mb-6">Set up your test</h2>
 
               {/* Locked while generating: the finished test is filed under
                   whatever is selected when it lands, so changing the subject
@@ -120,9 +105,7 @@ const SetupPanel = ({
 
                 {/* Section Selection */}
                 {selectedSubject && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                  <div
                   >
                     <label className="block text-sm font-medium text-content-secondary mb-3">
                       Test Section *
@@ -158,7 +141,7 @@ const SetupPanel = ({
                         </div>
                       ))}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* FRQ Subsection Selection */}
@@ -170,10 +153,7 @@ const SetupPanel = ({
                     if (!hasSubSections) return null;
 
                     return (
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 }}
+                      <div
                       >
                         <label className="block text-sm font-medium text-content-secondary mb-3">
                           FRQ Type *
@@ -204,7 +184,7 @@ const SetupPanel = ({
                             </div>
                           ))}
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   })()
                 )}
@@ -212,10 +192,7 @@ const SetupPanel = ({
                 {/* Unit Selection */}
                 {selectedSubject &&
                  (currentConfig?.units || []).length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
+                  <div
                   >
                     <label className="block text-sm font-medium text-content-secondary mb-3">
                       Select Units (Optional - leave empty for all units)
@@ -232,7 +209,7 @@ const SetupPanel = ({
                         {selectedUnits.length === (currentConfig?.units || []).length ? 'Deselect All' : 'Select All'}
                       </button>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-60 overflow-y-auto">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-2 max-h-60 overflow-y-auto">
                       {(currentConfig?.units || []).map((unit) => (
                         <div
                           key={unit.name}
@@ -246,7 +223,7 @@ const SetupPanel = ({
                           }`}
                         >
                           <div className="flex items-center space-x-2">
-                            <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
+                            <div className={`w-4 h-4 shrink-0 rounded border-2 flex items-center justify-center ${
                               selectedUnits.includes(unit.name)
                                 ? 'border-success-500 bg-success-500'
                                 : 'border-border-strong'
@@ -269,15 +246,12 @@ const SetupPanel = ({
                         </div>
                       ))}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Time Configuration */}
                 {selectedSection && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
+                  <div
                   >
                     <label className="block text-sm font-medium text-content-secondary mb-3">
                       Time Limit
@@ -357,15 +331,12 @@ const SetupPanel = ({
                         </span>
                       </label>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Question Count Configuration */}
                 {selectedSection && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.25 }}
+                  <div
                   >
                     <label className="block text-sm font-medium text-content-secondary mb-3">
                       Number of Questions
@@ -427,15 +398,12 @@ const SetupPanel = ({
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
               </div>
 
               {/* Start Test Button */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+              <div
                 className="mt-8 pt-6 border-t border-border"
               >
                 {isGeneratingTest ? (
@@ -454,10 +422,9 @@ const SetupPanel = ({
                     return !selectedSubject || !selectedSection ||
                            (hasSubSections && !selectedSubSection);
                   })()}
-                  className="w-full py-4 text-lg"
+                  className="w-full h-auto min-h-12 py-3 sm:py-4 text-base sm:text-lg whitespace-normal"
                 >
                     <div className="flex items-center gap-3">
-                      <Play strokeWidth={1.5} className="w-6 h-6" />
                       Generate & Start Test
                       {(() => {
                         // Must mirror the custom-count override applied at
@@ -482,25 +449,19 @@ const SetupPanel = ({
                     </div>
                 </Button>
                 )}
-              </motion.div>
+              </div>
             </Card>
-          </motion.div>
+          </div>
 
           {/* Right Column - Recent Tests */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
+          <div
             className="space-y-6"
           >
             {/* Recent Tests */}
             {testHistory.length > 0 && (
               <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold text-content-primary flex items-center gap-2">
-                    <Clock strokeWidth={1.5} className="w-5 h-5 text-success-400" />
-                    Recent Tests
-                  </h3>
+                  <h2 className="text-xl font-bold text-content-primary">Recent tests</h2>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -544,7 +505,7 @@ const SetupPanel = ({
                 </div>
               </Card>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { money } from './FirmLab';
+import { SimTitle, Slider, spread } from './plot';
 
 // Marginal product of workers 1–8 at 100% productivity: diminishing returns.
 const MP = [10, 9, 8, 7, 6, 5, 4, 3];
@@ -38,7 +39,7 @@ export function laborMarket({ price, productivity = 1, wage = 18, mode = 'compet
 
 const W = 300;
 const H = 210;
-const PAD = { l: 34, r: 40, t: 10, b: 28 };
+const PAD = { l: 42, r: 54, t: 10, b: 28 };
 const LMAX = 8;
 
 /**
@@ -66,16 +67,8 @@ export default function LaborLab({ preset = 'competitive' }) {
   const edge = [['MRP', Y(r.rows[LMAX - 1].mrp), 'fill-info-400']];
   if (mono) edge.push(['S', Y(r.rows[LMAX - 1].wage), 'fill-success-400'], ['MFC', Y(r.rows[LMAX - 1].mfc), 'fill-warning-400']);
   else edge.push(['W = MFC', Y(wage), 'fill-warning-400']);
-  edge.sort((m, n) => m[1] - n[1]);
-  for (let i = 1; i < edge.length; i++) edge[i][1] = Math.max(edge[i][1], edge[i - 1][1] + 10);
 
-  const slider = (label, value, set, min, max, step, text) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{text}</strong></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={text} />
-    </label>
-  );
+  const slider = (label, value, set, min, max, step, text) => <Slider key={label} label={label} value={value} text={text} min={min} max={max} step={step} onChange={set} />;
   const btn = (on) => `px-2.5 py-1 rounded border text-body-sm ${on ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary hover:bg-base-750'}`;
 
   const showC = mono && compare && r.competitive.l > 0;
@@ -90,9 +83,9 @@ export default function LaborLab({ preset = 'competitive' }) {
   }
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · {mono ? 'a monopsony hiring labor' : 'a firm hiring labor'}</p>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-start">
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>{mono ? 'a monopsony hiring labor' : 'a firm hiring labor'}</SimTitle>
+      <div className="grid wide:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4 items-start">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-sm mx-auto block" role="img"
           aria-label={`Marginal revenue product and labor cost: the firm hires ${r.l} workers at a wage of ${r.wagePaid == null ? 'none' : money(r.wagePaid)}`}>
           <line x1={X(0)} y1={Y(0)} x2={X(LMAX)} y2={Y(0)} className="stroke-border-strong" />
@@ -109,21 +102,20 @@ export default function LaborLab({ preset = 'competitive' }) {
             <line x1={X(r.competitive.l)} y1={Y(r.competitive.wage)} x2={X(r.competitive.l)} y2={Y(0)} className="stroke-success-400" strokeDasharray="2 2" />
             <circle cx={X(r.competitive.l)} cy={Y(r.competitive.wage)} r="3" className="fill-success-400" />
             <line x1={X(0)} y1={Y(r.competitive.wage)} x2={X(r.competitive.l)} y2={Y(r.competitive.wage)} className="stroke-success-400" strokeDasharray="2 2" />
-            {Math.abs(Y(r.competitive.wage) - Y(r.wagePaid)) > 9 && <text x={PAD.l - 4} y={Y(r.competitive.wage) + 3} fontSize="8" textAnchor="end" className="fill-success-400">Wc</text>}
-            {r.competitive.l !== r.l && <text x={X(r.competitive.l)} y={Y(0) + 11} fontSize="9" textAnchor="middle" className="fill-success-400">Lc</text>}
+            {Math.abs(Y(r.competitive.wage) - Y(r.wagePaid)) > 9 && <text x={PAD.l - 4} y={Y(r.competitive.wage) + 3} fontSize="11" textAnchor="end" className="fill-success-400">Wc</text>}
+            {r.competitive.l !== r.l && <text x={X(r.competitive.l)} y={Y(0) + 11} fontSize="11" textAnchor="middle" className="fill-success-400">Lc</text>}
           </>}
           {r.l > 0 && <>
             <line x1={X(r.l)} y1={Y(Math.max(last.mfc, last.mrp))} x2={X(r.l)} y2={Y(0)} className="stroke-content-muted" strokeDasharray="2 2" />
             <line x1={X(0)} y1={Y(r.wagePaid)} x2={X(r.l)} y2={Y(r.wagePaid)} className="stroke-content-primary" strokeDasharray="2 2" />
             <circle cx={X(r.l)} cy={Y(r.wagePaid)} r="3" className="fill-content-primary" />
-            <text x={PAD.l - 4} y={Y(r.wagePaid) + 3} fontSize="8" textAnchor="end" className="fill-content-primary">W</text>
-            <text x={X(r.l)} y={Y(0) + 11} fontSize="9" textAnchor="middle" className="fill-content-primary">L*</text>
+            <text x={PAD.l - 4} y={Y(r.wagePaid) + 3} fontSize="11" textAnchor="end" className="fill-content-primary">W</text>
+            <text x={X(r.l)} y={Y(0) + 11} fontSize="11" textAnchor="middle" className="fill-content-primary">L*</text>
           </>}
-          {edge.map(([t, y, cls]) => <text key={t} x={X(LMAX) + 5} y={Math.min(Y(0) - 2, Math.max(PAD.t + 6, y + 3))} fontSize="9" className={cls}>{t}</text>)}
-          {[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n !== r.l && !(showC && n === r.competitive.l)).map((n) => <text key={n} x={X(n)} y={Y(0) + 11} fontSize="8" textAnchor="middle" className="fill-content-muted">{n}</text>)}
-          <text x={X(LMAX)} y={H - 4} fontSize="9" textAnchor="end" className="fill-content-muted">Workers (L)</text>
-          <text x="4" y={PAD.t + 6} fontSize="9" className="fill-content-muted">$</text>
-          {[0, YMAX / 2, YMAX].filter((v) => [r.wagePaid, showC ? r.competitive.wage : null].every((w) => w == null || Math.abs(Y(v) - Y(w)) > 9)).map((v) => <text key={v} x={PAD.l - 12} y={Y(v) + 3} fontSize="8" textAnchor="end" className="fill-content-muted">{v}</text>)}
+          {spread(edge, PAD.t, Y(0) - 3).map(([t, y, cls]) => <text key={t} x={X(LMAX) + 5} y={y + 3} fontSize="11" className={cls}>{t}</text>)}
+          {[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n !== r.l && !(showC && n === r.competitive.l)).map((n) => <text key={n} x={X(n)} y={Y(0) + 11} fontSize="11" textAnchor="middle" className="fill-content-muted">{n}</text>)}
+          <text x={X(LMAX)} y={H - 4} fontSize="11" textAnchor="end" className="fill-content-muted">Workers (L)</text>
+          {[0, YMAX / 2, YMAX].filter((v) => [r.wagePaid, showC ? r.competitive.wage : null].every((w) => w == null || Math.abs(Y(v) - Y(w)) > 9)).map((v) => <text key={v} x={PAD.l - 12} y={Y(v) + 3} fontSize="11" textAnchor="end" className="fill-content-muted">${v}</text>)}
         </svg>
         <table className="w-full text-body-sm text-center tabular-nums">
           <caption className="sr-only">Each worker's marginal product, marginal revenue product, wage and marginal factor cost</caption>
@@ -155,7 +147,7 @@ export default function LaborLab({ preset = 'competitive' }) {
         <dt className="text-content-muted">Output (total product)</dt><dd className="text-content-primary">{Math.round(r.tp * 100) / 100} units</dd>
         <dt className="text-content-muted">Total labor cost</dt><dd className="text-content-primary">{money(r.laborCost)}</dd>
       </dl>
-      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-2 mt-3">
+      <div className="grid wide:grid-cols-3 gap-x-6 gap-y-2 mt-3">
         {slider('Output price', price, setPrice, 1, 10, 0.5, money(price))}
         {slider('Worker productivity', prod, setProd, 0.5, 2, 0.25, `${Math.round(prod * 100)}%`)}
         {!mono && slider('Market wage', wage, setWage, 4, 60, 1, money(wage))}

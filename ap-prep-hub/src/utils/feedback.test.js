@@ -68,3 +68,31 @@ describe('feedback on a tutor reply', () => {
     expect(body).toContain('first ');
   });
 });
+
+describe('feedback on a simulation', () => {
+  const { buildSimFeedback, readSim, SIM_REASONS } = require('./feedback');
+  const { normalizeFeedback } = require('../../netlify/lib/feedback');
+  const el = document.createElement('div');
+  el.innerHTML = `<p>Meiosis, step by step</p>
+    <div role="radiogroup" aria-label="Case"><button role="radio" aria-checked="true">Normal</button><button role="radio" aria-checked="false">Error</button></div>
+    <button aria-pressed="true">Crossing over</button><input type="range" aria-label="Stage" min="0" max="6" value="4">`;
+  const device = { page: 'http://localhost:3000/study/ap-biology/unit-5', browser: 'x', viewport: '375x812', appVersion: '1', theme: 'dark' };
+  const build = (extra) => buildSimFeedback({ verdict: 'down', id: 'meiosis-lab', topic: '5.1', device, ...readSim(el), ...extra });
+
+  it('says which sim, and how it was set, and the server keeps it', () => {
+    const { payload, subject, body } = build({ reasons: [SIM_REASONS.down[0]], comment: 'Colors swap' });
+    const { doc, error } = normalizeFeedback(JSON.parse(JSON.stringify(payload)), null);
+    expect(error).toBeUndefined();
+    expect(doc).toMatchObject({ type: 'sim', area: 'learn', message: 'Colors swap', chat: null });
+    expect(doc.sim).toMatchObject({ id: 'meiosis-lab', title: 'Meiosis, step by step', topic: '5.1', verdict: 'down' });
+    expect(doc.sim.settings).toEqual(['Stage: 4', 'Case: Normal', 'Crossing over']);
+    expect(subject).toBe('Simulation not helpful: Meiosis, step by step');
+    expect(body).toContain('Stage: 4');
+  });
+
+  it('emails a plain thumbs up to nobody, but does email one with a note', () => {
+    expect(build({ verdict: 'up' }).body).toBeNull();
+    expect(build({ verdict: 'up' }).payload.message).toBe('Helpful');
+    expect(build({ verdict: 'up', comment: 'Nice' }).body).toContain('What they said: Nice');
+  });
+});

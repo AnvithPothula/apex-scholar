@@ -21,6 +21,17 @@ const pack = {
   subject: 'AP Physics C: Electricity and Magnetism',
   unit: 'Unit 8: Electric Charges, Fields, and Gauss’s Law',
   examWeight: '15–25% of the exam',
+  license: 'CC BY-NC-SA 4.0',
+  credits: [
+    {
+      title: 'Introduction to Physics',
+      author: 'Dan McCreary',
+      url: 'https://dmccreary.github.io/intro-to-physics-course/',
+      license: 'CC BY-NC-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+      note: 'The two-charge and charging simulations are adapted from its Coulomb’s Law and Charging by Induction MicroSims.',
+    },
+  ],
   intro:
     'Electricity starts with charge and the forces between charges. This unit turns those forces into fields, builds the fields of ' +
     'continuous charge distributions with integrals, and then trades the integrals for symmetry using Gauss\'s law, the first of ' +
@@ -63,7 +74,7 @@ ${steps({
   ],
   answer: '0.60 N, attractive',
 })}`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'coulomb-lab' }],
       precheck: {
         question: 'If the distance between two point charges is tripled, the electric force between them becomes:',
         choices: ['1/9 as large', '1/3 as large', '3 times as large', '9 times as large'],
@@ -135,7 +146,7 @@ A system's net charge stays constant **unless charge crosses its boundary**. Cha
 1. Bring a negative rod near a neutral metal sphere: electrons in the sphere are pushed to the far side.
 2. Ground the far side: those electrons flow to Earth.
 3. Remove the ground, **then** the rod: the sphere is left **positive**, opposite to the rod.`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'charging-lab', props: { preset: 'induction' } }],
       precheck: {
         question: 'A charged balloon sticks to a neutral wall. Why?',
         choices: [
@@ -288,7 +299,7 @@ ${steps({
 | Infinite line, charge density $\lambda$, distance $r$ | $E = \dfrac{2k\lambda}{r} = \dfrac{\lambda}{2\pi\varepsilon_0 r}$, radially outward |
 | Ring on its axis | $E = \dfrac{kQx}{(x^2+R^2)^{3/2}}$ |
 | Semicircular arc at its center (radius R, uniform λ) | $E = \dfrac{2k\lambda}{R}$, along the symmetry axis |`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'charge-sum-lab', props: { preset: 'field' } }],
       precheck: {
         question: 'For a ring of charge, why do the field components perpendicular to its axis cancel at points on the axis?',
         choices: [

@@ -291,7 +291,7 @@ export default function ScoreCalculator() {
               The College Board does not publish its cut points, and they shift a few points each year
               with exam difficulty. The section structure and weights above are official; the cut
               points are estimated from recent released exams and score distributions.
-              {result.isGeneric && ' This subject has no researched model yet, so a generic 50/50 curve is being used — treat it as rough.'}
+              {result.isGeneric && ' This subject has no researched model yet, so a generic 50/50 curve is being used. Treat it as rough.'}
               {/* Not all modelled subjects are equally well grounded. Batch 1
                   cut points came from released exams for that subject; later
                   batches were extrapolated from those. Saying which is which

@@ -63,7 +63,7 @@ export default function QuizletImport({ onClose, onImport, isSaving }) {
           <div className="text-body-sm text-content-secondary bg-base-800 rounded-lg p-4">
             <p className="text-content-primary mb-2">How to get your set out of Quizlet</p>
             <ol className="list-decimal ml-5 space-y-1">
-              <li>Open your set on <span className="text-content-primary">quizlet.com</span> (desktop — export isn't on mobile)</li>
+              <li>Open your set on <span className="text-content-primary">quizlet.com</span> (on a computer; the phone app can't export)</li>
               <li>Click the <strong>…</strong> menu next to the set title, then <strong>Export</strong></li>
               <li>Click <strong>Copy text</strong>, then paste it below</li>
             </ol>
@@ -88,7 +88,7 @@ export default function QuizletImport({ onClose, onImport, isSaving }) {
               id="qz-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. AP Biology — Unit 3 Vocab"
+              placeholder="e.g. AP Biology Unit 3 Vocab"
               maxLength={100}
             />
           </div>
@@ -130,7 +130,7 @@ export default function QuizletImport({ onClose, onImport, isSaving }) {
             <div className="rounded-lg border border-border-strong bg-base-800 p-4">
               {parsed.cards.length === 0 ? (
                 <p className="text-body-sm text-warning-400">
-                  Couldn't find cards in that text. Try picking the separator manually above —
+                  Couldn't find cards in that text. Try picking the separator manually above.
                   Quizlet's export uses whichever one you chose when you copied it.
                 </p>
               ) : (

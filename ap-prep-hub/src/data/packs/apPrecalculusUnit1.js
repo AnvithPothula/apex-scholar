@@ -6,8 +6,8 @@
  * polynomials (zeros, multiplicity, end behavior), rational functions
  * (asymptotes, holes), transformations and modeling. Respects the exclusion
  * statement: open vs closed intervals of increase/decrease aren't tested.
- * Related topics share a section. The interactive graphs are the
- * simulations: multiplicity, rational asymptotes and transformations.
+ * Related topics share a section. Simulations: rational-lab (multiplicity,
+ * holes and asymptotes), regression-lab, and a transformations graph.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -187,7 +187,7 @@ $p(x) = a_n x^n + a_{n-1}x^{n-1} + \dots + a_1x + a_0$, with degree $n$, leading
 - **Even multiplicity**: the graph **touches** the $x$-axis and turns back (same sign on both sides). **Odd**: it **crosses**.
 
 ${graph({
-  title: 'p(x) = (x + 2)^m · (x − 1)^n: crossing vs touching',
+  title: 'p(x) = (x + 2)ᵐ · (x − 1)ⁿ: crossing vs touching',
   x: [-3.5, 2.5], y: [-12, 12],
   curves: [{ expr: '(x + 2)^m * (x - 1)^n', label: 'p(x)' }],
   params: {
@@ -214,7 +214,7 @@ For large $|x|$ the **leading term dominates**:
 | Even degree, negative coefficient | $-\infty$ | $-\infty$ |
 | Odd degree, positive coefficient | $\infty$ | $-\infty$ |
 | Odd degree, negative coefficient | $-\infty$ | $\infty$ |`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'rational-lab', props: { preset: 'cubic' } }],
       precheck: {
         question: 'How many complex zeros, counting multiplicity, does $p(x) = 2x^5 - x^2 + 7$ have?',
         choices: ['5', '2', '3', '7'],
@@ -320,7 +320,7 @@ ${graph({
 })}
 
 The vertical asymptote stays at $x = 2$ (the denominator's zero) while the horizontal asymptote follows $y = a$, the ratio of leading coefficients. Set $a = -0.5$: the numerator becomes $-0.5(x - 2)$, it cancels the denominator, and the "graph" is the flat line $y = -0.5$ with a hole at $x = 2$.`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'rational-lab', props: { preset: 'hole' } }],
       precheck: {
         question: 'What is the horizontal asymptote of $r(x) = \\dfrac{6x^2 + 1}{2x^2 - 5}$?',
         choices: ['$y = 3$', '$y = 0$', '$y = 6$', 'There is none'],
@@ -563,7 +563,7 @@ ${steps({
   ],
   answer: 'V(x) = x(20 − 2x)², for 0 < x < 10 (cm³)',
 })}`,
-      blocks: [],
+      blocks: [{ type: 'sim', sim: 'regression-lab', props: { preset: 'arc' } }],
       precheck: {
         question: 'A data set has first differences 4, 4, 4, 4 at equally spaced inputs. Which model fits best?',
         choices: ['Linear', 'Quadratic', 'Cubic', 'Rational'],

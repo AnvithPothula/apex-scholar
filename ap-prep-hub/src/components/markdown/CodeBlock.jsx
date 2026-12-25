@@ -50,7 +50,7 @@ export default function CodeBlock({ language, code }) {
   };
   return (
     <div className="not-prose my-3 rounded-lg border border-border bg-base-900 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-base-850">
+      <div className="code-head flex items-center justify-between px-3 py-1.5 border-b border-border bg-base-850">
         <span className="text-xs font-medium text-content-muted">{label}</span>
         <button
           type="button"

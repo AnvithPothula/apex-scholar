@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * How land-based empires raised revenue, 1450–1750 (AP World History 3.2,
@@ -111,8 +112,8 @@ export default function RevenueLab() {
   const collectorLabel = system === 'farm' ? 'Tax farmer' : 'Zamindar';
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · how empires raised revenue</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>how empires raised revenue</SimTitle>
       <div className="grid grid-cols-2 gap-2 mb-3" role="group" aria-label="Tax system">
         {Object.entries(SYSTEMS).map(([id, x]) => (
           <button key={id} type="button" onClick={() => setSystem(id)} aria-pressed={system === id}

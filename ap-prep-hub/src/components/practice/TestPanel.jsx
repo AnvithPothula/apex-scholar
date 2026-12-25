@@ -316,7 +316,7 @@ const TestPanel = ({
             ) : (
               <span role="timer" aria-live="off" className={`text-lg sm:text-xl font-bold tabular-nums ${lowTime ? 'text-[var(--bb-red)]' : ''}`}>
                 {formatTimeFromSeconds(timeRemaining)}
-                {timeRemaining < 0 && <span className="block text-[11px] font-semibold uppercase tracking-wide">Over time</span>}
+                {timeRemaining < 0 && <span className="block text-[11px] font-semibold">Over time</span>}
               </span>
             )}
             <button type="button" onClick={() => setTimerHidden((h) => !h)}

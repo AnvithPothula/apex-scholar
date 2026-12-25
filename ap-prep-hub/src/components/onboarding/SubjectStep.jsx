@@ -73,7 +73,7 @@ export default function SubjectStep({ selected, onChange, returning = false }) {
         {selected.length
           ? `${selected.length} selected. This turns on your exam countdown, study schedule, and personalised practice.`
           : returning
-            ? 'Pick what you are taking this year. Saved as you go — you can close this and nothing is lost.'
+            ? 'Pick what you are taking this year. It saves as you go, so you can close this and nothing is lost.'
             : 'Pick every AP you are taking this year. You can change these any time in Settings.'}
       </p>
     </div>

@@ -145,7 +145,7 @@ export default function SchedulePreviewDialog({
 
           {diff.added.length === 0 && diff.removed.length === 0 && (
             <p className="text-content-muted text-center py-4">
-              No changes detected — the schedule is the same.
+              Nothing changed. The schedule is the same.
             </p>
           )}
         </div>

@@ -39,7 +39,8 @@ async function esmUrl(rel) {
     const dep = path.join(path.dirname(rel), spec.endsWith('.js') ? spec : `${spec}.js`);
     src = src.replace(stmt, stmt.replace(`'${spec}'`, `'${await esmUrl(dep)}'`));
   }
-  if (/^\s*import\s(?![^;]*'data:)/m.test(src)) {
+  // A JS import always names a quoted file; Java's `import java.util.*;` in a lesson's code doesn't.
+  if (/^\s*import\s[^;'"]*['"](?!data:)/m.test(src)) {
     throw new Error(`${rel} imports a package; data: URL loading cannot resolve it`);
   }
   return `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`;
@@ -103,6 +104,8 @@ const EXPLORE = [
   ['/study', 'Free AP unit lessons'],
   ['/ap-score-calculator', 'AP score calculators'],
   ['/study/timelines/ap-us-history', 'APUSH timeline'],
+  ['/study/timelines/ap-world-history-modern', 'AP World History timeline'],
+  ['/study/timelines/ap-european-history', 'AP European History timeline'],
   ['/ai-tutors', 'AI tutors for every AP subject'],
   ['/grader', 'AP FRQ grader'],
   ['/about', 'About Apex Scholar'],
@@ -392,7 +395,8 @@ async function main() {
     if (packEntry) {
       // Study packs: crawlers get the topic list and summaries, like the
       // calculators get their curve tables.
-      const pack = { ...(await loadEsm(`src/data/packs/${packEntry.file}.js`)).default, ...packEntry.overrides };
+      const packFile = await loadEsm(`src/data/packs/${packEntry.file}.js`);
+      const pack = { ...packFile.default, ...packEntry.overrides, ...packFile[packEntry.variant] };
       const classId = study.split('/')[0];
       crumbs = [['Apex Scholar', '/'], ['Learn', '/study'], [pack.subject, `/study/${classId}`], [pack.unit, route]];
       extra = [{

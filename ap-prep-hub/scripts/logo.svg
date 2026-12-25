@@ -1,0 +1,8 @@
+<!-- Source for every logo and icon file: vector shapes written by Claude, not an image generator's output. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1e3a6e"/>
+  <path d="M256 92 384 300Q312 300 256 336 200 300 128 300Z" fill="#fff"/>
+  <path d="M256 92 304 170 276 190 256 168 232 194 208 170Z" fill="#7dd3e8"/>
+  <path d="M84 326Q184 318 246 366V426Q184 382 84 390Z" fill="#7dd3e8"/>
+  <path d="M428 326Q328 318 266 366V426Q328 382 428 390Z" fill="#7dd3e8"/>
+</svg>

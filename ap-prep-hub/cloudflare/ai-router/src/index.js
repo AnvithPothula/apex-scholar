@@ -41,24 +41,27 @@ export const MODEL_CHAINS = {
   // ("* Subject: AP Biology. * Question: ...") and calls that the answer. Every
   // prompt in this app is an instruction list. It still absorbs overflow at the
   // tail, where a 2-in-3 answer beats none.
-  bulk:        ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  bulk:        ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
   // Fast tutor mode. Measured 2026-11-17 with a tutor-sized answer: the
   // lites and 2.5-flash-lite answer in about 2 s; the -flash models returned
   // 503 or took 6-40+ s, so 2.5-flash-lite now comes before them.
-  interactive: ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  interactive: ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
   // Thinking tutor mode: the reasoning -flash models first. They have 20 RPD
   // per project, so once they run out the lites answer instead.
-  think:       ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  think:       ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
   // FRQ grading is the one place output quality is worth the scarce pool, so
   // the -flash models lead and the lites catch the overflow.
   // Reasoning models that answer first. Measured 2026-11-17 and 11-19: 3-flash-preview
   // ~6-8 s, 2.5-flash ~8 s, 3.5-flash ~15 s; 3.8/3.7/3.6-flash hung past 45 s both
   // days, so they moved behind the three that answer.
-  premium:     ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  // 2026-12-22: 3.5- and 3.7-flash left the free tier's list and mostly answer 503,
+  // so 4-hydrogen (12 s prose, valid JSON) took their place. Not for images: it
+  // timed out on one. gemini-helium also works but took 33-48 s, so it is out.
+  premium:     ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
   // No Gemma. Gemma 4 is documented to accept images, but that is unverified
   // here and the solver is not the place to find out.
-  vision:      ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'],
-  verify:      ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
+  vision:      ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'],
+  verify:      ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'],
 };
 
 // Gemma's TPM ceiling is 16K against flash-lite's 250K. A prompt over roughly
@@ -236,7 +239,7 @@ export const TASK_TO_CHAIN = {
 
 const norm = (m) => String(m || '').replace(/^models\//, '').replace(/^google\//, '');
 const isGoogleModel = (m) => /^(gemini-|gemma-)/.test(m);
-const versionFor = (m) => (/^(gemini-(2\.5|3)|gemma-)/.test(m) ? 'v1beta' : 'v1');
+const versionFor = (m) => (/^(gemini-(2\.5|3|4)|gemma-)/.test(m) ? 'v1beta' : 'v1');
 
 function cors(origin, allowed) {
   // Never fall back to '*'. If ALLOWED_ORIGINS is empty or unset, echoing a

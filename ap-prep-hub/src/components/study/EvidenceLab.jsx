@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // One argument (later library hours) at four sizes. `need` is the support a
 // claim that big requires; each piece of evidence has a strength per claim
@@ -53,8 +54,8 @@ export default function EvidenceLab() {
   const toggle = (id) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Is the evidence sufficient?</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Is the evidence sufficient?</SimTitle>
 
       <p className="text-body-sm font-semibold text-content-primary mb-2">1. Pick a claim (smallest to biggest)</p>
       <div className="space-y-2 mb-4" role="radiogroup" aria-label="Claim">
@@ -74,7 +75,7 @@ export default function EvidenceLab() {
               <label className={`flex gap-3 items-start rounded border px-3 py-2 cursor-pointer ${picked ? 'border-primary-500 bg-base-800' : 'border-border bg-base-900'}`}>
                 <input type="checkbox" checked={picked} onChange={() => toggle(e.id)} className="mt-1 shrink-0" />
                 <span className="min-w-0">
-                  <span className="text-caption text-content-muted uppercase tracking-wide">{e.kind}</span>
+                  <span className="text-caption text-content-muted">{e.kind}</span>
                   <span className="block text-body-sm text-content-primary">{e.text}</span>
                   {picked && <span className={`block text-caption font-semibold mt-0.5 ${TAG[e.s[claim]]}`}>{STRENGTH[e.s[claim]]}</span>}
                 </span>

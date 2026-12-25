@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { Legend, Picker, SimCard, Slider, useFrame, useSmooth } from './plot';
 
 const INSIDE = 0.9; // % solute inside the cell, roughly what a red blood cell holds
 
@@ -10,16 +11,40 @@ export function tonicityOf(outside, inside = INSIDE) {
 
 const OUTCOME = {
   animal: {
-    hypotonic: { label: 'Swells and may burst (lysis)', scale: 1.3 },
+    hypotonic: { label: 'Swells and may burst (lysis)', scale: 1.28 },
     isotonic: { label: 'Normal shape', scale: 1 },
-    hypertonic: { label: 'Shrivels (crenation)', scale: 0.7 },
+    hypertonic: { label: 'Shrivels (crenation)', scale: 0.72 },
   },
   plant: {
     hypotonic: { label: 'Turgid: the wall pushes back, so the cell is firm (healthy for plants)', scale: 1 },
-    isotonic: { label: 'Flaccid: limp, no net water movement', scale: 0.9 },
-    hypertonic: { label: 'Plasmolyzed: the membrane pulls away from the wall', scale: 0.62 },
+    isotonic: { label: 'Flaccid: limp, no net water movement', scale: 0.92 },
+    hypertonic: { label: 'Plasmolyzed: the membrane pulls away from the wall', scale: 0.66 },
   },
 };
+
+const W = 320;
+const H = 190;
+const CX = W / 2;
+const CY = H / 2;
+const WATER = 14;
+
+// A steady scatter, the same every time: spot i of the solution.
+const noise = (n) => { const v = Math.sin(n) * 43758.5453; return v - Math.floor(v); };
+const spot = (i) => [noise(i * 12.9898) * W, noise(i * 78.233) * H];
+
+/** The membrane: a circle for an animal cell (scalloped as it shrivels), a rounded square inside a plant's wall. */
+function membrane(kind, scale) {
+  const r = 56 * scale;
+  const crinkle = kind === 'animal' ? Math.max(0, 1 - scale) * 14 : 0;
+  let d = '';
+  for (let i = 0; i <= 120; i++) {
+    const a = (i / 120) * 2 * Math.PI;
+    const square = kind === 'plant' ? 1 / (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (1 / 6) : 1;
+    const q = r * square + crinkle * Math.cos(12 * a);
+    d += `${i ? 'L' : 'M'}${(CX + q * Math.cos(a)).toFixed(1)},${(CY + q * Math.sin(a)).toFixed(1)}`;
+  }
+  return `${d}Z`;
+}
 
 /**
  * Change the outside solute concentration and see which way water moves and
@@ -33,45 +58,48 @@ export default function Tonicity() {
   const t = tonicityOf(outside);
   const o = OUTCOME[kind][t];
   const water = t === 'hypotonic' ? 'into the cell' : t === 'hypertonic' ? 'out of the cell' : 'in both directions equally (no net movement)';
+  const { scale } = useSmooth({ scale: o.scale }, 4);
 
-  const r = 34 * o.scale;
+  // Water crossing the membrane: more goes toward the side with more solute.
+  const [clock, setClock] = useState(0.35);
+  const at = useRef(0.35);
+  const ref = useFrame((dt) => { at.current += dt * 0.35; setClock(at.current); });
+  const inward = t === 'isotonic' ? WATER / 2 : t === 'hypotonic' ? WATER - 3 : 3;
+  const edge = 56 * scale;
+  const solutes = Array.from({ length: Math.round(outside * 34) }, (_, i) => spot(i + 1))
+    .filter(([x, y]) => (kind === 'plant' ? Math.max(Math.abs(x - CX), Math.abs(y - CY)) > 70 : Math.hypot(x - CX, y - CY) > 80) && x > 6 && x < W - 6 && y > 6 && y < H - 6);
+
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · tonicity</p>
-      <div className="flex gap-2 mb-3" role="radiogroup" aria-label="Cell type">
-        {['animal', 'plant'].map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={`px-3 py-1.5 rounded-md text-body-sm border ${kind === k ? 'border-primary-500 bg-base-800 text-content-primary' : 'border-border-strong text-content-secondary'}`}>
-            {k === 'animal' ? 'Animal cell' : 'Plant cell'}
-          </button>
-        ))}
-      </div>
-      <svg viewBox="0 0 200 110" className="w-full max-w-sm mx-auto block" role="img" aria-label={`${kind} cell in a ${t} solution: ${o.label}`}>
-        <rect x="0" y="0" width="200" height="110" rx="8" className="fill-current text-base-800" />
-        {kind === 'plant' && (
-          <rect x="62" y="17" width="76" height="76" rx="6" fill="none" strokeWidth="4" stroke="currentColor" className="text-success-400" />
-        )}
-        {kind === 'plant'
-          ? <rect x={100 - r} y={55 - r} width={2 * r} height={2 * r} rx={6 * o.scale} className="fill-current text-primary-500" opacity="0.55" />
-          : <ellipse cx="100" cy="55" rx={r} ry={r * (t === 'hypertonic' ? 0.8 : 1)} className="fill-current text-error-400" opacity="0.6" />}
-        {t !== 'isotonic' && (
-          <g stroke="currentColor" strokeWidth="3" className="text-info-400" fill="none" strokeLinecap="round">
-            {t === 'hypotonic'
-              ? <><path d="M18 55 H44 M38 49 L44 55 L38 61" /><path d="M182 55 H156 M162 49 L156 55 L162 61" /></>
-              : <><path d="M44 55 H18 M24 49 L18 55 L24 61" /><path d="M156 55 H182 M176 49 L182 55 L176 61" /></>}
-          </g>
-        )}
+    <SimCard title="tonicity">
+      <Picker label="Cell type" id={kind} onPick={setKind} list={[{ id: 'animal', label: 'Animal cell' }, { id: 'plant', label: 'Plant cell' }]} />
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block rounded-lg bg-base-800" role="img" aria-label={`${kind} cell in a ${t} solution: ${o.label}`}>
+        {solutes.map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r="3.5" className="fill-warning-400" />)}
+        {kind === 'plant' && <rect x={CX - 63} y={CY - 63} width="126" height="126" rx="12" fill="none" strokeWidth="6" className="stroke-success-400" />}
+        <path d={membrane(kind, scale)} strokeWidth="2.5" className={kind === 'plant' ? 'fill-success-900 stroke-primary-400' : 'fill-error-900 stroke-error-400'} />
+        {/* The same solutes stay inside: a smaller cell is a more concentrated one. */}
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = i * 2.39996;
+          const q = Math.sqrt((i + 0.6) / 12) * edge * 0.78;
+          return <circle key={i} cx={CX + q * Math.cos(a)} cy={CY + q * Math.sin(a)} r="3.5" className="fill-warning-400" />;
+        })}
+        {Array.from({ length: WATER }, (_, i) => {
+          const goesIn = i < inward;
+          const a = (i * 2.39996) + 0.4;
+          const f = (clock + i * 0.381966) % 1;
+          const q = edge + (goesIn ? 1 : -1) * (30 - 60 * f);
+          const [x, y] = [CX + q * Math.cos(a), CY + q * Math.sin(a)];
+          return (
+            <g key={i} opacity={Math.min(1, 4 * Math.min(f, 1 - f))} className="fill-info-400">
+              <circle cx={x} cy={y} r="4" />
+            </g>
+          );
+        })}
       </svg>
-      <label className="block mt-3">
-        <span className="text-body-sm text-content-primary">
-          Solute outside: <strong>{outside.toFixed(1)}%</strong> (inside the cell: {INSIDE}%)
-        </span>
-        <input type="range" min="0" max="3" step="0.1" value={outside} onChange={(e) => setOutside(Number(e.target.value))}
-          className="w-full mt-1 accent-primary-500" aria-valuetext={`${outside.toFixed(1)} percent solute`} />
-      </label>
+      <Legend items={[['bg-info-400', 'water crossing the membrane'], ['bg-warning-400', 'solute (can’t cross)'], ...(kind === 'plant' ? [['bg-success-400', 'cell wall']] : [])]} />
+      <Slider label={`Solute outside (inside the cell: ${INSIDE}%)`} value={outside} text={`${outside.toFixed(1)}%`} min="0" max="3" step="0.1" onChange={setOutside} />
       <p className="text-body-sm text-content-secondary mt-2" aria-live="polite">
-        <strong className="text-content-primary">The solution is {t}.</strong> Water moves {water}. {o.label}.
+        <strong className="text-content-primary">The solution is {t}.</strong> {t === 'isotonic' ? 'Water moves' : 'Net water movement is'} {water}. {o.label}.
       </p>
-    </div>
+    </SimCard>
   );
 }

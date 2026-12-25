@@ -42,6 +42,7 @@ describe('rubric detection', () => {
 
   it('ignores ordinary tables', () => {
     expect(rubricInfo(table(['Structure', 'Function'], [['Thylakoid', 'Light reactions']]))).toBeNull();
+    expect(rubricInfo(table(['Operator', 'Example', 'Value'], [['*', '6 * 3', '18'], ['MOD', '17 MOD 5', '2']]))).toBeNull();
     // A points column with only one scored row is not a rubric.
     expect(rubricInfo(table(['Item', 'Points'], [['Total', '6']]))).toBeNull();
   });

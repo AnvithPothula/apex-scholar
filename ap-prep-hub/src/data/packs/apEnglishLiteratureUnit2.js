@@ -29,7 +29,7 @@ const pack = {
   slug: 'ap-english-literature-and-composition/unit-2',
   subject: 'AP English Literature and Composition',
   unit: 'Unit 2: Poetry I',
-  examWeight: 'no unit weighting (these skills appear across the whole exam)',
+  examWeight: '36–45% of the multiple-choice section, together with Units 5 and 8',
   intro:
     'How poems work on the page: what a speaker\'s own words reveal about them, how line and stanza breaks build and connect ' +
     'ideas, where a poem turns and what contrast the turn creates, how small word choices steer meaning, how similes and ' +

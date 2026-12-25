@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle, Slider, useSmooth } from './plot';
 
 // 0–4, 5–9, …, 100+. Going up to 100+ keeps the open-ended top bar small;
 // an 80+ bar would hold everyone past 80 and tower over the cohorts below.
@@ -66,7 +67,7 @@ const STAGES = {
   5: 'Stage 5: deaths outnumber births, the population shrinks',
 };
 const W = 300;
-const ROW = 9;
+const ROW = 12;
 
 /**
  * Set a crude birth rate and a life expectancy and see the population
@@ -74,8 +75,9 @@ const ROW = 9;
  * demographic-transition stage they resemble.
  */
 export default function PopulationPyramidLab() {
-  const [cbr, setCbr] = useState(36);
-  const [e0, setE0] = useState(30);
+  const [cbrSet, setCbr] = useState(36);
+  const [e0Set, setE0] = useState(30);
+  const { cbr, e0 } = useSmooth({ cbr: cbrSet, e0: e0Set }); // the graph glides to new settings
   const p = stablePopulation(cbr, e0);
   const maxShare = Math.max(...p.share);
   const half = (W - 60) / 2;
@@ -83,22 +85,16 @@ export default function PopulationPyramidLab() {
   const H = AGES.length * ROW + 18;
   const f1 = (n) => n.toFixed(1);
 
-  const slider = (label, value, set, min, max, text) => (
-    <label className="block">
-      <span className="text-body-sm text-content-primary">{label}: <strong>{text}</strong></span>
-      <input type="range" min={min} max={max} step="1" value={value} onChange={(e) => set(Number(e.target.value))}
-        className="w-full mt-1 accent-primary-500" aria-valuetext={text} />
-    </label>
-  );
+  const slider = (label, value, set, min, max, text) => <Slider key={label} label={label} value={value} text={text} min={min} max={max} step="1" onChange={set} />;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · population pyramid</p>
-      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
-        {slider('Crude birth rate', cbr, setCbr, 6, 50, `${cbr} per 1,000`)}
-        {slider('Life expectancy', e0, setE0, 30, 85, `${e0} years`)}
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>population pyramid</SimTitle>
+      <div className="grid wide:grid-cols-2 gap-x-6 gap-y-3">
+        {slider('Crude birth rate', cbrSet, setCbr, 6, 50, `${cbrSet} per 1,000`)}
+        {slider('Life expectancy', e0Set, setE0, 30, 85, `${e0Set} years`)}
       </div>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-center mt-3">
+      <div className="grid wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 items-center mt-3">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-sm mx-auto block" role="img"
           aria-label={`Population pyramid: ${f1(p.young * 100)}% under 15, ${f1(p.old * 100)}% aged 65 and over`}>
           {p.share.map((s, i) => {
@@ -108,12 +104,12 @@ export default function PopulationPyramidLab() {
               <g key={i}>
                 <rect x={cx - 1 - w} y={y} width={w} height={ROW - 2} className="fill-info-500" />
                 <rect x={cx + 1} y={y} width={w} height={ROW - 2} className="fill-error-400" opacity="0.85" />
-                {i % 2 === 0 && <text x="2" y={y + ROW - 3} fontSize="8" className="fill-content-muted">{i === AGES.length - 1 ? '100+' : `${AGES[i]}–${AGES[i] + 4}`}</text>}
+                {i % 2 === 0 && <text x="2" y={y + ROW - 3} fontSize="11" className="fill-content-muted">{i === AGES.length - 1 ? '100+' : `${AGES[i]}–${AGES[i] + 4}`}</text>}
               </g>
             );
           })}
-          <text x={cx - 6} y={H - 3} fontSize="9" textAnchor="end" className="fill-info-400">male</text>
-          <text x={cx + 6} y={H - 3} fontSize="9" className="fill-error-400">female</text>
+          <text x={cx - 6} y={H - 3} fontSize="11" textAnchor="end" className="fill-info-400">male</text>
+          <text x={cx + 6} y={H - 3} fontSize="11" className="fill-error-400">female</text>
         </svg>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-body-sm">
           <dt className="text-content-muted">Crude death rate</dt><dd className="text-content-primary">{f1(p.cdr)} per 1,000</dd>

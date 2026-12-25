@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SimTitle } from './plot';
 
 const CAP = 12; // condition checks before we call it an infinite loop
 const STEP = { 'i++': 1, 'i += 2': 2, 'i += 3': 3, 'i--': -1 };
@@ -104,15 +105,15 @@ export default function LoopTracer({ preset: initial = 'for' }) {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Loop tracer</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Loop tracer</SimTitle>
       <label className="block text-body-sm text-content-primary">Loop
         <select value={preset} onChange={(e) => { setPreset(e.target.value); setShown(1); }} className={`ml-2 ${sel}`} aria-label="Loop to trace">
           {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </label>
 
-      <div className="grid sm:grid-cols-2 gap-3 mt-3">
+      <div className="grid wide:grid-cols-2 gap-3 mt-3">
         {preset === 'for' && (<>
           {range('start', 'start', 0, 6)}
           {range('end', 'bound', 0, 10)}

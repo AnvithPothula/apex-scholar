@@ -51,7 +51,7 @@ export function SchoologyCallback() {
           try { uid = sessionStorage.getItem(USER_KEY); } catch (_) { /* ignore */ }
         }
         if (!uid) {
-          throw new Error('Your Apex session expired during sign-in — please sign in to Apex and try connecting Schoology again.');
+          throw new Error('Your Apex session expired during sign-in. Please sign in to Apex and try connecting Schoology again.');
         }
 
         const result = await schoologyAPI.handleOAuthCallback(uid, oauthToken, oauthVerifier);

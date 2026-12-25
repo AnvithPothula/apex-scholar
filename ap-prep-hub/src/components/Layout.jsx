@@ -1,11 +1,11 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { overlayVariants, modalVariants } from '../utils/animations';
 import { Brain, Calendar, Settings, LogOut, Award, Shield, X, MessageSquare, Bug, FileQuestion, ClipboardCheck, Star, Code2, Sun, Moon, Lock, LogIn, FileText, Info } from 'lucide-react';
 import { Button, Avatar, AvatarFallback, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from './ui/UIComponents';
 import { useAuth } from '../contexts/AuthContext';
-import { createPageUrl, cn } from '../utils/helpers';
+import { createPageUrl, cn, avatarColor } from '../utils/helpers';
 import { startLoadPolling } from '../services/aiLoad';
 import ApexScholarLogo from './ui/ApexScholarLogo';
 import CommandPalette, { CommandPaletteTrigger } from './ui/CommandPalette';
@@ -22,6 +22,66 @@ const DeveloperSettings = lazy(() => import('./DeveloperSettings'));
 const BugReportModal = lazy(() => import('./BugReportModal'));
 const FeedbackModal = lazy(() => import('./FeedbackModal'));
 
+// 4 destinations, shared by the top bar and the phone's bottom bar. Apple's HIG
+// collapses iPhone tab bars past 5 and Material Design specifies 3-5, so
+// tests, cards and review live under Practice, and Settings in the avatar menu.
+const TABS = [
+    { page: 'AITutors', label: 'Tutors', name: 'AI Tutors', Icon: Brain },
+    { page: 'Practice', label: 'Practice', Icon: FileQuestion, locked: true },
+    { page: 'Grader', label: 'Grader', Icon: ClipboardCheck, locked: true },
+    { page: 'SmartScheduler', label: 'Schedule', name: 'Smart Scheduler', Icon: Calendar, locked: true },
+];
+// Fetch the other tabs' code once the page is quiet, so the first visit to each
+// doesn't flash a skeleton. A failure is fine: the tab loads it when opened.
+const preloadTabs = () => {
+    if (navigator.connection?.saveData) return;
+    [() => import('../pages/AITutors'), () => import('../pages/Practice'), () => import('../pages/Grader'), () => import('../pages/SmartScheduler')]
+        .forEach((load) => load().catch(() => {}));
+};
+
+// The other pages' code starts loading when a link to them is pointed at or
+// touched, a few hundred ms before the click lands. (Until a page's code is in,
+// the old page stays up, so an uncached click looked like it did nothing.)
+const PAGES = {
+    study: () => import('../pages/StudyIndex'),
+    'practice-tests': () => import('../pages/PracticeTests'),
+    flashcards: () => import('../pages/Flashcards'),
+    diagnostics: () => import('../pages/Diagnostics'),
+    review: () => import('../pages/Review'),
+    progress: () => import('../pages/Progress'),
+    classes: () => import('../pages/Classes'),
+    settings: () => import('../pages/Settings'),
+    'ap-score-calculator': () => import('../pages/ScoreCalculator'),
+};
+const preloadLink = (e) => {
+    const path = e.target.closest?.('a[href^="/"]')?.pathname.split('/');
+    if (!path) return;
+    (path[1] === 'study' && path[3] ? () => import('../pages/StudyPack') : PAGES[path[1]])?.().catch(() => {});
+};
+
+/** The line under (or over) the open tab. One line per bar, so it slides to the new tab. */
+function TabLine({ active, className, barClassName = 'w-full' }) {
+    const ref = useRef(null);
+    const [box, setBox] = useState(null);
+    useLayoutEffect(() => {
+        const bar = ref.current.parentElement;
+        const place = () => {
+            const tab = bar.querySelector('[aria-current="page"]');
+            setBox(tab && tab.offsetWidth ? { width: tab.offsetWidth, transform: `translateX(${tab.offsetLeft}px)` } : null);
+        };
+        place();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const ro = new ResizeObserver(place); // the width changes with the window and when fonts load
+        ro.observe(bar);
+        return () => ro.disconnect();
+    }, [active]);
+    return (
+        <span ref={ref} aria-hidden="true" className={cn('absolute left-0 h-0.5 pointer-events-none', className)}>
+            {box && <span className="block h-full transition-[transform,width] duration-300 ease-out" style={box}><span className={cn('block h-full mx-auto bg-content-primary', barClassName)} /></span>}
+        </span>
+    );
+}
+
 export function Layout({ children }) {
     const location = useLocation();
     const navigate = useNavigate();
@@ -37,8 +97,21 @@ export function Layout({ children }) {
     // the user is inside any of them.
     const isPracticeTab = ['Practice', 'PracticeTests', 'Flashcards', 'Review'].some(isActiveTab)
         || location.pathname.startsWith('/study');
+    const isTabActive = (page) => (page === 'Practice' ? isPracticeTab : isActiveTab(page));
+    const activeTab = TABS.find(({ page }) => isTabActive(page))?.page;
     const [scrolled, setScrolled] = useState(false);
     useEffect(() => startLoadPolling(), []);
+    useEffect(() => {
+        // Guests get a sign-in card on the locked tabs, not these pages.
+        if (!user || isGuest || process.env.NODE_ENV === 'test') return undefined;
+        const t = setTimeout(preloadTabs, 2500);
+        return () => clearTimeout(t);
+    }, [user, isGuest]);
+    useEffect(() => {
+        document.addEventListener('pointerover', preloadLink, { passive: true }); // a touch fires it too
+        document.addEventListener('focusin', preloadLink);
+        return () => { document.removeEventListener('pointerover', preloadLink); document.removeEventListener('focusin', preloadLink); };
+    }, []);
     // Escape closes the Credits dialog, like every other dialog in the app.
     useEffect(() => {
         if (!showCreditsModal) return undefined;
@@ -54,7 +127,7 @@ export function Layout({ children }) {
     }, []);
 
     return (
-        <div className="min-h-screen page-bg text-content-primary">
+        <div className="min-h-screen bg-base-950 text-content-primary">
             {/* Skip to main content link for keyboard/screen reader users */}
             <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-base-800 focus:text-content-primary focus:rounded-md focus:border focus:border-border-strong">
                 Skip to main content
@@ -81,61 +154,29 @@ export function Layout({ children }) {
                         </Link>
                         
                         {/* Mobile-optimized navigation */}
-                        <nav aria-label="Main navigation" className="hidden md:flex space-x-0.5 sm:space-x-1 md:space-x-1.5 lg:space-x-2">
-                            <Link
-                                to={createPageUrl("AITutors")}
-                                aria-label="AI Tutors"
-                                aria-current={isActiveTab("AITutors") ? "page" : undefined}
-                                className={cn(
-                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
-                                    isActiveTab("AITutors") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
-                                )}
-                            >
-                                <Brain strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 flex-shrink-0" />
-                                <span className="hidden md:inline">Tutors</span>
-                            </Link>
-                            {/* Tests + Cards + Review collapsed into one Practice
-                                entry — they are one job, and three tabs pushed the
-                                bar to 7 (HIG/Material cap at 5). */}
-                            <Link
-                                to={createPageUrl("Practice")}
-                                aria-label="Practice"
-                                aria-current={isPracticeTab ? "page" : undefined}
-                                className={cn(
-                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
-                                    isPracticeTab ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
-                                )}
-                            >
-                                <FileQuestion strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 flex-shrink-0" />
-                                <span className="hidden md:inline">Practice</span>
-                                {isGuest && <Lock strokeWidth={1.5} size={11} className="ml-0.5 flex-shrink-0 opacity-50" />}
-                            </Link>
-                            <Link
-                                to={createPageUrl("Grader")}
-                                aria-label="Grader"
-                                aria-current={isActiveTab("Grader") ? "page" : undefined}
-                                className={cn(
-                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
-                                    isActiveTab("Grader") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
-                                )}
-                            >
-                                <ClipboardCheck strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 flex-shrink-0" />
-                                <span className="hidden md:inline">Grader</span>
-                                {isGuest && <Lock strokeWidth={1.5} size={11} className="ml-0.5 flex-shrink-0 opacity-50" />}
-                            </Link>
-                            <Link
-                                to={createPageUrl("SmartScheduler")}
-                                aria-label="Smart Scheduler"
-                                aria-current={isActiveTab("SmartScheduler") ? "page" : undefined}
-                                className={cn(
-                                    "px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-all duration-200 text-xs sm:text-sm",
-                                    isActiveTab("SmartScheduler") ? "text-content-primary border-b-2 border-content-primary" : "text-content-muted hover:text-content-primary"
-                                )}
-                            >
-                                <Calendar strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 flex-shrink-0" />
-                                <span className="hidden md:inline">Schedule</span>
-                                {isGuest && <Lock strokeWidth={1.5} size={11} className="ml-0.5 flex-shrink-0 opacity-50" />}
-                            </Link>
+                        <nav aria-label="Main navigation" className="relative hidden md:flex space-x-0.5 sm:space-x-1 md:space-x-1.5 lg:space-x-2">
+                            {/* Practice covers tests, cards and review: they are one job,
+                                and three tabs pushed the bar to 7 (HIG/Material cap at 5). */}
+                            {TABS.map(({ page, label, name, Icon, locked }) => {
+                                const active = page === activeTab;
+                                return (
+                                <Link
+                                    key={page}
+                                    to={createPageUrl(page)}
+                                    aria-label={name || label}
+                                    aria-current={active ? "page" : undefined}
+                                    className={cn(
+                                        "relative px-2 sm:px-2.5 lg:px-4 py-1.5 sm:py-2 flex items-center space-x-1 md:space-x-1.5 font-medium transition-colors duration-300 text-xs sm:text-sm",
+                                        active ? "text-content-primary" : "text-content-muted hover:text-content-primary"
+                                    )}
+                                >
+                                    <Icon strokeWidth={1.5} size={14} className="sm:w-4 sm:h-4 flex-shrink-0" />
+                                    <span className="hidden md:inline">{label}</span>
+                                    {isGuest && locked && <Lock strokeWidth={1.5} size={11} className="ml-0.5 flex-shrink-0 opacity-50" />}
+                                </Link>
+                                );
+                            })}
+                            <TabLine active={activeTab} className="bottom-0 !m-0" />
                         </nav>
                         
                         <div className="flex items-center space-x-1 sm:space-x-2">
@@ -174,8 +215,8 @@ export function Layout({ children }) {
                                     <Button variant="ghost" aria-label="Account menu" className="flex items-center space-x-1 sm:space-x-2 p-0.5 sm:p-1 rounded-full hover:bg-base-850 transition-all duration-200">
                                         <Avatar className="w-7 h-7 sm:w-8 sm:h-8 ring-2 ring-border-strong">
                                             <AvatarFallback
-                                                className="text-content-primary font-semibold text-sm"
-                                                style={{ background: user?.avatarGradient || 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
+                                                className="text-black font-semibold text-sm"
+                                                style={{ background: avatarColor(user?.avatarGradient) }}
                                             >
                                                 {/* Blank until the profile loads, so it doesn't flash the email's initial first. */}
                                                 {(user?.displayName?.[0] || (user?.profileLoaded ? user?.fullName?.[0] || user?.email?.[0] || 'U' : '')).toUpperCase()}
@@ -232,20 +273,9 @@ export function Layout({ children }) {
 
             {/* Mobile Bottom Tab Bar */}
             <nav aria-label="Mobile navigation" className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-base-900/95 backdrop-blur-md border-t border-border">
-                <div className="flex items-stretch justify-around">
-                    {[
-                        // 4 destinations. Apple's HIG collapses iPhone tab bars past
-                        // 5 and Material Design specifies 3-5, so Tests/Cards/Review
-                        // live under Practice and Settings stays in the avatar menu
-                        // (where it already was — it used to be duplicated here).
-                        { page: 'AITutors', label: 'Tutors', Icon: Brain },
-                        { page: 'Practice', label: 'Practice', Icon: FileQuestion, locked: true },
-                        { page: 'Grader', label: 'Grader', Icon: ClipboardCheck, locked: true },
-                        { page: 'SmartScheduler', label: 'Schedule', Icon: Calendar, locked: true },
-                    ].map(({ page, label, Icon, locked }) => {
-                        // Same rule as the desktop bar: Practice stays lit on
-                        // Flashcards, Review, tests and study packs.
-                        const active = page === 'Practice' ? isPracticeTab : isActiveTab(page);
+                <div className="relative flex items-stretch justify-around">
+                    {TABS.map(({ page, label, Icon, locked }) => {
+                        const active = page === activeTab;
                         return (
                         <Link
                             key={page}
@@ -253,7 +283,7 @@ export function Layout({ children }) {
                             aria-label={label}
                             aria-current={active ? 'page' : undefined}
                             className={cn(
-                                'flex flex-col items-center justify-center gap-0.5 py-2 px-1 flex-1 transition-colors duration-200',
+                                'relative flex flex-col items-center justify-center gap-0.5 py-2 px-1 flex-1 transition-colors duration-300',
                                 active ? 'text-content-primary' : 'text-content-muted'
                             )}
                         >
@@ -267,6 +297,7 @@ export function Layout({ children }) {
                         </Link>
                         );
                     })}
+                    <TabLine active={activeTab} className="top-0" barClassName="w-10 rounded-full" />
                 </div>
             </nav>
 

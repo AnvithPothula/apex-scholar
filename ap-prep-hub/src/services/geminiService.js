@@ -1,3 +1,4 @@
+import { cedExclusionsFor } from '../constants/cedExclusions';
 import apiKeyManager from './APIKeyManager';
 import { chainFor } from '../constants/modelChains';
 import errorLogger from '../utils/errorLogger';
@@ -1433,7 +1434,9 @@ class GeminiService {
   // Specialized methods for different features
   async generateFlashcards(subject, topic, count = 20, difficulty = 'medium') {
     const prompt = `Generate ${count} ${difficulty} flashcards for ${subject} — ${topic}.
-Output ONLY a JSON array. Each object: {"question":"...","answer":"..."}. Use $LaTeX$ for math.
+Output ONLY a JSON array. Each object: {"question":"...","answer":"..."}.
+Write any maths as LaTeX inside $...$, never as x^2 or sqrt(x). This is JSON, so double every LaTeX backslash (but a line break stays \\n): "$\\\\frac{1}{x^2}$".
+${cedExclusionsFor(subject) && `${cedExclusionsFor(subject)}\nIf the topic above asks for one of these by name, cover it anyway.`}
 [{"question":"...","answer":"..."}]`;
 
     const response = await this.generateContent(prompt, { temperature: 0.7, maxTokens: Math.max(count * 150, 1500), task: 'flashcardGen', usageCategory: 'flashcards' });
@@ -1473,6 +1476,8 @@ Every question for the same concept must use the IDENTICAL "concept" string.
 Output ONLY a JSON array. Each object: {"question":"...","choices":["A","B","C","D"],"correctAnswer":0,"explanations":["...","...","...","..."],"concept":"..."}
 correctAnswer is the index (0-3) of the correct choice. Exactly 4 choices and 4 explanations per question.
 ${MCQ_RULES}
+${cedExclusionsFor(subject)}
+This is JSON, so double every LaTeX backslash (but a line break stays \\n): "$\\\\frac{1}{x^2}$".
 The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above").`;
 
     const response = await this.generateContent(prompt, { temperature: 0.6, maxTokens: Math.max(count * 300, 2000), task: 'diagnostic', usageCategory: 'diagnostic' });

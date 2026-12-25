@@ -206,7 +206,11 @@ export default function ModelSelector({ value, onChange, compact = false, classN
 export function getModelLabel(value) {
   if (!value) return null;
   const known = [...PUTER_MODELS, STANDARD].find(m => m.value === value);
-  return known ? known.label : String(value).replace(/^(models\/|google\/)/, '');
+  if (known) return known.label;
+  // "gemini-3.1-flash-lite" -> "Gemini 3.1 Flash Lite", "gemma-4-31b-it" -> "Gemma 4 31b"
+  const id = String(value).replace(/^(models\/|google\/)/, '');
+  if (!/^gem(ini|ma)-/.test(id)) return id;
+  return id.replace(/-(preview|it|exp|a4b)\b/g, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 }
 
 /** Utility: get default model value */

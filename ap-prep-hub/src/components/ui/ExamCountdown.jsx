@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { getSubjectColor } from '../../constants/subjectColors';
 import {
   getCurrentYearExamDates,
@@ -84,10 +83,7 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
 
   if (timeLeft === 'passed') {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+      <div
         className={`inline-flex items-center gap-2 rounded-xl border border-border bg-base-850 px-4 py-2 ${className}`}
       >
         <span
@@ -97,7 +93,7 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
         <span className="text-label text-content-muted">
           {exam ? `${exam.name} exam complete` : 'Exam complete'}
         </span>
-      </motion.div>
+      </div>
     );
   }
 
@@ -113,10 +109,7 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
         ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
+    <div
       className={`rounded-2xl border border-border bg-base-850 px-6 py-4 ${className}`}
       style={{ borderColor: `${colors.accent}33` }}
     >
@@ -144,7 +137,7 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
                   into view and read as "0 days" until then. Not in the subject
                   colour: several (emerald, cyan, pink) are ~2:1 on light mode. */}
               <span className="text-display font-bold leading-none tabular-nums text-content-primary">{value}</span>
-              <span className="text-caption text-content-muted mt-0.5 uppercase tracking-widest">
+              <span className="text-caption text-content-muted mt-0.5">
                 {label}
               </span>
             </div>
@@ -158,6 +151,6 @@ export default function ExamCountdown({ subjectKey, late = false, className = ''
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SimTitle } from './plot';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const NATURAL = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -7,20 +8,23 @@ const ACC = { '-2': '𝄫', '-1': '♭', 0: '', 1: '♯', 2: '𝄪' };
 export const TONICS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'C♯', 'F', 'B♭', 'E♭', 'A♭', 'D♭', 'G♭', 'C♭'];
 const DEGREES = ['Tonic', 'Supertonic', 'Mediant', 'Subdominant', 'Dominant', 'Submediant', 'Leading tone'];
 
-const pcOf = (name) => (NATURAL[name[0]] + (name.includes('♯') ? 1 : name.includes('♭') ? -1 : 0) + 12) % 12;
+export const pcOf = (name) => (NATURAL[name[0]] + (name.includes('♯') ? 1 : name.includes('♭') ? -1 : 0) + 12) % 12;
 
-/** The correctly spelled major scale on a tonic like "E♭" (seven notes). Exported for tests. */
-export function majorScale(tonic) {
+/** Spells pitches above a tonic like "E♭"; each is [letter names up, half steps up]. */
+export function spell(tonic, degrees) {
   const start = LETTERS.indexOf(tonic[0]);
   const t = pcOf(tonic);
-  return STEPS.map((step, i) => {
-    const letter = LETTERS[(start + i) % 7];
+  return degrees.map(([up, step]) => {
+    const letter = LETTERS[(start + up) % 7];
     let diff = (t + step - NATURAL[letter]) % 12;
     if (diff > 6) diff -= 12;
     if (diff < -6) diff += 12;
     return letter + ACC[diff];
   });
 }
+
+/** The correctly spelled major scale on a tonic like "E♭" (seven notes). Exported for tests. */
+export const majorScale = (tonic) => spell(tonic, STEPS.map((step, i) => [i, step]));
 
 /** Key signature for a major key: { type, count, list } in the standard order. Exported for tests. */
 export function keySignature(tonic) {
@@ -87,8 +91,8 @@ export default function ScaleBuilder() {
   };
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · major scale builder</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>major scale builder</SimTitle>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tonic">
         {TONICS.map((t) => (
           <button key={t} type="button" onClick={() => setTonic(t)} aria-pressed={tonic === t}
@@ -97,7 +101,7 @@ export default function ScaleBuilder() {
           </button>
         ))}
       </div>
-      <ol className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mt-4" aria-label={`${tonic} major scale`}>
+      <ol className="grid grid-cols-4 wide:grid-cols-8 gap-1.5 mt-4" aria-label={`${tonic} major scale`}>
         {[...notes, notes[0]].map((n, i) => (
           <li key={i} className={`text-center rounded-md border p-1.5 ${playing === i ? 'border-primary-500 bg-primary-900/50' : 'border-border-subtle'}`}>
             <span className="block text-h4 font-semibold text-content-primary">{n}</span>
@@ -106,7 +110,7 @@ export default function ScaleBuilder() {
           </li>
         ))}
       </ol>
-      <p className="text-body-sm text-content-secondary mt-2 font-mono" aria-label="Step pattern">
+      <p className="text-body-sm text-content-secondary mt-2" aria-label="Step pattern">
         {['W', 'W', 'H', 'W', 'W', 'W', 'H'].map((s, i) => `${notes[i]}–${notes[(i + 1) % 7]} ${s}`).join(' · ')}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3 mt-3">

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * Net electric field at (x, y) from point charges [{ q, x, y }], by
@@ -85,15 +86,16 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
  * the direction of E (brighter = stronger); optional equipotentials show V.
  * The probe reads E, V and the force on a ±1 nC test charge. Charge values,
  * presets and toggles are all keyboard reachable; charges and the probe move
- * with the arrow keys when focused. `preset` lets the tutor open a layout.
+ * with the arrow keys when focused. `preset` lets the tutor open a layout;
+ * `equipotentials` starts with those lines on.
  */
-export default function FieldMap({ preset = 'dipole' }) {
+export default function FieldMap({ preset = 'dipole', equipotentials = false }) {
   const start = PRESETS[preset] ? preset : 'dipole';
   const [charges, setCharges] = useState(PRESETS[start].charges);
   const [active, setActive] = useState(start);
   const [probe, setProbe] = useState({ x: 150, y: 50 });
   const [testSign, setTestSign] = useState(1);
-  const [showV, setShowV] = useState(false);
+  const [showV, setShowV] = useState(equipotentials);
   const [showArrows, setShowArrows] = useState(true);
   const svgRef = useRef(null);
   const drag = useRef(null);
@@ -173,8 +175,8 @@ export default function FieldMap({ preset = 'dipole' }) {
   const caption = `Charges ${live.map((c) => `${c.q > 0 ? '+' : '−'}${Math.abs(c.q)} nC`).join(', ') || 'none'}; at the probe E is ${sig(E)} N/C at ${Math.round(angle)} degrees and V is ${sig(V)} V`;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · electric field and potential</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>electric field and potential</SimTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Charge layout">
         {Object.entries(PRESETS).map(([k, p]) => (
           <button key={k} type="button" onClick={() => choose(k)} aria-pressed={active === k}
@@ -204,7 +206,7 @@ export default function FieldMap({ preset = 'dipole' }) {
         })}
         {/* 5 cm scale bar */}
         <line x1="8" y1={H - 8} x2="58" y2={H - 8} className="stroke-content-muted" strokeWidth="1.5" pointerEvents="none" />
-        <text x="33" y={H - 12} fontSize="8" textAnchor="middle" className="fill-content-muted" pointerEvents="none">5 cm</text>
+        <text x="33" y={H - 12} fontSize="11" textAnchor="middle" className="fill-content-muted" pointerEvents="none">5 cm</text>
         {charges.map((c, i) => (
           <g key={i} tabIndex={0} role="button" aria-label={`Charge ${LETTERS[i]}, ${c.q} nC. Arrow keys move it.`}
             onPointerDown={onDown(i)} onKeyDown={onKey(i, c)} style={{ cursor: 'grab', touchAction: 'none', outline: 'none' }} className="group">
@@ -212,7 +214,7 @@ export default function FieldMap({ preset = 'dipole' }) {
             <circle cx={c.x} cy={c.y} r="12" fill="none" strokeWidth="2" className="stroke-content-primary opacity-0 group-focus-visible:opacity-100" />
             <circle cx={c.x} cy={c.y} r="9" className={c.q > 0 ? 'fill-error-400' : c.q < 0 ? 'fill-info-400' : 'fill-base-750'} />
             <text x={c.x} y={c.y + 4} fontSize="11" textAnchor="middle" className="fill-base-950 font-bold" pointerEvents="none">{c.q > 0 ? '+' : c.q < 0 ? '−' : '0'}</text>
-            <text x={c.x + 12} y={c.y - 9} fontSize="9" className="fill-content-secondary" pointerEvents="none">{LETTERS[i]}</text>
+            <text x={c.x + 12} y={c.y - 9} fontSize="11" className="fill-content-secondary" pointerEvents="none">{LETTERS[i]}</text>
           </g>
         ))}
         <g tabIndex={0} role="button" aria-label="Probe. Arrow keys move it." onPointerDown={onDown('probe')} onKeyDown={onKey('probe', probe)}
@@ -232,11 +234,11 @@ export default function FieldMap({ preset = 'dipole' }) {
         </defs>
       </svg>
       <p className="text-caption text-content-muted text-center mt-1">
-        Drag the charges and the yellow probe, or tap to move the probe. The yellow arrow is the force on the test charge.
+        Drag the charges and the amber probe, or tap to move the probe. The amber arrow is the force on the test charge.
         {showV && <span className="block"><span className="text-error-400">━</span> positive V <span className="text-info-400 ml-2">━</span> negative V <span className="ml-2">┅ V = 0</span> (lines at ±50, 100, 200, 400, 800 V)</span>}
       </p>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-center">
+      <div className="grid grid-cols-2 wide:grid-cols-4 gap-2 mt-3 text-center">
         {[['|E| at probe', near ? '—' : `${sig(E)} N/C`], ['Direction of E', near || E < 0.5 ? '—' : `${Math.round(angle)}° from +x`], ['V at probe', near ? '—' : `${sig(V)} V`],
           [`Force on ${testSign > 0 ? '+' : '−'}1 nC`, near ? '—' : `${F < 0.05 ? '0' : F < 10 ? F.toFixed(1) : sig(F)} μN`]].map(([label, value]) => (
           <div key={label} className="p-2 rounded-md bg-base-800">
@@ -246,7 +248,7 @@ export default function FieldMap({ preset = 'dipole' }) {
         ))}
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-x-6 gap-y-3 mt-3">
+      <div className="grid wide:grid-cols-3 gap-x-6 gap-y-3 mt-3">
         {charges.map((c, i) => (
           <label key={i} className="block">
             <span className="text-body-sm text-content-primary">Charge {LETTERS[i]}: <strong>{c.q > 0 ? '+' : c.q < 0 ? '−' : ''}{Math.abs(c.q)} nC</strong></span>
@@ -263,7 +265,7 @@ export default function FieldMap({ preset = 'dipole' }) {
       </div>
 
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{note}</p>
-      <p className="text-caption text-content-muted mt-1">The box is 30 cm × 20 cm. Arrows show direction only; brighter means stronger. k = 9.0 × 10⁹ N·m²/C².</p>
+      <p className="text-caption text-content-muted mt-1">The box is 30 cm × 20 cm. Arrows show direction only; a stronger color means a stronger field. k = 9.0 × 10⁹ N·m²/C².</p>
     </div>
   );
 }

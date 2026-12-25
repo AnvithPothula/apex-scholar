@@ -80,7 +80,7 @@ export default function PuterAuthPrompt() {
     setErrorMsg('');
     try {
       if (!window.puter || !window.puter.auth) {
-        throw new Error('Puter SDK not loaded — please refresh the page and try again.');
+        throw new Error('Puter SDK not loaded. Please refresh the page and try again.');
       }
 
       // Temporarily restore the SDK's original authenticateWithPuter while
@@ -110,7 +110,7 @@ export default function PuterAuthPrompt() {
             if (isPuterAuthenticated()) {
               resolve();
             } else if (Date.now() - start > 90_000) {
-              reject(new Error('Puter sign-in timed out — your popup may have been blocked. Try again, or skip for now.'));
+              reject(new Error('Puter sign-in timed out. Your popup may have been blocked. Try again, or skip for now.'));
             }
           }, 1000);
         });
@@ -205,7 +205,7 @@ export default function PuterAuthPrompt() {
                 <AlertTriangle className="w-5 h-5 text-warning-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                 <div className="text-sm text-warning-200/90 leading-relaxed">
                   A Puter window opens to sign in or create the account. Keep it open until it finishes.
-                  <br /><span className="text-warning-300/70 text-xs mt-1 block">Puter sign-in is per-device — you may need to connect again on other devices.</span>
+                  <br /><span className="text-warning-300/70 text-xs mt-1 block">Puter sign-in is per-device. You may need to connect again on other devices.</span>
                 </div>
               </div>
 

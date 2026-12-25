@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 export const Z_STAR = { 90: 1.645, 95: 1.96, 99: 2.576 };
 
@@ -52,8 +53,8 @@ export default function CILab() {
   const btn = (on) => `px-2.5 py-1 rounded border text-body-sm ${on ? 'border-primary-500 bg-primary-900/40 text-content-primary' : 'border-border-strong text-content-secondary'}`;
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · confidence intervals</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>confidence intervals</SimTitle>
       <label className="block text-body-sm text-content-secondary">
         <span className="flex justify-between"><span>True proportion, p</span><span className="text-content-primary font-medium">{p.toFixed(2)}</span></span>
         <input type="range" min="0.05" max="0.95" step="0.05" value={p} aria-label="True proportion, p"
@@ -88,7 +89,7 @@ export default function CILab() {
         ))}
         <line x1={sx(p)} x2={sx(p)} y1="0" y2={H - 18} strokeDasharray="3 2" className="stroke-warning-400" />
         <line x1="10" x2={W - 10} y1={H - 18} y2={H - 18} className="stroke-border-strong" />
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={sx(t)} y={H - 6} fontSize="9" textAnchor="middle" className="fill-content-muted">{t}</text>)}
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => <text key={t} x={sx(t)} y={H - 6} fontSize="11" textAnchor="middle" className="fill-content-muted">{t}</text>)}
       </svg>
       <p className="text-caption text-content-muted text-center">Each line is one sample's interval (dot = its sample proportion). Teal captures p; red misses. Dashed line: the true p.</p>
 

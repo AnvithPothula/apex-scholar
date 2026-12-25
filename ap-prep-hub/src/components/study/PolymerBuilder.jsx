@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Button } from '../ui/UIComponents';
+import { SimCard, Stats } from './plot';
 
 const MAX = 9;
+
+/** The H or OH a chain ends with: what the next join takes away. */
+const End = ({ children }) => <span className="text-caption font-semibold text-info-400 px-1">{children}</span>;
 
 /**
  * Dehydration synthesis vs hydrolysis, by doing it. Every join releases one
@@ -9,53 +14,52 @@ const MAX = 9;
  * something the student sees rather than memorizes.
  */
 export default function PolymerBuilder() {
+  const still = useReducedMotion();
   // One state object so fast double-clicks can't desync the counters.
   const [s, setS] = useState({ n: 2, released: 1, used: 0, last: 'Two monomers joined by one covalent bond. One water was released to make it.' });
   const { n, released, used, last } = s;
+  const moves = released + used;
 
   const join = () => setS((p) => (p.n >= MAX ? p : {
-    n: p.n + 1, released: p.released + 1, used: p.used,
+    n: p.n + 1, released: p.released + 1, used: p.used, water: 'out',
     last: 'Dehydration synthesis: an H from one monomer and an OH from the other left as H₂O, and a new covalent bond formed.',
   }));
   const split = () => setS((p) => (p.n <= 1 ? p : {
-    n: p.n - 1, released: p.released, used: p.used + 1,
+    n: p.n - 1, released: p.released, used: p.used + 1, water: 'in',
     last: 'Hydrolysis: a water molecule was split across the bond (H to one monomer, OH to the other) and the bond broke.',
   }));
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · build and break a polymer</p>
-      <div className="flex items-center flex-wrap gap-y-2 min-h-[44px]" aria-label={`Chain of ${n} monomers`}>
-        {Array.from({ length: n }).map((_, i) => (
-          // Bond and monomer wrap together, so a wrapped row starts with the
-          // bond that joins it instead of ending the row on a dangling bond.
-          <span key={i} className="flex items-center">
-            {i > 0 && <span className="w-5 h-0.5 bg-primary-400" aria-hidden="true" />}
-            <span className="w-9 h-9 rounded-full border-2 border-primary-500 bg-base-800 flex items-center justify-center text-caption text-content-secondary">
-              {i + 1}
-            </span>
-          </span>
-        ))}
+    <SimCard title="build and break a polymer">
+      <div className="relative rounded-lg bg-base-800 px-3 pt-9 pb-4 overflow-hidden">
+        <div className="flex items-center flex-wrap gap-y-3 min-h-[44px]" aria-label={`Chain of ${n} monomers`}>
+          <End>H</End>
+          <AnimatePresence initial={false}>
+            {Array.from({ length: n }).map((_, i) => (
+              // Bond and monomer wrap together, so a wrapped row starts with the
+              // bond that joins it instead of ending the row on a dangling bond.
+              <motion.span key={i} className="flex items-center" initial={still ? false : { opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}
+                exit={still ? { opacity: 0 } : { opacity: 0, x: 40 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+                {i > 0 && <span className="w-5 h-1 bg-primary-400" aria-hidden="true" />}
+                <span className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-body-sm font-semibold text-base-950">{i + 1}</span>
+              </motion.span>
+            ))}
+          </AnimatePresence>
+          <End>OH</End>
+        </div>
+        {moves > 1 && !still && (
+          <motion.span key={moves} aria-hidden="true" className="absolute right-6 top-2 px-2 py-0.5 rounded-full bg-info-900 text-info-400 text-caption font-semibold"
+            initial={{ opacity: 0, y: s.water === 'out' ? 34 : -12 }} animate={{ opacity: [0, 1, 1, 0], y: s.water === 'out' ? [34, 10, 0, -14] : [-12, 0, 12, 34] }} transition={{ duration: 1.4 }}>
+            H₂O {s.water === 'out' ? 'leaves' : 'goes in'}
+          </motion.span>
+        )}
       </div>
-      <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-        <Stat label="Monomers" value={n} />
-        <Stat label="Bonds" value={n - 1} />
-        <Stat label="H₂O released / used" value={`${released} / ${used}`} />
-      </div>
-      <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{last}</p>
       <div className="flex flex-wrap gap-2 mt-3">
         <Button size="sm" onClick={join} disabled={n >= MAX}>Join a monomer (dehydration)</Button>
         <Button size="sm" variant="secondary" onClick={split} disabled={n <= 1}>Break a bond (hydrolysis)</Button>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }) {
-  return (
-    <div className="p-2 rounded-md bg-base-800">
-      <div className="text-h4 font-semibold text-content-primary">{value}</div>
-      <div className="text-caption text-content-muted">{label}</div>
-    </div>
+      <Stats items={[['Monomers', n], ['Bonds', n - 1], ['H₂O released', released, 'text-info-400'], ['H₂O used', used, 'text-info-400']]} />
+      <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">{last}</p>
+    </SimCard>
   );
 }

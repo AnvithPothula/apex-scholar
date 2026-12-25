@@ -4,7 +4,7 @@
  * every string is capped, so a doc can't be used to store arbitrary blobs.
  */
 
-const TYPES = ['suggestion', 'confusing', 'feature', 'praise', 'content', 'other', 'tutor'];
+const TYPES = ['suggestion', 'confusing', 'feature', 'praise', 'content', 'other', 'tutor', 'sim'];
 const AREAS = ['learn', 'tutors', 'practice-tests', 'review', 'flashcards', 'scheduler', 'grader', 'solver',
   'diagnostics', 'score-calculator', 'classes', 'progress', 'settings', 'whole-app', 'other'];
 const ROLES = ['student', 'teacher', 'parent', 'other'];
@@ -14,10 +14,11 @@ const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const pick = (v, list) => (list.includes(v) ? v : null);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const list = (v, n, max) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(x, max)).filter(Boolean) : []);
+
 /** Feedback on one tutor reply: the rated reply and the chat around it. */
 function normalizeChat(c) {
   if (!c || typeof c !== 'object') return null;
-  const list = (v, n, max) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(x, max)).filter(Boolean) : []);
   const transcript = (Array.isArray(c.transcript) ? c.transcript.slice(-400) : [])
     .filter((m) => m && typeof m === 'object')
     .map((m) => ({
@@ -39,6 +40,22 @@ function normalizeChat(c) {
     reply: str(c.reply, 30000),
     transcript,
     earlierMessagesCut: Number.isInteger(c.earlierMessagesCut) ? c.earlierMessagesCut : 0,
+  };
+}
+
+/** Feedback on one simulation, graph or figure, and what it showed. */
+function normalizeSim(s) {
+  if (!s || typeof s !== 'object') return null;
+  return {
+    id: str(s.id, 60) || null,
+    thing: str(s.thing, 20) || null,
+    title: str(s.title, 200) || null,
+    topic: str(s.topic, 40) || null,
+    verdict: pick(s.verdict, ['up', 'down']),
+    reasons: list(s.reasons, 8, 60),
+    settings: list(s.settings, 40, 200),
+    text: str(s.text, 3000),
+    spec: str(s.spec, 8000) || null,
   };
 }
 
@@ -74,6 +91,7 @@ function normalizeFeedback(body, uid = null) {
       theme: str(b.device.theme, 20) || null,
     } : null,
     chat: type === 'tutor' ? normalizeChat(b.chat) : null,
+    sim: type === 'sim' ? normalizeSim(b.sim) : null,
     uid: uid || null,
     status: 'new',
   };

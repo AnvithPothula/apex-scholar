@@ -16,12 +16,12 @@ const fakeDb = () => {
   };
 };
 
-test('allows five in ten minutes, refuses the sixth, and allows again later', async () => {
+test('allows twenty in ten minutes, refuses the next, and allows again later', async () => {
   const db = fakeDb();
   const t0 = 1_800_000_000_000;
-  for (let i = 0; i < 5; i++) expect(await tooMany(db, '203.0.113.7', t0 + i)).toBe(false);
-  expect(await tooMany(db, '203.0.113.7', t0 + 10)).toBe(true);
-  expect(await tooMany(db, 'someone-else', t0 + 10)).toBe(false);
+  for (let i = 0; i < 20; i++) expect(await tooMany(db, '203.0.113.7', t0 + i)).toBe(false);
+  expect(await tooMany(db, '203.0.113.7', t0 + 30)).toBe(true);
+  expect(await tooMany(db, 'someone-else', t0 + 30)).toBe(false);
   expect(await tooMany(db, '203.0.113.7', t0 + 11 * 60 * 1000)).toBe(false);
 });
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { CheckCircle, Clock, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { formatDistanceToNow, isPast } from 'date-fns';
 import { Card, Badge, Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../ui/UIComponents';
@@ -19,13 +18,7 @@ export const TaskCard = React.memo(function TaskCard({ task, onEdit, onDelete, o
   const isOverdue = taskDate && isPast(taskDate) && !task.is_completed;
   
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }} 
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      transition={{ type: 'spring', stiffness: 300 }}
-    >
-      <Card className={`p-3 sm:p-4 transition-all duration-200 hover:shadow-raised rounded-md ${
+      <Card className={`p-3 sm:p-4 transition-colors duration-150 hover:border-border-strong rounded-md ${
         task.is_completed ? 'opacity-60 bg-base-850' : 'bg-base-850'
       } ${isOverdue ? 'border-error-500 bg-error-900' : 'border-border'}`}>
         <div className="flex items-start justify-between">
@@ -83,6 +76,5 @@ export const TaskCard = React.memo(function TaskCard({ task, onEdit, onDelete, o
           </DropdownMenu>
         </div>
       </Card>
-    </motion.div>
   );
 });

@@ -137,12 +137,15 @@ module.exports = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: 0 },
         },
+        "page-in": { from: { opacity: 0 } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "page-in": "page-in 0.3s ease-out",
       },
     },
   },
-  plugins: [],
+  // wide: = the simulation's own card has room for two columns, whatever the screen (a sim in a chat beside the sidebar is narrow on a wide screen).
+  plugins: [({ addVariant }) => addVariant('wide', '@container (min-width: 28rem)')],
 }

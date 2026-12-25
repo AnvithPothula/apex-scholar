@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // Shakespeare's Sonnets 18 and 130 (1609), public domain. Line indexes are 0-based.
 export const POEMS = {
@@ -70,8 +71,8 @@ export default function ShiftFinder() {
   const found = result === 'shift';
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Find the shift</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Find the shift</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Poem">
         {Object.entries(POEMS).map(([k, p]) => (
           <button key={k} type="button" role="radio" aria-checked={key === k} onClick={() => { setKey(k); setPick(null); }}

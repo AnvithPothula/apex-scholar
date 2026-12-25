@@ -1,93 +1,93 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, ArrowLeft, ArrowRight, ChevronRight, Trophy, XCircle, CheckCircle2, Sparkles, BookOpen, MessageSquare, ClipboardList, Layers, CalendarDays, Home } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, XCircle, CheckCircle2 } from 'lucide-react';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { NOINDEX_ROBOTS } from '../utils/pageMeta';
 import { suggestRoute } from '../utils/suggestRoute';
 
 // Where a lost student most likely wanted to be.
 const QUICK_LINKS = [
-  { to: '/study', label: 'Study packs', Icon: BookOpen },
-  { to: '/ai-tutors', label: 'AI tutors', Icon: MessageSquare },
-  { to: '/practice-tests', label: 'Practice tests', Icon: ClipboardList },
-  { to: '/flashcards', label: 'Flashcards', Icon: Layers },
-  { to: '/smart-scheduler', label: 'Schedule', Icon: CalendarDays },
-  { to: '/practice', label: 'Practice hub', Icon: Home },
+  { to: '/study', label: 'Study packs' },
+  { to: '/ai-tutors', label: 'AI tutors' },
+  { to: '/practice-tests', label: 'Practice tests' },
+  { to: '/flashcards', label: 'Flashcards' },
+  { to: '/smart-scheduler', label: 'Schedule' },
+  { to: '/practice', label: 'Practice hub' },
 ];
 
 // Each question has 4 choices — one correct funny answer, three distractors
 const QUESTIONS = [
   {
-    icon: "∫", subject: "AP Calculus AB",
+    subject: "AP Calculus AB",
     question: "What is the derivative of 404?",
-    choices: ["404x³", "0 — just like this page", "undefined", "404!"],
+    choices: ["404x³", "0, just like this page", "undefined", "404!"],
     correct: 1,
   },
   {
-    icon: "🦅", subject: "AP U.S. History",
+    subject: "AP U.S. History",
     question: "In APUSH, what happened on page 404 of the textbook?",
-    choices: ["The Boston Tea Party", "It was ripped out by a student", "The Louisiana Purchase", "Nothing — nobody reads that far"],
+    choices: ["The Boston Tea Party", "It was ripped out by a student", "The Louisiana Purchase", "Nothing. Nobody reads that far"],
     correct: 1,
   },
   {
-    icon: "🧪", subject: "AP Chemistry",
+    subject: "AP Chemistry",
     question: "Which element has atomic number 404?",
     choices: ["Unobtainium (Ub)", "Pagenotfoundium (Pn)", "Brokenlinkium (Bl)", "Errordium (Er)"],
     correct: 1,
   },
   {
-    icon: "💻", subject: "AP Computer Science A",
+    subject: "AP Computer Science A",
     question: "In Java, what exception does a 404 page throw?",
     choices: ["NullPointerException", "ArrayIndexOutOfBoundsException", "PageNotFoundError", "ClassNotFoundException"],
     correct: 2,
   },
   {
-    icon: "🧠", subject: "AP Psychology",
+    subject: "AP Psychology",
     question: "What cognitive bias makes you think this page should exist?",
     choices: ["Confirmation bias", "The optimism delusion of URL typing", "Dunning-Kruger effect", "Anchoring bias"],
     correct: 1,
   },
   {
-    icon: "⚛️", subject: "AP Physics 1",
+    subject: "AP Physics 1",
     question: "Calculate the momentum of this missing page.",
     choices: ["p = mv = 404 kg·m/s", "p = mv = 0 × 0 = absolutely nothing", "p = ħk = undefined", "Insufficient data"],
     correct: 1,
   },
   {
-    icon: "📚", subject: "AP English Literature",
+    subject: "AP English Literature",
     question: "The 404 error is best described as which literary device?",
     choices: ["Foreshadowing", "An ironic void where content should be", "Alliteration", "Onomatopoeia"],
     correct: 1,
   },
   {
-    icon: "📊", subject: "AP Statistics",
+    subject: "AP Statistics",
     question: "What is P(this page existing)?",
-    choices: ["0.5 — it either exists or it doesn't", "P = 0, CI: [0, 0]", "Approximately 0.04", "Cannot be determined"],
+    choices: ["0.5: it either exists or it doesn't", "P = 0, CI: [0, 0]", "Approximately 0.04", "Cannot be determined"],
     correct: 1,
   },
   {
-    icon: "🔬", subject: "AP Biology",
+    subject: "AP Biology",
     question: "To which taxonomic kingdom does a 404 error belong?",
     choices: ["Animalia", "Fungi", "Erroraceae, phylum Brokenlinkia", "Protista"],
     correct: 2,
   },
   {
-    icon: "📈", subject: "AP Microeconomics",
+    subject: "AP Microeconomics",
     question: "What is the opportunity cost of this 404 error?",
     choices: ["$4.04", "The studying you could've been doing", "One college credit", "A marginal utility of zero"],
     correct: 1,
   },
   {
-    icon: "🌍", subject: "AP World History",
+    subject: "AP World History",
     question: "Which ancient civilization first encountered a 404?",
-    choices: ["The Romans: 'Page Not CDIV'", "The Egyptians: missing hieroglyphic scroll", "The Greeks: 'Aristotle's lost chapter'", "Nobody — they had no WiFi"],
+    choices: ["The Romans: 'Page Not CDIV'", "The Egyptians: missing hieroglyphic scroll", "The Greeks: 'Aristotle's lost chapter'", "Nobody. They had no WiFi"],
     correct: 3,
   },
   {
-    icon: "🇪🇸", subject: "AP Spanish Language",
+    subject: "AP Spanish Language",
     question: "How do you say '404 Page Not Found' in Spanish?",
-    choices: ["Cuatro cero cuatro", "Página no encontrada — como mi motivación", "Error de la web", "No lo sé, I got a 2"],
+    choices: ["Cuatro cero cuatro", "Página no encontrada, como mi motivación", "Error de la web", "No lo sé, I got a 2"],
     correct: 1,
   },
 ];
@@ -211,49 +211,9 @@ export default function NotFound() {
         {/* Main card */}
         <div className="bg-base-850 border border-border rounded-md shadow-floating overflow-hidden">
           
-          {/* Exam header */}
-          <div className="bg-base-800 px-5 py-3.5 border-b border-border-strong">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-base-800 flex items-center justify-center">
-                  <Brain className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
-                </div>
-                <div>
-                  <span className="text-xs font-bold text-content-secondary tracking-wider uppercase block leading-tight">Apex Scholar</span>
-                  <span className="text-[10px] text-content-muted">Advanced Placement 404 Exam</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-content-muted font-mono block">EXAM CODE</span>
-                <span className="text-xs text-content-muted font-mono font-bold">404-NF</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Big 404 */}
-          <div className="pt-6 pb-3 text-center relative">
-            <motion.h1
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
-              className="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-content-primary via-content-muted to-base-800 leading-none select-none tracking-tight"
-            >
-              404
-            </motion.h1>
-            <motion.div
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <p className="text-content-primary text-base mt-2 font-semibold">
-                This page doesn't exist
-              </p>
-              {location.pathname !== '/' && (
-                <p className="text-content-muted text-xs mt-1 font-mono truncate px-8">
-                  {location.pathname}
-                </p>
-              )}
-            </motion.div>
+          <div className="px-5 pt-6 pb-4">
+            <h1 className="text-h2 font-display text-content-primary">This page doesn't exist</h1>
+            <p className="text-sm text-content-secondary mt-1">The link may be old or mistyped. Try one of these.</p>
           </div>
 
           <div className="px-5 pb-5 space-y-3">
@@ -268,13 +228,12 @@ export default function NotFound() {
               </button>
             )}
             <nav aria-label="Go to" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {QUICK_LINKS.map(({ to, label, Icon }) => (
+              {QUICK_LINKS.map(({ to, label }) => (
                 <Link
                   key={to}
                   to={to}
                   className="flex items-center gap-2 rounded-md border border-border bg-base-900/40 hover:bg-base-800 hover:border-border-strong px-3 py-2.5 text-sm text-content-secondary hover:text-content-primary transition-colors"
                 >
-                  <Icon className="w-4 h-4 shrink-0 text-content-muted" strokeWidth={1.5} />
                   {label}
                 </Link>
               ))}
@@ -291,7 +250,7 @@ export default function NotFound() {
           </div>
 
           <div className="border-t border-border px-5 pt-4 pb-1">
-            <p className="text-xs font-semibold text-content-muted uppercase tracking-wider">While you're here: the AP 404 exam</p>
+            <p className="text-sm font-medium text-content-muted">While you're here: the AP 404 exam</p>
           </div>
 
           <AnimatePresence mode="wait">
@@ -319,10 +278,7 @@ export default function NotFound() {
 
                 {/* Question */}
                 <div className="mb-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg">{currentQuestion.icon}</span>
-                    <span className="text-xs font-bold text-content-muted uppercase tracking-wider">{currentQuestion.subject}</span>
-                  </div>
+                  <p className="text-sm text-content-muted mb-1">{currentQuestion.subject}</p>
                   <p className="text-content-primary text-sm font-medium leading-relaxed">{currentQuestion.question}</p>
                 </div>
 
@@ -394,12 +350,7 @@ export default function NotFound() {
                   const result = getScoreMessage();
                   return (
                     <div className="text-center py-4">
-                      <div className="w-16 h-16 rounded-md bg-base-800 border border-content-muted/30 flex items-center justify-center mx-auto mb-3">
-                        <Trophy className="w-8 h-8 text-content-muted" strokeWidth={1.5} />
-                      </div>
-                      <div className="mb-1">
-                        <span className="text-xs text-content-muted uppercase tracking-wider font-bold">Your AP 404 Score</span>
-                      </div>
+                      <p className="text-sm text-content-muted mb-1">Your AP 404 score</p>
                       <div className={`text-5xl font-black ${result.color} mb-2`}>{result.score}</div>
                       <p className="text-content-muted text-sm mb-1">{correctCount}/{totalQuestions} correct</p>
                       <p className="text-content-muted text-xs italic px-4">{result.msg}</p>
@@ -421,7 +372,6 @@ export default function NotFound() {
                         onClick={handleRestart}
                         className="text-xs text-content-muted hover:text-content-primary transition-colors inline-flex items-center gap-1"
                       >
-                        <Sparkles className="w-3 h-3" strokeWidth={1.5} />
                         Retake exam
                       </button>
                     </div>

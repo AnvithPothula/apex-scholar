@@ -17,6 +17,7 @@ import { Button, Card, CardHeader, CardTitle, CardContent, Input, FloatingInput,
 import MultiSelectDropdown from '../components/ui/MultiSelectDropdown';
 import { clampPreferences } from '../constants/studyPreferenceBounds';
 import { EMAIL_CATEGORIES } from '../constants/emailCategories';
+import { avatarColor } from '../utils/helpers';
 
 /** The browser's timezone, with Central only as a genuine last resort. */
 const detectTimezone = () => {
@@ -29,6 +30,9 @@ const detectTimezone = () => {
 
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+// Twelve stored gradients share nine first colors; offer each color once.
+const AVATAR_CHOICES = [...new Map([...AVATAR_GRADIENTS].reverse().map((g) => [avatarColor(g), g])).values()].reverse();
 
 const Settings = () => {
   const { user, updateUserProfile, changePassword, changeEmail, sendVerificationEmail, refreshEmailVerified } = useAuth();
@@ -487,8 +491,8 @@ const Settings = () => {
                   <button
                     type="button"
                     onClick={() => setShowGradientPicker(prev => !prev)}
-                    className="w-14 h-14 rounded-full flex items-center justify-center text-base-950 font-bold text-xl shrink-0 ring-2 ring-border-strong hover:ring-content-muted transition-all cursor-pointer group"
-                    style={{ background: user?.avatarGradient || 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
+                    className="w-14 h-14 rounded-full flex items-center justify-center text-black font-bold text-xl shrink-0 ring-2 ring-border-strong hover:ring-content-muted transition-all cursor-pointer group"
+                    style={{ background: avatarColor(user?.avatarGradient) }}
                     title="Click to change avatar color"
                   >
                     {(displayName?.[0] || user?.email?.[0] || 'U').toUpperCase()}
@@ -500,18 +504,18 @@ const Settings = () => {
                     <div className="absolute top-full left-0 mt-2 p-3 bg-base-800 border border-border-strong rounded-xl shadow-floating z-50 w-52">
                       <p className="text-xs text-content-secondary mb-2 font-medium">Choose avatar color</p>
                       <div className="grid grid-cols-4 gap-2">
-                        {AVATAR_GRADIENTS.map((gradient, i) => (
+                        {AVATAR_CHOICES.map((gradient, i) => (
                           <button
                             key={i}
                             type="button"
                             onClick={() => handleGradientSelect(gradient)}
                             className={`w-10 h-10 rounded-full transition-all hover:scale-110 ${
-                              gradient === (user?.avatarGradient || AVATAR_GRADIENTS[0])
+                              avatarColor(gradient) === avatarColor(user?.avatarGradient)
                                 ? 'ring-2 ring-content-primary ring-offset-2 ring-offset-base-800'
                                 : 'ring-1 ring-content-muted hover:ring-content-secondary'
                             }`}
-                            style={{ background: gradient }}
-                            title={`Gradient ${i + 1}`}
+                            style={{ background: avatarColor(gradient) }}
+                            title={`Color ${i + 1}`}
                           />
                         ))}
                       </div>

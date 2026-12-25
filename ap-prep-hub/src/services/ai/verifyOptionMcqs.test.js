@@ -1,4 +1,5 @@
-import { verifyOptionMcqs } from './mcqGenerator';
+import { verifyMcqs, verifyOptionMcqs } from './mcqGenerator';
+import geminiService from '../geminiService';
 
 jest.mock('../geminiService', () => ({ __esModule: true, default: {} }));
 
@@ -37,4 +38,16 @@ describe('verifyOptionMcqs', () => {
     expect(seen.map((m) => m.correctIndex)).toEqual([2]);
     expect(out).toEqual([qs[0]]);
   });
+});
+
+it('verifyMcqs drops a question with two true choices or a different answer', async () => {
+  const mcqs = [0, 1, 2, 3].map((n) => ({ question: `Q${n}`, choices: ['a', 'b', 'c', 'd'], correctIndex: 2 }));
+  const v = (i, verdicts, answer = 2) => ({ i, work: 'x', verdicts, answer, confident: true });
+  geminiService.generateContent = async () => JSON.stringify([
+    v(0, ['false', 'false', 'true', 'false']),
+    v(1, ['false', 'true: IVT', 'true: MVT', 'false']),
+    v(2, ['true', 'false', 'false', 'false'], 0),
+    { i: 3, answer: 2, confident: true },
+  ]);
+  expect(await verifyMcqs({ subjectName: 'AP Calculus AB', mcqs })).toEqual([mcqs[0], mcqs[3]]);
 });

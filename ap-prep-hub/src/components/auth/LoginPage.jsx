@@ -174,7 +174,7 @@ export function LoginPage() {
                         Study for your AP exams.
                     </h2>
                     <p className="text-lg text-content-secondary leading-relaxed mb-10">
-                        AI tutors, practice tests, flashcards, and a smart study scheduler — all in one place for your AP courses.
+                        AI tutors, practice tests, flashcards and a study scheduler for your AP courses.
                     </p>
 
                     <div className="space-y-4 text-sm text-content-muted">
@@ -188,7 +188,7 @@ export function LoginPage() {
                         </div>
                         <div className="flex items-center gap-3">
                             <div className="w-1 h-1 rounded-full bg-content-muted flex-shrink-0" />
-                            <span>Personalized study schedules that adapt to you</span>
+                            <span>A study schedule built around your deadlines and exam dates</span>
                         </div>
                     </div>
                 </div>
@@ -311,7 +311,7 @@ export function LoginPage() {
                                     <span className="text-xs text-content-secondary leading-relaxed">
                                         Email me occasional study reminders and updates.{' '}
                                         <span className="text-content-muted">
-                                            Optional — change it any time in Settings.
+                                            Optional. Change it any time in Settings.
                                         </span>
                                     </span>
                                 </label>
@@ -346,7 +346,7 @@ export function LoginPage() {
 
                     <div className="my-6 flex items-center">
                         <hr className="flex-grow border-t border-border" />
-                        <span className="mx-3 text-xs text-content-muted uppercase tracking-wider">or</span>
+                        <span className="mx-3 text-xs text-content-muted">or</span>
                         <hr className="flex-grow border-t border-border" />
                     </div>
 

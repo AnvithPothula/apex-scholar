@@ -5,8 +5,9 @@
  * topics 2.1–2.15). Follows its framing: sequences first, then linear vs
  * exponential change, exponential functions and models, composition and
  * inverses, logarithms as inverses of exponentials, and semi-log plots.
- * Related topics share a section, as in Unit 1. The interactive graphs and a
- * model-choice sort are the simulations. Every worked number was recomputed.
+ * Related topics share a section, as in Unit 1. Simulations: regression-lab
+ * and interactive graphs, plus a model-choice sort. Every worked number was
+ * recomputed.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -243,6 +244,7 @@ Data with a slightly changing rate of change could be fit by **linear, quadratic
 
 Try sorting the scenarios below.`,
       blocks: [
+        { type: 'sim', sim: 'regression-lab', props: { preset: 'growth' } },
         {
           type: 'sim',
           sim: 'sort-buckets',
@@ -488,11 +490,11 @@ Here $b > 0$ and $b \neq 1$.
 - General form: $f(x) = a\log_b x$, with $a \neq 0$.
 
 ${graph({
-  title: 'y = bˣ and its inverse y = log_b x',
+  title: 'y = bˣ and its inverse, the log with base b',
   x: [-4, 6], y: [-4, 6],
   curves: [
     { expr: 'b^x', label: 'bˣ' },
-    { expr: 'ln(x) / ln(b)', label: 'log_b x' },
+    { expr: 'ln(x) / ln(b)', label: 'log base b of x' },
     { expr: 'x', label: 'y = x' },
   ],
   params: { b: { min: 1.2, max: 5, value: 2, step: 0.1, label: 'base b' } },

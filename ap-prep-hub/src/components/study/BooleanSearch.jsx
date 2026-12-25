@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** A fictional mini-database: invented titles, for practicing search logic only. */
 export const RECORDS = [
@@ -46,8 +47,8 @@ export default function BooleanSearch() {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · database search</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>database search</SimTitle>
       <div className="flex flex-wrap items-center gap-2">
         {input(a, setA, 'First keyword')}
         <div className="flex gap-1" role="group" aria-label="Boolean operator">

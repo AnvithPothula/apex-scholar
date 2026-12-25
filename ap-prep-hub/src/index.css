@@ -47,6 +47,16 @@
     --color-content-disabled: var(--color-text-disabled);
 
     /* ---- Primary Accent: Teal (used sparingly) ---- */
+    /* Eight categories side by side (timeline themes). Always with a text label: not all pairs survive color blindness. */
+    --color-series-blue: #338ced;
+    --color-series-orange: #e76624;
+    --color-series-aqua: #00a888;
+    --color-series-yellow: #d28e05;
+    --color-series-magenta: #e24d8b;
+    --color-series-green: #0aac23;
+    --color-series-violet: #9887ef;
+    --color-series-red: #eb6263;
+
     --color-primary-400: #2dd4bf;
     --color-primary-500: #14b8a6;
     --color-primary-600: #0d9488;
@@ -128,6 +138,16 @@
 
     /* ---- Primary Accent: Teal (adjusted for light bg contrast) ----
        400s are the text role: each is at least 4.5:1 on base-950..850. */
+    /* Eight categories side by side (timeline themes, light steps). Always with a text label: not all pairs survive color blindness. */
+    --color-series-blue: #257de0;
+    --color-series-orange: #f47230;
+    --color-series-aqua: #00b894;
+    --color-series-yellow: #f2a600;
+    --color-series-magenta: #ee7fac;
+    --color-series-green: #008a17;
+    --color-series-violet: #6a4ce2;
+    --color-series-red: #ec4647;
+
     --color-primary-400: #0e6f67; /* text role: #0d9488 was ~3.4:1 */
     --color-primary-500: #0f766e;
     --color-primary-600: #0d9488;
@@ -272,21 +292,6 @@
   }
   .nav-tab-inactive {
     @apply px-3 py-2 text-body-sm font-medium text-content-muted hover:text-content-primary transition-colors duration-150;
-  }
-
-  /* Empty states */
-  .empty-state {
-    @apply relative flex flex-col items-center justify-center text-center py-16 px-6 overflow-hidden;
-  }
-  .empty-state-pattern {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
-    background-size: 24px 24px;
-    opacity: 0.4;
-    mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
-    pointer-events: none;
   }
 
   /* Chart styles */
@@ -457,29 +462,6 @@ body {
   @apply transition-all duration-150 active:scale-[0.98];
 }
 
-/* Dark-first gradient background — subtle dot grid */
-.bg-dot-grid {
-  background-image: radial-gradient(circle, var(--color-base-800) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Dark-first gradient background — subtle mesh */
-.bg-mesh-gradient {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(13,148,136,0.06), transparent),
-    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99,102,241,0.05), transparent);
-}
-
-/* Combined page background utility */
-.page-bg {
-  @apply bg-base-950;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(13,148,136,0.04), transparent),
-    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99,102,241,0.03), transparent),
-    radial-gradient(circle, var(--color-base-800) 0.5px, transparent 0.5px);
-  background-size: 100%, 100%, 24px 24px;
-}
-
 /* Form validation shake */
 @keyframes shake-input {
   0%, 100% { transform: translateX(0); }
@@ -613,7 +595,8 @@ body {
  * Confining the scroll to the message body keeps the chat column fixed: at
  * worst one bubble scrolls sideways, instead of the entire conversation.
  */
-.markdown-content {
+.markdown-content,
+div.latex-content {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   /* overflow-x:auto turns overflow-y into auto too, and an inline \frac
@@ -621,6 +604,12 @@ body {
      vertical scrollbar. Hide y and pad so the fraction isn't clipped. */
   overflow-y: hidden;
   padding-block: 0.25rem;
+}
+
+/* Punctuation that rehypeMathPunctuation moved into a formula, in body text's font and size. */
+.katex .math-punct {
+  @apply font-body;
+  font-size: 0.826em;
 }
 
 /* KaTeX lets inline maths break after = and +, which in a narrow table cell
@@ -660,3 +649,45 @@ th .katex {
 /* Horizontal chip rows that scroll on narrow screens without a visible bar. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* A program inside an answer choice: no Copy button inside the choice's own button. */
+button .code-head, [role="radio"] .code-head { display: none; }
+
+/* Simulations (components/study). The card is a container, so wide: classes
+   follow its width. Sliders: a filled track and a thumb big enough for a finger. */
+.sim-card { container-type: inline-size; }
+.sim-card input[type='range'] {
+  --fill: var(--color-primary-500);
+  appearance: none;
+  -webkit-appearance: none;
+  height: 28px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.sim-card input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--fill);
+  /* The track is the thumb's own border image, stretched both ways: filled on the left. */
+  border-image: linear-gradient(90deg, var(--fill) 50%, var(--color-border-strong) 0) 0 1 / calc(50% - 3px) 100vw / 0 calc(100vw + 2px);
+}
+.sim-card input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--fill);
+}
+.sim-card input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--color-border-strong); }
+.sim-card input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--fill); }
+.sim-card input[type='range']:focus-visible { outline: 2px solid var(--color-primary-400); outline-offset: 2px; border-radius: 6px; }
+.sim-card button { transition: background-color 150ms, border-color 150ms, color 150ms, transform 100ms; }
+.sim-card button:active:not(:disabled) { transform: scale(0.97); }
+@media (pointer: coarse) { .sim-card :is([role='radio'], [aria-pressed], [role='switch']) { min-height: 2.5rem; } }
+@keyframes sim-reset { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+.sim-reset-spin { animation: sim-reset 400ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .sim-reset-spin { animation: none; } }

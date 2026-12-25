@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /**
  * A 2×2 normal-form game. payoffs[r][c] = [row player's payoff, column
@@ -89,8 +90,8 @@ export default function GameLab({ preset = 'cartel' }) {
     : `${who}'s dominant strategy is ${g.actions[dom]}: it pays more whatever ${other} does. A reward of more than ${sw} for choosing ${g.actions[1 - dom]} would make that dominant instead.`);
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · a two-firm game</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>a two-firm game</SimTitle>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Game">
         {Object.entries(PRESETS).map(([k, p]) => (
           <button key={k} type="button" aria-pressed={key === k} onClick={() => choose(k)} className={btn(key === k)}>{p.label}</button>

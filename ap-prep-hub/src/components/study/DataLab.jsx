@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 /** Twelve survey responses typed into open fields: favorite lunch side and hours slept last night. */
 export const SURVEY = [
@@ -70,8 +71,8 @@ export default function DataLab() {
   );
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Processing data</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Processing data</SimTitle>
       <p className="text-body-sm text-content-secondary mb-3">
         12 students typed their favorite lunch side and the hours they slept last night into open text boxes.
       </p>
@@ -101,8 +102,8 @@ export default function DataLab() {
       </svg>
 
       <dl className="mt-3 grid grid-cols-2 gap-2 text-center text-body-sm" aria-live="polite">
-        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Responses used</dt><dd className="font-mono text-content-primary">{a.used} of {a.total}</dd></div>
-        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Average sleep</dt><dd className="font-mono text-content-primary">{a.avgSleep === null ? '—' : `${a.avgSleep} h`}</dd></div>
+        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Responses used</dt><dd className="font-semibold tabular-nums text-content-primary">{a.used} of {a.total}</dd></div>
+        <div className="rounded bg-base-800 p-2"><dt className="text-content-muted text-xs">Average sleep</dt><dd className="font-semibold tabular-nums text-content-primary">{a.avgSleep === null ? '—' : `${a.avgSleep} h`}</dd></div>
       </dl>
       <p className="mt-2 text-body-sm text-content-secondary" aria-live="polite">
         {a.incomplete} incomplete (a blank answer) and {a.invalid} invalid (more than 24 hours of sleep) {dropBad ? 'removed' : 'still counted'}.

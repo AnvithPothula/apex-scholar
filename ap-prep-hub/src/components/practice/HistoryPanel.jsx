@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { staggerContainer, staggerItem } from '../../utils/animations';
 import { ArrowLeft, Clock } from 'lucide-react';
 import { Button, Card, Badge, cardA11yProps } from '../ui/UIComponents';
 import { estimateForSavedTest } from '../../utils/testToScore';
@@ -14,9 +13,7 @@ const HistoryPanel = ({
     <div className="min-h-screen bg-base-950 text-content-primary">
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="flex items-center justify-between mb-4 sm:mb-6 md:mb-8"
         >
           <div className="flex items-center gap-2 sm:gap-4">
@@ -34,16 +31,10 @@ const HistoryPanel = ({
               <p className="text-sm text-content-muted hidden sm:block">Review your past practice tests</p>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Test History Grid */}
-        <motion.div
-          className="grid gap-4"
-          variants={staggerContainer()}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
+        <div className="grid gap-4">
           {testHistory.length === 0 ? (
             <Card className="p-8 text-center">
               <Clock strokeWidth={1.5} className="w-16 h-16 text-content-disabled mx-auto mb-4" />
@@ -63,15 +54,13 @@ const HistoryPanel = ({
               <motion.div
                 key={test.id}
                 layout
-                variants={staggerItem}
-                whileHover={{ scale: 1.01, y: -2 }}
                 transition={{ layout: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
                 className="cursor-pointer"
                 {...cardA11yProps({ onClick: () => openSavedTest(test) })}
                 aria-label={`View results for your ${test.subject} test`}
                 onClick={() => openSavedTest(test)}
               >
-                <Card className="p-4 sm:p-6 hover:bg-base-850/50 transition-colors">
+                <Card className="p-4 sm:p-6 hover:bg-base-800 hover:border-border-strong transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       {/* Wraps: long course names pushed the badge off a phone. */}
@@ -127,7 +116,7 @@ const HistoryPanel = ({
               );
             })
           )}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

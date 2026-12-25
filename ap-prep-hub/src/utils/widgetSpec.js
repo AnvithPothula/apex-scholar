@@ -86,7 +86,8 @@ export function parseGraphSpec(raw) {
     if (typeof expr !== 'string') return null;
     let fn;
     try {
-      fn = compileExpression(expr, names);
+      // "y = x^2" and "f(x) = x^2" name the curve; the graph needs the right side.
+      fn = compileExpression(expr.replace(/^\s*(?:y|[a-zA-Z]\(x\))\s*=/, ''), names);
     } catch {
       return null;
     }
@@ -132,6 +133,7 @@ export function parseGraphSpec(raw) {
     title: str(spec.title, 80),
     xRange,
     yRange: range(spec.y, null), // null = fit to the curves
+    equal: spec.equal === true, // one unit is as long on x as on y, so a circle looks round
     xLabel: str(spec.xLabel, 30),
     yLabel: str(spec.yLabel, 30),
     curves,
@@ -152,7 +154,9 @@ function compileValue(v, names) {
 /** Validated sliders, or null if any is malformed. */
 function parseParams(raw) {
   const params = [];
-  const rawParams = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  // Models also write a list, [{"name": "a", ...}]; reading it as none made the graph fail.
+  const obj = Array.isArray(raw) ? Object.fromEntries(raw.map((p) => [p && p.name, p])) : raw;
+  const rawParams = obj && typeof obj === 'object' ? obj : {};
   for (const [name, p] of Object.entries(rawParams).slice(0, 4)) {
     if (!PARAM_NAME.test(name) || RESERVED.has(name) || !p || typeof p !== 'object') return null;
     const min = num(p.min);

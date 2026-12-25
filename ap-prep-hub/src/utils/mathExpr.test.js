@@ -30,6 +30,27 @@ describe('compileExpression', () => {
     expect(at('exp(-(x-m)^2/(2*s^2))/(s*sqrt(2*pi))', { x: 0, m: 0, s: 1 })).toBeCloseTo(0.39894, 4);
   });
 
+  it('reads the ways people write trig, logs and roots', () => {
+    const x = 0.7;
+    expect(at('sin^2(x) + cos^2(x)', { x })).toBeCloseTo(1);
+    expect(at('sec(x)', { x })).toBeCloseTo(1 / Math.cos(x));
+    expect(at('csc(x)*sin(x) + cot(x)*tan(x)', { x })).toBeCloseTo(2);
+    expect(at('ln x', { x: Math.E })).toBeCloseTo(1);
+    expect(at('sin 2x + 1', { x })).toBeCloseTo(Math.sin(1.4) + 1);
+    expect(at('2 sin x cos x', { x })).toBeCloseTo(Math.sin(1.4));
+    expect(at('log_2(8) + log2(8)')).toBeCloseTo(6);
+    expect(at('x² + √(x)', { x: 4 })).toBe(18);
+    expect(isValidExpression('sin^-1(x)', ['x'])).toBe(false); // 1/sin or arcsin? refuse rather than guess
+    expect(isValidExpression('sin', ['x'])).toBe(false);
+  });
+
+  it('takes real odd roots of negatives, so x^(1/3) has both halves', () => {
+    expect(at('x^(1/3)', { x: -8 })).toBeCloseTo(-2);
+    expect(at('x^(2/3)', { x: -8 })).toBeCloseTo(4);
+    expect(at('x^(1/2)', { x: -4 })).toBeNaN();
+    expect(at('x^3', { x: -2 })).toBe(-8);
+  });
+
   it('refuses anything outside the grammar instead of evaluating it', () => {
     for (const bad of ['alert(1)', 'x.constructor', 'window', 'x; y', '1 +', '(x', 'foo(x)', '"x"', 'y', '']) {
       expect(isValidExpression(bad, ['x'])).toBe(false);

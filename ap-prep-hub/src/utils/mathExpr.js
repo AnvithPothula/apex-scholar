@@ -13,6 +13,7 @@
  *   unary   := ('+' | '-') unary | power
  *   power   := primary ('^' unary)?
  *   primary := number | name | name '(' args ')' | '(' expr ')' | '|' expr '|'
+ *            | func ('^' primary)? (primary | '(' expr ')')   sin^2(x), ln x, sin 2x
  * Implicit multiplication covers what models actually write: 2x, 3(x+1), (x+1)(x-1), 2pi.
  */
 
@@ -21,6 +22,7 @@ const MAX_DEPTH = 60;
 
 const FUNCTIONS = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sec: (x) => 1 / Math.cos(x), csc: (x) => 1 / Math.sin(x), cot: (x) => 1 / Math.tan(x),
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan,
   sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
@@ -29,6 +31,20 @@ const FUNCTIONS = {
   floor: Math.floor, ceil: Math.ceil, round: Math.round,
   min: Math.min, max: Math.max, pow: Math.pow,
 };
+
+/**
+ * x^(1/3) of a negative x: Math.pow says NaN, but in AP Calculus the cube root
+ * of -8 is -2, and half the curve went missing. An exponent p/q in lowest terms
+ * with q odd (and small) takes the real root.
+ */
+function realPow(base, exp) {
+  if (base >= 0 || Number.isInteger(exp)) return Math.pow(base, exp);
+  for (let q = 3; q <= 9; q += 2) {
+    const p = exp * q;
+    if (Math.abs(p - Math.round(p)) < 1e-9) return (Math.round(p) % 2 ? -1 : 1) * Math.pow(-base, exp);
+  }
+  return NaN;
+}
 
 const CONSTANTS = { pi: Math.PI, e: Math.E };
 
@@ -42,6 +58,8 @@ function tokenize(src) {
     if (num) { tokens.push({ t: 'num', v: parseFloat(num[0]) }); i += num[0].length; continue; }
     const name = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
     if (name) { tokens.push({ t: 'name', v: name[0] }); i += name[0].length; continue; }
+    if (ch === '²' || ch === '³') { tokens.push({ t: 'op', v: '^' }, { t: 'num', v: ch === '²' ? 2 : 3 }); i += 1; continue; }
+    if (ch === '√') { tokens.push({ t: 'name', v: 'sqrt' }); i += 1; continue; }
     if (ch === 'π') { tokens.push({ t: 'name', v: 'pi' }); i += 1; continue; }
     if (ch === '*' && src[i + 1] === '*') { tokens.push({ t: 'op', v: '^' }); i += 2; continue; }
     if ('+-*/^(),|'.includes(ch)) { tokens.push({ t: 'op', v: ch }); i += 1; continue; }
@@ -125,7 +143,7 @@ export function compileExpression(source, variables = ['x']) {
       enter();
       const exp = parseUnary();
       leave();
-      return (s) => Math.pow(base(s), exp(s));
+      return (s) => realPow(base(s), exp(s));
     }
     return base;
   }
@@ -158,6 +176,35 @@ export function compileExpression(source, variables = ['x']) {
         const fn = FUNCTIONS[lower];
         if (args.length === 1) { const a = args[0]; return (s) => fn(a(s)); }
         return (s) => fn(...args.map((a) => a(s)));
+      }
+      // log_2(x)
+      const based = /^log_?(\d+)$/.exec(lower);
+      if (based && isOp('(') && Number(based[1]) > 1) {
+        pos += 1;
+        const a = parseExpr();
+        expectOp(')');
+        const k = Math.log(Number(based[1]));
+        return (s) => Math.log(a(s)) / k;
+      }
+      if (!allowed.has(name) && Object.prototype.hasOwnProperty.call(FUNCTIONS, lower) && !/^(min|max|pow)$/.test(lower)) {
+        const fn = FUNCTIONS[lower];
+        // sin^2(x) squares the result; sin^-1(x) is the inverse, not 1/sin.
+        let power = null;
+        if (isOp('^')) {
+          pos += 1;
+          if (isOp('-')) throw new Error(`Write arc${lower} for the inverse`);
+          power = parsePrimary();
+        }
+        let arg;
+        if (isOp('(')) { arg = parsePrimary(); } else { // ln x, sin 2x
+          if (!startsPrimary()) throw new Error(`"${name}" needs an argument`);
+          arg = parsePower();
+          while (startsPrimary() && !(peek().t === 'name' && Object.prototype.hasOwnProperty.call(FUNCTIONS, peek().v.toLowerCase())) && !isOp('(')) {
+            const l = arg; const r = parsePower();
+            arg = (s) => l(s) * r(s);
+          }
+        }
+        return power ? (s) => Math.pow(fn(arg(s)), power(s)) : (s) => fn(arg(s));
       }
       if (allowed.has(name)) return (s) => s[name];
       if (Object.prototype.hasOwnProperty.call(CONSTANTS, lower)) { const v = CONSTANTS[lower]; return () => v; }

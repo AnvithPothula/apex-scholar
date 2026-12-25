@@ -158,3 +158,58 @@ export function buildChatFeedback({ verdict, reasons = [], comment = '', reply, 
   const convo = `--- Whole conversation, oldest first${dropped ? ` (first ${dropped} messages cut here; the saved copy in the Firestore "feedback" collection has ${cut ? 'all but the first ' + cut : 'all of them'})` : ''} ---\n${lines.join('\n\n')}`;
   return { payload, subject: `Tutor reply ${label.toLowerCase()}: ${chat.subject || 'AP tutor'}`, body: `${head}\n${convo}${tail}`.slice(0, EMAIL_CHARS + 2000) };
 }
+
+// ── Feedback on one simulation, graph or figure ─────────────────────────────
+
+export const SIM_REASONS = {
+  down: ['Something is wrong', 'Broken or stuck', 'Confusing', 'Hard to use on my screen', "Doesn't match the topic", 'Other'],
+  up: ['Helped me understand', 'Easy to use', 'Looks good'],
+};
+
+/** What a sim shows right now: its title, chosen settings and visible text. */
+export function readSim(el) {
+  if (!el) return { title: null, settings: [], text: '' };
+  const label = (n) => n.getAttribute('aria-label') || n.closest('label')?.textContent || '';
+  const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+  const settings = [
+    ...[...el.querySelectorAll('input, select')].map((n) => `${clean(label(n)).slice(0, 80) || n.type}: ${n.type === 'checkbox' || n.type === 'radio' ? n.checked : n.value}`),
+    ...[...el.querySelectorAll('[aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]')]
+      .map((n) => [n.closest('[role=radiogroup]')?.getAttribute('aria-label'), clean(n.textContent) || n.getAttribute('aria-label')].filter(Boolean).join(': ')),
+  ];
+  const text = String(el.innerText ?? el.textContent ?? '').trim();
+  const title = text.split('\n').map(clean).find((l) => l && !/^activity\b/i.test(l)) || null;
+  return { title, settings, text };
+}
+
+/**
+ * The saved doc, email subject and email body for feedback on a sim. Pure.
+ * A plain thumbs up has no email body, so it is only saved: one tap per sim
+ * would use up the monthly email allowance.
+ */
+export function buildSimFeedback({ verdict, reasons = [], comment = '', id, thing = 'simulation', title, topic = null, spec = null, settings = [], text = '', device = null }) {
+  const label = verdict === 'up' ? 'Helpful' : 'Not helpful';
+  const said = comment.trim();
+  const name = title || id;
+  const sim = { id, thing, title: title || null, topic, verdict, reasons, settings: settings.slice(0, 40), text: text.slice(0, 3000), spec: spec ? String(spec).slice(0, 8000) : null };
+  const payload = {
+    type: 'sim', area: areaForPath(String(device?.page || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]),
+    message: said || reasons.join(', ') || label,
+    summary: `${label}: ${name}`.slice(0, 140),
+    page: device?.page || null, device, sim,
+  };
+  const body = verdict === 'up' && !said ? null : [
+    `Verdict: ${label} (${verdict === 'up' ? 'thumbs up' : 'thumbs down'})`,
+    `Reasons: ${reasons.length ? reasons.join(', ') : 'none picked'}`,
+    `What they said: ${said || '(nothing written)'}`,
+    '',
+    `${thing[0].toUpperCase()}${thing.slice(1)}: ${name} (${id})${topic ? ` · Topic ${topic}` : ''}`,
+    '--- Settings when they sent it ---',
+    sim.settings.join('\n') || 'none',
+    '',
+    '--- What it showed ---',
+    sim.text,
+    ...(sim.spec ? ['', '--- The block the tutor wrote ---', sim.spec] : []),
+    ...(device ? ['', '--- Page and device ---', `Page: ${device.page}`, `App version: ${device.appVersion}`, `Browser: ${device.browser}`, `Viewport: ${device.viewport} · Theme: ${device.theme}`] : []),
+  ].join('\n');
+  return { payload, subject: `${thing[0].toUpperCase()}${thing.slice(1)} ${label.toLowerCase()}: ${name}`, body };
+}

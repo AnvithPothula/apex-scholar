@@ -6,8 +6,10 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { preprocessContent } from '../utils/latexPreprocess';
+import { KATEX_OPTIONS, rehypeMathPunctuation, rehypeWordForms } from '../utils/katexOptions';
 import InlineScoreCalculator from './tutors/InlineScoreCalculator';
 import RetryCountdown from './tutors/RetryCountdown';
+import SimFeedback from './feedback/SimFeedback';
 import GraphWidget from './tutors/GraphWidget';
 import StepReveal from './tutors/StepReveal';
 import SimWidget from './tutors/SimWidget';
@@ -26,24 +28,6 @@ const FigureWidget = lazy(() => import('./tutors/FigureWidget'));
 // Re-export so existing imports keep working without churn.
 export { preprocessContent };
 
-// KaTeX macros — soft polyfills for commands the AI commonly emits that
-// aren't in vanilla KaTeX. Keep this list short and uncontroversial; broad
-// macros risk masking real errors. Each entry maps an AI-emitted command
-// to its KaTeX equivalent.
-const KATEX_MACROS = {
-  '\\implies': '\\Rightarrow',
-  '\\impliedby': '\\Leftarrow',
-  '\\iff': '\\Leftrightarrow',
-  '\\R': '\\mathbb{R}',
-  '\\N': '\\mathbb{N}',
-  '\\Z': '\\mathbb{Z}',
-  '\\Q': '\\mathbb{Q}',
-  '\\C': '\\mathbb{C}',
-  '\\degree': '^{\\circ}',
-  // Soft errors instead of hard fails for unknown environments
-  '\\align': '\\aligned',
-};
-
 // Stable plugin arrays — defined once at module scope so React.memo
 // and ReactMarkdown don't re-parse on every render.
 //
@@ -52,15 +36,7 @@ const KATEX_MACROS = {
 // every tutor table rendered as one paragraph of pipes. `singleTilde: false`
 // keeps "~5 points" from striking through the rest of the line.
 const remarkPlugins = [[remarkGfm, { singleTilde: false }], remarkMath];
-const rehypePlugins = [[rehypeKatex, {
-  strict: false,        // don't crash on unknown commands, render with errorColor
-  trust: false,         // SECURITY: disallow \href/\htmlClass/etc. so AI- or
-                        // user-supplied LaTeX can't inject links/markup (Codex P2-1).
-                        // AP math content doesn't rely on these.
-  throwOnError: false,  // never throw — show the original source in errorColor
-  errorColor: '#f87171', // tailwind error-400
-  macros: KATEX_MACROS,
-}]];
+const rehypePlugins = [[rehypeKatex, KATEX_OPTIONS], rehypeMathPunctuation, rehypeWordForms];
 
 // preprocessContent + all LaTeX normalization helpers live in
 // ../utils/latexPreprocess so they can be unit-tested without pulling in
@@ -80,7 +56,7 @@ const mdComponents = {
   ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 space-y-1 marker:text-content-muted">{children}</ol>,
   li: ({ children }) => <li className="pl-1 [&>ul]:mt-1 [&>ol]:mt-1">{children}</li>,
   strong: ({ children }) => <strong className="font-semibold text-content-primary">{children}</strong>,
-  em: ({ children }) => <em className="italic text-content-primary">{children}</em>,
+  em: ({ children, className = 'italic' }) => <em className={`${className} text-content-primary`}>{children}</em>,
   del: ({ children }) => <del className="text-content-muted">{children}</del>,
   hr: () => <hr className="my-4 border-border" />,
   blockquote: ({ children }) => (
@@ -92,9 +68,10 @@ const mdComponents = {
   // `inline` prop was removed), so the old override rendered every inline
   // `snippet` as a full <pre> block in the middle of a sentence. Blocks are
   // now handled by `pre` below, which only ever wraps fenced code, and `code`
-  // is always the inline chip.
+  // is always the inline chip. Short code never splits (`size()` broke into
+  // "size(" and ")" in table cells), and code is never hyphenated.
   code: ({ className, children }) => (
-    <code className={`bg-base-800 border border-border px-1 py-0.5 rounded text-[0.9em] font-mono text-content-primary ${className || ''}`}>
+    <code className={`hyphens-none ${String(children).length <= (/\s/.test(String(children)) ? 11 : 14) ? 'whitespace-nowrap' : ''} bg-base-800 border border-border px-1 py-0.5 rounded text-[0.9em] font-mono text-content-primary ${className || ''}`}>
       {children}
     </code>
   ),
@@ -113,19 +90,19 @@ const mdComponents = {
     // baked into a chat message is stale the moment it renders.
     if (language === 'apex-retry') return <RetryCountdown spec={text} />;
     // ```apex-graph: a function plot with parameter sliders.
-    if (language === 'apex-graph') return <GraphWidget spec={text} />;
+    if (language === 'apex-graph') return <SimFeedback id={language} thing="graph" spec={text}><GraphWidget spec={text} /></SimFeedback>;
     // ```apex-chart / apex-diagram: still pictures (data charts, cycles and
     // flows). ```apex-scene: shapes that move with time and sliders.
     if (language === 'apex-chart') return <ChartWidget spec={text} />;
     if (language === 'apex-diagram') return <DiagramWidget spec={text} />;
-    if (language === 'apex-scene') return <SceneWidget spec={text} />;
+    if (language === 'apex-scene') return <SimFeedback id={language} spec={text}><SceneWidget spec={text} /></SimFeedback>;
     // ```apex-figure: an illustrated figure (organelles, compartments,
     // molecules, arrows), from the library by name or written by the tutor.
     // ```apex-lab: a study-pack simulation opened in the chat.
     if (language === 'apex-figure') {
       return (
         <Suspense fallback={<div className="not-prose my-4 h-40 w-[44rem] max-w-full rounded-lg border border-border bg-base-900" aria-busy="true" />}>
-          <FigureWidget spec={text} />
+          <SimFeedback id={language} thing="figure" spec={text}><FigureWidget spec={text} /></SimFeedback>
         </Suspense>
       );
     }
@@ -145,11 +122,13 @@ const mdComponents = {
     // policy responses). Unreadable JSON falls back to the raw block.
     if (language === 'apex-sim') {
       return (
-        <SimWidget
-          spec={text}
-          renderMarkdown={(md) => <MarkdownRenderer content={md} />}
-          fallback={<CodeBlock language="" code={text} />}
-        />
+        <SimFeedback id={language} spec={text}>
+          <SimWidget
+            spec={text}
+            renderMarkdown={(md) => <MarkdownRenderer content={md} />}
+            fallback={<CodeBlock language="" code={text} />}
+          />
+        </SimFeedback>
       );
     }
     return <CodeBlock language={language} code={text} />;

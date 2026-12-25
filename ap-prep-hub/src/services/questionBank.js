@@ -112,7 +112,11 @@ export const hasSelfTalk = (q) =>
 // statements put outside the exam.
 export const MCQ_RULES =
   'Write the wrong choices at the same length and level of detail as the correct one, so the answer never stands out as the longest, most specific or most qualified choice. ' +
-  'Test only what the current Course and Exam Description requires: nothing its exclusion statements put beyond the scope of the exam, such as memorized pathway intermediates, enzyme names or college-level formulas.';
+  'Test only what the current Course and Exam Description requires: nothing its exclusion statements put beyond the scope of the exam, such as memorized pathway intermediates, enzyme names or college-level formulas. ' +
+  // ~1,200 banked questions typed their maths (utils/plainMath.js converts those when shown).
+  'Write any maths as LaTeX inside $...$ (powers, fractions, roots, integrals, Greek letters), never as x^2 or sqrt(x). ' +
+  // Told to double every backslash, 2 of 3 models doubled the line breaks in Java too (utils/codeLayout.js repairs those).
+  'Put any program longer than one statement in a fenced block (```java) with a real line break after each statement and 4-space indents. In JSON a line break is \\n with ONE backslash, and { } and " in code are never written \\{ \\} \\\\": only LaTeX backslashes are doubled.';
 
 /**
  * Two identical choices mean one copy of the right answer is marked wrong (a

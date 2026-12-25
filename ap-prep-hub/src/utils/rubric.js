@@ -7,7 +7,8 @@
  * work row by row. Pure, so it can be tested without rendering.
  */
 
-const POINTS_HEADER = /^(max(imum)?\s+)?(points?|pts\.?|score|point\s+value|possible\s+points|points?\s+possible|value)(\s*\(.*\))?$/i;
+// Not a bare "Value": that is any table of variables or worked answers.
+const POINTS_HEADER = /^(max(imum)?\s+)?(points?|pts\.?|score|point\s+value|possible\s+points|points?\s+possible)(\s*\(.*\))?$/i;
 
 /** Plain text of a hast node (what react-markdown passes as `node`). */
 export function hastText(node) {

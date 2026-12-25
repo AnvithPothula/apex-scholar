@@ -27,8 +27,8 @@ export function niceStep(span, target = 5) {
   return (m >= 5 ? 10 : m >= 2 ? 5 : m >= 1 ? 2 : 1) * pow;
 }
 
-export function ticks(lo, hi) {
-  const step = niceStep(hi - lo);
+export function ticks(lo, hi, target) {
+  const step = niceStep(hi - lo, target);
   const out = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) {
     out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
@@ -52,6 +52,24 @@ function sample(curve, scope, [x0, x1]) {
     pts.push([x, y]);
   }
   return pts;
+}
+
+/**
+ * Follows a curve to where it starts or stops (√x at 0): sampling alone leaves
+ * a gap of up to one step there. A single missing sample is a hole in the
+ * graph, so it stays open.
+ */
+export function withEdges(pts, f) {
+  const ok = (i) => Number.isFinite(pts[i]?.[1]);
+  const off = (i, step) => pts[i] && !ok(i) && !ok(i + step);
+  const edge = (i, j) => {
+    let [a, b] = [pts[i][0], pts[j][0]];
+    for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (Number.isFinite(f(m))) a = m; else b = m; }
+    return [a, f(a)];
+  };
+  return pts.flatMap((p, i) => (!ok(i) ? [p] : [
+    ...(off(i - 1, -1) ? [edge(i, i - 1)] : []), p, ...(off(i + 1, 1) ? [edge(i, i + 1)] : []),
+  ]));
 }
 
 /** y-range that fits the curves at their starting parameters, ignoring spikes. */
@@ -117,8 +135,10 @@ export default function GraphWidget({ spec: raw }) {
     );
   }
 
-  const [x0, x1] = spec.xRange;
   const [y0, y1] = yRange;
+  const mid = (spec.xRange[0] + spec.xRange[1]) / 2;
+  const half = ((y1 - y0) / 2) * ((W - PAD.l - PAD.r) / (H - PAD.t - PAD.b));
+  const [x0, x1] = spec.equal ? [mid - half, mid + half] : spec.xRange;
   const sx = (x) => PAD.l + ((x - x0) / (x1 - x0)) * (W - PAD.l - PAD.r);
   const sy = (y) => PAD.t + (1 - (y - y0) / (y1 - y0)) * (H - PAD.t - PAD.b);
   const scope = values;
@@ -128,7 +148,8 @@ export default function GraphWidget({ spec: raw }) {
     let pen = false;
     let prev = null;
     const span = y1 - y0;
-    sample(c, scope, spec.xRange).forEach(([x, y]) => {
+    const f = (x) => { try { return c.fn({ ...scope, x }); } catch { return NaN; } };
+    withEdges(sample(c, scope, [x0, x1]), f).forEach(([x, y]) => {
       // Break the line at gaps and at asymptote jumps instead of drawing a
       // vertical stroke through them.
       const ok = Number.isFinite(y) && Math.abs(y - (y0 + y1) / 2) < span * 20;
@@ -250,7 +271,7 @@ export default function GraphWidget({ spec: raw }) {
         {spec.curves.map((c, i) => (
           <span key={i} className="inline-flex items-center gap-1.5 text-content-secondary">
             <span className={`inline-block w-3 h-0.5 rounded ${CURVE_CLASSES[i]} bg-current`} />
-            <span className="font-mono">{c.label}</span>
+            <span>{c.label}</span>
             {readout && <span className="text-content-muted">= {fmt(readout[i])}</span>}
           </span>
         ))}

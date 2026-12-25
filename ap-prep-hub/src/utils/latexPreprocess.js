@@ -20,6 +20,9 @@
  * a transformIgnorePatterns override for react-markdown's ESM build.
  */
 
+import { plainMathToTex } from './plainMath';
+import { layOutCode, unescapeLineBreaks } from './codeLayout';
+
 // Common bare LaTeX commands that appear outside $...$ delimiters.
 // We wrap them so remark-math / KaTeX can render properly.
 //
@@ -28,7 +31,7 @@
 //   (?<!\{)  — not inside a brace argument like \frac{\pi}{2} or
 //              \sum_{n=0}^{\infty}; wrapping there would create nested
 //              $...$ that KaTeX rejects.
-const BARE_LATEX_RE = /(?<!\$)(?<!\{)\\(leftrightharpoons|rightleftharpoons|rightarrow|leftarrow|Rightarrow|Leftarrow|Leftrightarrow|leftrightarrow|uparrow|downarrow|int|iint|iiint|oint|sum|prod|lim|infty|partial|nabla|forall|exists|approx|neq|leq|geq|pm|mp|times|div|cdot|circ|bullet|alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Delta|Gamma|Theta|Lambda|Pi|Sigma|Phi|Psi|Omega)(?!\w)(?!\$)/g;
+const BARE_LATEX_RE = /(?<!\$)(?<!\{)\\(leftrightharpoons|rightleftharpoons|rightarrow|leftarrow|Rightarrow|Leftarrow|Leftrightarrow|leftrightarrow|uparrow|downarrow|int|iint|iiint|oint|sum|prod|lim|infty|partial|nabla|forall|exists|approx|neq|leq|geq|pm|mp|times|div|cdot|circ|bullet|alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Delta|Gamma|Theta|Lambda|Pi|Sigma|Phi|Psi|Omega)(?![a-zA-Z])(?:[_^](?:\{[^{}]*\}|[a-zA-Z0-9]))*(?!\$)/g;
 
 // LaTeX commands that take some kind of argument:
 //   - Brace arguments: \frac{}{}, \mathbf{}, \sqrt{}
@@ -256,6 +259,13 @@ function balanceDollars(text) {
     const stripped = paragraph.replace(/\$\$[\s\S]*?\$\$/g, '');
     const singleDollars = (stripped.match(/(?<!\\)\$(?!\$)/g) || []).length;
     if (singleDollars % 2 === 1) {
+      // The one left over is money when an amount and then a sentence follow it:
+      // "($50 + 0.12 * 2000 = \$290 thousand), not the residual."
+      const at = [...paragraph.matchAll(/\$\$[\s\S]*?\$\$|(?<!\\)\$/g)].filter((m) => m[0] === '$').pop().index;
+      const rest = paragraph.slice(at + 1);
+      if (/^\d[\d,.]*(?=[\s),;:]|$)/.test(rest) && !rest.includes('\\') && (rest.match(/[a-z]{3,}/g) || []).length > 1) {
+        return paragraph.slice(0, at) + LITERAL_DOLLAR + rest;
+      }
       return paragraph.replace(/\s*$/, '$');
     }
     return paragraph;
@@ -328,27 +338,60 @@ function protectDollarSigns(input) {
 }
 
 /**
- * Some answers arrive with their line breaks double-escaped, so the page shows
- * a literal backslash-n and a ```java fence that never opens. Only text with no
- * real line break and a sign of structure (a fence or a blank line) is touched;
- * LaTeX that starts with \n (\neq, \nu, \not...) is left alone, and so is a
- * one-line question about the "\n" escape itself.
+ * A line that is nothing but LaTeX, with no dollar signs at all
+ * ("\oint \vec{B} \cdot d\vec{s} = \mu_0 I"): one formula, not a sentence with
+ * commands in it. Wrapping it command by command broke it into pieces.
  */
-export function unescapeLineBreaks(text) {
-  if (text.includes('\n') || !/```|\\n\\n/.test(text)) return text;
-  return text.replace(/\\n(?!(?:eq|e|u|abla|ot|otin|onumber|ewline|eg|i|leq|geq|mid|parallel|subseteq|supseteq|exists|less|gtr|vdash|rightarrow|leftarrow|Rightarrow|Leftarrow)(?![a-zA-Z]))/g, '\n');
+function wrapWholeLatex(text) {
+  if (/[$|\n]|\x60|\\begin/.test(text) || !/\\[a-zA-Z]{2,}/.test(text)) return text;
+  const words = text.replace(/\\(?:text|mathrm|textbf|mathbf)\{[^{}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' ');
+  return /[a-zA-Z]{3,}|[.?!:](?:\s|$)|\b(?:is|of|to|in|or|at|by|if|so|we)\b/.test(words) ? text : '$' + text.trim() + '$';
 }
+
+/**
+ * A line whose last $ opens maths and never closes it ("the derivative
+ * $\frac{d}{dx}\left[\int_0^{x^2} \cos(t^2) dt\right]?"). Close it where the
+ * formula ends: at the first prose word or sentence end outside braces. Left
+ * open, each command in it was wrapped on its own and the pieces came out red.
+ */
+const PROSE_AHEAD = /^(?:\s+(?:[a-zA-Z]{3,}|is|of|to|in|or|at|by|if|so|we|as|on|an|be|it)(?![a-zA-Z({])|[.?!,;:]*\s*$|[.?!;:]\s)/;
+function closeOpenMath(text) {
+  return text.split('\n').map((line) => {
+    if (line.trimStart().startsWith('|')) return line;
+    const singles = [...line.matchAll(/\$\$.*?\$\$|(?<![\\$])\$(?!\$)/g)].filter((m) => m[0] === '$');
+    if (singles.length % 2 === 0) return line;
+    const start = singles[singles.length - 1].index + 1;
+    if (!/^[^$]*\\[a-zA-Z]{2,}/.test(line.slice(start))) return line;
+    let depth = 0;
+    let end = start;
+    for (; end < line.length; end++) {
+      if (line[end] === '{') depth++;
+      else if (line[end] === '}') depth--;
+      else if (depth <= 0 && PROSE_AHEAD.test(line.slice(end))) break;
+    }
+    return line.slice(0, end) + '$' + line.slice(end);
+  }).join('\n');
+}
+
+/** A fenced program; ```apex-* widgets and ```math still need the repairs below. */
+export const PROGRAM = /```(?:java|python|py|js|javascript|c|cpp|pseudocode|text)[ \t]*\n[\s\S]*?(?:```|$)/g;
 
 export function preprocessContent(content) {
   // Always return a string — downstream renderers assume that.
   if (typeof content !== 'string') return '';
   if (content === '') return '';
 
+  // Programs step out of the way first: $, *, _ and x^2 mean something else in code.
+  const programs = [];
+  const text = layOutCode(unescapeLineBreaks(content))
+    .replace(PROGRAM, (block) => `\uE010${programs.push(block) - 1}\uE011`);
+  const withPrograms = (s) => (programs.length ? s.replace(/\uE010(\d+)\uE011/g, (_m, i) => programs[i]) : s);
+
   // Restore first: protectDollarSigns reads "$50 <TAB>imes" as money followed by
   // the word "imes" and would turn the opening $ into a literal dollar.
   // \textdollar is text-mode only in KaTeX (red error inside $...$); as \$ it
   // takes the money path below.
-  let processed = protectDollarSigns(restoreEatenLatexEscapes(repairInlineTables(unescapeLineBreaks(content))).replace(/\\textdollar(?![a-zA-Z])\s*/g, '\\$'));
+  let processed = protectDollarSigns(restoreEatenLatexEscapes(repairInlineTables(text)).replace(/\\textdollar(?![a-zA-Z])\s*/g, '\\$'));
 
   // 0. Strip control chars + normalize alternate delimiters BEFORE wrapping.
   // We deliberately do NOT strip nested $ here — doing it before the wrap
@@ -357,6 +400,7 @@ export function preprocessContent(content) {
   processed = stripControlChars(processed);
   processed = unfenceMathBlocks(processed);
   processed = normalizeDelimiters(processed);
+  processed = wrapWholeLatex(closeOpenMath(processed));
 
   // 0b. A bare degree mark in prose ("85^{\circ}C") has no command step 1 or 2
   // can wrap (\circ sits inside braces), so it rendered as raw LaTeX.
@@ -405,12 +449,15 @@ export function preprocessContent(content) {
   // 4. Final safety net: close any unbalanced single $ at paragraph end.
   result = balanceDollars(result);
 
+  // Maths typed as plain text: "sqrt(x^2 + 1)", "integral from 0 to pi of ..."
+  result = plainMathToTex(result);
+
   // 5. A line that is only $$...$$ is meant as a displayed equation, but
   // remark-math treats one-line $$x$$ as inline maths (small fractions, no
   // centering). Split it onto fence lines so it renders as display maths.
-  return result
+  return withPrograms(result
     .replace(/^([ \t]*)\$\$([^$\n]+)\$\$[ \t]*$/gm, (_m, ind, body) => `${ind}$$\n${ind}${body.trim()}\n${ind}$$`)
-    .split(LITERAL_DOLLAR).join('\\$');
+    .split(LITERAL_DOLLAR).join('\\$'));
 }
 
 // \text{CO}_2, \text{H}_2\text{O}, \text{NADP}^+: a run of \text{} atoms with subscripts/superscripts.
@@ -435,7 +482,7 @@ const SYMBOLS = {
  */
 export function repairInlineMath(input) {
   if (typeof input !== 'string' || !input.includes('$')) return input;
-  const s = input;
+  const s = closeOpenMath(input);
   const t = s.trim();
   const n = (s.match(/\$/g) || []).length;
   if (n === 4 && t.startsWith('$$') && t.endsWith('$$')) return s; // one display block

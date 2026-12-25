@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SimTitle } from './plot';
 
 // One body paragraph with the transitions left out. Pick a transition for each
 // gap and see whether it tells the reader the true relationship between the
@@ -98,8 +99,8 @@ export default function TransitionLab() {
   const set = (i, k) => setPicks((p) => p.map((x, j) => (j === i ? k : x)));
 
   return (
-    <div className="my-5 p-4 rounded-lg border border-border-strong bg-base-850">
-      <p className="text-label text-content-muted uppercase tracking-wide mb-3">Simulation · Transitions</p>
+    <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
+      <SimTitle>Transitions</SimTitle>
       <ol className="rounded border border-border bg-base-900 p-3 mb-3 space-y-3">
         {SENTENCES.map((sn, i) => {
           const g = i > 0 ? r.gaps[i - 1] : null;
