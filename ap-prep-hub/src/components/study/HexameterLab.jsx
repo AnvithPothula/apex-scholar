@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Readout, SimCard, btn } from './plot';
 
-// Scanning a line of Vergil: mark the elisions, then choose dactyl or spondee foot by foot. AP Latin 4 and 5. Original to Apex.
+// Scanning a line of Vergil: mark the elisions, then choose dactyl or spondee foot by foot. AP Latin 4–6. Original to Apex.
 // The lines are Vergil's (public domain). Macrons mark vowels that are long by nature; every other length is worked out from the letters.
 const l = (id, from, text, note) => ({ id, from, words: text.split(' ').map((w) => w.split('-')), note });
 export const LINES = [
@@ -19,6 +19,9 @@ export const LINES = [
   l('foam', '2.209', 'Fit so-ni-tus spū-man-te sa-lō; iam-que ar-va te-nē-bant', 'Listen to the s sounds in sonitus spumante salo: they hiss like foam.'),
   l('pale', '2.212', 'Dif-fu-gi-mus vī-sū ex-san-guēs. Il-lī ag-mi-ne cer-tō', 'One dactyl for the people who scatter, then spondees for the snakes on their steady way.'),
   l('machine', '2.237', 'in-ten-dunt; scan-dit fā-tā-lis mā-chi-na mū-rōs', 'Four spondees in a row. The horse climbs over the walls slowly and heavily.'),
+  l('saucius', '2.529', 'sau-ci-us. Il-lum ār-dēns īn-fes-tō vul-ne-re Pyr-rhus', 'Saucius, “wounded,” fills the first foot and then the sentence stops. The spondees after it bring Pyrrhus closer.'),
+  l('weak', '2.544', 'Sīc fā-tus se-ni-or tē-lum-que im-bel-le si-ne ic-tū', 'Two elisions blur the words, like a throw that has no force.'),
+  l('trunk', '2.557', 'rēg-nā-tō-rem A-si-ae. Ia-cet in-gēns lī-to-re trun-cus,', 'The great title fills the first half. After the full stop there is only a body on a beach.'),
   l('speed', '4.175', 'mō-bi-li-tā-te vi-get vī-rīs-que ad-quī-rit e-un-dō,', 'Rumor starts with two dactyls. She lives by moving fast.'),
   l('monster', '4.181', 'mōn-strum hor-ren-dum, in-gēns, cui quot sunt cor-po-re plū-mae,', 'Four spondees and two elisions. The monster Rumor is huge, and the line can hardly move.'),
   l('beg', '4.314', 'mē-ne fu-gis? Per e-go hās la-cri-mās dex-tram-que tu-am tē', 'Three quick dactyls for a desperate question. The line ends on te, “you,” and leaves it hanging.'),

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num } from './plot';
+import { Legend, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, plain, rich, tex } from './plot';
 
 /**
  * Polynomials and rational functions from their factors (AP Precalculus
@@ -54,9 +54,9 @@ export function windowFor(r, tops, cuts) {
 }
 
 const factor = (z) => (z === 0 ? 'x' : `(x ${z > 0 ? '−' : '+'} ${Math.abs(z)})`);
-const product = (list) => [...count(list)].sort((p, q) => p[0] - q[0]).map(([z, m]) => factor(z) + (m === 2 ? '²' : m === 3 ? '³' : '')).join('');
+const product = (list) => [...count(list)].sort((p, q) => p[0] - q[0]).map(([z, m]) => factor(z) + (m > 1 ? `^${m}` : '')).join('');
 const lead = (a, rest) => (!rest ? num(a) : a === 1 ? rest : a === -1 ? `−${rest}` : `${num(a)}${rest}`);
-const powerText = ({ a, n }) => `${lead(a, `x${{ 1: '', 2: '²', 3: '³' }[n]}`)}`;
+const powerText = ({ a, n }) => lead(a, n > 1 ? `x^${n}` : 'x');
 const PRESETS = [
   { id: 'cubic', label: 'Cross and touch', a: 0.5, top: [-2, 1, 1], bottom: ['', '', ''] },
   { id: 'hole', label: 'Hole and asymptote', a: 1, top: [2, -2, ''], bottom: [2, -1, ''] },
@@ -76,14 +76,16 @@ export default function RationalLab({ preset = 'hole' }) {
   const p = makePlot([-6, 6], [-tall, tall], 320, 280);
   const setFactor = (row, i, v) => setS({ ...s, id: null, [row]: s[row].map((q, j) => (j === i ? v : q)) });
   const bottomText = product(bottoms);
-  const formula = `${r.polynomial ? 'p' : 'r'}(x) = ${lead(s.a, product(tops))}${bottomText ? ` / ${bottoms.length > 1 && count(bottoms).size > 1 ? `[${bottomText}]` : bottomText}` : ''}`;
+  const topText = lead(s.a, product(tops));
+  const name = r.polynomial ? 'p' : 'r';
+  const formula = tex`\(${name}(x) = ${bottomText ? tex`\dfrac{${topText}}{${bottomText}}` : topText}\)`;
   const { end } = r;
   const endText = {
-    zero: () => 'y → 0 on both ends: the bottom has the higher degree, so y = 0 is a horizontal asymptote.',
-    horizontal: () => `y → ${num(end.y ?? 0)} on both ends: the degrees match, so the horizontal asymptote is the ratio of leading coefficients.`,
+    zero: () => tex`\(y \to 0\) on both ends: the bottom has the higher degree, so \(y = 0\) is a horizontal asymptote.`,
+    horizontal: () => tex`\(y \to ${num(end.y ?? 0)}\) on both ends: the degrees match, so the horizontal asymptote is the ratio of leading coefficients.`,
     constant: () => 'The function is constant.',
-    slant: () => `The top's degree is one more than the bottom's, so the graph follows the slant asymptote y = ${lead(end.m, 'x')}${end.b ? ` ${end.b > 0 ? '+' : '−'} ${num(Math.abs(end.b))}` : ''}.`,
-    power: () => `Far from 0 the graph behaves like y = ${end.n ? powerText(end) : ''}: ${end.n % 2 ? `the ends go opposite ways (${end.a > 0 ? 'down on the left, up on the right' : 'up on the left, down on the right'})` : `both ends go ${end.a > 0 ? 'up' : 'down'}`}.`,
+    slant: () => tex`The top's degree is one more than the bottom's, so the graph follows the slant asymptote \(y = ${lead(end.m, 'x')}${end.b ? ` ${end.b > 0 ? '+' : '−'} ${num(Math.abs(end.b))}` : ''}\).`,
+    power: () => tex`Far from 0 the graph behaves like \(y = ${end.n ? powerText(end) : ''}\): ${end.n % 2 ? `the ends go opposite ways (${end.a > 0 ? 'down on the left, up on the right' : 'up on the left, down on the right'})` : `both ends go ${end.a > 0 ? 'up' : 'down'}`}.`,
   }[end.type]();
   const list = (items, f) => (items.length ? items.map(f).join('; ') : 'none');
 
@@ -107,8 +109,8 @@ export default function RationalLab({ preset = 'hole' }) {
       <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Examples">
         {PRESETS.map((q) => <button key={q.id} type="button" aria-pressed={s.id === q.id} onClick={() => setS(q)} className={btn(s.id === q.id)}>{q.label}</button>)}
       </div>
-      <p className="text-body text-content-primary font-semibold text-center mb-2 break-words">{formula}</p>
-      <Plot p={p} label={`Graph of ${formula}`}>
+      <p className="text-body text-content-primary font-semibold text-center mb-2 break-words">{rich(formula)}</p>
+      <Plot p={p} label={plain(tex`Graph of \(${name}(x) = ${topText}\)${bottomText && tex` over \(${bottomText}\)`}`)}>
         {(end.type === 'zero' || end.type === 'horizontal') && <line x1="0" x2={p.w} y1={p.Y(end.y)} y2={p.Y(end.y)} strokeWidth="2" strokeDasharray="6 4" className="stroke-warning-400" />}
         {end.type === 'slant' && <line x1={p.X(-6)} x2={p.X(6)} y1={p.Y(end.b - 6 * end.m)} y2={p.Y(end.b + 6 * end.m)} strokeWidth="2" strokeDasharray="6 4" className="stroke-warning-400" />}
         {r.poles.map((q) => <line key={q.x} x1={p.X(q.x)} x2={p.X(q.x)} y1="0" y2={p.h} strokeWidth="2" strokeDasharray="6 4" className="stroke-error-400" />)}
@@ -120,16 +122,16 @@ export default function RationalLab({ preset = 'hole' }) {
       <Legend items={[['bg-content-primary', 'zero'], ['bg-error-400', 'vertical asymptote'], ['bg-warning-400', 'end behavior asymptote']]} />
       {row('top', 'Factors on top')}
       {row('bottom', 'Factors on the bottom')}
-      <Slider label="Leading coefficient a" value={s.a} text={num(s.a)} min="-4" max="4" step="0.5" onChange={(v) => setS({ ...s, id: null, a: v || 0.5 })} />
+      <Slider label={tex`Leading coefficient \(a\)`} value={s.a} text={num(s.a)} min="-4" max="4" step="0.5" onChange={(v) => setS({ ...s, id: null, a: v || 0.5 })} />
       <Readout rows={[
-        ['Zeros', list(r.zeros, (q) => `x = ${num(q.x)} (${q.mult % 2 ? 'crosses' : 'touches'}${q.mult > 1 ? `, multiplicity ${q.mult}` : ''})`)],
+        ['Zeros', list(r.zeros, (q) => tex`\(x = ${num(q.x)}\) (${q.mult % 2 ? 'crosses' : 'touches'}${q.mult > 1 ? `, multiplicity ${q.mult}` : ''})`)],
         ['Holes', list(r.holes, (q) => `(${num(q.x)}, ${num(q.y)})`)],
-        ['Vertical asymptotes', list(r.poles, (q) => `x = ${num(q.x)}`)],
-        ['y-intercept', Number.isFinite(r.at(0)) ? `(0, ${num(r.at(0))})` : bottoms.includes(0) ? 'none' : num(r.at(0))],
+        ['Vertical asymptotes', list(r.poles, (q) => tex`\(x = ${num(q.x)}\)`)],
+        [tex`\(y\)-intercept`, Number.isFinite(r.at(0)) ? `(0, ${num(r.at(0))})` : bottoms.includes(0) ? 'none' : num(r.at(0))],
       ]}>
-        <p>{endText}</p>
+        <p>{rich(endText)}</p>
         {r.holes.length > 0 && <p>A factor on both top and bottom cancels. If none of it is left on the bottom, the graph has a hole there, not an asymptote.</p>}
-        {r.poles.length > 0 && <p>{r.poles.map((q) => `At x = ${num(q.x)} the two sides go ${q.mult % 2 ? 'opposite ways' : 'the same way'}, because the factor left on the bottom has ${q.mult % 2 ? 'an odd' : 'an even'} power.`).join(' ')}</p>}
+        {r.poles.length > 0 && <p>{rich(r.poles.map((q) => tex`At \(x = ${num(q.x)}\) the two sides go ${q.mult % 2 ? 'opposite ways' : 'the same way'}, because the factor left on the bottom has ${q.mult % 2 ? 'an odd' : 'an even'} power.`).join(' '))}</p>}
       </Readout>
     </SimCard>
   );

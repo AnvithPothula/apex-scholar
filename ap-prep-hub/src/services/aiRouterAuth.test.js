@@ -31,10 +31,10 @@ const evalWorker = () => {
     .replace(/^export default \{/m, 'const __default = {')
     .replace(/^export /gm, '');
   // eslint-disable-next-line no-new-func
-  return new Function(`${body}\nreturn { verifyClaims, GUEST_TASKS };`)();
+  return new Function(`${body}\nreturn { verifyClaims, appCheckClaims, worker: __default, GUEST_TASKS };`)();
 };
 
-const { verifyClaims, GUEST_TASKS } = evalWorker();
+const { verifyClaims, appCheckClaims, GUEST_TASKS } = evalWorker();
 
 const PROJECT = 'ai-study-helper-f2f24';
 const NOW = 1700000000;
@@ -77,6 +77,89 @@ describe('verifyClaims', () => {
   it('tolerates a minute of clock skew in both directions', () => {
     expect(verifyClaims(header(), claims({ exp: NOW - 30 }), PROJECT, NOW)).toBeNull();
     expect(verifyClaims(header(), claims({ iat: NOW + 30 }), PROJECT, NOW)).toBeNull();
+  });
+});
+
+describe('App Check pass', () => {
+  const NUM = '634347733489';
+  const pass = (over = {}) => ({
+    sub: '1:634347733489:web:abc', aud: [`projects/${NUM}`, `projects/${PROJECT}`],
+    iss: `https://firebaseappcheck.googleapis.com/${NUM}`, exp: NOW + 3600, ...over,
+  });
+
+  it('accepts a pass for this project and no other', () => {
+    expect(appCheckClaims(header(), pass(), NUM, NOW)).toBeNull();
+    expect(appCheckClaims(header(), pass({ aud: ['projects/999'] }), NUM, NOW)).toBe('wrong audience');
+    expect(appCheckClaims(header(), pass({ aud: `projects/${NUM}` }), NUM, NOW)).toBe('wrong audience');
+    expect(appCheckClaims(header(), pass({ iss: 'https://firebaseappcheck.googleapis.com/999' }), NUM, NOW)).toBe('wrong issuer');
+    expect(appCheckClaims(header(), pass({ exp: NOW - 120 }), NUM, NOW)).toBe('expired');
+    expect(appCheckClaims({ alg: 'none' }, pass(), NUM, NOW)).toBe('bad header');
+    expect(appCheckClaims(header(), pass(), undefined, NOW)).toBe('no project number configured');
+  });
+
+  // The whole path, with a real signature from a key made here.
+  describe('in a request', () => {
+    const { webcrypto } = require('crypto');
+    const util = require('util');
+    const saved = {};
+    const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
+    let keyPair; let jwk; let jwksUp;
+    const sign = async (claimsIn, kp = keyPair) => {
+      const body = `${b64({ alg: 'RS256', typ: 'JWT', kid: 'k1' })}.${b64(claimsIn)}`;
+      const sig = await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey, new Uint8Array(Buffer.from(body)));
+      return `${body}.${Buffer.from(sig).toString('base64url')}`;
+    };
+    const makeKey = () => webcrypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+    const fresh = (over) => pass({ exp: Math.floor(Date.now() / 1000) + 3600, ...over });
+    const ask = async (mode, appCheck) => {
+      const res = await evalWorker().worker.fetch({
+        method: 'POST', url: 'https://ai.apex-scholar.com/',
+        headers: { get: (h) => ({ origin: 'https://apex-scholar.com' }[h] || null) },
+        json: async () => ({ contents: [{ parts: [{ text: 'hi' }] }], task: 'mcqGenerate', ...(appCheck ? { appCheck } : {}) }),
+      }, { APP_CHECK: mode, FIREBASE_PROJECT_NUMBER: NUM, FIREBASE_PROJECT_ID: PROJECT, GEMINI_API_KEY: 'x' });
+      return JSON.parse(res.body).error;
+    };
+    const REFUSED = /real browser/;
+    // A guest asking for an MCQ set is always turned away one step later, which
+    // is how these tests see that the pass check let the request through.
+    const THROUGH = /Sign in to use/;
+
+    beforeAll(async () => { keyPair = await makeKey(); jwk = { ...(await webcrypto.subtle.exportKey('jwk', keyPair.publicKey)), kid: 'k1' }; });
+    beforeEach(() => {
+      jwksUp = true;
+      for (const k of ['fetch', 'Response', 'TextEncoder', 'TextDecoder']) saved[k] = global[k];
+      saved.crypto = Object.getOwnPropertyDescriptor(global, 'crypto');
+      Object.defineProperty(global, 'crypto', { value: webcrypto, configurable: true });
+      global.TextEncoder = util.TextEncoder; global.TextDecoder = util.TextDecoder;
+      global.Response = function R(body, init) { this.body = body; this.status = init?.status; };
+      global.fetch = async () => { if (!jwksUp) throw new Error('down'); return { ok: true, headers: { get: () => null }, json: async () => ({ keys: [jwk] }) }; };
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      for (const k of ['fetch', 'Response', 'TextEncoder', 'TextDecoder']) global[k] = saved[k];
+      if (saved.crypto) Object.defineProperty(global, 'crypto', saved.crypto); else delete global.crypto;
+      console.log.mockRestore();
+    });
+
+    it('"log" refuses nobody but writes down what it saw', async () => {
+      expect(await ask('log')).toMatch(THROUGH);
+      expect(console.log).toHaveBeenLastCalledWith(expect.objectContaining({ appCheck: 'missing', refused: false, tier: 'guest' }));
+      expect(await ask('log', await sign(fresh()))).toMatch(THROUGH);
+      expect(console.log).toHaveBeenLastCalledWith(expect.objectContaining({ appCheck: 'ok' }));
+    });
+
+    it('"require" lets a real pass through and refuses the rest', async () => {
+      expect(await ask('require', await sign(fresh()))).toMatch(THROUGH);
+      expect(await ask('require')).toMatch(REFUSED);
+      expect(await ask('require', 'junk')).toMatch(REFUSED);
+      expect(await ask('require', await sign(fresh({ exp: 1 })))).toMatch(REFUSED);
+      expect(await ask('require', await sign(fresh(), await makeKey()))).toMatch(REFUSED); // someone else's signature
+    });
+
+    it('"require" refuses nobody when Google\'s keys can\'t be fetched', async () => {
+      jwksUp = false;
+      expect(await ask('require', await sign(fresh()))).toMatch(THROUGH);
+    });
   });
 });
 

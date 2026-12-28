@@ -22,7 +22,7 @@ anything adapted came from.
 
 ```js
 const fence = (lang, spec) => '```' + lang + '\n' + JSON.stringify(spec) + '\n```';
-const steps = (spec) => fence('apex-steps', spec);   // only if used
+const steps = (spec) => fence('apex-steps', spec);   // only if used: { title, steps: [{ title, body }], answer } and nothing else
 const graph = (spec) => fence('apex-graph', spec);   // only if used; `equal: true` keeps circles round
 
 const pack = {
@@ -258,7 +258,7 @@ to that unit's pack too and re-verify that page.
 | `cell-cycle-lab` | Ring clock with G₁, G₂ and M checkpoints, a cyclin/Cdk graph, four problems, and checkpoints on or broken. Props `preset`: 'none' / 'no-signal' / 'damage-g1' / 'damage-s' / 'unattached' (Bio 4.6) |
 | `poll-lab` | Twelve polls of a made-up measure: real support, sample size (100–5,000), random or self-selected sample, neutral or loaded question; 1/√n margin and too close to call. Props `preset`: 'random' / 'optin' / 'loaded' (Gov 4.5–4.6) |
 | `economy-lab` | Recession or high inflation; change spending, taxes or interest rates and watch unemployment, inflation and the deficit. Props `preset`: 'recession' / 'inflation' (Gov 4.9, Macro 3–4) |
-| `particle-lab` | Motion on a line with x, v and a graphs; speeding up vs slowing down. Props `preset`: 'cubic' / 'quad' / 'trig' (Calc 4.2) |
+| `particle-lab` | Motion on a line with x, v and a graphs; speeding up vs slowing down. Props `preset`: 'cubic' / 'quad' / 'trig' (Calc 4.2) / 'distance' (shades v and adds displacement and distance, Calc 8.2) |
 | `linearization-lab` | Tangent line estimate vs the real value, over or under by concavity. Props `preset`: 'root' / 'exp' / 'ln' / 'cubic' (Calc 4.6) |
 | `argument-lab` | Build a literary argument: thesis, evidence and commentary that fit together (AP Lit 3) |
 | `pseudocode-lab` | Runs AP CSP exam pseudocode one step at a time and shows the variables. Props `preset`: 'basics' / 'choices' / 'loops' / 'lists' / 'procedures' / 'random' (CSP 3) |
@@ -329,6 +329,11 @@ to that unit's pack too and re-verify that page.
 | `network-lab` | Failures: break links and devices in a mesh, ring or star and see the path from A to G change (redundancy, fault tolerance); packets: a message split into 4 packets that take different routes, arrive out of order, and one lost under TCP or UDP (presets: failures, packets) (computer science principles, networking) |
 | `parallel-lab` | Tasks: share tasks between two processors and find the shortest total time; scale: speedup against number of processors, with the limit set by the sequential part (presets: tasks, scale) (computer science principles) |
 | `net-area-lab` | Signed area: limits a and b slide under line segments and a half circle; swap the limits, net against total area. Calc Unit 6 |
+| `average-lab` | Level a rectangle with the area under a curve: average value and its c. Props `preset`: 'arch' / 'root' / 'line' / 'wave' (Calc 8.1; McCreary, needs credit) |
+| `area-between-lab` | One slice sweeps a region. Props `preset`: 'x' (top − bottom) / 'y' (dy, or dx with two integrals) / 'cross' (the order switches) (Calc 8.4–8.6) |
+| `cross-section-lab` | Solid built from slices on a flat base (under √x, between curves, circle). Props `preset`: 'square' / 'rectangle' / 'equilateral' / 'leg' / 'hyp' / 'semicircle' (Calc 8.7–8.8) |
+| `revolve-lab` | Spin a region around a horizontal or vertical line; disc or washer with R and r. Props `preset`: 'disc' / 'other' / 'washer' / 'shifted' / 'vertical' (Calc 8.9–8.12) |
+| `arc-length-lab` | 1–20 straight pieces against the exact length. Calc BC 8.13 |
 | `usub-lab` | u-substitution as two graphs (in x and in u) with equal shaded integrals and the new limits. Calc Unit 6 |
 | `improper-lab` | Integral of 1/xᵖ with a sliding limit. Props `preset`: 'tail' / 'spike'. Calc BC Unit 6 |
 | `meiosis-lab` | Meiosis from prophase I to four gametes, 2n = 4; crossing over, independent assortment, nondisjunction. Props `preset`: 'none' / 'one' / 'two'. AP Bio Unit 5 |
@@ -370,6 +375,27 @@ to that unit's pack too and re-verify that page.
 | `runoff-lab` | Rain on a city block with permeable pavement and trees. APES Unit 5 |
 | `half-life-lab` | 256 atoms and a decay curve, 0 to 6 half-lives. Preset: `i131`, `cs137` (default), `pu239`, `u235`. APES Unit 6 |
 | `power-plant-lab` | Heat, steam, turbine, generator: which steps each energy source uses, waste heat and cogeneration. Preset: `coal`, `gas`, `nuclear`, `biomass`, `geo`, `hydro`, `wind`, `solar`. APES Unit 6 |
+| `smog-lab` | Nitrogen oxide, nitrogen dioxide and ozone over 24 hours; season, traffic and VOC sliders. No props. APES Unit 7 |
+| `inversion-lab` | Set the temperature 500 m up; smoke rises or is trapped below warm air. From McCreary's Thermal Inversion Simulator, so credit it. No props. APES Unit 7 |
+| `clean-up-lab` | Precipitator, scrubber, catalytic converter, vapor nozzle, conservation: what still reaches the air. No props. APES Unit 7 |
+| `acid-lake-lab` | A granite or limestone lake under 40 years of acid rain; wind direction and scrubbers. No props. APES Unit 7 |
+| `oxygen-sag-lab` | Dissolved oxygen along a river below a waste pipe; waste and temperature sliders, a movable sampling point and three animals. No props. APES Unit 8 |
+| `lake-bloom-lab` | Eutrophication day by day: algae, dead matter, oxygen, fish; a strip of plants cuts the runoff. From McCreary's Eutrophication Cascade, so credit it. No props. APES Unit 8 |
+| `magnify-lab` | Biomagnification in equal pieces of tissue, plankton to osprey; switch off persistence or fat solubility. From McCreary's Biomagnification Through a Food Web, so credit it. No props. APES Unit 8 |
+| `dose-lab` | Dose response curve for three invented chemicals; the student finds LD50. From McCreary's Dose-Response Curve Explorer, so credit it. No props. APES Unit 8 |
+| `ozone-lab` | CFC, chlorine and ozone step by step, and NASA’s ozone hole size 1979–2025. No props. APES Unit 9 |
+| `greenhouse-lab` | Greenhouse effect as an energy balance, CO2 280–1,000 ppm or no gases. From McCreary's Greenhouse Effect Energy Balance, so credit it. No props. APES Unit 9 |
+| `arctic-lab` | Ice and tundra feedback loops over 100 years. From McCreary's Climate Feedback Loops, so credit it. No props. APES Unit 9 |
+| `coral-lab` | Coral bleaching (heat × weeks, NOAA's limits) against acidification (CO2, pH, carbonate). No props. APES Unit 9 |
+| `fragment-lab` | Habitat fragmentation, edges and corridors for three species. From McCreary's Habitat Fragmentation Simulator, so credit it. No props. APES Unit 9 |
+| `league-vote-lab` | The Senate's three votes on the Treaty of Versailles by party (Voteview roll calls), with a two-thirds line. No props. APUSH Unit 7 |
+| `quota-lab` | Real quotas for seven countries under the laws of 1921, 1924 and 1929. No props. APUSH Unit 7 |
+| `margin-lab` | Buying on margin: own share, price change, and the real Dow falls of 1929 and 1932. No props. APUSH Unit 7 |
+| `jobs-lab` | Unemployment 1929–1945 counted in two ways, with one event a year. No props. APUSH Unit 7 |
+| `rights-vote-lab` | The 1964 Civil Rights Act votes grouped by party, region or both. No props. APUSH Unit 8 |
+| `voter-roll-lab` | Black and white voter registration in ten states before and after 1965. No props. APUSH Unit 8 |
+| `vietnam-lab` | Troops in Vietnam and "was it a mistake" polls, 1960–1973, with one event a year. No props. APUSH Unit 8 |
+| `stagflation-lab` | Inflation and unemployment 1960–1983, shaded when both are high. No props. APUSH Units 8 and 9 |
 | `power-day-lab` | A city's electricity over 24 hours: solar, wind, nuclear, battery, and coal or gas for the gaps. From McCreary's Energy Mix Explorer, so the pack needs his credit. APES Unit 6 |
 | `pay-lab` | Hourly, salary, commission or a mix. AP Business Unit 4 |
 | `kpi-lab` | Three KPIs against last year or the industry. AP Business Unit 4 |
@@ -395,8 +421,9 @@ to that unit's pack too and re-verify that page.
 | `plate-lab` | Electron, proton or alpha sped up by one voltage and deflected by another; parabola, speed, hits or misses |
 | `potential-lab` | V(x) with its tangent above E(x); E = −dV/dx for straight segments, a point charge, a ring, two + charges, or + and − | `preset?`: `segments` (default), `point`, `ring`, `equal`, `opposite` |
 | `charge-sum-lab` | Split a charged ring, half circle or rod into pieces and sum V or E at a point against the exact integral | `preset?`: `field` |
-| `sentence-lab` | Latin sentences from Pliny, Ovid and Vergil taken apart: main clause first, then each clause or phrase joins a literal translation. `preset`: `cloud`, `helm`, `calm`, `carts`, `groan` (Unit 2), `chains`, `busy`, `water`, `advice`, `longing` (Unit 3), `wings`, `proem`, `rumor`, `lucky`, `spear`, `crime` (Unit 4), `child`, `thanks`, `moon`, `exile`, `names`, `belt` (Unit 5); a lesson shows only its unit's sentences |
-| `hexameter-lab` | Scan a line of the Aeneid: tap the elisions, then dactyl or spondee foot by foot, with the reason a syllable is long or short. `preset`: `arma`, `moles`, `night`, `death`, `wave`, `dido`, `gifts`, `hollow`, `thrown`, `anger`, `snakes`, `foam`, `pale`, `machine` (Books 1–2), `speed`, `monster`, `beg`, `shore`, `rule`, `run`, `dart`, `sword`, `end` (Books 4–12). Latin Units 4–5 |
+| `essay-lab` | Build a Course Project essay row by row and see what each sentence earns on the AP Latin rubric (Part A 4 points, Part B 7). `preset`: `perpetua` (prose), `sulpicia` (poem). Latin Unit 6 |
+| `sentence-lab` | Latin sentences from Pliny, Ovid, Vergil, Perpetua and Sulpicia taken apart: main clause first, then each clause or phrase joins a literal translation. `preset`: `cloud`, `helm`, `calm`, `carts`, `groan` (Unit 2), `chains`, `busy`, `water`, `advice`, `longing` (Unit 3), `wings`, `proem`, `rumor`, `lucky`, `spear`, `crime` (Unit 4), `child`, `thanks`, `moon`, `exile`, `names`, `belt` (Unit 5), `plea`, `birthday`, `polites`, `curse`, `omens`, `work` (Unit 6); a lesson shows only its unit's sentences |
+| `hexameter-lab` | Scan a line of the Aeneid: tap the elisions, then dactyl or spondee foot by foot, with the reason a syllable is long or short. `preset`: `arma`, `moles`, `night`, `death`, `wave`, `dido`, `gifts`, `hollow`, `thrown`, `anger`, `snakes`, `foam`, `pale`, `machine` (Books 1–2), `speed`, `monster`, `beg`, `shore`, `rule`, `run`, `dart`, `sword`, `end` (Books 4–12), `saucius`, `weak`, `trunk` (Book 2, Unit 6). Latin Units 4–6 |
 | `tone-lab` | World languages: the same short post for a friend or the public, critical, neutral or favorable, with the clue words marked. `preset`: `es`, `fr`, `de`, `it`, `zh`, `ja` |
 | `connector-lab` | World languages: two sentences joined by a result, contrast, addition or reason word, with a verdict on whether the connector fits. `preset`: `es`, `fr`, `de`, `it`, `zh`, `ja` |
 | `listen-lab` | World languages: a two-year bar chart and a short report on the same topic, read aloud by the device’s own voice (slower speed, hidden transcript, message when no voice exists). Same presets, plus `es-talk` … `ja-talk` (an interview with two speakers, no chart) and `es-steps`, `fr-steps`, `de-steps`, `it-steps` (spoken instructions), `es-life` … `it-life` (an interview that implies more than it says) and `es-recipe` … `ja-recipe`. The texts are in `src/components/study/listenScripts.js` |
@@ -406,7 +433,7 @@ to that unit's pack too and re-verify that page.
 | `break-in-lab` | Six physical attacks on an office against controls you turn on; stopped, spotted or missed, layers, cost. Cybersecurity 2.1–2.4 |
 | `firewall-lab` | Presets `ssh`, `web`, `records`, `host`; reorder or flip ACL rules, follow traffic to the first match. Cybersecurity 3.4, 4.3 |
 | `hash-lab` | Real SHA-256: how a small change alters the hash (`compare`), and a stolen password file with and without salt (`stolen`). Cybersecurity Unit 4 |
-| `login-log-lab` | Five authentication logs; the student names the attack from users, addresses and timing. Cybersecurity Unit 4 |
+| `login-log-lab` | Presets `login` (default: five authentication logs, Unit 4) and `web` (five web application logs, 5.6); the student names the attack. Cybersecurity |
 | `segment-lab` | A clinic network split by DMZ, guest VLAN and records subnet; how far one compromised device reaches. Cybersecurity 3.3 |
 | `threshold-lab` | AI alert threshold: false alarms against missed attacks (adapted, credit McCreary). Cybersecurity 3.5 |
 | `great-migration-lab` | Census counts of Black Americans by region and by state, 1900–1970, with the causes in each decade. African American Studies 3.16; also fits APUSH |
@@ -423,12 +450,26 @@ to that unit's pack too and re-verify that page.
 | `policy-mix-lab` | Fiscal and monetary policy combined (adapted, credit McCreary). Macro 5.1 |
 | `national-debt-lab` | Deficits, debt and interest over 30 years. Macro 5.4 |
 | `bank-lab` | $1,000 lent from bank to bank: reserves, loans, the money multiplier, extra reserves. Prop `source`: 'cash' / 'fed' (McCreary Economics; Macro 4.4) |
-| `interest-lab` | Money market or loanable funds: pick a change, see the shortage or surplus, then the new rate. Props `market` ('money', 'funds'), `event` (Macro 4.5, 4.7) |
+| `interest-lab` | Money market or loanable funds: pick a change, see the shortage or surplus, then the new rate. Props `market` ('money', 'funds'), `event` (for 6.6, 'inflow' or 'outflow') (Macro 4.5, 4.7, 6.6) |
+| `forex-lab` | Market for dollars beside the market for euros: a change, the shortage or surplus, then the new rate. Props `preset` ('trade', 'policy'), `event` ('exports', 'imports', 'tariff', 'assets'; 'inflation', 'rateUp', 'bonds', 'deficit') (Macro 6.3–6.6) |
+| `currency-lab` | One exchange-rate slider: the inverse rate, prices abroad, exports, imports, net exports, AD (McCreary Economics; Macro 6.2, 6.5) |
+| `payments-lab` | Four sliders make the current account; the capital and financial account mirrors it (Macro 6.1) |
 | `reserve-lab` | The reserve market: limited or ample reserves, interest on reserves, discount rate (Macro 4.6) |
 | `multiplier-lab` | Rounds of spending adding up to the spending or tax multiplier; MPC, size and round sliders. Prop `kind`: 'spending' / 'taxes' (McCreary Economics; Macro 3.2) |
 | `narrator-lab` | One event told by four narrators in two tones; narrative distance rows and highlighted tone words. No props (AP Lit Unit 4) |
 | `word-swap-lab` | Swap words in a line of Dunbar, Whitman, Dickinson or Donne: what each word suggests, and the attitude they add up to. No props (AP Lit Unit 5) |
 | `plot-order-lab` | Page order against time order in *Frankenstein* or *The Great Gatsby* (preset `frankenstein`, `gatsby`): a line graph of the jumps, who tells each part, and which reader questions are open, answered or known in advance. English Literature 6 |
+| `pacing-lab` | Words spent against story time, scene by scene, in "Araby", "The Garden Party" or "Owl Creek Bridge" (preset `araby`, `garden`, `owl`; Owl Creek has a second clock outside his mind). English Literature 7 |
+| `testimony-lab` | Three contradictory narrators in Bierce's "The Moonlit Road": tick the statements read and see how strong each conclusion is. No props. English Literature 7 |
+| `conceit-lab` | Donne's compass conceit as a working compass: spread, turn, fixed foot holds or slips, matching lines. No props. English Literature 8 |
+| `punctuation-lab` | Change one mark in a line of Donne, Shelley, Frost or Shakespeare: pause length and effect. No props. English Literature 8 |
+| `secrets-lab` | Suspense in Hamlet: secrets the audience knows and a chosen character doesn't, scene by scene. No props. English Literature 9 |
+| `modifier-lab` | Qualify a claim (prove/suggest, all/most/some, which schools) until twelve invented results fit it. No props. English Language 7 |
+| `clause-lab` | Coordination and subordination: a balance tips toward the idea a sentence stresses. No props. English Language 7 |
+| `placement-lab` | Move a modifier through a sentence; facts become possible or ruled out. No props. English Language 8 |
+| `style-lab` | One argument in 12 styles (words, sentence length, pronouns) and how three audiences respond. No props. English Language 8 |
+| `response-lab` | Concede, rebut or refute three objections; the evidence decides which fits. No props. English Language 9 |
+| `prose-punctuation-lab` | `punctuation-lab` with lines by Douglass, Lincoln and Thoreau. No props. English Language 7 |
 | `glancing-lab` | Off-center collision of two pucks: aim, mass, bounciness; paths and a momentum vector diagram. No props. Physics C Mechanics 4.3–4.4 (McCreary, needs credit) |
 | `impulse-area-lab` | F(t) area as impulse above p(t) with its slope; four forces, starting velocity. No props. Physics C Mechanics 4.2 (McCreary, needs credit) |
 | `perspective-lab` | Room in one-point perspective: eye level, position, distance, guide lines, haze. No props. Art History 3.3 |
@@ -476,6 +517,31 @@ to that unit's pack too and re-verify that page.
 | `pulley-lab` | One block, or two, on a string over a disk with mass: tensions, a, α. Preset: `one`, `two` (default). Physics C Mechanics Unit 5, fits Physics 1 5.6 |
 | `rolling-lab` | Hoop, disk, ball and sliding block race down a ramp with energy bars (adapted, credit McCreary). Physics 1 / Mechanics 6.5 |
 | `skater-lab` | Presets `arms` (adapted, credit McCreary), `drop`; angular momentum. Physics 1 / Mechanics 6.4 |
+| `slip-lab` | Presets `slide` (default), `spin`: a round object slips until v = ωR; both speeds on one graph, energy lost. Physics 1 / Mechanics 6.5 |
+| `flyby-lab` | A puck glides past point O: r and θ change, r sin θ and L don't. Preset `vector` adds the direction of L (not for Physics 1). Physics 1 / Mechanics 6.3 |
+| `spring-lab` | Presets `motion` (default; x, v, a graphs), `energy`: a block on a spring (adapted, credit McCreary). Physics 1 / Mechanics 7.3–7.4 |
+| `pendulum-lab` | Presets `bodies` (default; rod, hoop, disk), `angle` (simple pendulum at 40°): real swing against the small-angle formula (adapted, credit McCreary). Mechanics 7.2, 7.5; for Physics 1 use `angle` |
+| `resonance-lab` | A hand shakes a spring; amplitude against frequency (adapted, credit McCreary). Physics 1 / Mechanics 7.3 |
+| `atom-lab` | Presets `levels` (default; photon of a jump, visible lines), `orbit` (electron waves around a Bohr orbit). Physics 2 15.2–15.3 |
+| `blackbody-lab` | A star's temperature and radius: peak wavelength, power, curve against the Sun. Physics 2 15.4 |
+| `photo-lab` | Metal, frequency, photons, stopping voltage; Kmax against f. Physics 2 15.5 |
+| `compton-lab` | Angle and wavelength: Δλ, energies, momentum arrows. Physics 2 15.6 |
+| `decay-lab` | 200 nuclei decay at random; λ, half-life, N or ln N against t. Physics 2 15.7 (`half-life-lab` is the APES one) |
+| `nuclide-lab` | Four real nuclei, four decays; nucleon number, charge and lepton number balance. Physics 2 15.8 |
+| `wave-lab` | Presets `string`, `sound`: a traveling wave in space, and one point of it against time. Physics 2 14.1–14.2 |
+| `pulse-lab` | Presets `overlap`, `boundary`: superposition, or reflection at a fixed end, loose end, heavier or lighter string. Physics 2 14.3, 14.6 |
+| `doppler-lab` | Wavefronts of a moving source, three listeners, plays the pitch. Physics 2 14.5 |
+| `standing-wave-lab` | Presets `string`, `open`, `closed`: harmonics with nodes and antinodes, plays the note. Physics 2 14.6 |
+| `slit-lab` | Presets `single`, `double`, `grating`: pattern, brightness and path difference. Physics 2 14.7–14.8 |
+| `film-lab` | Presets `soap`, `oil`, `coating`: thin-film interference. Physics 2 14.9 |
+| `flux-lab` | Presets `flux`, `spin`: flux through a tilted loop, or a turning coil with flux and emf graphs. Physics 2 12.4, C: E&M 13.1–13.2 |
+| `lr-lab` | Presets `on`, `off`: LR circuit, current, inductor voltage, energy, time constant. C: E&M 13.5 |
+| `lc-lab` | LC oscillation: charge, current and energy against time. C: E&M 13.6 |
+| `development-lab` | Presets `growth`, `people`, `oil`: World Bank data for the six course countries from 1990, with the limits of each number. Real data in `developmentData.js`: extend each year. Comparative Government 5.4, 5.8, 5.9 |
+| `oil-budget-lab` | Real Brent prices, 2010–2025, against a made-up oil budget: spend or save. Extend each year. Comparative Government 5.9 |
+| `permission-lab` | Linux rwx for owner, group and others, with `ls -l` and both forms of chmod; four least-privilege tasks. Cybersecurity 5.2 |
+| `level-lab` | Bell-LaPadula: read down, write up, and the leak without the star property. Cybersecurity 5.2 |
+| `input-lab` | Presets `inject` (SQL, XSS), `server` (traversal, buffer), `protect` (all four): type an input, then reject or sanitize it. Cybersecurity 5.1, 5.5 |
 | `orbit-lab` | Launch speed gives a circle, ellipse or escape, with energy bars. Physics 1 / Mechanics 6.6 |
 | `sort-buckets` | Classification activity (props). Labels and `why` are plain text: write `$5`, not `\\$5`, and no markdown (the validator checks) |
 | `timeline-order` | Ordering activity (props) |

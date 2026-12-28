@@ -20,9 +20,9 @@ const US_ZONES = [
 ];
 
 const INTENSITY = {
-  light: 'Shorter, lighter sessions.',
-  moderate: 'Balanced sessions.',
-  intense: 'Longer sessions, with hard work in the afternoon too.',
+  light: 'Hard work in a short stretch of the morning.',
+  moderate: 'Hard work through the morning.',
+  intense: 'Hard work in the afternoon too.',
 };
 
 function Section({ id, title, hint, children }) {

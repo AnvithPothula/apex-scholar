@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Picker, Plot, Readout, SimCard, Slider, curve, makePlot, num, usePlay } from './plot';
+import { Picker, Plot, Readout, SimCard, Slider, curve, makePlot, num, rich, tex, usePlay } from './plot';
 
 /**
  * Optimization (AP Calculus 5.10–5.11): change one length, watch the shape and
@@ -9,19 +9,19 @@ import { Picker, Plot, Readout, SimCard, Slider, curve, makePlot, num, usePlay }
  */
 export const GOALS = [
   {
-    id: 'fence', label: 'Fence by a river', goal: 'max', v: 'x', name: 'A', noun: 'Area', slider: 'Width x', unit: 'ft', out: 'ft²',
+    id: 'fence', label: 'Fence by a river', goal: 'max', v: 'x', name: 'A', noun: 'Area', slider: tex`Width \(x\)`, unit: 'ft', out: 'ft²',
     f: (x) => 400 * x - 2 * x * x, fp: (x) => 400 - 4 * x, dom: [0, 200], best: 100, step: 1, start: 30, y: [-1500, 22500],
-    set: '400 ft of fence, none needed along the river: length = 400 − 2x, so A(x) = x(400 − 2x).',
+    set: tex`400 ft of fence, none needed along the river: length \(= 400 - 2x\), so \(A(x) = x(400 - 2x)\).`,
   },
   {
-    id: 'box', label: 'Open box', goal: 'max', v: 'x', name: 'V', noun: 'Volume', slider: 'Corner cut x', unit: 'in', out: 'in³',
+    id: 'box', label: 'Open box', goal: 'max', v: 'x', name: 'V', noun: 'Volume', slider: tex`Corner cut \(x\)`, unit: 'in', out: 'in³',
     f: (x) => x * (12 - 2 * x) ** 2, fp: (x) => 12 * (x - 2) * (x - 6), dom: [0, 6], best: 2, step: 0.05, start: 0.8, y: [-10, 145],
-    set: 'A 12 in square sheet with a square of side x cut from each corner, then folded up: V(x) = x(12 − 2x)².',
+    set: tex`A 12 in square sheet with a square of side \(x\) cut from each corner, then folded up: \(V(x) = x(12 - 2x)^2\).`,
   },
   {
-    id: 'can', label: 'Can with least metal', goal: 'min', v: 'r', name: 'S', noun: 'Surface area', slider: 'Radius r', unit: 'cm', out: 'cm²',
+    id: 'can', label: 'Can with least metal', goal: 'min', v: 'r', name: 'S', noun: 'Surface area', slider: tex`Radius \(r\)`, unit: 'cm', out: 'cm²',
     f: (r) => 2 * Math.PI * r * r + 2000 / r, fp: (r) => 4 * Math.PI * r - 2000 / (r * r), dom: [2, 11], best: Math.cbrt(500 / Math.PI), step: 0.05, start: 3, y: [-70, 1150],
-    set: 'A closed can must hold 1000 cm³: h = 1000/(πr²), so S(r) = 2πr² + 2000/r.',
+    set: tex`A closed can must hold 1000 cm³: \(h = \frac{1000}{\pi r^2}\), so \(S(r) = 2\pi r^2 + \frac{2000}{r}\).`,
   },
 ];
 
@@ -93,7 +93,7 @@ export default function OptimizeLab({ preset = 'fence' }) {
   return (
     <SimCard title="optimization">
       <Picker label="Problem" list={GOALS} id={id} onPick={pick} />
-      <p className="text-body-sm text-content-secondary mb-2">{k.set}</p>
+      <p className="text-body-sm text-content-secondary mb-2">{rich(k.set)}</p>
       <div className="grid wide:grid-cols-2 gap-3 items-center">
         <svg viewBox="0 0 320 180" className="w-full max-w-md mx-auto block" role="img" aria-label={`The shape at ${k.v} = ${num(x)} ${k.unit}`}><Shape id={id} x={x} /></svg>
         <Plot p={p} xName={k.v} yName={`${k.name} (${k.out})`} yFmt={(v) => num(v, 0)} label={`${k.noun} ${k.name} against ${k.v}; ${num(k.f(x), 1)} at ${num(x)}`}>
@@ -104,13 +104,13 @@ export default function OptimizeLab({ preset = 'fence' }) {
       </div>
       <Slider label={k.slider} value={raw} text={`${num(x)} ${k.unit}`} play={play} min={k.dom[0]} max={k.dom[1]} step={k.step} onChange={setX} />
       <Readout playing={play.playing} rows={[
-        [`${k.noun} ${k.name}(${k.v})`, `${num(r.value, 1)} ${k.out}`],
-        [`${k.name}′(${k.v})`, num(r.slope, 1)],
+        [tex`${k.noun} \(${k.name}(${k.v})\)`, `${num(r.value, 1)} ${k.out}`],
+        [tex`\(${k.name}'(${k.v})\)`, num(r.slope, 1)],
       ]}>
-        <p>{r.done
-          ? `${k.name}′ = 0 here and changes from ${k.goal === 'max' ? 'positive to negative' : 'negative to positive'}. It is the only critical point inside the domain, so this is the absolute ${k.goal === 'max' ? 'maximum' : 'minimum'}.`
-          : r.slope === 0 ? `${k.name}′ = 0 here too, but this is the end of the domain and nothing is left: ${k.name} is 0, the minimum. That is why ${k.name}′ = 0 alone proves nothing.`
-          : `${k.name}′ is ${up ? 'positive' : 'negative'}, so ${k.name} is ${up ? 'increasing' : 'decreasing'}. ${good ? `A larger ${k.v} is better.` : `A smaller ${k.v} is better.`}`}</p>
+        <p>{rich(r.done
+          ? tex`\(${k.name}' = 0\) here and changes from ${k.goal === 'max' ? 'positive to negative' : 'negative to positive'}. It is the only critical point inside the domain, so this is the absolute ${k.goal === 'max' ? 'maximum' : 'minimum'}.`
+          : r.slope === 0 ? tex`\(${k.name}' = 0\) here too, but this is the end of the domain and nothing is left: \(${k.name}\) is 0, the minimum. That is why \(${k.name}' = 0\) alone proves nothing.`
+          : tex`\(${k.name}'\) is ${up ? 'positive' : 'negative'}, so \(${k.name}\) is ${up ? 'increasing' : 'decreasing'}. A ${good ? 'larger' : 'smaller'} \(${k.v}\) is better.`)}</p>
       </Readout>
     </SimCard>
   );

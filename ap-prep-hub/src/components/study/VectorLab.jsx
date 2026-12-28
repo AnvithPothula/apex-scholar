@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, useSmooth } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, tex, useSmooth } from './plot';
 
 // Two vectors: sum, dot product and angle, AP Precalculus 4.8. Original to
 // Apex; McCreary's "Pre-Calculus" ch. 22 suggests a similar playground.
@@ -34,7 +34,7 @@ export function Arrow({ p, from = [0, 0], to, stroke, fill, dash }) {
 }
 
 const p = makePlot([-10.5, 10.5], [-8.5, 8.5], 320, 259);
-const pair = ([a, b]) => `⟨${num(a)}, ${num(b)}⟩`;
+const pair = ([a, b]) => tex`\(\langle ${num(a)}, ${num(b)} \rangle\)`;
 
 export default function VectorLab({ preset = 'sum' }) {
   const [view, setView] = useState(VIEWS.some((v) => v.id === preset) ? preset : 'sum');
@@ -63,19 +63,19 @@ export default function VectorLab({ preset = 'sum' }) {
         <Arrow p={p} to={u} stroke="stroke-info-400" fill="fill-info-400" />
         <Arrow p={p} to={v} stroke="stroke-warning-400" fill="fill-warning-400" />
       </Plot>
-      <Legend items={[['bg-info-400', 'u'], ['bg-warning-400', view === 'sum' ? 'v (dashed: moved to the head of u)' : 'v'], ...(view === 'sum' ? [['bg-success-400', 'u + v']] : [])]} />
+      <Legend items={[['bg-info-400', tex`\(\vec{u}\)`], ['bg-warning-400', view === 'sum' ? tex`\(\vec{v}\) (dashed: moved to the head of \(\vec{u}\))` : tex`\(\vec{v}\)`], ...(view === 'sum' ? [['bg-success-400', tex`\(\vec{u} + \vec{v}\)`]] : [])]} />
       <div className="grid wide:grid-cols-2 gap-x-6">
-        <Slider label="u: horizontal" value={a} text={num(a)} min={-5} max={5} step={1} onChange={setA} />
-        <Slider label="u: vertical" value={b} text={num(b)} min={-4} max={4} step={1} onChange={setB} />
-        <Slider label="v: horizontal" value={c} text={num(c)} min={-5} max={5} step={1} onChange={setC} />
-        <Slider label="v: vertical" value={d} text={num(d)} min={-4} max={4} step={1} onChange={setD} />
+        <Slider label={tex`\(\vec{u}\): horizontal`} value={a} text={num(a)} min={-5} max={5} step={1} onChange={setA} />
+        <Slider label={tex`\(\vec{u}\): vertical`} value={b} text={num(b)} min={-4} max={4} step={1} onChange={setB} />
+        <Slider label={tex`\(\vec{v}\): horizontal`} value={c} text={num(c)} min={-5} max={5} step={1} onChange={setC} />
+        <Slider label={tex`\(\vec{v}\): vertical`} value={d} text={num(d)} min={-4} max={4} step={1} onChange={setD} />
       </div>
       {view === 'sum' ? (
-        <Readout rows={[['u and v', `${pair([a, b])}, ${pair([c, d])}`], ['u + v', pair(r.sum)], ['Magnitudes of u and v', `${num(r.mu)}, ${num(r.mv)}`], ['Magnitude of u + v', num(r.msum)]]}>
+        <Readout rows={[[tex`\(\vec{u}\) and \(\vec{v}\)`, `${pair([a, b])}, ${pair([c, d])}`], [tex`\(\vec{u} + \vec{v}\)`, pair(r.sum)], [tex`Magnitudes of \(\vec{u}\) and \(\vec{v}\)`, `${num(r.mu)}, ${num(r.mv)}`], [tex`Magnitude of \(\vec{u} + \vec{v}\)`, num(r.msum)]]}>
           <p>{zero ? 'Adding the zero vector changes nothing.' : Math.abs(r.mu + r.mv - r.msum) < 1e-9 ? 'The vectors point the same way, so the magnitudes add.' : 'Add the components. The magnitudes don’t add, because the vectors point different ways.'}</p>
         </Readout>
       ) : (
-        <Readout rows={[['u · v', `(${num(a)})(${num(c)}) + (${num(b)})(${num(d)}) = ${num(r.dot)}`], ['Magnitudes of u and v', `${num(r.mu)}, ${num(r.mv)}`], ['Angle between them', zero ? 'undefined' : `${num(r.angle, 1)}°`]]}>
+        <Readout rows={[[tex`\(\vec{u} \cdot \vec{v}\)`, tex`\((${num(a)})(${num(c)}) + (${num(b)})(${num(d)}) = ${num(r.dot)}\)`], [tex`Magnitudes of \(\vec{u}\) and \(\vec{v}\)`, `${num(r.mu)}, ${num(r.mv)}`], ['Angle between them', zero ? 'undefined' : `${num(r.angle, 1)}°`]]}>
           <p>{zero ? 'The zero vector has no direction, so there is no angle.' : r.dot === 0 ? 'The dot product is 0, so the vectors are perpendicular.' : r.dot > 0 ? 'The dot product is positive, so the angle is less than 90°.' : 'The dot product is negative, so the angle is more than 90°.'}</p>
         </Readout>
       )}

@@ -48,7 +48,7 @@ Teachers can make a class with a join code and assign work, and students can sub
 <p align="center"><img src="../docs/screenshots/class-leaderboard.jpeg" alt="A class" width="80%"></p>
 
 #### Smart scheduler
-The smart scheduler is a study planner that has tasks, a calendar, priorities, and due dates, which can be imported from Schoology or Canvas, or entered manually. Using the tasks that are uploaded or imported, it makes a study plan for you. It does this by having the work that is due the soonest get time first, having sessions finish before the deadline, and having each day stay within your daily hours setting. It also has a month view, week view, and day view.
+The smart scheduler is a study planner that has tasks, a calendar, priorities, and due dates, which can be imported from Schoology or Canvas, or entered manually. Using the tasks that are uploaded or imported, it makes a study plan for you. It does this by having the work that is due the soonest get time first, having sessions finish before the deadline, and having each day stay within your daily hours setting. When a study session ends, it asks if you did it, and any time you missed is planned again. It also has a month view, week view, and day view.
 
 There are two ways to bring in school work. You can either paste a Schoology or Canvas calendar feed link, or sign in to Schoology. However, you can only use one or the other, not both. With Schoology sign-in, imported tasks are marked done on their own once you submit them, the teacher posts a grade or excuses it, or the class ends (for example, when the semester is over). There is also a button on the left to see your grades, and clicking one of the courses opens a grade calculator. In the grade calculator, you can see each class's categories with their weights and your percent in each, and what-if scores that show how much each one changes your grade.
 
@@ -198,7 +198,7 @@ There are three separate things to deploy, and pushing to main only deploys the 
 
 The build uploads source maps to Sentry when Netlify has SENTRY_AUTH_TOKEN, then deletes them so the site never serves them.
 
-For bots, sign-up shows a Turnstile check and Firebase uses App Check (reCAPTCHA v3). An account with the needsHumanCheck custom claim is treated as signed out by the Firestore rules, the functions and the AI router until it passes the human-check function. That needs TURNSTILE_SECRET_KEY in Netlify, plus steps 2 and 3 deployed.
+For bots, sign-up shows a Turnstile check and Firebase uses App Check (reCAPTCHA v3), which it enforces on sign-ins and the database, so running the app locally needs a debug token (see .env.example). An account with the needsHumanCheck custom claim is treated as signed out by the Firestore rules, the functions and the AI router until it passes the human-check function. That needs TURNSTILE_SECRET_KEY in Netlify, plus steps 2 and 3 deployed.
 
 ### License
 

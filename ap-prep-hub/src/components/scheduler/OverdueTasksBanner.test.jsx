@@ -28,7 +28,7 @@ describe('OverdueTasksBanner', () => {
     container.remove();
   });
 
-  it('opens from a real button and only reschedules to a future time', () => {
+  it('opens from a real button and only moves to a future time, when asked', () => {
     const onReschedule = jest.fn();
     act(() => root.render(<OverdueTasksBanner tasks={[task]} onReschedule={onReschedule} onDelete={jest.fn()} onDismiss={jest.fn()} />));
 
@@ -38,13 +38,16 @@ describe('OverdueTasksBanner', () => {
     const input = container.querySelector('input[aria-label="New due date for Lab report"]');
 
     // A typed year mid-edit ("0002") or any past time must not move the task.
+    const move = container.querySelector('button[aria-label="Move Lab report to the new due date"]');
     act(() => typeInto(input, '0002-12-15T10:00'));
-    expect(onReschedule).not.toHaveBeenCalled();
+    expect(move.disabled).toBe(true);
 
     const next = new Date(Date.now() + 2 * 86400000);
     const pad = (n) => String(n).padStart(2, '0');
     const future = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T10:00`;
     act(() => typeInto(input, future));
+    expect(onReschedule).not.toHaveBeenCalled(); // the time may still change
+    act(() => move.click());
     expect(onReschedule).toHaveBeenCalledWith(task, future);
     expect(container.querySelector('button[aria-label="Delete Lab report"]')).not.toBeNull();
   });

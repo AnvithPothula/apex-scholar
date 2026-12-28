@@ -1,4 +1,4 @@
-/* eslint-disable testing-library/no-unnecessary-act -- root.render is react-dom's, not Testing Library's render */
+/* eslint-disable testing-library/no-unnecessary-act, testing-library/no-render-in-setup -- root.render is react-dom's, not Testing Library's render */
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import StudyPreferencesPanel, { hourLabel } from './StudyPreferencesPanel';

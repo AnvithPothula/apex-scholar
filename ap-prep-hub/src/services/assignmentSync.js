@@ -13,6 +13,15 @@ const SUBMISSION_CHECK_MS = 10 * 60 * 1000;
 // ponytail: soonest 30 open tasks per check; the rest wait for the next one.
 const SUBMISSION_CHECK_MAX = 30;
 
+// Whole words: "examples" isn't an exam, "latest" isn't a test, "available"
+// isn't a lab and "recap " isn't AP.
+const TEST = /\b(tests?|quiz(zes)?|exams?|midterms?|finals?(?! (draft|copy|version|paper|project|essay|report|presentation)))\b/;
+const PROJECT = /\b(projects?|presentations?)\b/;
+const READING = /\b(readings?|chapters?|textbook|books?(?! report))\b/;
+const ESSAY = /\b(essays?|papers?|reports?)\b/;
+const LAB = /\b(labs?|laboratory)\b/;
+const AP = /\b(ap|advanced placement)\b/;
+
 class AssignmentSyncService {
   constructor() {
     this.syncIntervals = new Map(); // Track sync intervals for users
@@ -175,13 +184,13 @@ class AssignmentSyncService {
     let estimatedTime = 60; // Default 1 hour
 
     // Assignment type keywords
-    if (text.includes('essay') || text.includes('paper') || text.includes('report')) {
+    if (ESSAY.test(text)) {
       estimatedTime = 180; // 3 hours for essays
-    } else if (text.includes('project') || text.includes('presentation')) {
+    } else if (PROJECT.test(text)) {
       estimatedTime = 240; // 4 hours for projects
-    } else if (text.includes('quiz') || text.includes('test') || text.includes('exam')) {
+    } else if (TEST.test(text)) {
       estimatedTime = 120; // 2 hours for test prep
-    } else if (text.includes('reading') || text.includes('chapter')) {
+    } else if (READING.test(text)) {
       // Try to extract page numbers
       const pageMatch = text.match(/(\d+)\s*pages?/i);
       if (pageMatch) {
@@ -191,12 +200,12 @@ class AssignmentSyncService {
       }
     } else if (text.includes('homework') || text.includes('assignment')) {
       estimatedTime = 45; // Standard homework time
-    } else if (text.includes('lab') || text.includes('laboratory')) {
+    } else if (LAB.test(text)) {
       estimatedTime = 150; // Lab work
     }
 
     // Adjust based on course level indicators
-    if (text.includes('ap ') || text.includes('advanced placement')) {
+    if (AP.test(text)) {
       estimatedTime *= 1.5; // 50% more time for AP courses
     }
 
@@ -213,8 +222,7 @@ class AssignmentSyncService {
     const text = title + ' ' + description;
 
     // Check for difficulty indicators
-    if (text.includes('final') || text.includes('midterm') || text.includes('major') || 
-        text.includes('research') || text.includes('thesis') || text.includes('ap ')) {
+    if (/\b(final|midterm|major|research|thesis)\b/.test(text) || AP.test(text)) {
       return 'Hard';
     } else if (text.includes('quiz') || text.includes('practice') || text.includes('review')) {
       return 'Easy';
@@ -231,15 +239,15 @@ class AssignmentSyncService {
     const description = (assignment.description || '').toLowerCase();
     const text = title + ' ' + description;
 
-    if (text.includes('test') || text.includes('quiz') || text.includes('exam') || text.includes('midterm') || text.includes('final')) {
+    if (TEST.test(text)) {
       return 'test';
-    } else if (text.includes('project') || text.includes('presentation')) {
+    } else if (PROJECT.test(text)) {
       return 'project';
-    } else if (text.includes('reading') || text.includes('chapter') || text.includes('book')) {
+    } else if (READING.test(text)) {
       return 'reading';
-    } else if (text.includes('essay') || text.includes('paper') || text.includes('report')) {
+    } else if (ESSAY.test(text)) {
       return 'essay';
-    } else if (text.includes('lab') || text.includes('laboratory')) {
+    } else if (LAB.test(text)) {
       return 'lab';
     }
 
@@ -254,9 +262,7 @@ class AssignmentSyncService {
     const hoursUntilDue = (deadline - now) / (1000 * 60 * 60);
 
     const title = (assignment.title || '').toLowerCase();
-    const isHighStakes = title.includes('test') || title.includes('exam') || 
-                        title.includes('final') || title.includes('midterm') ||
-                        title.includes('project');
+    const isHighStakes = TEST.test(title) || PROJECT.test(title);
 
     if (hoursUntilDue <= 24) {
       return 'urgent';

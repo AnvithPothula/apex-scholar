@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Picker, Plot, Readout, SimCard, Slider, curve, makePlot, num, usePlay } from './plot';
+import { Picker, Plot, Readout, SimCard, Slider, curve, makePlot, exactLabel, num, rich, tex, usePlay } from './plot';
 
 // A parametric path beside its x(t) and y(t) graphs, AP Precalculus 4.1–4.4
 // and 4.7. No derivatives, unlike parametric-lab (Calculus BC). Original to Apex.
 
 const TAU = 2 * Math.PI;
 export const PATHS = [
-  { id: 'parabola', label: 'Parabola', eq: 'x = 4t − t²,  y = t − 3', t: [0, 5], step: 0.25, x: (t) => 4 * t - t * t, y: (t) => t - 3 },
-  { id: 'segment', label: 'Line segment', eq: 'x = −3 + 2t,  y = 4 − t', t: [0, 4], step: 0.25, x: (t) => -3 + 2 * t, y: (t) => 4 - t },
-  { id: 'circle', label: 'Circle', eq: 'x = 3 cos t,  y = 3 sin t', t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 3 * Math.cos(t), y: (t) => 3 * Math.sin(t) },
-  { id: 'clockwise', label: 'Circle, clockwise', eq: 'x = 3 cos t,  y = −3 sin t', t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 3 * Math.cos(t), y: (t) => -3 * Math.sin(t) },
-  { id: 'ellipse', label: 'Ellipse', eq: 'x = 1 + 4 cos t,  y = −1 + 2 sin t', t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 1 + 4 * Math.cos(t), y: (t) => -1 + 2 * Math.sin(t) },
-  { id: 'hyperbola', label: 'Hyperbola', eq: 'x = 2 sec t,  y = 3 tan t', t: [0, TAU], step: Math.PI / 12, pi: true, gaps: true, x: (t) => 2 / Math.cos(t), y: (t) => 3 * Math.tan(t) },
+  { id: 'parabola', label: 'Parabola', eq: tex`\(x = 4t - t^2,\quad y = t - 3\)`, t: [0, 5], step: 0.25, x: (t) => 4 * t - t * t, y: (t) => t - 3 },
+  { id: 'segment', label: 'Line segment', eq: tex`\(x = -3 + 2t,\quad y = 4 - t\)`, t: [0, 4], step: 0.25, x: (t) => -3 + 2 * t, y: (t) => 4 - t },
+  { id: 'circle', label: 'Circle', eq: tex`\(x = 3\cos t,\quad y = 3\sin t\)`, t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 3 * Math.cos(t), y: (t) => 3 * Math.sin(t) },
+  { id: 'clockwise', label: 'Circle, clockwise', eq: tex`\(x = 3\cos t,\quad y = -3\sin t\)`, t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 3 * Math.cos(t), y: (t) => -3 * Math.sin(t) },
+  { id: 'ellipse', label: 'Ellipse', eq: tex`\(x = 1 + 4\cos t,\quad y = -1 + 2\sin t\)`, t: [0, TAU], step: Math.PI / 12, pi: true, x: (t) => 1 + 4 * Math.cos(t), y: (t) => -1 + 2 * Math.sin(t) },
+  { id: 'hyperbola', label: 'Hyperbola', eq: tex`\(x = 2\sec t,\quad y = 3\tan t\)`, t: [0, TAU], step: Math.PI / 12, pi: true, gaps: true, x: (t) => 2 / Math.cos(t), y: (t) => 3 * Math.tan(t) },
 ];
 
 const tiny = (v) => (Math.abs(v) < 1e-9 ? 0 : v);
@@ -72,7 +72,7 @@ export default function TraceLab({ preset = 'parabola' }) {
   return (
     <SimCard title="trace a parametric path">
       <Picker label="Path" list={PATHS} id={id} onPick={pick} />
-      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{q.eq}</p>
+      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{rich(q.eq)}</p>
       <div className="grid wide:grid-cols-2 gap-4 items-center">
         <Plot p={main} label={s.x === null ? 'No point: the path is undefined here' : `The path at (${num(s.x)}, ${num(s.y)}), moving ${s.dir}`}>
           <path d={trail(q, ...q.t)} fill="none" strokeWidth="1.5" strokeDasharray="3 4" className="stroke-content-muted" />
@@ -92,21 +92,21 @@ export default function TraceLab({ preset = 'parabola' }) {
           ))}
         </div>
       </div>
-      <Slider label="Parameter t" value={t} text={tText(q, t)} play={play} min={q.t[0]} max={q.t[1] + q.step / 10} step={q.step}
+      <Slider label={tex`Parameter \(t\)`} value={t} text={exactLabel(tText(q, t))} play={play} min={q.t[0]} max={q.t[1] + q.step / 10} step={q.step}
         onChange={(v) => setT(Math.min(q.t[1], Math.round(v / q.step) * q.step))} />
       <Readout playing={play.playing} rows={s.x === null ? [['Position', 'undefined']] : [
-        ['Position (x, y)', `(${num(s.x)}, ${num(s.y)})`],
+        [tex`Position \((x, y)\)`, `(${num(s.x)}, ${num(s.y)})`],
         ['Moving', s.dir],
         ...(s.rx === undefined ? [] : [
-          ['Average rate of x since t = 0', num(s.rx)],
-          ['Average rate of y since t = 0', num(s.ry)],
+          [tex`Average rate of \(x\) since \(t = 0\)`, num(s.rx)],
+          [tex`Average rate of \(y\) since \(t = 0\)`, num(s.ry)],
           ['Slope from the start point', s.slope === null ? 'undefined' : num(s.slope)],
         ]),
       ]}>
-        <p>{s.x === null ? 'cos t is 0 here, so sec t and tan t are undefined. The path jumps to the other branch.'
-          : Math.abs(s.x) < 1e-9 && Math.abs(s.y) > 1e-9 ? 'x(t) = 0 here, so the path crosses the y-axis.'
-            : Math.abs(s.y) < 1e-9 ? 'y(t) = 0 here, so the path crosses the x-axis.'
-              : 'Read left or right from the x(t) graph, and up or down from the y(t) graph.'}</p>
+        <p>{rich(s.x === null ? tex`\(\cos t\) is 0 here, so \(\sec t\) and \(\tan t\) are undefined. The path jumps to the other branch.`
+          : Math.abs(s.x) < 1e-9 && Math.abs(s.y) > 1e-9 ? tex`\(x(t) = 0\) here, so the path crosses the \(y\)-axis.`
+            : Math.abs(s.y) < 1e-9 ? tex`\(y(t) = 0\) here, so the path crosses the \(x\)-axis.`
+              : tex`Read left or right from the \(x(t)\) graph, and up or down from the \(y(t)\) graph.`)}</p>
       </Readout>
     </SimCard>
   );

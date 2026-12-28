@@ -264,6 +264,17 @@ export async function redraftQuestion({ subject, topic, item, note }) {
 
 // ---- Schedule --------------------------------------------------------------
 /**
+ * Take a task off the student's schedule. Class homework stays on file, hidden:
+ * the sync below only knows it was added once by finding it, so a deleted one
+ * came back the next time the page opened.
+ */
+export async function removeTask(uid, task) {
+  const { db, doc, updateDoc, deleteDoc } = await loadFirestore();
+  const ref = doc(db, 'users', uid, 'tasks', task.id);
+  return task.classAssignmentKey ? updateDoc(ref, { removed: true }) : deleteDoc(ref);
+}
+
+/**
  * Put every class assignment this student hasn't finished into their study
  * schedule as a task (once), and tick off the ones they've submitted. Runs
  * when the Classes page or the scheduler opens.
@@ -299,7 +310,7 @@ async function runSync(uid) {
       const live = new Set(list.map((a) => `${c.id}/${a.id}`));
       for (const [key, tasks] of byKey) {
         if (key?.startsWith(`${c.id}/`) && !live.has(key)) {
-          await Promise.all(tasks.filter((t) => !t.get('is_completed')).map((t) => deleteDoc(t.ref)));
+          await Promise.all(tasks.filter((t) => !t.get('is_completed') || t.get('removed')).map((t) => deleteDoc(t.ref)));
         }
       }
       for (const a of list) {
@@ -326,8 +337,9 @@ async function runSync(uid) {
         await addDoc(tasksRef, {
           name: a.title,
           subject: a.subject || c.name || 'Class assignment',
-          type: 'assignment',
-          difficulty: 'medium',
+          // The scheduler's own spellings; it couldn't plan 'assignment' / 'medium'.
+          type: 'homework',
+          difficulty: 'Medium',
           estimated_time: minutes,
           timeRequired: minutes / 60,
           timeSpent: 0,

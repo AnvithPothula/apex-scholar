@@ -1,8 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { deleteDoc, doc, updateDoc, Timestamp } from 'firebase/firestore';
-import { format } from 'date-fns';
+import { doc, increment, updateDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../config/firestore';
 import { useToast } from '../contexts/ToastContext';
+import { removeTask } from '../services/classAssignments';
+import { forReplan, hasEnded, minutesLeft, recordSessions, upcoming } from '../utils/sessionProgress';
 
 // Gate debug logging behind development mode
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -21,6 +22,18 @@ const convertArrayToScheduleObject = (scheduleArray) => {
   return scheduleObject;
 };
 
+const deadlineOf = (task) => (task.deadline.toDate ? task.deadline.toDate() : new Date(task.deadline));
+export const overdueTasks = (tasks) => {
+  const now = new Date();
+  return (tasks || []).filter((t) => t && t.deadline && !t.is_completed && deadlineOf(t) < now);
+};
+
+/** The two schedules hold the same sessions at the same times. */
+export const sameSchedule = (a, b) => {
+  const keys = (list) => (list || []).map((i) => `${i.taskId} ${+new Date(i.startTime)} ${+new Date(i.endTime)}`).sort().join();
+  return keys(a) === keys(b);
+};
+
 /**
  * Custom hook encapsulating schedule generation, blackout conflict resolution,
  * overdue task handling, and auto-trigger logic.
@@ -29,22 +42,21 @@ export default function useScheduleGeneration({
   tasks,
   setTasks,
   scheduler,
-  userPreferences,
   aiSchedule,
   setAiSchedule,
   user,
   isModalOpen,
-  isLoadingPreferences,
   saveAiScheduleToFirebase,
 }) {
-  const { toast } = useToast();
+  const { toast, removeToast } = useToast();
+  const shortToastRef = useRef(null);
 
   // --- State ---
   const [isGenerating, setIsGenerating] = useState(false);
   const [hasAutoTriggered, setHasAutoTriggered] = useState(false);
-  const [blackoutConflicts, setBlackoutConflicts] = useState([]);
-  const [showBlackoutDialog, setShowBlackoutDialog] = useState(false);
-  const [blackoutOverrides, setBlackoutOverrides] = useState([]);
+  // Tasks that only fit inside blocked times, waiting for the student's answer:
+  // { conflicts, decisions: [{ taskId, approved }], options } or null.
+  const [blackoutQuestion, setBlackoutQuestion] = useState(null);
   const [overdueTasksDialog, setOverdueTasksDialog] = useState({ show: false, tasks: [] });
   const [newAssignmentsAvailable, setNewAssignmentsAvailable] = useState(false);
   const [schedulePreview, setSchedulePreview] = useState(null); // { newSchedule: [] } when pending confirmation
@@ -68,40 +80,11 @@ export default function useScheduleGeneration({
     isGeneratingRef.current = value;
   }, []);
 
-  // --- Blackout override handler ---
-  const handleBlackoutOverride = useCallback((conflict, approve) => {
-    if (!conflict) {
-      console.error("No conflict provided to handleBlackoutOverride");
-      return;
-    }
-    if (approve) {
-      setBlackoutOverrides(prev => [...prev, {
-        taskId: conflict.taskId,
-        blackoutRange: conflict.conflictingBlackout?.timeRange || '',
-        blackoutName: conflict.conflictingBlackout?.name || 'Unknown'
-      }]);
-    }
-    setBlackoutConflicts(prev => prev.filter(c => c && c.taskId !== conflict.taskId));
-  }, []);
-
   // --- Overdue task detection ---
   const handleOverdueTasks = useCallback((tasksToCheck) => {
-    if (!Array.isArray(tasksToCheck)) return false;
-    const now = new Date();
-    const overdueTasks = tasksToCheck.filter(task => {
-      // Defensive: a null/undefined slot in the array would otherwise throw
-      // on `task.deadline`, breaking the entire generation flow on a single
-      // bad write. Skip them silently.
-      if (!task || !task.deadline || task.is_completed) return false;
-      const deadline = task.deadline.toDate ? task.deadline.toDate() : new Date(task.deadline);
-      return !isNaN(deadline.getTime()) && deadline < now;
-    });
-    if (overdueTasks.length > 0) {
-      setOverdueTasksDialog({ show: true, tasks: overdueTasks });
-      return true;
-    }
-    setOverdueTasksDialog((d) => (d.show ? { show: false, tasks: [] } : d));
-    return false;
+    const overdue = overdueTasks(tasksToCheck);
+    setOverdueTasksDialog((d) => (overdue.length || d.show ? { show: overdue.length > 0, tasks: overdue } : d));
+    return overdue.length > 0;
   }, []);
 
   // Show the overdue banner whenever the task list has overdue work, not only
@@ -114,7 +97,7 @@ export default function useScheduleGeneration({
     if (!user) return;
     try {
       if (action === 'delete') {
-        await deleteDoc(doc(db, "users", user.uid, "tasks", task.id));
+        await removeTask(user.uid, task);
         setTasks(prev => prev.filter(t => t.id !== task.id));
         const nextSchedule = (Array.isArray(aiSchedule) ? aiSchedule : [])
           .filter(item => item && item.taskId !== task.id);
@@ -122,7 +105,7 @@ export default function useScheduleGeneration({
         await saveAiScheduleToFirebase(nextSchedule);
         debugLog("🔄 Overdue task deleted, regenerating schedule...");
         setTimeout(() => {
-          if (scheduleRegenerateRef.current) scheduleRegenerateRef.current(false);
+          scheduleRegenerateRef.current?.({ quiet: true });
         }, 1000);
       } else if (action === 'reschedule' && newDeadline) {
         const taskRef = doc(db, "users", user.uid, "tasks", task.id);
@@ -133,12 +116,12 @@ export default function useScheduleGeneration({
             : t
         ));
         const nextSchedule = (Array.isArray(aiSchedule) ? aiSchedule : [])
-          .filter(item => item && item.taskId !== task.id);
+          .filter(item => item && (item.taskId !== task.id || hasEnded(item)));
         setAiSchedule(nextSchedule);
         await saveAiScheduleToFirebase(nextSchedule);
         debugLog("🔄 Task rescheduled, regenerating schedule...");
         setTimeout(() => {
-          if (scheduleRegenerateRef.current) scheduleRegenerateRef.current(false);
+          scheduleRegenerateRef.current?.({ quiet: true });
         }, 1000);
       }
 
@@ -156,270 +139,127 @@ export default function useScheduleGeneration({
     }
   }, [user, setTasks, aiSchedule, setAiSchedule, saveAiScheduleToFirebase, toast]);
 
-  // --- Main schedule generation ---
-  const generateIntelligentSchedule = useCallback(async (isAutoTrigger = false) => {
-    if (tasks.length === 0) {
-      if (!isAutoTrigger) {
-        toast.warning("Please create some tasks first! Click the '+ Task' button above to add your AP study tasks.");
-      }
+  /**
+   * Plans the student's tasks around the sessions they already have.
+   * - auto: the first plan, made without being asked. Never touches an existing one.
+   * - quiet: follows an edit or a delete. Applies the change without a dialog.
+   *   (It used to run as if "Plan my week" had been pressed: deleting the last
+   *   task answered "Please create some tasks first!".)
+   * - rebuild: starts over. The old plan stays unless there is a new one.
+   * - decisions: answers to the blocked-times question.
+   * - replan: ids of tasks to plan again even if a session of theirs is under way.
+   */
+  const generateIntelligentSchedule = useCallback(async ({ auto = false, quiet = false, rebuild = false, decisions = [], replan = [] } = {}) => {
+    const asked = !auto && !quiet;
+    const current = Array.isArray(aiSchedule) ? aiSchedule : [];
+    const coming = upcoming(current); // ended sessions are kept too, as a record
+    const open = tasks.filter((t) => !t.is_completed);
+    if (!open.some((t) => minutesLeft(t) >= 1) && (!asked || !coming.length)) {
+      if (asked && open.length) toast.info("You've done all the time you planned. Mark your tasks complete, or give them more time.");
+      else if (asked) toast.info(tasks.length ? 'All your tasks are done. Add a new one to plan more.' : 'Add a task with a deadline first, then plan your week.');
       return;
     }
+    if (!scheduler || isGeneratingRef.current || (auto && coming.length)) return;
 
-    if (!scheduler) {
-      if (!isAutoTrigger) {
-        toast.warning("Scheduler is not ready. Please wait for preferences to load.");
-      }
-      return;
-    }
-
-    if (isGeneratingRef.current) {
-      debugLog("⏳ Schedule generation already in progress");
-      return;
-    }
-
-    const hasExistingSchedule = Array.isArray(aiSchedule) && aiSchedule.length > 0;
-    if (isAutoTrigger && hasExistingSchedule) {
-      debugLog("🛡️ Auto-trigger skipped - preserving existing schedule from background sync interference");
+    // Planning around overdue tasks would ignore what the student is about to
+    // do with them. Automatic runs go ahead: nobody asked, so nobody is there
+    // to answer.
+    if (asked && handleOverdueTasks(tasks)) {
+      toast.warning('Some tasks are past their deadline. Reschedule or remove them first, then plan again.');
+      setTimeout(() => document.getElementById('overdue-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
       return;
     }
 
     try {
       updateIsGenerating(true);
+      removeToast(shortToastRef.current); // the last plan's warning may no longer be true
+      if (asked) setNewAssignmentsAvailable(false);
 
-      if (!isAutoTrigger) {
-        setNewAssignmentsAvailable(false);
-      }
+      const now = new Date();
+      const existing = rebuild ? current.filter((i) => new Date(i.endTime) <= now) : current;
+      const result = scheduler.generateWeeklySchedule(forReplan(tasks, current, replan, now), now, decisions, convertArrayToScheduleObject(existing));
+      debugLog('Generated schedule result:', result);
 
-      // Block generation if there are overdue tasks. Generating around them
-      // would produce a stale plan that ignores the user's pending action,
-      // and any in-flight reschedule/delete inside the OverdueTasksDialog
-      // would invalidate this run anyway. Auto-triggered generation still
-      // proceeds (e.g. background syncs) so we don't drop work silently
-      // when the user isn't there to dismiss a dialog.
-      if (!isAutoTrigger && handleOverdueTasks(tasks)) {
-        debugLog("⏸ Schedule generation paused — overdue tasks need attention");
-        toast.warning("Some tasks are past their deadline. Reschedule or remove them first, then generate again.");
-        setTimeout(() => document.getElementById('overdue-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-        updateIsGenerating(false);
+      if (result.blackoutConflicts?.length) {
+        setBlackoutQuestion({ conflicts: result.blackoutConflicts, decisions, options: { auto, quiet, rebuild, replan } });
         return;
       }
 
-      debugLog("🧠 Generating intelligent schedule...");
-      debugLog("Tasks:", tasks);
-      debugLog("User preferences:", userPreferences);
-      debugLog("Blackout overrides:", blackoutOverrides);
+      const planned = Object.entries(result.schedule).flatMap(([date, items]) => items.map((item) => ({
+        ...item,
+        task: item.taskName || item.task,
+        startTime: new Date(item.startTime),
+        endTime: new Date(item.endTime),
+        date,
+      })));
 
-      const existingScheduleObject = convertArrayToScheduleObject(aiSchedule);
-      debugLog("Current schedule to preserve:", existingScheduleObject);
+      const short = result.unscheduled || [];
+      const unchanged = !rebuild && sameSchedule(current, planned);
+      if (short.length && (asked || replan.length || !unchanged)) {
+        const names = short.slice(0, 3).map((u) => u.name).join(', ') + (short.length > 3 ? ` and ${short.length - 3} more` : '');
+        shortToastRef.current = toast.warning(`Not enough free time before the deadline for ${names}. Move the deadline, or free up time in Settings.`, { duration: 10000 });
+      } else if (asked && !upcoming(planned).length) {
+        toast.warning('No free time found in the next two weeks. Widen your study hours or remove some blocked times in Settings.');
+      } else if (asked && unchanged) {
+        toast.info('Your plan is already up to date.');
+      }
+      if (unchanged || (!upcoming(planned).length && (rebuild || !coming.length))) return;
 
-      let result;
-      try {
-        result = scheduler.generateWeeklySchedule(tasks, new Date(), blackoutOverrides, existingScheduleObject, isAutoTrigger);
-      } catch (scheduleError) {
-        console.error("❌ Schedule generation failed:", scheduleError);
-        if (!isAutoTrigger) {
-          toast.error("Schedule generation failed. Please try again or check your task data.");
-        }
-        updateIsGenerating(false);
+      // Someone who pressed "Plan my week" sees what would change first.
+      if (asked && !rebuild && coming.length) {
+        setSchedulePreview({ newSchedule: planned });
         return;
       }
-
-      debugLog("Generated schedule result:", result);
-
-      let scheduleObject;
-      let conflicts = [];
-
-      if (result && typeof result === 'object' && result.schedule) {
-        scheduleObject = result.schedule;
-        conflicts = result.blackoutConflicts || [];
-      } else if (result && typeof result === 'object') {
-        scheduleObject = result;
-      } else {
-        console.error("❌ Generated schedule is not valid:", result);
-        if (result && result.blackoutConflicts && result.blackoutConflicts.length > 0) {
-          setBlackoutConflicts(result.blackoutConflicts);
-          setShowBlackoutDialog(true);
-          updateIsGenerating(false);
-          return;
-        }
-        if (!isAutoTrigger) {
-          toast.error("Error: Generated schedule is not valid. Please try again.");
-        }
-        updateIsGenerating(false);
-        return;
-      }
-
-      if (conflicts.length > 0) {
-        debugLog("⚠️ Blackout conflicts detected, showing dialog");
-        setBlackoutConflicts(conflicts);
-        setShowBlackoutDialog(true);
-        updateIsGenerating(false);
-        return;
-      }
-
-      if (!scheduleObject || typeof scheduleObject !== 'object') {
-        console.error("❌ Generated schedule is not an object:", scheduleObject);
-        toast.error("Error: Generated schedule is not valid. Please try again.");
-        return;
-      }
-
-      // Convert schedule object to array format
-      const scheduleArray = [];
-      Object.keys(scheduleObject).forEach(dateKey => {
-        const daySchedule = scheduleObject[dateKey];
-        debugLog(`📅 Processing schedule for ${dateKey}:`, daySchedule);
-
-        if (Array.isArray(daySchedule)) {
-          const mappedItems = daySchedule.map(item => ({
-            ...item,
-            task: item.taskName || item.task,
-            startTime: item.startTime ? new Date(item.startTime) : null,
-            endTime: item.endTime ? new Date(item.endTime) : null,
-            date: dateKey
-          }));
-          debugLog(`📋 Mapped ${mappedItems.length} items for ${dateKey}:`, mappedItems);
-          scheduleArray.push(...mappedItems);
-        }
-      });
-
-      debugLog("🔄 Final converted schedule array:", scheduleArray);
-      debugLog("📊 Total schedule items:", scheduleArray.length);
-      debugLog("📈 Schedule items by date:", scheduleArray.reduce((acc, item) => {
-        const date = item.date || (item.startTime ? format(item.startTime, 'yyyy-MM-dd') : 'unknown');
-        acc[date] = (acc[date] || 0) + 1;
-        return acc;
-      }, {}));
-
-      if (scheduleArray.length === 0) {
-        let errorMessage = "Could not generate a schedule. ";
-        let suggestions = [];
-
-        if (tasks.length === 0) {
-          errorMessage = "Please create some tasks first to generate a schedule!";
-        } else {
-          const incompleteTasks = tasks.filter(t => !t.is_completed);
-          if (incompleteTasks.length === 0) {
-            errorMessage = "All your tasks are completed! Create new tasks to generate a schedule.";
-          } else {
-            const tasksWithoutDeadlines = incompleteTasks.filter(t => !t.deadline);
-            const tasksWithInvalidTime = incompleteTasks.filter(t => {
-              const timeRequired = t.timeRequired || (t.estimated_time ? t.estimated_time / 60 : 0);
-              const timeSpent = t.timeSpent || 0;
-              return timeRequired <= timeSpent;
-            });
-
-            if (tasksWithoutDeadlines.length === incompleteTasks.length) {
-              suggestions.push("Add deadlines to your tasks");
-            } else if (tasksWithoutDeadlines.length > 0) {
-              suggestions.push(`${tasksWithoutDeadlines.length} tasks need deadlines`);
-            }
-
-            if (tasksWithInvalidTime.length > 0) {
-              suggestions.push(`${tasksWithInvalidTime.length} tasks appear to be already completed`);
-            }
-
-            const blackoutScheduleData = userPreferences?.blackoutSchedule || {};
-            let totalBlackoutHours = 0;
-            let problematicBlackouts = [];
-
-            Object.entries(blackoutScheduleData).forEach(([day, dayBlackouts]) => {
-              if (dayBlackouts && dayBlackouts.length > 0) {
-                dayBlackouts.forEach(blackout => {
-                  let range;
-                  if (typeof blackout === 'string') {
-                    range = blackout;
-                  } else if (blackout.range) {
-                    range = blackout.range;
-                  }
-
-                  if (range) {
-                    const [start, end] = range.split('-');
-                    if (start && end) {
-                      try {
-                        const [startHour] = start.split(':').map(Number);
-                        const [endHour] = end.split(':').map(Number);
-                        let hours;
-                        if (endHour < startHour) {
-                          hours = (24 - startHour) + endHour;
-                        } else {
-                          hours = endHour - startHour;
-                        }
-                        totalBlackoutHours += hours;
-                        if (hours > 10) {
-                          problematicBlackouts.push({ day, name: blackout.name || 'Blackout Period', range, hours });
-                        }
-                      } catch (e) {
-                        console.warn("Error parsing blackout time:", blackout);
-                      }
-                    }
-                  }
-                });
-              }
-            });
-
-            const averageBlackoutPerDay = totalBlackoutHours / 7;
-            if (averageBlackoutPerDay > 16) {
-              if (problematicBlackouts.length > 0) {
-                errorMessage = "Your blocked times leave too little room to schedule. ";
-                suggestions.push(`Consider reducing: ${problematicBlackouts.map(b => `${b.name} (${b.hours}h)`).join(', ')}`);
-              } else {
-                suggestions.push("Remove some blocked times in Settings");
-              }
-            }
-
-            if (suggestions.length === 0) {
-              suggestions.push("Try widening your study hours or removing some blocked times");
-              suggestions.push("Check that tasks have realistic time estimates");
-              suggestions.push("Ensure deadlines are in the future");
-            }
-
-            errorMessage += "This might be due to:\n\u2022 " + suggestions.join("\n\u2022 ");
-
-            debugLog("📊 Detailed scheduling failure analysis:", {
-              totalTasks: tasks.length,
-              incompleteTasks: tasks.filter(t => !t.is_completed).length,
-              tasksWithoutDeadlines: tasks.filter(t => !t.deadline).length,
-              averageBlackoutHours: totalBlackoutHours / 7,
-              userPreferences
-            });
-          }
-        }
-
-        if (!isAutoTrigger) {
-          toast.warning(errorMessage);
-        }
-        updateIsGenerating(false);
-        return;
-      }
-
-      // If there's an existing schedule and this is a manual trigger, show preview
-      const hasExisting = Array.isArray(aiSchedule) && aiSchedule.length > 0;
-      if (!isAutoTrigger && hasExisting) {
-        debugLog("📋 Showing schedule preview for user confirmation");
-        setSchedulePreview({ newSchedule: scheduleArray });
-        updateIsGenerating(false);
-        return;
-      }
-
-      debugLog("Setting aiSchedule to:", scheduleArray);
-      setAiSchedule(scheduleArray);
-      await saveAiScheduleToFirebase(scheduleArray);
-      debugLog("✅ Schedule generated and saved successfully!");
+      setAiSchedule(planned);
+      await saveAiScheduleToFirebase(planned);
     } catch (error) {
-      console.error("Error generating schedule:", error);
-      console.error("Error stack:", error.stack);
-      if (isAutoTrigger) {
-        failedAutoTriggerRef.current = true;
-      } else {
-        toast.error("Error generating schedule. Please try again.");
-      }
-      if (!Array.isArray(aiSchedule) || aiSchedule.length === 0) {
-        setAiSchedule([]);
-      }
+      console.error('Error generating schedule:', error);
+      if (auto) failedAutoTriggerRef.current = true;
+      else toast.error("Couldn't plan your schedule. Please try again.");
     } finally {
       updateIsGenerating(false);
     }
-  }, [tasks, scheduler, userPreferences, blackoutOverrides, aiSchedule, setAiSchedule, saveAiScheduleToFirebase, handleOverdueTasks, updateIsGenerating, toast]);
+  }, [tasks, scheduler, aiSchedule, setAiSchedule, saveAiScheduleToFirebase, handleOverdueTasks, updateIsGenerating, toast, removeToast]);
+
+  // Answer the blocked-times question for some of its tasks. The last answer
+  // plans the week with all of them; they count for that plan only.
+  const answerBlackouts = useCallback((taskIds, approved) => {
+    if (!blackoutQuestion) return;
+    const decisions = [...blackoutQuestion.decisions, ...taskIds.map((taskId) => ({ taskId, approved }))];
+    const conflicts = blackoutQuestion.conflicts.filter((c) => !taskIds.includes(c.taskId));
+    setBlackoutQuestion(conflicts.length ? { ...blackoutQuestion, conflicts, decisions } : null);
+    if (!conflicts.length) generateIntelligentSchedule({ ...blackoutQuestion.options, decisions });
+  }, [blackoutQuestion, generateIntelligentSchedule]);
+
+  const replanRef = useRef({ ids: [], timer: null });
+  /** The student's answer about ended sessions: they did them, or they didn't. */
+  const answerSessions = useCallback(async (items, did) => {
+    const next = recordSessions(aiSchedule, tasks, items, did);
+    setAiSchedule(next.schedule); // at once, so a second tap can't count a session twice
+    try {
+      await Promise.all(Object.entries(next.minutes).map(([id, minutes]) =>
+        updateDoc(doc(db, 'users', user.uid, 'tasks', id), { timeSpent: increment(minutes / 60) })));
+    } catch (error) {
+      console.error('Error saving study time:', error);
+      setAiSchedule(aiSchedule);
+      toast.error("Couldn't save that. Check your connection and try again.");
+      return;
+    }
+    await saveAiScheduleToFirebase(next.schedule);
+    if (did && next.finished.length) {
+      const names = next.finished.map((t) => t.name).join(', ');
+      toast.info(`That was all the time planned for ${names}. Mark it complete, or give it more time if there's work left.`, { duration: 8000 });
+    }
+    if (!next.replan.length) return;
+    // Several quick answers make one plan, and none is lost while a plan is being saved.
+    replanRef.current.ids.push(...next.replan);
+    const run = () => {
+      if (isGeneratingRef.current) { replanRef.current.timer = setTimeout(run, 500); return; }
+      scheduleRegenerateRef.current?.({ quiet: true, replan: replanRef.current.ids.splice(0) });
+    };
+    clearTimeout(replanRef.current.timer);
+    replanRef.current.timer = setTimeout(run, 500);
+  }, [aiSchedule, tasks, user, setAiSchedule, saveAiScheduleToFirebase, toast]);
 
   // Keep ref in sync
   useEffect(() => {
@@ -428,7 +268,7 @@ export default function useScheduleGeneration({
 
   // Reset auto-trigger flag when tasks change (only if no existing schedule)
   useEffect(() => {
-    const hasExistingSchedule = Array.isArray(aiSchedule) && aiSchedule.length > 0;
+    const hasExistingSchedule = upcoming(aiSchedule).length > 0;
     if (!hasExistingSchedule && !failedAutoTriggerRef.current) {
       setHasAutoTriggered(false);
     }
@@ -453,37 +293,29 @@ export default function useScheduleGeneration({
     // never actually called.
     if (autoTriggerScheduledRef.current) return;
 
-    const hasExistingSchedule = Array.isArray(aiSchedule) && aiSchedule.length > 0;
+    const hasExistingSchedule = upcoming(aiSchedule).length > 0;
 
-    // Gate on `scheduler` AND `!isLoadingPreferences` — `userPreferences`
-    // alone is unreliable because it's initialized to a default object and
-    // is therefore always truthy, even before Firestore has loaded the real
-    // user prefs.
-    if (tasks.length > 0 && scheduler && !isLoadingPreferences && !isGenerating && !showBlackoutDialog && !isModalOpen && !hasAutoTriggered && !hasExistingSchedule && !failedAutoTriggerRef.current) {
+    // `scheduler` exists only once the student's own settings have loaded.
+    if (tasks.length > 0 && scheduler && !isGenerating && !blackoutQuestion && !isModalOpen && !hasAutoTriggered && !hasExistingSchedule && !failedAutoTriggerRef.current) {
       debugLog("🔄 Auto-triggering schedule generation (no existing schedule found)");
       autoTriggerScheduledRef.current = true;
       autoTriggerTimerRef.current = setTimeout(() => {
         setHasAutoTriggered(true);
-        generateIntelligentSchedule(true);
+        // The current one: tasks may have arrived in the last half second.
+        scheduleRegenerateRef.current({ auto: true });
       }, 500);
     } else if (hasExistingSchedule && !hasAutoTriggered) {
       debugLog("📅 Existing schedule found - skipping auto-trigger to preserve scheduled times");
       autoTriggerScheduledRef.current = true;
       setHasAutoTriggered(true);
     }
-  }, [tasks.length, userPreferences, scheduler, isLoadingPreferences, isGenerating, showBlackoutDialog, isModalOpen, hasAutoTriggered, aiSchedule, generateIntelligentSchedule]);
+  }, [tasks.length, scheduler, isGenerating, blackoutQuestion, isModalOpen, hasAutoTriggered, aiSchedule]);
 
   // Clear the auto-trigger timer ONLY on unmount, so dep changes don't
   // race-cancel it.
   useEffect(() => () => {
     if (autoTriggerTimerRef.current) clearTimeout(autoTriggerTimerRef.current);
   }, []);
-
-  // Proceed with schedule after resolving conflicts
-  const proceedWithSchedule = useCallback(() => {
-    setShowBlackoutDialog(false);
-    generateIntelligentSchedule(false);
-  }, [generateIntelligentSchedule]);
 
   // Confirm the previewed schedule
   const confirmSchedulePreview = useCallback(async () => {
@@ -502,22 +334,18 @@ export default function useScheduleGeneration({
 
   return {
     isGenerating,
-    blackoutConflicts,
-    showBlackoutDialog,
+    blackoutConflicts: blackoutQuestion?.conflicts || [],
+    answerBlackouts,
+    answerSessions,
+    dismissBlackouts: () => setBlackoutQuestion(null),
     overdueTasksDialog,
     newAssignmentsAvailable,
     setNewAssignmentsAvailable,
     generateIntelligentSchedule,
-    handleBlackoutOverride,
     processOverdueTaskAction,
-    proceedWithSchedule,
     deletingTaskRef,
     scheduleRegenerateRef,
-    setShowBlackoutDialog,
-    setBlackoutConflicts,
-    setBlackoutOverrides,
     setOverdueTasksDialog,
-    updateIsGenerating,
     schedulePreview,
     confirmSchedulePreview,
     cancelSchedulePreview,

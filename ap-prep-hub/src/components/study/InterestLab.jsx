@@ -22,6 +22,7 @@ export const MARKETS = {
       { id: 'deficit', label: 'Government borrows more', d: 1, s: 0, why: 'The government joins the borrowers. Demand shifts right and the real interest rate rises, so private firms borrow less.' },
       { id: 'credit', label: 'Investment tax credit', d: 1, s: 0, why: 'New equipment costs firms less, so they want to borrow more. Demand shifts right and the real interest rate rises.' },
       { id: 'save', label: 'Households save more', d: 0, s: 1, why: 'More saving means more funds to lend. Supply shifts right, the real interest rate falls and firms borrow more.' },
+      { id: 'inflow', label: 'Foreign savers send money here', d: 0, s: 1, why: 'Financial capital flows in, so there are more funds to lend. Supply shifts right, the real interest rate falls and firms borrow more.' },
       { id: 'outflow', label: 'Savers send money abroad', d: 0, s: -1, why: 'Fewer funds are left to lend at home. Supply shifts left, the real interest rate rises and firms borrow less.' },
     ],
   },

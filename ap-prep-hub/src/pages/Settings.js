@@ -347,7 +347,11 @@ const Settings = () => {
   // Instant, not the page's smooth scroll: a smooth one aims at where the card
   // was before the class calendar above it finished loading and grew.
   useEffect(() => {
-    if (!isLoading && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    if (isLoading || !window.location.hash) return undefined;
+    const jump = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    jump();
+    const again = setTimeout(jump, 700); // the class calendar can still grow after the first jump
+    return () => clearTimeout(again);
   }, [isLoading]);
 
   const handleRevertToDefaults = async () => {

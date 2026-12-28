@@ -94,7 +94,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../contexts/ConfirmContext';
 import geminiService, { RateLimitError } from '../services/geminiService';
 import { promptBudget, briefCurriculum, textsBrief } from '../services/promptBudget';
-import { mcqCount, parseMcqArray, splitMcqReply, wantsNewQuestions } from '../services/ai/mcqGenerator';
+import { mcqCount, parseMcqArray, splitMcqReply, verifyMcqs, wantsNewQuestions } from '../services/ai/mcqGenerator';
 import { fileParts, historyContents } from '../services/tutorHistory';
 import errorLogger from '../utils/errorLogger';
 import { widgetDirective, WALKTHROUGH_DIRECTIVE } from '../services/tutorWidgets';
@@ -662,8 +662,10 @@ const AITutors = () => {
   // The streaming answer, minus any half-written block (shown as a status instead).
   const liveView = streaming?.text && streaming.mode !== 'Practice MCQ' ? streamingView(streaming.text) : null;
   const liveQuestions = streaming?.mode === 'Practice MCQ' ? (streaming.text.match(/"question"\s*:/g) || []).length : 0;
-  const liveStatus = liveQuestions
-    ? `Writing question ${liveQuestions}…`
+  const liveStatus = streaming?.checking
+    ? 'Checking the answers…'
+    : liveQuestions
+    ? `Writing question ${Math.min(liveQuestions, streaming.asked)}…`
     : liveView?.pendingBlock?.startsWith('apex-') ? 'Drawing a visual…'
       : liveView?.pendingBlock !== undefined && liveView?.pendingBlock !== null ? 'Writing…'
         : liveView?.text ? '' : 'Thinking…';
@@ -1305,7 +1307,8 @@ const AITutors = () => {
     awaitingReplyRef.current = true;
     const stop = new AbortController();
     stopRefs.current.set(convId, stop);
-    const showReply = (text) => setReplies((all) => ({ ...all, [convId]: { mode: turnMode, text } }));
+    const asked = mcqCount(userMessage);
+    const showReply = (text, checking = false) => setReplies((all) => ({ ...all, [convId]: { mode: turnMode, text, asked, checking } }));
     // Stream the answer onto the screen at most ~16 times a second (each
     // update re-renders Markdown and KaTeX). A timer, not requestAnimationFrame:
     // frames stop in a background tab, which froze the answer on "Thinking…".
@@ -1375,7 +1378,18 @@ const AITutors = () => {
           // returns null for unrecoverable/partial JSON. Throw on null so the
           // plain-text "A. B. C. D." fallback in the catch fires instead of
           // rendering raw JSON.
-          const mcqs = parseMcqArray(mcqReply?.json || response);
+          let mcqs = parseMcqArray(mcqReply?.json || response);
+          // A second model answers the set blind and wrong keys are dropped, as
+          // in practice tests: a related-rates set marked 2/pi correct while its
+          // own explanation worked out 8/pi. The router lets guests chat only,
+          // and the checker can't see an attached file.
+          if (mcqs.length && !isGuest && !uploadedFiles.length) {
+            clearTimeout(frame);
+            showReply(response, true);
+            mcqs = await verifyMcqs({ subjectName, mcqs, avoidModel: resolved?.model });
+            if (stop.signal.reason === 'discard') return;
+          }
+          if (turnMode === 'Practice MCQ') mcqs = mcqs.slice(0, asked);
           if (mcqs.length) {
             aiMessage.responseType = 'mcq';
             // An explanation that came with the question(s) stays above the card.
@@ -1562,17 +1576,19 @@ other than an estimate.` : '';
   const seenMcq = Array.from(new Set(priorMcqQuestions)).slice(-30);
   const mcqN = mcqCount(userMessage);
   const mcqSet = mode === 'Practice MCQ' && !isGuest;
+  // Spares, so a question the answer check drops doesn't shorten the set.
+  const mcqWrite = mcqSet && !uploadedFiles.length ? mcqN + Math.ceil(mcqN / 5) : mcqN;
   const mcqAsked = seenMcq.length
     ? `\nALREADY ASKED THIS SESSION — do NOT repeat or merely reword any of these. Ask a clearly DIFFERENT question testing a DIFFERENT concept:\n${seenMcq.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
     : '';
 
   const modeDirective = mode === 'Practice MCQ'
     ? `MODE: Practice MCQ.
-Write exactly ${mcqN} question${mcqN === 1 ? '' : 's'}, each testing a different concept.
-RESPOND WITH ONLY A JSON ARRAY of ${mcqN} question object${mcqN === 1 ? '' : 's'}. Start your response with [ and end with ]. No greetings, no markdown, no code fences, no explanation.
+Write exactly ${mcqWrite} question${mcqWrite === 1 ? '' : 's'}, each testing a different concept.
+RESPOND WITH ONLY A JSON ARRAY of ${mcqWrite} question object${mcqWrite === 1 ? '' : 's'}. Start your response with [ and end with ]. No greetings, no markdown, no code fences, no explanation.
 Example format (one object shown):
-[{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"], "topic": "Intermolecular forces"}]
-Rules: "choices" must have exactly 4 strings. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above"). "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
+[{"question": "What is the molecule with hydrogen bonding? $\\\\text{CH}_3\\\\text{OH}$", "work": "Hydrogen bonding needs H bonded to N, O or F. Only $\\\\text{CH}_3\\\\text{OH}$ has an O-H bond.", "choices": ["$\\\\text{CH}_4$", "$\\\\text{CH}_3\\\\text{OH}$", "$\\\\text{CO}_2$", "$\\\\text{N}_2$"], "correctIndex": 1, "explanations": ["No H bonded to O/N/F", "Has O-H bond — hydrogen bonding", "No H atoms", "No H atoms"], "topic": "Intermolecular forces"}]
+Rules: "work" comes before "choices": solve the question there. The student reads it as the explanation of the right choice, so write 1-3 clear sentences that show the steps, with $...$ for maths. Exactly one choice is the answer "work" reached, and "correctIndex" points to it; check that no other choice equals it. If the numbers don't work out, change the question, and never write second thoughts ("wait", "recalculating"). Each wrong choice's explanation names the mistake that gives it. "choices" must have exactly 4 strings. The app shows the choices in a random order, so never refer to a choice by its letter or position ("option B", "none of the above"). "topic" is the specific sub-concept the question tests, 1-4 words, narrower than what the student asked for (asked about the cell cycle: "Cell cycle checkpoints", "Cyclins and CDKs", "Phases of mitosis", never just "Cell cycle"). Spread the set over several sub-concepts; questions on the same sub-concept share the exact same topic text. "correctIndex" is 0-3. "explanations" has 4 strings matching each choice. Randomize which choice is correct (do NOT always make index 0 correct).
 Make the question AP exam-level difficulty. Include plausible distractors that test common misconceptions. ${MCQ_RULES}${cedExclusionsFor(subjectName) ? `\n${cedExclusionsFor(subjectName)}` : ''}${mcqAsked}
 NAMES ARE PLAIN TEXT: write molecules, enzymes and abbreviations as plain words (ATP, NADPH, DNA, CO2), never inside $ or \\text{}. Use $...$ only for formulas with subscripts or superscripts and for maths, and close every $ you open.
 LATEX INSIDE JSON STRINGS: Every backslash in a LaTeX command MUST be doubled. Write \\\\text{CH}_3 not \\text{CH}_3. Write \\\\frac{a}{b} not \\frac{a}{b}. Use $...$ for math; never \\\\( or \\\\[. A single backslash inside a JSON string is interpreted as an escape (\\t → tab), which corrupts LaTeX. The one exception is a real line break, such as between lines of code: write \\n with ONE backslash.
@@ -1728,8 +1744,8 @@ BEFORE YOU REPLY, CHECK:
           // too small and truncated mid-explanations (raw/cut-off JSON bug).
           // Explanations: room for an apex-sim block (6-10 scenes of JSON),
           // which cut off at 1600 and fell back to raw code.
-          // A set of up to 20 MCQs at ~500 tokens each.
-          maxOutputTokens: mode === 'Practice MCQ' ? 12000 : 3200,
+          // A set of up to 24 MCQs (20 and spares) at ~500 tokens each.
+          maxOutputTokens: mode === 'Practice MCQ' ? 14000 : 3200,
           candidateCount: 1
         },
         safetySettings: [

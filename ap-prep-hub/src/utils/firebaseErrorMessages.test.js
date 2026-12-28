@@ -29,3 +29,7 @@ test('the missing-rules message names every unmet rule, or is empty when all are
   expect(missingRulesMessage([rules[1]])).toBe('Your password needs a number.');
   expect(missingRulesMessage([rules[0]])).toBe('');
 });
+
+test('a sign-in refused by App Check says what may be blocking it', () => {
+  expect(getFirebaseErrorMessage({ code: 'auth/firebase-app-check-token-is-invalid.' })).toMatch(/reCAPTCHA/);
+});

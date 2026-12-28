@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SimTitle } from './plot';
+import { SimTitle, rich, tex } from './plot';
 
 const BASE = [12, 14, 15, 15, 16, 17, 18, 18, 19, 20];
 const median = (s) => (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2);
@@ -82,17 +82,17 @@ export default function OutlierPull() {
           className="w-full mt-1 accent-primary-500" aria-valuetext={`${x}`} />
       </label>
       <div className="grid grid-cols-3 wide:grid-cols-6 gap-2 mt-3 text-center">
-        {[['Mean', f1(st.mean)], ['SD (s)', f1(st.sd)], ['Range', st.range], ['Median', st.median], ['IQR', st.iqr], ['Q1, Q3', `${st.q1}, ${st.q3}`]].map(([k, v], i) => (
-          <div key={k} className={`p-2 rounded-md ${i < 3 ? 'bg-base-800' : 'bg-base-800 ring-1 ring-success-500/40'}`}>
+        {[['Mean', f1(st.mean)], [rich(tex`SD (\(s\))`), f1(st.sd)], ['Range', st.range], ['Median', st.median], ['IQR', st.iqr], [rich(tex`\(Q_1, Q_3\)`), `${st.q1}, ${st.q3}`]].map(([k, v], i) => (
+          <div key={i} className={`p-2 rounded-md ${i < 3 ? 'bg-base-800' : 'bg-base-800 ring-1 ring-success-500/40'}`}>
             <div className="text-body font-semibold text-content-primary">{v}</div>
             <div className="text-caption text-content-muted">{k}</div>
           </div>
         ))}
       </div>
       <p className="text-body-sm text-content-secondary mt-3" aria-live="polite">
-        {out
+        {rich(out
           ? `${x} is ${x > st.highFence ? `above the upper fence (${f1(st.highFence)})` : `below the lower fence (${f1(st.lowFence)})`}, so it's an outlier. It pulls the mean toward itself and stretches the SD and range; the median and IQR (outlined) hardly react: they're resistant.`
-          : `The fences are Q1 − 1.5 × IQR = ${st.q1} − 1.5 × ${st.iqr} = ${f1(st.lowFence)} and Q3 + 1.5 × IQR = ${st.q3} + 1.5 × ${st.iqr} = ${f1(st.highFence)}. Drag the score past either one.`}
+          : tex`The fences are \(Q_1 - 1.5 \times \text{IQR} = ${st.q1} - 1.5 \times ${st.iqr} = ${f1(st.lowFence)}\) and \(Q_3 + 1.5 \times \text{IQR} = ${st.q3} + 1.5 \times ${st.iqr} = ${f1(st.highFence)}\). Drag the score past either one.`)}
       </p>
     </div>
   );

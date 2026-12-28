@@ -19,6 +19,8 @@ export const getFirebaseErrorMessage = (error) => {
     'auth/network-request-failed': 'Network connection error. Please check your internet connection and try again.',
     'auth/timeout': 'Request timed out. Please check your internet connection and try again.',
     'auth/too-many-requests': 'Too many failed attempts. Please wait a few minutes before trying again.',
+    // App Check is enforced on sign-ins; the SDK builds this code from the server's sentence, full stop included.
+    'auth/firebase-app-check-token-is-invalid.': "We couldn't confirm you're using a real browser. A school filter or an extension may be blocking Google reCAPTCHA. Reload the page, or try another network or browser.",
     
     // Email/Password errors
     'auth/user-not-found': 'No account found with this email address. Please check your email or create a new account.',

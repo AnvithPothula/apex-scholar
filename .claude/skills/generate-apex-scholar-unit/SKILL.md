@@ -35,6 +35,10 @@ Paths below are relative to `ap-prep-hub/`. Scripts live in this skill's
    test, and a pack that teaches excluded material wastes a student's time),
    required documents or cases, and the unit's exam weighting. The script's
    text is a reading aid; check anything load-bearing against the PDF.
+   Equations in the CED are images: render those pages (`pdftoppm -r 110 -png`)
+   and look. The script cuts long topics and finds nothing in courses without
+   numbered topics (Latin); use `pdftotext -layout` there. Read the exam weight
+   off the CED's weighting table, not from memory.
 2. **Textbook map.** Open `docs/research/ap-textbook-map.md` and find the
    course and unit. If a Dan McCreary intelligent textbook is marked
    **strong** or **partial**, look at the listed chapters
@@ -92,6 +96,11 @@ habits:
   plausible mistake). Use the exam's conventions (g = 10 in AP Physics 1,
   equation-sheet constants).
 - Only public-domain primary-source quotations, kept short.
+- Keep display equations short enough for a 360 px phone, step titles under
+  about 118 characters, and write `\lvert`, never `|`, for maths in tables.
+- AB and BC share one file: the default export is AB and a named `bc` export
+  adds BC's sections (see `apCalculusAbUnit8.js`). Register both, then give the
+  BC entry in `packs/index.js` `variant: 'bc'` and the merging `load`.
 - Plain prose: short sentences, no filler, no em-dash flourishes.
 
 Register it:
@@ -132,8 +141,15 @@ Then, with the dev server (`preview_start` name `dev`):
      Check the drawing at both extremes; that's where labels clip and arrows
      run off the SVG.
    - Answer at least one checkpoint and confirm its explanation shows.
+   - Scrolling from JS doesn't move the study page: use `computer scroll_to`
+     with a ref. `find` with `type="range"` lists every slider and `form_input`
+     sets it. For a sim with many combinations, click through them in JS and
+     clone each SVG into one grid overlay, then take a single screenshot.
 4. **Widths.** The sweep covers 360/375/768/1280; also look at the sim at 1280
    and at 375 yourself.
+   Look at every sim in the light theme too (set `document.documentElement.dataset.theme`):
+   things that are white in life (ice, snow, bone) need `fill-white` with an outline, because
+   `content-primary` turns black there, and captions shouldn't name a color that changes.
 5. Reset the viewport (`resize_window` preset desktop) when done.
 
 When you find a rendering bug, fix it where all callers route through (the

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AxisNumbers, Grid, Picker, Readout, Slider, makePlot, usePlay, SimTitle } from './plot';
+import { AxisNumbers, Grid, Picker, Readout, Slider, makePlot, plain, rich, tex, usePlay, SimTitle } from './plot';
 import { ticks } from '../tutors/GraphWidget';
 
 /**
@@ -9,12 +9,13 @@ import { ticks } from '../tutors/GraphWidget';
  * polynomial of growing degree laid over its function, with the error at a
  * chosen x. Everything is computed from the terms; nothing is typed in.
  */
+const sum = (term) => tex`\(\displaystyle\sum_{n=1}^{\infty} ${term}\)`;
 export const SERIES = [
-  { id: 'geometric', label: '(1/2)ⁿ', eq: 'Σ (1/2)ⁿ from n = 1', a: (n) => 0.5 ** n, sum: 1, test: 'Geometric with ratio 1/2, so it converges. The sum is (1/2) ÷ (1 − 1/2) = 1.' },
-  { id: 'harmonic', label: '1/n', eq: 'Σ 1/n from n = 1', a: (n) => 1 / n, sum: null, test: 'The harmonic series: the terms go to 0, but the sums grow without limit. Terms going to 0 is not enough.' },
-  { id: 'p2', label: '1/n²', eq: 'Σ 1/n² from n = 1', a: (n) => 1 / (n * n), sum: Math.PI ** 2 / 6, test: 'A p-series with p = 2 > 1, so it converges (to π²/6, which you are not expected to know).' },
-  { id: 'altharm', label: '(−1)ⁿ⁺¹/n', eq: 'Σ (−1)ⁿ⁺¹/n from n = 1', a: (n) => (n % 2 ? 1 : -1) / n, sum: Math.LN2, alt: true, test: 'Alternating, with terms shrinking to 0, so it converges (to ln 2). It converges only conditionally, because Σ 1/n diverges.' },
-  { id: 'nth', label: 'n/(n+1)', eq: 'Σ n/(n + 1) from n = 1', a: (n) => n / (n + 1), sum: null, test: 'The terms approach 1, not 0, so the nth term test says it diverges.' },
+  { id: 'geometric', label: tex`\(\left(\frac{1}{2}\right)^n\)`, eq: sum(tex`\left(\frac{1}{2}\right)^n`), a: (n) => 0.5 ** n, sum: 1, test: tex`Geometric with ratio \(\frac{1}{2}\), so it converges. The sum is \(\frac{1}{2} \div \left(1 - \frac{1}{2}\right) = 1\).` },
+  { id: 'harmonic', label: tex`\(\frac{1}{n}\)`, eq: sum(tex`\frac{1}{n}`), a: (n) => 1 / n, sum: null, test: 'The harmonic series: the terms go to 0, but the sums grow without limit. Terms going to 0 is not enough.' },
+  { id: 'p2', label: tex`\(\frac{1}{n^2}\)`, eq: sum(tex`\frac{1}{n^2}`), a: (n) => 1 / (n * n), sum: Math.PI ** 2 / 6, test: tex`A \(p\)-series with \(p = 2 > 1\), so it converges (to \(\frac{\pi^2}{6}\), which you are not expected to know).` },
+  { id: 'altharm', label: tex`\(\frac{(-1)^{n+1}}{n}\)`, eq: sum(tex`\frac{(-1)^{n+1}}{n}`), a: (n) => (n % 2 ? 1 : -1) / n, sum: Math.LN2, alt: true, test: tex`Alternating, with terms shrinking to 0, so it converges (to \(\ln 2\)). It converges only conditionally, because \(\sum \frac{1}{n}\) diverges.` },
+  { id: 'nth', label: tex`\(\frac{n}{n + 1}\)`, eq: sum(tex`\frac{n}{n + 1}`), a: (n) => n / (n + 1), sum: null, test: tex`The terms approach 1, not 0, so the \(n\)th term test says it diverges.` },
 ];
 
 export function partialSums(id, n) {
@@ -30,12 +31,13 @@ const startX = (id) => (id === 'geo' || id === 'ln' ? 0.5 : 1);
 const fact = (n) => (n < 2 ? 1 : n * fact(n - 1));
 const odd = (n) => n % 2 === 1;
 const sign = (k) => (k % 2 ? -1 : 1);
+const ALL = tex`all real \(x\)`;
 export const FUNCS = [
-  { id: 'sin', label: 'sin x', f: Math.sin, c: (n) => (odd(n) ? sign((n - 1) / 2) / fact(n) : 0), win: [[-7, 7], [-3, 3]], R: 'all real x' },
-  { id: 'cos', label: 'cos x', f: Math.cos, c: (n) => (odd(n) ? 0 : sign(n / 2) / fact(n)), win: [[-7, 7], [-3, 3]], R: 'all real x' },
-  { id: 'exp', label: 'eˣ', f: Math.exp, c: (n) => 1 / fact(n), win: [[-4, 3], [-2, 12]], R: 'all real x' },
-  { id: 'geo', label: '1/(1 − x)', f: (x) => 1 / (1 - x), c: () => 1, win: [[-2, 2], [-4, 8]], pole: 1, R: '−1 < x < 1' },
-  { id: 'ln', label: 'ln(1 + x)', f: (x) => Math.log(1 + x), c: (n) => (n ? sign(n + 1) / n : 0), win: [[-2, 3], [-4, 3]], pole: -1, R: '−1 < x ≤ 1' },
+  { id: 'sin', label: tex`\(\sin x\)`, f: Math.sin, c: (n) => (odd(n) ? sign((n - 1) / 2) / fact(n) : 0), win: [[-7, 7], [-3, 3]], R: ALL },
+  { id: 'cos', label: tex`\(\cos x\)`, f: Math.cos, c: (n) => (odd(n) ? 0 : sign(n / 2) / fact(n)), win: [[-7, 7], [-3, 3]], R: ALL },
+  { id: 'exp', label: tex`\(e^x\)`, f: Math.exp, c: (n) => 1 / fact(n), win: [[-4, 3], [-2, 12]], R: ALL },
+  { id: 'geo', label: tex`\(\frac{1}{1 - x}\)`, f: (x) => 1 / (1 - x), c: () => 1, win: [[-2, 2], [-4, 8]], pole: 1, R: tex`\(-1 < x < 1\)` },
+  { id: 'ln', label: tex`\(\ln(1 + x)\)`, f: (x) => Math.log(1 + x), c: (n) => (n ? sign(n + 1) / n : 0), win: [[-2, 3], [-4, 3]], pole: -1, R: tex`\(-1 < x \le 1\)` },
 ];
 
 export function taylorAt(id, degree, x) {
@@ -64,8 +66,8 @@ function Sums() {
   return (
     <>
       <Picker label="Series" list={SERIES} id={id} onPick={setId} />
-      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{s.eq}</p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block" role="img" aria-label={`Partial sums of ${s.eq}: after ${n} terms the sum is ${num(S)}`}>
+      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{rich(s.eq)}</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block" role="img" aria-label={`Partial sums of ${plain(s.eq)}: after ${n} terms the sum is ${num(S)}`}>
         {ticks(0, top).filter((v) => v > 0 && Y(v) > 8).map((v) => <g key={v}>
           <line x1="30" y1={Y(v)} x2={W - 8} y2={Y(v)} className="stroke-border-strong" opacity="0.45" />
           <text x="26" y={Y(v) + 4} textAnchor="end" fontSize="12" className="fill-content-muted">{num(v, 1)}</text>
@@ -77,8 +79,8 @@ function Sums() {
         {[1, 10, 20, 30].map((k) => <text key={k} x={X(k)} y={H - 6} textAnchor="middle" fontSize="12" className="fill-content-muted">{k}</text>)}
         <text x="26" y={Y(0) + 3} textAnchor="end" fontSize="12" className="fill-content-muted">0</text>
       </svg>
-      <Slider label="Number of terms n" value={n} text={String(n)} play={play} min="1" max={N} step="1" onChange={setN} />
-      <Readout rows={rows} playing={play.playing}><p>{s.test}</p></Readout>
+      <Slider label={tex`Number of terms \(n\)`} value={n} text={String(n)} play={play} min="1" max={N} step="1" onChange={setN} />
+      <Readout rows={rows} playing={play.playing}><p>{rich(s.test)}</p></Readout>
     </>
   );
 }
@@ -104,15 +106,15 @@ function Taylor({ start }) {
     return d;
   };
   const real = q.f(x), est = taylorAt(id, deg, x), ok = Number.isFinite(real);
-  const inside = q.R === 'all real x' || (id === 'geo' ? Math.abs(x) < 1 : x > -1 && x <= 1);
+  const inside = q.R === ALL || (id === 'geo' ? Math.abs(x) < 1 : x > -1 && x <= 1);
   const pick = (next) => { setId(next); setX(startX(next)); };
-  const note = !ok ? `The function isn’t defined at x = ${num(x, 2)}, so there is nothing to approximate.`
-    : inside ? `x = ${num(x, 2)} is inside the interval of convergence (${q.R}). Raise the degree and the error shrinks toward 0${Math.abs(x) > 2 ? ', though far from 0 it can grow first' : ''}.`
-      : `x = ${num(x, 2)} is outside the interval of convergence (${q.R}). Raising the degree makes the error worse, even though the function exists there.`;
+  const note = !ok ? tex`The function isn’t defined at \(x = ${num(x, 2)}\), so there is nothing to approximate.`
+    : inside ? tex`\(x = ${num(x, 2)}\) is inside the interval of convergence (${q.R}). Raise the degree and the error shrinks toward 0${Math.abs(x) > 2 ? ', though far from 0 it can grow first' : ''}.`
+      : tex`\(x = ${num(x, 2)}\) is outside the interval of convergence (${q.R}). Raising the degree makes the error worse, even though the function exists there.`;
   return (
     <>
       <Picker label="Function" list={FUNCS} id={id} onPick={pick} />
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block" role="img" aria-label={`${q.label} and its degree ${deg} Maclaurin polynomial`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-lg mx-auto block" role="img" aria-label={`${plain(q.label)} and its degree ${deg} Maclaurin polynomial`}>
         <defs><clipPath id="taylor-clip"><rect x="0" y="0" width={W} height={H} /></clipPath></defs>
         <g clipPath="url(#taylor-clip)">
           <Grid p={p} />
@@ -126,14 +128,14 @@ function Taylor({ start }) {
         </g>
       </svg>
       <p className="flex justify-center gap-4 text-caption text-content-secondary mt-1">
-        <span><span className="inline-block w-4 h-0.5 bg-content-primary align-middle mr-1" />{q.label}</span>
+        <span><span className="inline-block w-4 h-0.5 bg-content-primary align-middle mr-1" />{rich(q.label)}</span>
         <span><span className="inline-block w-4 h-0.5 bg-primary-400 align-middle mr-1" />polynomial</span>
       </p>
       <div className="grid wide:grid-cols-2 gap-x-4">
         <Slider label="Degree" value={deg} text={String(deg)} play={play} min="0" max="12" step="1" onChange={setDeg} />
-        <Slider label="Compare at x" value={x} text={num(x, 2)} min={x0} max={x1} step="0.1" onChange={(v) => setX(Math.round(v * 10) / 10)} />
+        <Slider label={tex`Compare at \(x\)`} value={x} text={num(x, 2)} min={x0} max={x1} step="0.1" onChange={(v) => setX(Math.round(v * 10) / 10)} />
       </div>
-      <Readout rows={[['Function value', ok ? num(real) : 'undefined'], ['Polynomial value', num(est)], ['Error', ok ? small(Math.abs(real - est)) : '–']]} playing={play.playing}><p>{note}</p></Readout>
+      <Readout rows={[['Function value', ok ? num(real) : 'undefined'], ['Polynomial value', num(est)], ['Error', ok ? small(Math.abs(real - est)) : '–']]} playing={play.playing}><p>{rich(note)}</p></Readout>
     </>
   );
 }

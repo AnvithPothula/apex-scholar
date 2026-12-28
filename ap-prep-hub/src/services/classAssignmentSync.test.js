@@ -1,4 +1,4 @@
-import { syncAssignmentsToTasks } from './classAssignments';
+import { removeTask, syncAssignmentsToTasks } from './classAssignments';
 import { loadFirestore } from '../config/firestoreLazy';
 import { getMyClasses } from './classes';
 
@@ -53,4 +53,27 @@ test('an untitled assignment is named after its unit or past question', async ()
   await saveAssignment('C1', { uid: 't' }, { type: 'pastFrq', config: { exam: { year: 2025 }, questionLabel: 'Question 4 · Conceptual Analysis' } });
   await saveAssignment('C1', { uid: 't' }, { type: 'practiceTest', config: {} });
   expect(set.mock.calls.map((c) => c[1].title)).toEqual(['Unit 2: Cells', '2025 Question 4 · Conceptual Analysis', 'Practice test']);
+});
+
+test('removed class homework is hidden, not deleted, and the sync leaves it that way', async () => {
+  const fs = {
+    db: {}, collection: jest.fn(), query: jest.fn(), where: jest.fn(), serverTimestamp: jest.fn(),
+    doc: jest.fn((...p) => p.slice(1).join('/')),
+    getDoc: jest.fn(async (ref) => (ref.endsWith('/s1') ? { exists: () => false } : { exists: () => true, data: () => ({ ownerIds: ['teacher'] }) })),
+    getDocs: jest.fn()
+      .mockResolvedValueOnce({ docs: [task('C1/a1', { name: 'Quiz', is_completed: true, removed: true }), task('C1/gone', { is_completed: true, removed: true })] })
+      .mockResolvedValueOnce({ docs: [{ id: 'a1', data: () => ({ title: 'Quiz' }) }] }),
+    updateDoc: jest.fn(), deleteDoc: jest.fn(), addDoc: jest.fn(),
+  };
+  loadFirestore.mockResolvedValue(fs);
+  getMyClasses.mockResolvedValue([{ id: 'C1', name: 'AP Bio' }]);
+
+  await removeTask('s1', { id: 't1', classAssignmentKey: 'C1/a1' });
+  await removeTask('s1', { id: 't2' });
+  expect(fs.updateDoc).toHaveBeenCalledWith('users/s1/tasks/t1', { removed: true });
+  expect(fs.deleteDoc.mock.calls).toEqual([['users/s1/tasks/t2']]);
+
+  await syncAssignmentsToTasks('s1');
+  expect(fs.addDoc).not.toHaveBeenCalled();
+  expect(fs.deleteDoc).toHaveBeenLastCalledWith('C1/gone'); // the teacher deleted it: nothing left to remember
 });

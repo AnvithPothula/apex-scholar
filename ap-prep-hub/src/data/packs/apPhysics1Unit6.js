@@ -9,7 +9,7 @@
  *
  * rolling-lab and the skater view of skater-lab are built from MicroSims in Dan
  * McCreary's Introduction to Physics (CC BY-NC-SA 4.0; see `credits`); the
- * turntable view and orbit-lab are Apex's own. Import-free for
+ * turntable view, orbit-lab, slip-lab and flyby-lab are Apex's own. Import-free for
  * scripts/prerender.mjs.
  */
 
@@ -212,6 +212,7 @@ You only need plus and minus signs for the two ways of turning. The vector direc
           answer: '11 rad/s. If the torque were against the turn, you would subtract: ω would be −1.0 rad/s, so the wheel would have reversed.',
         }),
       blocks: [
+        sim('flyby-lab'),
         sort('Work or angular impulse?', ['Work', 'Angular impulse'],
           ['Torque multiplied by an angle', 'Work', 'It changes the kinetic energy.'],
           ['Torque multiplied by a time', 'Angular impulse', 'It changes the angular momentum.'],
@@ -350,6 +351,7 @@ Think of a bowling ball that is thrown without any spin. Kinetic friction points
         }),
       blocks: [
         sim('rolling-lab'),
+        sim('slip-lab', 'slide'),
         order('A wheel goes down three ramps with equal heights', 'rank its translational kinetic energy at the bottom, from most to least', 'The ramp has no friction', 'The ramp has some friction, but the wheel slips', 'The ramp is rough, and the wheel doesn’t slip'),
         sort('Rolling without slipping, or slipping?', ['Without slipping', 'Slipping'],
           ['The speed of the center equals r times ω.', 'Without slipping', 'This is the rolling condition.'],

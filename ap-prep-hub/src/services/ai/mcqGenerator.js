@@ -34,6 +34,11 @@ export function coerceMcq(mcq) {
   const explanations = Array.isArray(mcq.explanations)
     ? mcq.explanations.map((e) => String(e ?? ''))
     : mcq.choices.map(() => '');
+  // The tutor solves before it writes the choices (choices first gave keys that
+  // matched no choice). That solution is the right answer's explanation.
+  if (typeof mcq.work === 'string' && mcq.work.trim()) explanations[ci] = mcq.work.trim();
+  // "(wait, recalculating...)": the numbers didn't work out, so neither does the key.
+  if (explanations.some((e) => /\bwait\s*[,:]|\brecalculat|\blet me re-?(check|calculate|compute)/i.test(e))) return null;
   const topic = typeof mcq.topic === 'string' ? mcq.topic.trim().slice(0, 60) : '';
   // Gemini gives the choices and which is right; the order is ours (random).
   const shuffled = shuffleChoices({ choices: mcq.choices.map((c) => String(c)), explanations, answer: ci });
@@ -227,7 +232,8 @@ ${roster}`;
       // Measured at 60-120 output tokens a question with the working shown.
       maxTokens: Math.min(8000, Math.max(2000, mcqs.length * 250)),
       task: 'verifyMcq',
-      // Only practice tests reach this, and they have their own daily budget.
+      // Exempt here: practice tests have a daily budget, and the tutor's
+      // per-question cost (mcqQuestion) already includes this check.
       usageCategory: 'practiceTest',
       // Both chains lead with the same flash-lite models, so without this the
       // "second opinion" was usually the same model grading its own work.

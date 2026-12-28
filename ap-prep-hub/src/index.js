@@ -86,6 +86,11 @@ if (process.env.NODE_ENV === 'production' && process.env.REACT_APP_SENTRY_DSN) {
     // NOTE: We deliberately do NOT silence "Network request failed" /
     // "auth/network-request-failed" — those are exactly the signals we
     // want when something like the Sentry-vs-Firebase-CORS bug recurs.
+    // Errors thrown by a browser-automation script (Playwright names its frames
+    // UtilityScript) are the bot's, not ours: one called reCAPTCHA by hand and
+    // was reported as a broken site key. (APEX-SCHOLAR-F)
+    beforeSend: (event) => (event.exception?.values?.some((v) =>
+      v.stacktrace?.frames?.some((f) => /^UtilityScript\./.test(f.function || ''))) ? null : event),
     ignoreErrors: [
       // Browser quirk; not actionable
       'ResizeObserver loop limit exceeded',

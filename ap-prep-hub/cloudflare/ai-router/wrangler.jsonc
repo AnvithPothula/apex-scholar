@@ -30,6 +30,12 @@
     // missing, every signed-in student silently drops to the guest tier and
     // practice tests start returning 403.
     "FIREBASE_PROJECT_ID": "ai-study-helper-f2f24",
+    // App Check: is this request from the site in a real browser? "log" writes the
+    // answer to the Worker logs and refuses nobody; "require" refuses requests
+    // without a good pass; anything else turns the check off. The project number is
+    // public too (it is the messaging sender id in the site's bundle).
+    "APP_CHECK": "log",
+    "FIREBASE_PROJECT_NUMBER": "634347733489",
     // Load-adaptive limits, read by the Governor (src/index.js). DAILY_CAPACITY
     // is the good-answer pool for ALL keys together per Pacific day; raise it
     // if keys are added or billing is turned on. A student's hourly share

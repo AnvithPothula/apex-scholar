@@ -47,11 +47,14 @@ describe('retryingImport', () => {
   it('reloads once when the chunk is really gone', async () => {
     // This is the bug: React never retries, so Suspense hangs forever.
     const factory = jest.fn().mockRejectedValue(chunkErr());
-    const reload = jest.fn();
+    let reload;
     const storage = memStorage();
     let settled = false;
-    retryingImport(factory, { retryDelayMs: 0, storage, reload })().then(() => { settled = true; });
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((called) => {
+      reload = jest.fn(called);
+      retryingImport(factory, { retryDelayMs: 0, storage, reload })().then(() => { settled = true; });
+    });
+    await new Promise((r) => setTimeout(r, 0));
     expect(reload).toHaveBeenCalledTimes(1);
     expect(settled).toBe(false); // must not resolve — the page is navigating away
     expect(storage.getItem('apex:chunk-reload')).toBe('1');

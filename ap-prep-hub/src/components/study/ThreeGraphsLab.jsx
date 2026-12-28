@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, usePlay } from './plot';
+import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, exact, exactLabel, num, rich, tex, usePlay } from './plot';
 
 /**
  * f, f′ and f″ on one x (AP Calculus 5.3–5.9): move a line across all three and
@@ -9,19 +9,19 @@ import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, useP
  */
 export const TRIOS = [
   {
-    id: 'cubic', label: 'x³ − 3x', f: (x) => x ** 3 - 3 * x, fp: (x) => 3 * x * x - 3, fpp: (x) => 6 * x,
+    id: 'cubic', label: tex`\(x^3 - 3x\)`, f: (x) => x ** 3 - 3 * x, fp: (x) => 3 * x * x - 3, fpp: (x) => 6 * x,
     x: [-2.4, 2.4], ys: [[-5, 5], [-5, 13], [-15, 15]], start: -2, crit: [-1, 1], bend: [0],
   },
   {
-    id: 'quartic', label: 'x⁴ − 4x³', f: (x) => x ** 4 - 4 * x ** 3, fp: (x) => 4 * x * x * (x - 3), fpp: (x) => 12 * x * (x - 2),
+    id: 'quartic', label: tex`\(x^4 - 4x^3\)`, f: (x) => x ** 4 - 4 * x ** 3, fp: (x) => 4 * x * x * (x - 3), fpp: (x) => 12 * x * (x - 2),
     x: [-1.2, 4.2], ys: [[-32, 12], [-28, 28], [-20, 50]], start: -1, crit: [0, 3], bend: [0, 2],
   },
   {
-    id: 'cusp', label: '∛(x²)', f: (x) => Math.cbrt(x) ** 2, fp: (x) => (x === 0 ? NaN : 2 / (3 * Math.cbrt(x))), fpp: (x) => (x === 0 ? NaN : -2 / (9 * Math.cbrt(x) ** 4)),
+    id: 'cusp', label: tex`\(\sqrt[3]{x^2}\)`, f: (x) => Math.cbrt(x) ** 2, fp: (x) => (x === 0 ? NaN : 2 / (3 * Math.cbrt(x))), fpp: (x) => (x === 0 ? NaN : -2 / (9 * Math.cbrt(x) ** 4)),
     x: [-3, 3], ys: [[-0.5, 2.5], [-3, 3], [-3, 1]], start: -2, crit: [0], bend: [],
   },
   {
-    id: 'sine', label: 'sin x', f: Math.sin, fp: Math.cos, fpp: (x) => -Math.sin(x),
+    id: 'sine', label: tex`\(\sin x\)`, f: Math.sin, fp: Math.cos, fpp: (x) => -Math.sin(x),
     x: [-0.4, 6.7], ys: [[-1.6, 1.6], [-1.6, 1.6], [-1.6, 1.6]], start: 0.5, crit: [Math.PI / 2, (3 * Math.PI) / 2], bend: [0, Math.PI, 2 * Math.PI],
   },
 ];
@@ -44,6 +44,7 @@ export function readAt(id, x) {
   };
 }
 
+/** A critical point, in terms of π for sin x. */
 const pretty = (v) => {
   const n = Math.round(v / (Math.PI / 2));
   if (n && Math.abs(v - (n * Math.PI) / 2) < 1e-9) return n % 2 ? `${n === 1 ? '' : n}π/2` : `${n === 2 ? '' : n / 2}π`;
@@ -78,17 +79,17 @@ export default function ThreeGraphsLab({ preset = 'cubic' }) {
   const graphs = [['f', k.f, 'stroke-primary-400'], ['f′', k.fp, 'stroke-warning-400'], ['f″', k.fpp, 'stroke-accent-400']];
 
   const lines = [];
-  if (s.extremum === 'max') lines.push(`f′ changes from positive to negative at x = ${pretty(x)}, so f has a relative maximum there.`);
-  else if (s.extremum === 'min') lines.push(`f′ changes from negative to positive at x = ${pretty(x)}, so f has a relative minimum there.${s.exists ? '' : ' f′(0) does not exist, but 0 is still a critical point because f is defined there.'}`);
-  else if (s.extremum === 'neither') lines.push(`f′(${pretty(x)}) = 0, but f′ does not change sign, so this critical point is neither a maximum nor a minimum.`);
-  else lines.push(s.rise > 0 ? 'f′ is positive, so f is increasing.' : 'f′ is negative, so f is decreasing.');
-  if (s.inflection) lines.push(`f″ changes sign at x = ${pretty(x)}, so f has a point of inflection there.`);
-  else if (s.exists) lines.push(s.bend > 0 ? 'f″ is positive, so f′ is increasing and f is concave up.' : 'f″ is negative, so f′ is decreasing and f is concave down.');
+  if (s.extremum === 'max') lines.push(tex`\(f'\) changes from positive to negative at \(x = ${exact(pretty(x))}\), so \(f\) has a relative maximum there.`);
+  else if (s.extremum === 'min') lines.push(tex`\(f'\) changes from negative to positive at \(x = ${exact(pretty(x))}\), so \(f\) has a relative minimum there.${s.exists ? '' : tex` \(f'(0)\) does not exist, but 0 is still a critical point because \(f\) is defined there.`}`);
+  else if (s.extremum === 'neither') lines.push(tex`\(f'(${exact(pretty(x))}) = 0\), but \(f'\) does not change sign, so this critical point is neither a maximum nor a minimum.`);
+  else lines.push(s.rise > 0 ? tex`\(f'\) is positive, so \(f\) is increasing.` : tex`\(f'\) is negative, so \(f\) is decreasing.`);
+  if (s.inflection) lines.push(tex`\(f''\) changes sign at \(x = ${exact(pretty(x))}\), so \(f\) has a point of inflection there.`);
+  else if (s.exists) lines.push(s.bend > 0 ? tex`\(f''\) is positive, so \(f'\) is increasing and \(f\) is concave up.` : tex`\(f''\) is negative, so \(f'\) is decreasing and \(f\) is concave down.`);
 
   return (
     <SimCard title="three linked graphs">
       <Picker label="Function f" list={TRIOS} id={id} onPick={pick} />
-      <button type="button" aria-pressed={hidden} onClick={() => setHidden(!hidden)} className={`${btn(hidden)} mb-3`}>{hidden ? 'Show f' : 'Hide f and predict it'}</button>
+      <button type="button" aria-pressed={hidden} onClick={() => setHidden(!hidden)} className={`${btn(hidden)} mb-3`}>{rich(hidden ? tex`Show \(f\)` : tex`Hide \(f\) and predict it`)}</button>
       <div className="grid wide:grid-cols-3 gap-3">
         {graphs.map(([name, g, cls], i) => {
           const p = makePlot(k.x, k.ys[i], 320, 170);
@@ -105,20 +106,20 @@ export default function ThreeGraphsLab({ preset = 'cubic' }) {
           );
         })}
       </div>
-      <Slider label="Move along x" value={raw} text={pretty(x)} play={play} min={k.x[0]} max={k.x[1]} step="0.02" onChange={setX} />
+      <Slider label={tex`Move along \(x\)`} value={raw} text={exactLabel(pretty(x))} play={play} min={k.x[0]} max={k.x[1]} step="0.02" onChange={setX} />
       <div className="flex flex-wrap gap-2 mt-2">
-        {points.map((q) => <button key={q} type="button" onClick={() => { play.stop(); setX(q); }} className={btn(Math.abs(q - x) < 1e-9)}>x = {pretty(q)}</button>)}
+        {points.map((q) => <button key={q} type="button" onClick={() => { play.stop(); setX(q); }} className={btn(Math.abs(q - x) < 1e-9)}>{rich(tex`\(x = ${exact(pretty(q))}\)`)}</button>)}
       </div>
       <div className="mt-3" aria-hidden="true">
         <Strip k={k} cuts={k.crit} words={['increasing', 'decreasing', 'rising', 'falling']} of={k.fp} x={x} />
         <Strip k={k} cuts={k.bend} words={['concave up', 'concave down', 'up', 'down']} of={k.fpp} x={x} />
-        <p className="text-caption text-content-muted mt-1">Top: is f increasing? (sign of f′) Bottom: which way does f bend? (sign of f″)</p>
+        <p className="text-caption text-content-muted mt-1">{rich(tex`Top: is \(f\) increasing? (sign of \(f'\)) Bottom: which way does \(f\) bend? (sign of \(f''\))`)}</p>
       </div>
       <Readout playing={play.playing} rows={[
-        ['f(x)', hidden ? 'hidden' : num(k.f(x))],
-        ['f′(x)', s.exists ? num(k.fp(x)) : 'does not exist'],
-        ['f″(x)', s.exists ? num(k.fpp(x)) : 'does not exist'],
-      ]}>{lines.map((t) => <p key={t}>{t}</p>)}</Readout>
+        [tex`\(f(x)\)`, hidden ? 'hidden' : num(k.f(x))],
+        [tex`\(f'(x)\)`, s.exists ? num(k.fp(x)) : 'does not exist'],
+        [tex`\(f''(x)\)`, s.exists ? num(k.fpp(x)) : 'does not exist'],
+      ]}>{lines.map((t) => <p key={t}>{rich(t)}</p>)}</Readout>
     </SimCard>
   );
 }

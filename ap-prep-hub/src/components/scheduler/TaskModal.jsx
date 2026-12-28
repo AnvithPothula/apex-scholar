@@ -136,7 +136,7 @@ export function TaskModal({ task, onClose, onSave, isOpen }) {
           <p className="text-xs sm:text-sm text-content-secondary mt-1">Fill in the details below to {task ? 'update' : 'create'} your task</p>
         </div>
         
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overflow-y-auto">
+        <form id="task-form" onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overflow-y-auto">
           <div>
             <label htmlFor="task-name" className="block text-sm font-medium mb-2 text-content-primary">Task Name</label>
             <Input id="task-name" 
@@ -205,8 +205,9 @@ export function TaskModal({ task, onClose, onSave, isOpen }) {
                         : '' }
                     : {})
                 })} 
-                min="1" 
-                step={formData.type === 'reading' ? '1' : '5'}
+                // A synced reading task has minutes but no page count.
+                min={formData.type === 'reading' && task ? 0 : 1}
+                step="1"
                 placeholder={formData.type === 'reading' ? 'Number of pages' : 'Minutes needed'}
                 required 
                 className="text-sm"
@@ -253,8 +254,10 @@ export function TaskModal({ task, onClose, onSave, isOpen }) {
         <div className="p-4 sm:p-6 border-t border-border bg-base-850">
           <div className="flex gap-3">
             <Button 
-              type="button" 
-              onClick={handleSubmit}
+              // Submitting the form (the button sits outside it) is what makes
+              // the browser check the required name, minutes and deadline.
+              type="submit"
+              form="task-form"
               className="flex-1 h-10 sm:h-11 text-sm"
             >
               {task ? 'Update Task' : 'Create Task'}

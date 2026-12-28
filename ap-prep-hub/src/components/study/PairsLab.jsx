@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Readout, SimCard, Slider, num, useSmooth } from './plot';
+import { Legend, Picker, Readout, SimCard, Slider, num, tex, useSmooth } from './plot';
 import { pText, tCdf } from './TLab';
 
 // The same twenty scores analyzed two ways, AP Statistics 4.2 and 4.4: matching
@@ -64,9 +64,9 @@ export default function PairsLab() {
       <Readout rows={[
         ['Average gain', num(r.gain, 1)],
         ['Standard error', num(now.se)],
-        ['t', num(now.t)],
+        [tex`\(t\)`, num(now.t)],
         ['Degrees of freedom', num(now.df, 1)],
-        ['p-value, Hₐ: scores rise', pText(now.p)],
+        [tex`\(p\)-value, \(H_a\): scores rise`, pText(now.p)],
       ]}>
         <p>{view === 'paired'
           ? 'Each student is compared with themself, so differences between students drop out. Move the first slider: nothing in this table changes. This is the correct analysis for this data.'

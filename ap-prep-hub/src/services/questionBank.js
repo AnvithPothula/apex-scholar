@@ -113,6 +113,8 @@ export const hasSelfTalk = (q) =>
 export const MCQ_RULES =
   'Write the wrong choices at the same length and level of detail as the correct one, so the answer never stands out as the longest, most specific or most qualified choice. ' +
   'Test only what the current Course and Exam Description requires: nothing its exclusion statements put beyond the scope of the exam, such as memorized pathway intermediates, enzyme names or college-level formulas. ' +
+  // A ladder "sliding down" offered both -5/6 and 5/6 ft/s: two defensible answers.
+  'Never offer the same number with both signs unless the question says which direction is positive; "how fast" asks for a positive speed. ' +
   // ~1,200 banked questions typed their maths (utils/plainMath.js converts those when shown).
   'Write any maths as LaTeX inside $...$ (powers, fractions, roots, integrals, Greek letters), never as x^2 or sqrt(x). ' +
   // Told to double every backslash, 2 of 3 models doubled the line breaks in Java too (utils/codeLayout.js repairs those).

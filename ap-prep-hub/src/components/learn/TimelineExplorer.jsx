@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import useMobile from '../../hooks/useMobile';
 import { subjectSlug } from '../../constants/subjects';
 import { PACKS } from '../../data/packs';
-import { groupByUnit, pickQuizEvents } from '../../utils/timelineQuiz';
+import { currentKey, groupByUnit, keyOf, pickQuizEvents } from '../../utils/timelineQuiz';
 import MarkdownRenderer from '../MarkdownRenderer.jsx';
 import TimelineOrder from '../study/TimelineOrder';
 import { reducedMotion } from '../study/plot';
@@ -19,15 +19,14 @@ import { reducedMotion } from '../study/plot';
  * (events per decade; tap a unit to jump to it). It replaced a 7,700px-wide grid of boxes that scrolled both ways.
  * Colour means theme and nothing else, and every event carries its theme code too.
  *
- * Props: timeline = { id, title, subjectName, unitLabel?, unitNames?, cats, periods, unitRanges, events }
- * Events may carry a date of their own (`when`), shown beside them; the APUSH ones only have a decade.
+ * Props: timeline = { id, title, subjectName, unitLabel?, unitNames?, cats, periods, unitRanges, events, renamed? }
+ * `renamed` maps an event's earlier text to its text now, so saved stars survive a rewording.
  * AI notes go through geminiService (the proxy, or the student's Puter
  * model), grounded with CED snippets when available.
  */
 
 // Per-session cache, keyed by timeline id so AP World/Euro can't collide.
 const descCache = {};
-const keyOf = (e) => `${e.period}|${e.text}`;
 // Theme colours as tints, so text on them stays readable in light and dark mode.
 const tint = (ac, pct) => `color-mix(in srgb, ${ac} ${pct}%, transparent)`;
 const chipCls = (on) => `px-2.5 py-1 rounded-md text-caption border transition-colors ${on
@@ -39,7 +38,7 @@ function EventRow({ event, cat, open, saved, onOpen, onToggleSave }) {
     <div className="group flex items-start rounded-md hover:bg-base-800 focus-within:bg-base-800" style={open ? { background: tint(cat.ac, 26) } : undefined}>
       <button type="button" onClick={onOpen} aria-expanded={open} className="flex-1 min-w-0 flex items-baseline gap-2.5 text-left px-2 py-1.5 text-body-sm leading-snug text-content-primary">
         <span title={cat.label} className="shrink-0 w-11 py-px rounded-sm text-center text-caption text-content-primary" style={{ background: tint(cat.ac, 32) }}>{cat.short}</span>
-        <span className="min-w-0">{event.when && <span className="mr-1.5 font-semibold tabular-nums whitespace-nowrap">{event.when}</span>}{event.text}</span>
+        <span className="min-w-0"><span className="mr-1.5 font-semibold tabular-nums whitespace-nowrap">{event.when}</span>{event.text}</span>
       </button>
       {/* The study note has a Save button too, so touch screens only show the stars that are on. */}
       <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? `Remove "${event.text}" from saved` : `Save "${event.text}"`}
@@ -119,9 +118,9 @@ export default function TimelineExplorer({ timeline }) {
   // Saved events use the same per-account store as Learn highlights.
   useEffect(() => {
     let live = true;
-    loadHighlights(user?.uid, saveSlug).then((items) => { if (live) setSaved(new Set(items)); });
+    loadHighlights(user?.uid, saveSlug).then((items) => { if (live) setSaved(new Set(items.map((k) => currentKey(timeline, k)))); });
     return () => { live = false; };
-  }, [user?.uid, saveSlug]);
+  }, [user?.uid, saveSlug, timeline]);
 
   const toggleSave = (e) => {
     setSaved((prev) => {
@@ -133,7 +132,6 @@ export default function TimelineExplorer({ timeline }) {
   };
 
   const catById = useMemo(() => Object.fromEntries(CATS.map((c) => [c.id, c])), [CATS]);
-  const periodById = useMemo(() => Object.fromEntries(PERIODS.map((p) => [p.id, p])), [PERIODS]);
 
   const filtered = useMemo(() => EVENTS.filter((e) => {
     if (activeCat && e.cat !== activeCat) return false;
@@ -151,7 +149,6 @@ export default function TimelineExplorer({ timeline }) {
     const myReq = ++reqIdRef.current;
     setDesc(''); setLoading(true);
     const cat = catById[event.cat];
-    const period = periodById[event.period];
 
     // Best-effort CED grounding (non-blocking; cedSearch self-times-out).
     let cedBlock = '';
@@ -166,7 +163,7 @@ export default function TimelineExplorer({ timeline }) {
     const prompt = `You are an expert ${subjectName} teacher. A student clicked this event on a study timeline:
 
 Event: "${event.text}"
-Time period: ${event.when || period?.label}
+Time period: ${event.when}
 ${unitName(event.unit)}: ${[UNIT_NAMES?.[event.unit], UNIT_RANGES[event.unit]].filter(Boolean).join(', ')}
 Course theme: ${cat?.label} (${cat?.short})${cedBlock}
 
@@ -198,7 +195,7 @@ Write a concise study note (~150 words) as flowing prose — no headers, no bull
     setSelected(null); setDesc(''); setLoading(false);
   }
   const askTutor = (event) => navigate(courseSlug ? `/ai-tutors/${courseSlug}` : '/ai-tutors', {
-    state: { prefill: `Tell me more about "${event.text}" (${event.when || periodById[event.period]?.label}) for ${subjectName}: the causes, the effects, and how it could come up on the exam.` },
+    state: { prefill: `Tell me more about "${event.text}" (${event.when}) for ${subjectName}: the causes, the effects, and how it could come up on the exam.` },
   });
   const startQuiz = (u) => setQuiz({ unit: u, seed: Date.now(), events: pickQuizEvents(EVENTS, PERIODS, u) });
 
@@ -214,7 +211,7 @@ Write a concise study note (~150 words) as flowing prose — no headers, no bull
             <p className="text-body font-semibold text-content-primary leading-snug">{event.text}</p>
             <p className="mt-1 text-caption text-content-muted">
               <span className="inline-block px-1.5 rounded-sm mr-1.5" style={{ background: tint(cat.ac, 22), color: 'var(--color-content-primary)' }}>{cat.label}</span>
-              {unitName(event.unit)} · {event.when || periodById[event.period]?.label}
+              {unitName(event.unit)} · {event.when}
             </p>
           </div>
           <button type="button" onClick={close} aria-label="Close study note" className="shrink-0 p-1 text-content-muted hover:text-content-primary">

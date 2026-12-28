@@ -62,7 +62,7 @@ export const TASK_COST = {
   flashcards: 50,       // a generated deck
   diagnostic: 50,       // generated diagnostic questions
   progressInsights: 20, // the Progress page study analysis
-  mcqQuestion: 5,       // per question in a Practice MCQ set (10 = 50, like a deck)
+  mcqQuestion: 6,       // per question in a Practice MCQ set, with its answer check
 };
 export const DEFAULT_COST = 15;
 
@@ -82,7 +82,7 @@ export const TASK_COST_RANGE = {
   flashcards: { min: 30, max: 100 },
   diagnostic: { min: 30, max: 100 },
   progressInsights: { min: 12, max: 40 },
-  mcqQuestion: { min: 3, max: 10 },
+  mcqQuestion: { min: 4, max: 12 },
 };
 const DEFAULT_RANGE = { min: 10, max: 30 };
 

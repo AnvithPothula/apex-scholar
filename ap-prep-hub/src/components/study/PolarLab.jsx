@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Slider, btn, usePlay, SimTitle } from './plot';
+import { Slider, btn, exact, exactLabel, plain, rich, tex, usePlay, SimTitle } from './plot';
 
 /**
  * Polar graphs (AP Precalculus 3.13–3.15): r = a + b·cos(kθ) covers circles
@@ -72,16 +72,16 @@ export default function PolarLab({ preset = 'cardioid', area = false }) {
   };
   const set = (key, v) => setP({ ...p, [key]: v });
   const name = PRESETS.find((q) => q.p.a === p.a && q.p.b === p.b && q.p.k === p.k);
-  const formula = !p.b ? `r = ${num(p.a)}` : `r = ${p.a ? `${num(p.a)} ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)}` : num(p.b)}cos(${p.k === 1 ? '' : p.k}θ)`;
+  const formula = !p.b ? tex`\(r = ${num(p.a)}\)` : tex`\(r = ${p.a ? `${num(p.a)} ${p.b < 0 ? '−' : '+'} ${Math.abs(p.b)}` : num(p.b)}\cos(${p.k === 1 ? '' : p.k}\theta)\)`;
 
-  const where = `At θ = ${piLabel(i)}, r = ${f2(pt.r)}`;
+  const where = tex`At \(\theta = ${exact(piLabel(i))}\), \(r = ${f2(pt.r)}\)`;
   const msg = {
     origin: `${where}: the curve passes through the origin.`,
-    still: `${where}, and r is not changing here.`,
-    farthest: `${where}. r changes direction here, so this point is relatively farthest from the origin.`,
-    closest: `${where}. r changes direction here, so this point is relatively closest to the origin.`,
-    away: `${where}. r is ${pt.r > 0 ? 'positive and increasing' : 'negative and decreasing'}, so the point is moving away from the origin.`,
-    toward: `${where}. r is ${pt.r > 0 ? 'positive and decreasing' : 'negative and increasing'}, so the point is moving toward the origin.`,
+    still: tex`${where}, and \(r\) is not changing here.`,
+    farthest: tex`${where}. \(r\) changes direction here, so this point is relatively farthest from the origin.`,
+    closest: tex`${where}. \(r\) changes direction here, so this point is relatively closest to the origin.`,
+    away: tex`${where}. \(r\) is ${pt.r > 0 ? 'positive and increasing' : 'negative and decreasing'}, so the point is moving away from the origin.`,
+    toward: tex`${where}. \(r\) is ${pt.r > 0 ? 'positive and decreasing' : 'negative and increasing'}, so the point is moving toward the origin.`,
   }[pt.trend];
 
   const rings = Array.from({ length: Math.ceil(R) }, (_, j) => j + 1);
@@ -91,9 +91,9 @@ export default function PolarLab({ preset = 'cardioid', area = false }) {
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Curve">
         {PRESETS.map((q) => <button key={q.id} type="button" role="radio" aria-checked={name?.id === q.id} onClick={() => setP(q.p)} className={btn(name?.id === q.id)}>{q.label}</button>)}
       </div>
-      <p className="text-body text-content-primary font-semibold text-center mb-2">{formula}</p>
+      <p className="text-body text-content-primary font-semibold text-center mb-2">{rich(formula)}</p>
       <div className="grid wide:grid-cols-2 gap-3 items-center">
-        <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[17rem] mx-auto block" role="img" aria-label={`Polar graph of ${formula}, point at θ = ${piLabel(i)}, r = ${f2(pt.r)}`}>
+        <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[17rem] mx-auto block" role="img" aria-label={`Polar graph of ${plain(formula)}, point at θ = ${piLabel(i)}, r = ${f2(pt.r)}`}>
           <defs><clipPath id="polar-clip"><rect x="0" y="0" width={S} height={S} /></clipPath></defs>
           <g clipPath="url(#polar-clip)">
             {rings.map((q) => <circle key={q} cx={C} cy={C} r={q * s} fill="none" className="stroke-border-strong" />)}
@@ -108,7 +108,7 @@ export default function PolarLab({ preset = 'cardioid', area = false }) {
           </g>
           {rings.length <= 6 && rings.map((q) => <text key={q} x={C + q * s - 2} y={C + 11} fontSize="12" textAnchor="end" className="fill-content-muted">{q}</text>)}
         </svg>
-        <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full block" role="img" aria-label={`r against θ from 0 to 2π for ${formula}`}>
+        <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full block" role="img" aria-label={`r against θ from 0 to 2π for ${plain(formula)}`}>
           <defs><clipPath id="polar-graph"><rect x={GL} y={GT} width={GW - GL - GR} height={GH - GT - GB} /></clipPath></defs>
           <line x1={GL} y1={gy(0)} x2={GW - GR} y2={gy(0)} className="stroke-content-muted" />
           <line x1={GL} y1={GT} x2={GL} y2={GH - GB} className="stroke-content-muted" />
@@ -124,22 +124,22 @@ export default function PolarLab({ preset = 'cardioid', area = false }) {
         </svg>
       </div>
       <div className="grid wide:grid-cols-2 gap-x-4 gap-y-2 mt-3">
-        {[['a', 'a', -3, 3, 0.5], ['b', 'b', -3, 3, 0.5], ['k', 'k (petal number)', 1, 5, 1]].map(([key, label, lo, hi, st]) => (
+        {[['a', tex`\(a\)`, -3, 3, 0.5], ['b', tex`\(b\)`, -3, 3, 0.5], ['k', tex`\(k\) (petal number)`, 1, 5, 1]].map(([key, label, lo, hi, st]) => (
           <label key={key} className="block text-body-sm text-content-secondary">
-            <span className="flex justify-between"><span>{label}</span><span className="font-semibold text-content-primary">{num(p[key])}</span></span>
-            <input type="range" min={lo} max={hi} step={st} value={p[key]} onChange={(e) => set(key, Number(e.target.value))} className="w-full accent-primary-500" aria-label={label} />
+            <span className="flex justify-between"><span>{rich(label)}</span><span className="font-semibold text-content-primary">{num(p[key])}</span></span>
+            <input type="range" min={lo} max={hi} step={st} value={p[key]} onChange={(e) => set(key, Number(e.target.value))} className="w-full accent-primary-500" aria-label={plain(label)} />
           </label>
         ))}
       </div>
-      <Slider label="Angle θ" value={i} text={piLabel(i)} play={play} min="0" max={N} step="1" onChange={setI} />
+      <Slider label={tex`Angle \(\theta\)`} value={i} text={exactLabel(piLabel(i))} play={play} min="0" max={N} step="1" onChange={setI} />
       <div className="rounded bg-base-800 p-3 mt-3" aria-live={play.playing ? 'off' : 'polite'}>
         <dl className="grid grid-cols-3 gap-2 text-body-sm mb-2 text-center">
-          <div><dt className="text-content-muted">r</dt><dd className="font-semibold text-content-primary">{f2(pt.r)}</dd></div>
-          <div><dt className="text-content-muted">(x, y)</dt><dd className="font-semibold text-content-primary">({f2(pt.x)}, {f2(pt.y)})</dd></div>
-          <div><dt className="text-content-muted">distance |r|</dt><dd className="font-semibold text-content-primary">{f2(Math.abs(pt.r))}</dd></div>
+          <div><dt className="text-content-muted">{rich(tex`\(r\)`)}</dt><dd className="font-semibold text-content-primary">{f2(pt.r)}</dd></div>
+          <div><dt className="text-content-muted">{rich(tex`\((x, y)\)`)}</dt><dd className="font-semibold text-content-primary">({f2(pt.x)}, {f2(pt.y)})</dd></div>
+          <div><dt className="text-content-muted">{rich(tex`distance \(|r|\)`)}</dt><dd className="font-semibold text-content-primary">{f2(Math.abs(pt.r))}</dd></div>
         </dl>
-        {area && <p className="text-body-sm text-content-primary mb-2">Area swept from θ = 0 to {piLabel(i)}: ½∫r² dθ = <strong>{f2(sweptArea(p, th))}</strong> ({f2(sweptArea(p, th) / Math.PI).replace(/^1$/, '')}π). If the curve retraces itself, the integral counts that region again.</p>}
-        <p className="text-body-sm text-content-secondary">{msg}{pt.r < 0 ? ' Because r is negative, the point sits on the opposite side of the origin from the dashed ray at angle θ.' : ''}</p>
+        {area && <p className="text-body-sm text-content-primary mb-2">{rich(tex`Area swept from \(\theta = 0\) to \(${exact(piLabel(i))}\): \(\frac{1}{2}\int r^2\,d\theta =\)`)} <strong>{f2(sweptArea(p, th))}</strong> {rich(tex`(\(${f2(sweptArea(p, th) / Math.PI).replace(/^1$/, '')}\pi\)).`)} If the curve retraces itself, the integral counts that region again.</p>}
+        <p className="text-body-sm text-content-secondary">{rich(msg + (pt.r < 0 ? tex` Because \(r\) is negative, the point sits on the opposite side of the origin from the dashed ray at angle \(\theta\).` : ''))}</p>
       </div>
     </div>
   );

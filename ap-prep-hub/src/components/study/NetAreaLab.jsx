@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Plot, Readout, SimCard, Slider, makePlot, num } from './plot';
+import { Legend, Plot, Readout, SimCard, Slider, makePlot, num, rich, tex } from './plot';
 
 /**
  * A graph made of shapes, integrated with geometry (AP Calculus 6.6). Slide the
@@ -44,13 +44,13 @@ export default function NetAreaLab() {
         {[a, b].map((x, i) => <line key={i} x1={P.X(x)} x2={P.X(x)} y1={P.Y(-2.6)} y2={P.Y(2.6)} strokeWidth="1.5" strokeDasharray="4 3" className="stroke-warning-400" />)}
       </Plot>
       <Legend items={[['bg-primary-400', 'adds'], ['bg-error-400', 'subtracts']]} />
-      <Slider label="Lower limit a" value={a} text={num(a)} min="0" max="10" step="0.5" onChange={setA} />
-      <Slider label="Upper limit b" value={b} text={num(b)} min="0" max="10" step="0.5" onChange={setB} />
-      <Readout rows={[['Area above the axis', num(up)], ['Area below the axis', num(down)], ['Total area', num(up + down)], ['Integral from a to b', num(value)]]}>
+      <Slider label={tex`Lower limit \(a\)`} value={a} text={num(a)} min="0" max="10" step="0.5" onChange={setA} />
+      <Slider label={tex`Upper limit \(b\)`} value={b} text={num(b)} min="0" max="10" step="0.5" onChange={setB} />
+      <Readout rows={[['Area above the axis', num(up)], ['Area below the axis', num(down)], ['Total area', num(up + down)], [tex`Integral \(\int_{${num(a)}}^{${num(b)}} f(x)\,dx\)`, num(value)]]}>
         <p>{a === b
           ? 'The limits are equal. The interval has no width, so the integral is 0.'
           : a > b
-            ? 'a is greater than b, so the integral runs right to left. Its sign flips: below minus above.'
+            ? rich(tex`\(a\) is greater than \(b\), so the integral runs right to left. Its sign flips: below minus above.`)
             : down === 0
               ? 'All of this region is above the axis, so the integral equals the area.'
               : 'The integral is the area above minus the area below. That is not the total area.'}</p>

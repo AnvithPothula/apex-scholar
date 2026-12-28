@@ -42,35 +42,14 @@ if (!KEYS.length) throw new Error('GEMINI_API_KEYS is empty');
 // it counts each model's 20 requests a day per key and leaves 30% of them for
 // students, since the app's premium chain leads with the same models. The
 // second opinion is always from a different model than the first answer.
-const { createPool, BudgetExhaustedError } = await import('./lib/geminiPool.mjs');
+const { createPool } = await import('./lib/geminiPool.mjs');
+const { BATCH, SOLVERS, solve } = await import('./lib/solveQuestions.mjs');
 const pool = createPool({
   keys: KEYS,
-  models: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3-flash-preview', 'gemini-2.5-flash'],
+  models: SOLVERS,
   usageFile: path.join(here, '.gemini-usage.json'),
 });
-const BATCH = 6;
 const PARALLEL = 4; // batches in flight
-
-async function solve(items, avoid) {
-  const prompt = `You are checking AP exam multiple-choice questions. Solve each one yourself, carefully and step by step, then judge every choice on its own, as if the others were not there. Two equal values, or two statements that both hold, are both correct. On a "best" or "most likely" question only the best choice is correct.
-
-Return ONLY a JSON array, one object per question, in order:
-[{"i": 0, "work": "<your solution in at most 25 words>", "correct": [<0-based index of every correct choice; empty if none is>], "correct_value": "<the right answer in a few words>"}]
-
-${items.map((q, i) => `QUESTION ${i}: ${q.question}\n${q.choices.map((c, j) => `  ${j}) ${c}`).join('\n')}`).join('\n\n')}`;
-  try {
-    const { json, model } = await pool.call({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0, responseMimeType: 'application/json' },
-    }, { avoid });
-    const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-    const arr = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
-    return Array.isArray(arr) ? { model, verdicts: arr } : null;
-  } catch (e) {
-    if (e instanceof BudgetExhaustedError) throw e;
-    return null; // a garbled reply: the batch is retried on the next run
-  }
-}
 
 const { getAdminApp } = await import('../netlify/lib/firebaseAdmin.js');
 const { app, error } = getAdminApp();
@@ -118,7 +97,7 @@ async function pass(list, label, avoidOf = () => null) {
       const { chunk, avoid } = batches[n];
       let r;
       try {
-        r = await solve(chunk, avoid);
+        r = await solve(pool, chunk, avoid);
       } catch (e) {
         stopped = true;
         console.log(`${label}: ${e.message}`);

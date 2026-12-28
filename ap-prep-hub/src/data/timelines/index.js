@@ -1,6 +1,6 @@
 /**
  * Every timeline, by Learn class slug (constants/subjects). To add one:
- *   1. Create src/data/timelines/<subject>.js (usHistory.js groups events by decade; worldHistory.js has dated events)
+ *   1. Create src/data/timelines/<subject>.js (copy worldHistory.js)
  *   2. Import it here, and list it in ./catalog.js
  *   3. Add its route to constants/routeMeta.js so it gets a prerendered page
  */

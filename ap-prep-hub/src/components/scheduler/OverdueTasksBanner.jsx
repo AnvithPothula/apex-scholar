@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { format } from 'date-fns';
 import { AlertTriangle, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { Button } from '../ui/UIComponents';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -20,6 +21,7 @@ export default function OverdueTasksBanner({
   deletingTaskRef,
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [dates, setDates] = useState({}); // task id -> the new due date being picked
 
   const confirm = useConfirm();
   if (!tasks || tasks.length === 0) return null;
@@ -42,7 +44,7 @@ export default function OverdueTasksBanner({
               <span className="text-sm font-medium text-warning-400">
                 {tasks.length} overdue task{tasks.length !== 1 ? 's' : ''}
               </span>
-              <span className="text-xs text-content-muted">Choose what to do with them</span>
+              <span className="text-xs text-content-muted">Move or delete to keep planning</span>
             </span>
           </span>
           {isExpanded ? (
@@ -66,14 +68,13 @@ export default function OverdueTasksBanner({
         <div className="px-4 pb-4 space-y-2 max-h-48 overflow-y-auto border-t border-warning-500">
           {tasks.map((task) => {
             const deadline = task.deadline?.toDate ? task.deadline.toDate() : new Date(task.deadline);
-            const daysOverdue = Math.ceil((new Date() - deadline) / (1000 * 60 * 60 * 24));
 
             return (
-              <div key={task.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="flex-1 min-w-0">
+              <div key={task.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+                <div className="flex-1 min-w-[10rem]">
                   <p className="text-sm font-medium text-content-primary truncate">{task.name}</p>
                   <p className="text-xs text-error-400">
-                    {daysOverdue}d overdue ({task.subject})
+                    Was due {format(deadline, 'MMM d')}{task.subject && ` (${task.subject})`}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -83,15 +84,20 @@ export default function OverdueTasksBanner({
                     min={formatLocalDateTimeInput()}
                     aria-label={`New due date for ${task.name}`}
                     onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => {
-                      // min only greys out the picker; a typed date (or a year
-                      // mid-edit, "0002") still arrives here, so only move the
-                      // task to a time that is actually in the future.
-                      if (e.target.value && new Date(e.target.value) > new Date()) {
-                        onReschedule(task, e.target.value);
-                      }
-                    }}
+                    value={dates[task.id] || ''}
+                    onChange={(e) => setDates({ ...dates, [task.id]: e.target.value })}
                   />
+                  {/* Its own button: moving the task as soon as a date was
+                      picked left no chance to pick the time. */}
+                  <Button
+                    size="sm"
+                    disabled={!(new Date(dates[task.id]) > new Date())}
+                    onClick={() => onReschedule(task, dates[task.id])}
+                    aria-label={`Move ${task.name} to the new due date`}
+                    className="text-xs h-7 px-2"
+                  >
+                    Move
+                  </Button>
                   <Button
                     size="sm"
                     variant="outline"

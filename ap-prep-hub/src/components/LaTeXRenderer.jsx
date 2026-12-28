@@ -90,4 +90,5 @@ const MathText = ({ processed, inline = false }) => {
   return <Tag className={maths.length ? 'latex-content' : undefined}>{out}</Tag>;
 };
 
-export default LaTeXRenderer;
+// Memoized: a playing simulation re-renders every frame while its formulas stay the same.
+export default React.memo(LaTeXRenderer);

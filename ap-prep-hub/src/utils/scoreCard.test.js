@@ -3,7 +3,6 @@ import {
   scoreCardLines,
   shareCaption,
   scoreCardFilename,
-  scoreColor,
 } from './scoreCard';
 
 const result = (over = {}) => ({
@@ -41,7 +40,7 @@ describe('scoreCardLines', () => {
     const l = scoreCardLines({ subject: 'AP Biology', result: result() });
     expect(l.subject).toBe('AP Biology');
     expect(l.score).toBe(4);
-    expect(l.composite).toBe('80 / 120 composite');
+    expect(l.composite).toBe('80 of 120 points');
     expect(l.next).toBe('13 more points for a 5');
   });
 
@@ -75,7 +74,7 @@ describe('shareCaption', () => {
   it('repeats the card numbers so the two cannot disagree', () => {
     const c = shareCaption(scoreCardLines({ subject: 'AP Biology', result: result() }));
     expect(c).toContain('AP Biology: estimated 4/5');
-    expect(c).toContain('80 / 120 composite');
+    expect(c).toContain('80 of 120 points');
     expect(c).toMatch(/projection, not a result/);
   });
 
@@ -92,13 +91,5 @@ describe('scoreCardFilename', () => {
   it('never produces a bare or dangling name', () => {
     expect(scoreCardFilename('')).toBe('ap-score-card.png');
     expect(scoreCardFilename('!!!')).toBe('ap-score-card.png');
-  });
-});
-
-describe('scoreColor', () => {
-  it('greens a pass and reds a fail', () => {
-    expect(scoreColor(5)).toBe(scoreColor(4));
-    expect(scoreColor(2)).toBe(scoreColor(1));
-    expect(scoreColor(3)).not.toBe(scoreColor(5));
   });
 });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, useSmooth } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, rich, tex, useSmooth } from './plot';
 import { Arrow } from './VectorLab';
 
 // What a 2 × 2 matrix does to the plane, AP Precalculus 4.11–4.13. The unit
@@ -31,14 +31,7 @@ const SQUARE = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const ELL = [[0.2, 0.15], [0.75, 0.15], [0.75, 0.35], [0.4, 0.35], [0.4, 0.9], [0.2, 0.9]];
 const pts = (list) => list.map(([x, y]) => `${p.X(x).toFixed(1)},${p.Y(y).toFixed(1)}`).join(' ');
 
-function Matrix({ name, m }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-content-primary font-semibold tabular-nums">
-      <span className="whitespace-nowrap">{name} =</span>
-      <span className="grid grid-cols-2 gap-x-3 text-center px-2 py-0.5 border-l-2 border-r-2 border-content-secondary rounded">{m.map((v, i) => <span key={i}>{num(v)}</span>)}</span>
-    </span>
-  );
-}
+const matrix = (name, [a, b, c, d]) => rich(tex`\(${name} = \begin{bmatrix} ${num(a)} & ${num(b)} \\ ${num(c)} & ${num(d)} \end{bmatrix}\)`);
 
 export default function TransformLab({ preset = 'rotate90' }) {
   const [m, setM] = useState((MATRICES.find((q) => q.id === preset) || MATRICES[0]).m);
@@ -48,13 +41,13 @@ export default function TransformLab({ preset = 'rotate90' }) {
   const D = Math.abs(det(m)) < 1e-9 ? 0 : det(m);
   const inv = inverse(m);
   const set = (i) => (v) => setM(m.map((q, j) => (j === i ? v : q)));
-  const pair = (v) => `⟨${v.map((q) => num(q)).join(', ')}⟩`;
+  const pair = (v) => tex`\(\langle ${v.map((q) => num(q)).join(', ')} \rangle\)`;
   return (
     <SimCard title="transform the plane">
       <Picker label="Matrix" list={MATRICES} id={id} onPick={(k) => setM(MATRICES.find((q) => q.id === k).m)} />
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-3 text-body-sm">
-        <Matrix name="A" m={m} />
-        {inv ? <Matrix name="A⁻¹" m={inv} /> : <span className="self-center text-content-secondary">A has no inverse</span>}
+        {matrix('A', m)}
+        {inv ? matrix('A^{-1}', inv) : <span className="self-center text-content-secondary">{rich(tex`\(A\) has no inverse`)}</span>}
       </div>
       <Plot p={p} size="max-w-lg" label={`The unit square becomes a parallelogram with area ${num(Math.abs(D))}`}>
         <polygon points={pts(SQUARE)} fill="none" strokeDasharray="3 3" strokeWidth="1.5" className="stroke-content-secondary" />
@@ -63,15 +56,15 @@ export default function TransformLab({ preset = 'rotate90' }) {
         <Arrow p={p} to={apply(now, [1, 0])} stroke="stroke-info-400" fill="fill-info-400" />
         <Arrow p={p} to={apply(now, [0, 1])} stroke="stroke-warning-400" fill="fill-warning-400" />
       </Plot>
-      <Legend items={[['bg-info-400', 'where i goes'], ['bg-warning-400', 'where j goes'], ['bg-content-secondary', 'the unit square before']]} />
+      <Legend items={[['bg-info-400', tex`where \(\vec{i}\) goes`], ['bg-warning-400', tex`where \(\vec{j}\) goes`], ['bg-content-secondary', 'the unit square before']]} />
       <div className="grid wide:grid-cols-2 gap-x-6">
         {['Row 1, column 1', 'Row 1, column 2', 'Row 2, column 1', 'Row 2, column 2'].map((label, i) => (
           <Slider key={label} label={label} value={m[i]} text={num(m[i])} min={-2} max={2} step={0.5} onChange={set(i)} />
         ))}
       </div>
       <Readout rows={[
-        ['i goes to column 1', pair([m[0], m[2]])],
-        ['j goes to column 2', pair([m[1], m[3]])],
+        [tex`\(\vec{i}\) goes to column 1`, pair([m[0], m[2]])],
+        [tex`\(\vec{j}\) goes to column 2`, pair([m[1], m[3]])],
         ['Determinant', num(D)],
         ['Area is multiplied by', num(Math.abs(D))],
       ]}>

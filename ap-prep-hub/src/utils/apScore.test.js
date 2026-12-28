@@ -1,5 +1,5 @@
-import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, scoringBriefFor, clampRawsForModel, expandItems, sumItems } from './apScore';
-import { getScoreModel, AP_SCORE_MODELS } from '../constants/apScoreModels';
+import { computeComposite, compositeToScore, scoreFor, curveRows, pointsToNextScore, scoringBriefFor, clampRawsForModel, expandItems, sumItems, waysToNext } from './apScore';
+import { getScoreModel, AP_SCORE_MODELS, MODELLED_SUBJECTS, SUBJECT_GROUPS } from '../constants/apScoreModels';
 
 describe('computeComposite', () => {
   it('scales AP Biology FRQ raw 36 up to 60 composite points', () => {
@@ -214,4 +214,41 @@ describe('dropStrayScoreBlock', () => {
     expect(dropStrayScoreBlock(reply, 'what do I need to get a 5?')).toBe(reply);
     expect(dropStrayScoreBlock(reply, 'How is the exam scored?')).toBe(reply);
   });
+});
+
+describe('waysToNext', () => {
+  it('says what to add in questions and points', () => {
+    expect(waysToNext(getScoreModel('AP Biology'), { mcq: 42, frq: 20 }))
+      .toEqual(['5 more multiple-choice questions', '3 more free-response points']);
+  });
+
+  it('really reaches the next score on every exam, and one point fewer does not', () => {
+    MODELLED_SUBJECTS.forEach((subject) => {
+      const model = getScoreModel(subject);
+      [0.2, 0.4, 0.55, 0.7].forEach((share) => {
+        const raws = Object.fromEntries(model.sections.map((s) => [s.id, Math.round(s.maxRaw * share)]));
+        const { score } = scoreFor(subject, raws);
+        const way = waysToNext(model, raws).find((w) => /multiple-choice/.test(w));
+        if (!way) return;
+        const n = parseInt(way, 10);
+        const part = way.split(' on ')[1];
+        const mc = model.sections.find((s) => /^Multiple/.test(s.label) && (!part || s.label.includes(part))).id;
+        expect(scoreFor(subject, { ...raws, [mc]: raws[mc] + n }).score).toBeGreaterThan(score);
+        expect(scoreFor(subject, { ...raws, [mc]: raws[mc] + n - 1 }).score).toBe(score);
+      });
+    });
+  });
+
+  it('names the part when an exam has two multiple-choice parts', () => {
+    expect(waysToNext(getScoreModel('AP Spanish Literature and Culture'), { mcqAudio: 7, mcqRead: 23, frq1: 3, frq2: 3, frq3: 5, frq4: 5 })[0])
+      .toMatch(/more multiple-choice questions on written texts$/);
+  });
+
+  it('has nothing to add at a 5', () => {
+    expect(waysToNext(getScoreModel('AP Biology'), { mcq: 60, frq: 34 })).toEqual([]);
+  });
+});
+
+it('lists every modelled subject in exactly one group', () => {
+  expect(SUBJECT_GROUPS.flatMap(([, s]) => s).sort()).toEqual([...MODELLED_SUBJECTS].sort());
 });

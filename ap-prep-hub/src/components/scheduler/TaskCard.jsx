@@ -40,7 +40,7 @@ export const TaskCard = React.memo(function TaskCard({ task, onEdit, onDelete, o
               </Badge>
               <div className="flex items-center text-content-muted text-xs">
                 <Clock size={12} className="sm:w-3.5 sm:h-3.5 mr-1" strokeWidth={1.5}/>
-                {task.estimated_time} min
+                {task.timeSpent > 0 && !task.is_completed ? `${Math.round(task.timeSpent * 60)} of ${task.estimated_time} min done` : `${task.estimated_time} min`}
               </div>
             </div>
             <div className={`text-xs sm:text-sm font-medium ${

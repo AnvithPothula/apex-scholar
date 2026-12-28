@@ -1,95 +1,55 @@
 import React from 'react';
+import { format, parse } from 'date-fns';
 import { Button } from '../ui/UIComponents';
+import useEscape from '../../hooks/useEscape';
 
-export default function BlackoutConflictDialog({
-  conflicts,
-  onOverride,
-  onOverrideAll,
-  onKeepBlackouts,
-}) {
-  if (!conflicts || conflicts.length === 0) return null;
+const clock = (hhmm) => format(parse(hhmm, 'HH:mm', new Date()), 'h:mm a');
+const when = ({ day, timeRange }) => `${day[0].toUpperCase()}${day.slice(1)}, ${timeRange.split(' - ').map(clock).join(' to ')}`;
+
+/**
+ * Asks what to do about tasks that only fit before their deadline if the
+ * student studies in blocked times. `onAnswer(taskIds, useBlockedTimes)`;
+ * the last answer plans the week, `onClose` leaves the plan as it was.
+ */
+export default function BlackoutConflictDialog({ conflicts, onAnswer, onClose }) {
+  useEscape(onClose);
+  const all = conflicts.map((c) => c.taskId);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-base-850 p-6 rounded-lg max-w-lg w-full mx-4 border border-border-strong max-h-[80vh] overflow-y-auto">
-        <h3 className="text-xl font-bold text-content-primary mb-4">
-          Schedule Conflicts Detected
+      <div role="dialog" aria-modal="true" aria-labelledby="blackout-title" className="bg-base-850 p-4 sm:p-6 rounded-lg max-w-lg w-full mx-4 border border-border-strong max-h-[85vh] flex flex-col">
+        <h3 id="blackout-title" className="text-h4 font-display text-content-primary mb-2">
+          Not enough free time
         </h3>
-        <p className="text-content-secondary mb-4">
-          The following tasks have urgent deadlines that conflict with your blocked times.
-          Would you like to study during these blocked times just this once to fit in these urgent tasks?
+        <p className="text-body-sm text-content-secondary mb-4">
+          {conflicts.length === 1 ? 'This task is' : 'These tasks are'} due soon and won't fit around your blocked times. Study during them just this once?
         </p>
 
-        <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-          {conflicts.map((conflict, index) => {
-            if (!conflict) return null;
-
-            return (
-              <div key={index} className="p-4 bg-base-800 rounded border border-border-strong">
-                <h4 className="font-medium text-content-primary mb-2">{conflict.taskName || 'Unknown Task'}</h4>
-                <p className="text-sm text-content-muted mb-2">
-                  Due: {conflict.deadline ? new Date(conflict.deadline).toLocaleString() : 'No deadline'}
-                </p>
-
-                <div className="mb-3">
-                  <p className="text-sm text-warning-400 font-medium mb-1">Conflicting blocked times:</p>
-                  {conflict.conflictingBlackouts && conflict.conflictingBlackouts.length > 0 ? (
-                    conflict.conflictingBlackouts.map((blackout, bIndex) => (
-                      <div key={bIndex} className="text-sm text-warning-400 ml-2 mb-1 p-2 bg-warning-900 rounded">
-                        <span className="font-medium">{blackout.blackoutName || blackout.name || 'Blocked time'}</span>
-                        <br />
-                        <span className="text-xs text-warning-400">
-                          {blackout.timeRange || blackout.range || 'No time range'} on {blackout.day || 'unknown day'}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-sm text-warning-400 ml-2 p-2 bg-warning-900 rounded">
-                      <span className="font-medium">{conflict.conflictingBlackout?.name || conflict.conflictingBlackout?.blackoutName || 'Blocked time'}</span>
-                      <br />
-                      <span className="text-xs text-warning-400">
-                        {conflict.conflictingBlackout?.timeRange || 'No time range'}
-                      </span>
-                    </div>
-                  )}
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 mb-4">
+          {conflicts.map((conflict) => (
+            <div key={conflict.taskId} className="p-4 bg-base-800 rounded border border-border-strong">
+              <h4 className="font-medium text-content-primary">{conflict.taskName}</h4>
+              <p className="text-sm text-content-muted">Due {format(new Date(conflict.deadline), "EEE, MMM d 'at' h:mm a")}</p>
+              <ul className="mt-2 text-sm text-warning-400">
+                {conflict.conflictingBlackouts.map((b) => (
+                  <li key={`${b.day} ${b.timeRange}`}><span className="font-medium">{b.name}</span>: {when(b)}</li>
+                ))}
+              </ul>
+              {conflicts.length > 1 && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <Button size="sm" onClick={() => onAnswer([conflict.taskId], true)}>Use blocked times</Button>
+                  <Button size="sm" variant="outline" onClick={() => onAnswer([conflict.taskId], false)}>Plan what fits</Button>
                 </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => onOverride(conflict, true)}
-                    className="bg-success-500 hover:bg-success-500 text-base-950"
-                  >
-                    Override for This Task
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onOverride(conflict, false)}
-                    className="text-error-400 border-error-500 hover:bg-error-900"
-                  >
-                    Skip This Task
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
+              )}
+            </div>
+          ))}
         </div>
 
-        <div className="flex gap-3">
-          <Button
-            onClick={onOverrideAll}
-            className="flex-1 bg-success-500 hover:bg-success-500"
-          >
-            Override All Conflicts ({conflicts.length})
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          <Button autoFocus onClick={() => onAnswer(all, true)} className="flex-1">
+            {all.length > 1 ? `Use blocked times for all ${all.length}` : 'Use blocked times'}
           </Button>
-          <Button
-            variant="outline"
-            onClick={onKeepBlackouts}
-            className="flex-1"
-          >
-            Keep blocked times
-          </Button>
+          <Button variant="outline" onClick={() => onAnswer(all, false)} className="flex-1">Keep blocked times</Button>
         </div>
       </div>
     </div>

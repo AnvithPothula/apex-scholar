@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { curve, makePlot, SimTitle } from './plot';
+import { curve, makePlot, rich, tex, SimTitle } from './plot';
 
 // Populations of the values 0–9 (say, minutes waited), as relative weights.
 export const POPULATIONS = {
@@ -82,7 +82,7 @@ export default function CLTLab() {
           </div>
         </div>
         <div>
-          <p className="text-caption text-content-muted mb-1">Sample size n</p>
+          <p className="text-caption text-content-muted mb-1">{rich(tex`Sample size \(n\)`)}</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Sample size">
             {SIZES.map((s) => (
               <button key={s} type="button" aria-pressed={n === s} onClick={() => chooseN(s)} className={btn(n === s)}>{s}</button>
@@ -91,7 +91,7 @@ export default function CLTLab() {
         </div>
       </div>
 
-      <p className="text-caption text-content-muted mt-4">Population (values 0–9): μ = {mu.toFixed(2)}, σ = {sigma.toFixed(2)}</p>
+      <p className="text-caption text-content-muted mt-4">{rich(tex`Population (values 0–9): \(\mu = ${mu.toFixed(2)}\), \(\sigma = ${sigma.toFixed(2)}\)`)}</p>
       <svg viewBox={`0 0 ${W} 50`} className="w-full max-w-md mx-auto block" role="img" aria-label={`${pop} population`}>
         {weights.map((w, x) => (
           <rect key={x} x={sx(x) - 10} y={46 - (w / maxW) * 40} width="20" height={(w / maxW) * 40} className="fill-accent-500" opacity="0.6" />
@@ -115,11 +115,11 @@ export default function CLTLab() {
       </div>
       <dl className="mt-3 p-3 rounded-md bg-base-900 text-body-sm grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1" aria-live="polite">
         <dt className="text-content-muted">Sample means</dt><dd className="text-content-muted text-right">simulated</dd><dd className="text-content-muted text-right">predicted</dd>
-        <dt className="text-content-secondary">Center</dt><dd className="text-content-primary font-medium text-right">{m.toFixed(2)}</dd><dd className="text-content-primary font-medium text-right">μ = {mu.toFixed(2)}</dd>
-        <dt className="text-content-secondary">Spread (SD)</dt><dd className="text-content-primary font-medium text-right">{sd.toFixed(2)}</dd><dd className="text-content-primary font-medium text-right">σ/√n = {se.toFixed(2)}</dd>
+        <dt className="text-content-secondary">Center</dt><dd className="text-content-primary font-medium text-right">{m.toFixed(2)}</dd><dd className="text-content-primary font-medium text-right">{rich(tex`\(\mu = ${mu.toFixed(2)}\)`)}</dd>
+        <dt className="text-content-secondary">Spread (SD)</dt><dd className="text-content-primary font-medium text-right">{sd.toFixed(2)}</dd><dd className="text-content-primary font-medium text-right">{rich(tex`\(\frac{\sigma}{\sqrt{n}} = ${se.toFixed(2)}\)`)}</dd>
       </dl>
       <p className="text-caption text-content-muted mt-2">
-        With n = 1 the means just copy the population. As n grows, the means pile up around μ in a more and more normal, bell shape, and their spread shrinks, whatever the population looks like. The amber curve is the normal curve with mean μ and standard deviation σ/√n: a poor fit at n = 1, a close one by n = 30.
+        {rich(tex`With \(n = 1\) the means just copy the population. As \(n\) grows, the means pile up around \(\mu\) in a more and more normal, bell shape, and their spread shrinks, whatever the population looks like. The amber curve is the normal curve with mean \(\mu\) and standard deviation \(\frac{\sigma}{\sqrt{n}}\): a poor fit at \(n = 1\), a close one by \(n = 30\).`)}
       </p>
     </div>
   );

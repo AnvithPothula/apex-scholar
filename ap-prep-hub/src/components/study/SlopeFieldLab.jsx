@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, usePlay } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, rich, tex, usePlay } from './plot';
 
 /**
  * Slope fields and Euler's method (AP Calculus 7.3–7.5). Tap a starting point:
@@ -7,11 +7,11 @@ import { Legend, Picker, Plot, Readout, SimCard, Slider, makePlot, num, usePlay 
  * beside it in straight steps, each using the slope where it stands.
  */
 export const EQUATIONS = [
-  { id: 'x', label: 'x', f: (x) => x, note: 'The slope depends only on x, so every column of segments matches. Solutions are parabolas y = x²/2 + C.' },
-  { id: 'y', label: 'y', f: (x, y) => y, note: 'The slope depends only on y, so every row matches. Solutions are y = Ceˣ, and y = 0 is one of them.' },
-  { id: 'diff', label: 'x − y', f: (x, y) => x - y, note: 'The slope is 0 along the line y = x. Every solution settles toward the line y = x − 1.' },
-  { id: 'circle', label: '−x/y', f: (x, y) => -x / y, note: 'Solutions are parts of circles x² + y² = C. The slope is undefined on the x-axis, so a solution stops there.' },
-  { id: 'logistic', label: 'y(1 − y/3)', f: (x, y) => y * (1 - y / 3), note: 'Logistic growth with carrying capacity 3 (BC only). Solutions that start above 0 level off at y = 3, and growth is fastest at y = 1.5.' },
+  { id: 'x', label: tex`\(\frac{dy}{dx} = x\)`, f: (x) => x, note: tex`The slope depends only on \(x\), so every column of segments matches. Solutions are parabolas \(y = \frac{x^2}{2} + C\).` },
+  { id: 'y', label: tex`\(\frac{dy}{dx} = y\)`, f: (x, y) => y, note: tex`The slope depends only on \(y\), so every row matches. Solutions are \(y = Ce^x\), and \(y = 0\) is one of them.` },
+  { id: 'diff', label: tex`\(\frac{dy}{dx} = x - y\)`, f: (x, y) => x - y, note: tex`The slope is 0 along the line \(y = x\). Every solution settles toward the line \(y = x - 1\).` },
+  { id: 'circle', label: tex`\(\frac{dy}{dx} = -\frac{x}{y}\)`, f: (x, y) => -x / y, note: tex`Solutions are parts of circles \(x^2 + y^2 = C\). The slope is undefined on the \(x\)-axis, so a solution stops there.` },
+  { id: 'logistic', label: tex`\(\frac{dy}{dx} = y\left(1 - \frac{y}{3}\right)\)`, f: (x, y) => y * (1 - y / 3), note: tex`Logistic growth with carrying capacity 3 (BC only). Solutions that start above 0 level off at \(y = 3\), and growth is fastest at \(y = 1.5\).` },
 ];
 const LIM = 4;
 
@@ -74,7 +74,7 @@ export default function SlopeFieldLab({ preset = 'diff', plain = false }) {
 
   return (
     <SimCard title={plain ? 'Follow a slope field' : 'Slope fields and Euler’s method'}>
-      <Picker label="Differential equation" list={EQUATIONS.filter((q) => !plain || q.id !== 'logistic').map((q) => ({ ...q, label: `dy/dx = ${q.label}` }))} id={id} onPick={setId} />
+      <Picker label="Differential equation" list={EQUATIONS.filter((q) => !plain || q.id !== 'logistic')} id={id} onPick={setId} />
       <Plot p={P} size="max-w-sm" onPick={move} label={`Slope field with a solution through (${num(x0)}, ${num(y0)})${plain ? '' : ` and ${steps} Euler steps of size ${h}`}`}>
         {grid.map(([x, y]) => {
           const m = f(x, y);
@@ -89,21 +89,21 @@ export default function SlopeFieldLab({ preset = 'diff', plain = false }) {
       <Legend items={[['bg-primary-400', 'solution curve'], ...(plain ? [] : [['bg-warning-400', 'Euler’s method']])]} />
       <p className="text-caption text-content-muted text-center mt-1">Tap the picture to move the starting point.</p>
       <div className="grid wide:grid-cols-2 gap-x-4">
-        <Slider label="Start x₀" value={x0} text={num(x0)} min={-LIM} max={LIM - 1} step="0.5" onChange={(v) => move(v, y0)} />
-        <Slider label="Start y₀" value={y0} text={num(y0)} min={-LIM} max={LIM} step="0.5" onChange={(v) => move(x0, v)} />
+        <Slider label={tex`Start \(x_0\)`} value={x0} text={num(x0)} min={-LIM} max={LIM - 1} step="0.5" onChange={(v) => move(v, y0)} />
+        <Slider label={tex`Start \(y_0\)`} value={y0} text={num(y0)} min={-LIM} max={LIM} step="0.5" onChange={(v) => move(x0, v)} />
       </div>
       {!plain && <Slider label="Euler steps" value={steps} text={String(steps)} play={play} min="0" max={most} step="1" onChange={setN} />}
-      {!plain && <div className="mt-3"><Picker label="Step size" list={[1, 0.5, 0.25, 0.1].map((v) => ({ id: v, label: `Δx = ${v}` }))} id={h} onPick={(v) => { play.stop(); setN(Math.round((steps * h) / v)); setH(v); }} /></div>}
+      {!plain && <div className="mt-3"><Picker label="Step size" list={[1, 0.5, 0.25, 0.1].map((v) => ({ id: v, label: tex`\(\Delta x = ${v}\)` }))} id={h} onPick={(v) => { play.stop(); setN(Math.round((steps * h) / v)); setH(v); }} /></div>}
       <Readout playing={play.playing} rows={[
         ['Slope at the start', Number.isFinite(start) ? num(start, 3) : 'undefined'],
         ...(plain ? [] : [
-          [`Euler at x = ${num(ex)}`, num(ey, 4)],
-          [`Solution at x = ${num(ex)}`, reached ? num(ty, 4) : 'has already ended'],
+          [tex`Euler at \(x = ${num(ex)}\)`, num(ey, 4)],
+          [tex`Solution at \(x = ${num(ex)}\)`, reached ? num(ty, 4) : 'has already ended'],
           ...(reached ? [['Error', num(Math.abs(ey - ty), 4)]] : []),
         ]),
       ]}>
-        {!plain && last && <p>Last step: y = {num(last[1], 3)} + ({num(f(...last), 3)})({h}) = {num(ey, 3)}.</p>}
-        <p>{note}</p>
+        {!plain && last && <p>{rich(tex`Last step: \(y = ${num(last[1], 3)} + (${num(f(...last), 3)})(${h}) = ${num(ey, 3)}\).`)}</p>}
+        <p>{rich(note)}</p>
         {!plain && <p>Smaller steps stay closer to the curve, because the slope is updated more often.</p>}
       </Readout>
     </SimCard>

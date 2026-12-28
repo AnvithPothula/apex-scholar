@@ -37,7 +37,7 @@ Study packs let students learn each unit at their own pace, and also have simula
 <p align="center"><img src="docs/screenshots/study-pack-sim.jpeg" alt="A study pack with a simulation" width="80%"></p>
 
 #### Score calculators
-Every subject has an AP score calculator, with a slider for each free-response question.
+Every subject has an AP score calculator. You enter your points for each part, and a scale shows your estimated score and how many more points the next score takes.
 
 <p align="center">
   <img src="docs/screenshots/score-calculator.jpeg" alt="The AP Biology score calculator" width="49%">

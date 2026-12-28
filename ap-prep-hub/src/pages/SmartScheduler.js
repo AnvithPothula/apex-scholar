@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from
 import { Plus, Calendar, ChevronDown, ListTodo, Settings2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { addDoc, collection, query, orderBy, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
+import { addDoc, collection, query, orderBy, onSnapshot, updateDoc, doc, serverTimestamp, getDoc, setDoc } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { useConfirm } from "../contexts/ConfirmContext";
@@ -16,11 +16,13 @@ import CalendarGrid from "../components/scheduler/CalendarGrid.jsx";
 import CalendarHeader from "../components/scheduler/CalendarHeader.jsx";
 import BlackoutConflictDialog from "../components/scheduler/BlackoutConflictDialog.jsx";
 import SchedulePreviewDialog from "../components/scheduler/SchedulePreviewDialog.jsx";
+import SessionCheck from "../components/scheduler/SessionCheck.jsx";
 import OverdueTasksBanner from "../components/scheduler/OverdueTasksBanner.jsx";
 import { Button, ScrollArea, Badge, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from "../components/ui/UIComponents.jsx";
-import IntelligentScheduler from "../utils/intelligentScheduler";
-import useScheduleGeneration from "../hooks/useScheduleGeneration";
-import { syncAssignmentsToTasks } from '../services/classAssignments';
+import IntelligentScheduler, { normalizeTask } from "../utils/intelligentScheduler";
+import useScheduleGeneration, { overdueTasks } from "../hooks/useScheduleGeneration";
+import { hasEnded, KEEP_DAYS, unansweredSessions, upcoming } from '../utils/sessionProgress';
+import { removeTask, syncAssignmentsToTasks } from '../services/classAssignments';
 // Renders nothing unless the student signed in with Schoology.
 // The Settings sections the scheduler reads, opened from the header menu.
 const SCHEDULE_SETTINGS = [
@@ -101,13 +103,16 @@ export default function SmartScheduler() {
   const [aiSchedule, setAiSchedule] = useState([]);
   const [scheduler, setScheduler] = useState(null);
   const [isLoadingPreferences, setIsLoadingPreferences] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [scheduleViewMode, setScheduleViewMode] = useState('list'); // 'list' | 'week' | 'month'
   const [calendarDate, setCalendarDate] = useState(new Date());
   const [userPreferences, setUserPreferences] = useState(getDefaultSchedulerPreferences);
 
   // Initialize the IntelligentScheduler when preferences are loaded
   useEffect(() => {
-    if (userPreferences && !isLoadingPreferences) {
+    // Without the saved plan and settings there is no scheduler, so nothing
+    // can be planned and saved over them.
+    if (userPreferences && !isLoadingPreferences && !loadFailed) {
       try {
         const newScheduler = new IntelligentScheduler(userPreferences);
         // Load any saved learning history
@@ -122,7 +127,7 @@ export default function SmartScheduler() {
         setUserPreferences(getDefaultSchedulerPreferences());
       }
     }
-  }, [userPreferences, isLoadingPreferences]);
+  }, [userPreferences, isLoadingPreferences, loadFailed]);
 
 
 
@@ -182,15 +187,15 @@ export default function SmartScheduler() {
           avoidPostLunchDip: normalizedPreferences.avoidPostLunchDip,
           procrastinationBuffer: normalizedPreferences.procrastinationBuffer
         },
-        blackoutDates: normalizedPreferences.blackoutSchedule || {},
-        preferencesLastUpdated: serverTimestamp()
+        blackoutDates: normalizedPreferences.blackoutSchedule || {}
       };
       
       // Sanitize the data to prevent undefined values
       const sanitizedData = deepSanitize(dataToSave);
       
       debugLog("Data being saved (sanitized):", sanitizedData);
-      await setDoc(userDocRef, sanitizedData, { merge: true });
+      // The timestamp goes in after: deepSanitize copied it into a plain map.
+      await setDoc(userDocRef, { ...sanitizedData, preferencesLastUpdated: serverTimestamp() }, { merge: true });
       
       debugLog("✅ User preferences saved to Firebase successfully");
     } catch (error) {
@@ -213,6 +218,7 @@ export default function SmartScheduler() {
     const loadUserData = async () => {
       try {
         setIsLoadingPreferences(true);
+        setLoadFailed(false);
         
         const userDocRef = doc(db, 'users', user.uid);
         const userDocSnap = await getDoc(userDocRef);
@@ -231,9 +237,11 @@ export default function SmartScheduler() {
             setUserPreferences(prefs);
             debugLog("User preferences set:", prefs);
           } else {
-            // No preferences saved yet, use defaults and save them
-            setUserPreferences(defaultPrefs);
-            await saveUserPreferencesToFirebase(defaultPrefs);
+            // No preferences saved yet, use defaults and save them, keeping any
+            // blocked times (this used to replace them with none)
+            const prefs = normalizeSchedulerPreferences(userData);
+            setUserPreferences(prefs);
+            await saveUserPreferencesToFirebase(prefs);
             debugLog("No saved preferences, using and saving defaults:", defaultPrefs);
           }
           
@@ -246,15 +254,11 @@ export default function SmartScheduler() {
               startTime: item.startTime ? new Date(item.startTime) : null,
               endTime: item.endTime ? new Date(item.endTime) : null
             })).filter(item => {
-              // Keep items that haven't fully ended yet. The previous version
-              // filtered on `startTime > now` which dropped the session you
-              // were currently in the middle of — reload at 10am during a
-              // 9am-11am study block and the block disappeared from the
-              // calendar. Compare against endTime (falling back to startTime
-              // for legacy items that have no endTime).
+              // Ended sessions stay for a week, so the student can say whether
+              // they did them. (Legacy items may have no endTime.)
               if (!item.startTime) return false;
               const horizon = item.endTime || item.startTime;
-              return horizon > now;
+              return now - horizon < KEEP_DAYS * 864e5;
             });
             setAiSchedule(restoredSchedule);
             debugLog("Restored AI schedule:", restoredSchedule.length, "items");
@@ -271,6 +275,8 @@ export default function SmartScheduler() {
         // persist them: a failed READ says nothing about what is stored, and
         // saving here overwrote the user's real preferences and blackouts.
         setUserPreferences(getDefaultSchedulerPreferences());
+        setLoadFailed(true);
+        toast.error("Couldn't load your schedule. Reload the page to try again.");
       } finally {
         setIsLoadingPreferences(false);
         debugLog("Finished loading preferences");
@@ -278,7 +284,7 @@ export default function SmartScheduler() {
     };
     
     loadUserData();
-  }, [user, saveUserPreferencesToFirebase]);
+  }, [user, saveUserPreferencesToFirebase, toast]);
 
   // Class assignments become tasks (the listener below picks them up).
   useEffect(() => {
@@ -293,7 +299,7 @@ export default function SmartScheduler() {
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const tasksData = [];
       querySnapshot.forEach((doc) => {
-        tasksData.push({ id: doc.id, ...doc.data() });
+        if (!doc.data().removed) tasksData.push(normalizeTask({ id: doc.id, ...doc.data() })); // see removeTask
       });
       setTasks(tasksData);
       setTasksLoaded(true);
@@ -326,42 +332,39 @@ export default function SmartScheduler() {
           startTime: toSerializableDate(item.startTime),
           endTime: toSerializableDate(item.endTime)
         })),
-        learningHistory: scheduler.getLearningHistoryForSave ? scheduler.getLearningHistoryForSave() : [],
-        lastScheduleGenerated: serverTimestamp()
+        learningHistory: scheduler.getLearningHistoryForSave ? scheduler.getLearningHistoryForSave() : []
       };
       
       // Sanitize the data to prevent undefined values
       const sanitizedData = deepSanitize(dataToSave);
       
       debugLog("Schedule data being saved (sanitized):", sanitizedData);
-      await setDoc(userDocRef, sanitizedData, { merge: true });
+      await setDoc(userDocRef, { ...sanitizedData, lastScheduleGenerated: serverTimestamp() }, { merge: true });
       
       debugLog("✅ AI schedule and learning history saved to Firebase successfully");
     } catch (error) {
       console.error("❌ Error saving AI schedule to Firebase:", error);
+      toast.error("Your schedule changed here but couldn't be saved. Check your connection and try again.");
       console.error("Error code:", error.code);
       console.error("Error message:", error.message);
     }
-  }, [user, scheduler, deepSanitize]); // Fix: Add proper dependencies
+  }, [user, scheduler, deepSanitize, toast]);
 
   // Schedule generation hook — encapsulates generation, conflicts, overdue handling, auto-trigger
   const {
     isGenerating,
     blackoutConflicts,
-    showBlackoutDialog,
+    answerBlackouts,
+    answerSessions,
+    dismissBlackouts,
     overdueTasksDialog,
     newAssignmentsAvailable,
     setNewAssignmentsAvailable,
     generateIntelligentSchedule,
-    handleBlackoutOverride,
     processOverdueTaskAction,
     deletingTaskRef,
     scheduleRegenerateRef,
-    setShowBlackoutDialog,
-    setBlackoutConflicts,
-    setBlackoutOverrides,
     setOverdueTasksDialog,
-    updateIsGenerating,
     schedulePreview,
     confirmSchedulePreview,
     cancelSchedulePreview,
@@ -369,12 +372,10 @@ export default function SmartScheduler() {
     tasks,
     setTasks,
     scheduler,
-    userPreferences,
     aiSchedule,
     setAiSchedule,
     user,
     isModalOpen,
-    isLoadingPreferences,
     saveAiScheduleToFirebase,
   });
 
@@ -384,18 +385,21 @@ export default function SmartScheduler() {
       console.error("Cannot remove completed items: No user authenticated");
       return;
     }
+    const completedTaskIds = [...doneTaskIds];
+    const count = completedTaskIds.length;
+    if (!count) {
+      toast.info('No completed tasks to remove.');
+      return;
+    }
+    const ok = await confirm({ title: `Remove ${count} completed ${count === 1 ? 'task' : 'tasks'}?`, message: 'Completed work is deleted for good, along with its sessions.', confirmText: 'Remove' });
+    if (!ok) return;
     
     try {
-      // Get completed task IDs
-      const completedTaskIds = tasks
-        .filter(task => task && task.is_completed)
-        .map(task => task.id)
-        .filter(Boolean);
       
       // Remove completed tasks from Firebase
       for (const taskId of completedTaskIds) {
         try {
-          await deleteDoc(doc(db, "users", user.uid, "tasks", taskId));
+          await removeTask(user.uid, tasks.find((t) => t.id === taskId));
         } catch (error) {
           console.error(`Error deleting task ${taskId}:`, error);
         }
@@ -416,37 +420,12 @@ export default function SmartScheduler() {
     }
   };
 
-  // Refresh entire schedule
-  // Clearing alone left an empty schedule, though the dialog promised a new
-  // one. Generation reads the schedule from its closure, so it runs once the
-  // cleared schedule has rendered rather than straight after setAiSchedule.
-  const [rebuildPending, setRebuildPending] = useState(false);
-  useEffect(() => {
-    if (rebuildPending && Array.isArray(aiSchedule) && aiSchedule.length === 0) {
-      setRebuildPending(false);
-      generateIntelligentSchedule(false);
-    }
-  }, [rebuildPending, aiSchedule, generateIntelligentSchedule]);
-
   const refreshSchedule = async () => {
-    // Generation won't run past overdue tasks, so clearing now would leave
-    // the student with no schedule at all.
-    if (overdueTasksDialog.tasks.length) {
-      toast.warning("Some tasks are past their deadline. Reschedule or remove them first, then rebuild.");
-      document.getElementById('overdue-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    const ok = await confirm({ title: 'Rebuild your schedule?', message: 'This clears every planned session and builds a new plan from your tasks.', confirmText: 'Rebuild' });
-    if (ok) {
-      try {
-        setAiSchedule([]);
-        await saveAiScheduleToFirebase([]);
-        setRebuildPending(true);
-        debugLog("✅ Schedule refreshed and saved to Firebase");
-      } catch (error) {
-        console.error("Error refreshing schedule:", error);
-      }
-    }
+    // Planning stops at overdue tasks (and says so), so don't ask first.
+    const ok = overdueTasks(tasks).length > 0
+      || await confirm({ title: 'Rebuild your schedule?', message: 'This clears every planned session and builds a new plan from your tasks.', confirmText: 'Rebuild' });
+    // Through the ref: the plan may have changed while the dialog was open.
+    if (ok) scheduleRegenerateRef.current({ rebuild: true });
   };
 
   const handleToggleTaskComplete = async (task) => {
@@ -467,7 +446,7 @@ export default function SmartScheduler() {
     if (ok) {
       deletingTaskRef.current = taskId;
       try {
-        await deleteDoc(doc(db, "users", user.uid, "tasks", taskId));
+        await removeTask(user.uid, tasks.find((t) => t.id === taskId));
 
         const nextSchedule = (Array.isArray(aiSchedule) ? aiSchedule : [])
           .filter(item => item && item.taskId !== taskId);
@@ -477,9 +456,7 @@ export default function SmartScheduler() {
         // Trigger schedule regeneration after deletion
         debugLog("🔄 Task deleted, regenerating schedule...");
         setTimeout(() => {
-          if (scheduleRegenerateRef.current) {
-            scheduleRegenerateRef.current(false);
-          }
+          scheduleRegenerateRef.current?.({ quiet: true });
         }, 500);
         
       } catch (error) {
@@ -506,14 +483,20 @@ export default function SmartScheduler() {
 
   const handleSaveTask = async (taskData) => {
     try {
+      // Only what the plan is built from replans the task. Fixing a typo in the
+      // name used to throw its sessions away.
+      const replan = editingTask && (
+        ['type', 'difficulty', 'estimated_time', 'priority'].some((k) => taskData[k] !== (editingTask[k] ?? (k === 'priority' ? 'medium' : undefined)))
+        || format(taskData.deadline, 'yyyy-MM-dd HH:mm') !== (editingTask.deadline && format(editingTask.deadline.toDate?.() || new Date(editingTask.deadline), 'yyyy-MM-dd HH:mm')));
       if (editingTask) {
         await updateDoc(doc(db, "users", user.uid, "tasks", editingTask.id), taskData);
-
+      }
+      if (replan) {
         const nextSchedule = (Array.isArray(aiSchedule) ? aiSchedule : [])
-          .filter(item => item && item.taskId !== editingTask.id);
+          .filter(item => item && (item.taskId !== editingTask.id || hasEnded(item)));
         setAiSchedule(nextSchedule);
         await saveAiScheduleToFirebase(nextSchedule);
-      } else {
+      } else if (!editingTask) {
         await addDoc(collection(db, "users", user.uid, "tasks"), {
           ...taskData,
           created_at: serverTimestamp(),
@@ -522,11 +505,9 @@ export default function SmartScheduler() {
       }
       setIsModalOpen(false);
 
-      if (editingTask) {
+      if (replan) {
         setTimeout(() => {
-          if (scheduleRegenerateRef.current) {
-            scheduleRegenerateRef.current(false);
-          }
+          scheduleRegenerateRef.current?.({ quiet: true });
         }, 750);
       }
     } catch (error) {
@@ -540,15 +521,17 @@ export default function SmartScheduler() {
     const safeSchedule = Array.isArray(aiSchedule) ? aiSchedule : [];
     // A task deleted on another device (or by a sync) left its sessions on the
     // calendar until the next rebuild; skip sessions whose task is gone.
-    const liveIds = tasksLoaded ? new Set(tasks.map((t) => t.id)) : null;
+    const live = tasksLoaded ? new Map(tasks.map((t) => [t.id, t])) : null;
     const grouped = {};
     safeSchedule.forEach(item => {
       if (!item || !item.startTime) return;
-      if (liveIds && item.taskId && !liveIds.has(item.taskId)) return;
+      const source = live && live.get(item.taskId);
+      if (live && item.taskId && !source) return;
       const itemDate = item.startTime instanceof Date ? item.startTime : new Date(item.startTime);
       const key = format(itemDate, 'yyyy-MM-dd');
       if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(item);
+      // The task's name now, not when it was planned.
+      grouped[key].push(source ? { ...item, task: source.name, subject: source.subject } : item);
     });
     // Sessions added after a rebuild (a new task, a reschedule) were appended,
     // so a 7 AM session could list after 11:45 AM on the same day.
@@ -556,8 +539,8 @@ export default function SmartScheduler() {
     return grouped;
   }, [aiSchedule, tasks, tasksLoaded]);
 
-  // Sessions of a finished task show as done; nothing ever set item.completed,
-  // so they used to look like work still to do.
+  // Sessions of a finished task show as done, whether or not each one was
+  // answered for (item.completed).
   const doneTaskIds = useMemo(() => new Set(tasks.filter((t) => t.is_completed).map((t) => t.id)), [tasks]);
 
   // Adapter for CalendarGrid: returns schedule items for a given date
@@ -605,9 +588,9 @@ export default function SmartScheduler() {
     // both lists into nested scroll boxes.
     <div className="md:h-[calc(100dvh-4rem)] flex flex-col md:flex-row bg-base-950">
       <div className="w-full md:w-72 lg:w-80 md:border-r border-b md:border-b-0 border-border flex flex-col bg-base-850">
-        <div className="p-4 sm:p-6 border-b border-border bg-base-850">
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <h1 className="text-xl sm:text-2xl font-bold font-display text-content-primary">Scheduler</h1>
+        <div className="p-4 sm:p-6 md:px-4 lg:px-6 border-b border-border bg-base-850">
+          <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+            <h1 className="text-xl sm:text-2xl md:text-xl lg:text-2xl font-bold font-display text-content-primary">Scheduler</h1>
             <div className="flex items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger>
@@ -645,7 +628,7 @@ export default function SmartScheduler() {
                   </div>
                   <div className="ml-3">
                     <p className="text-sm text-content-primary">
-                      New assignments came in from your class calendar.
+                      You have new tasks that aren't in your plan yet.
                       <span className="block text-xs text-content-secondary mt-1">
                         Press “Plan my week” to include them.
                       </span>
@@ -653,6 +636,8 @@ export default function SmartScheduler() {
                   </div>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Dismiss"
                   onClick={() => setNewAssignmentsAvailable(false)}
                   className="flex-shrink-0 ml-3 text-content-muted hover:text-content-secondary"
                 >
@@ -666,7 +651,7 @@ export default function SmartScheduler() {
           
           <Button 
             className="w-full mb-2 bg-content-primary text-base-950 hover:opacity-90 text-xs sm:text-sm py-2 sm:py-3" 
-            onClick={() => generateIntelligentSchedule(false)}
+            onClick={() => generateIntelligentSchedule()}
             disabled={isLoadingPreferences || !scheduler || isGenerating}
           >
             <span className="truncate">
@@ -757,7 +742,7 @@ export default function SmartScheduler() {
       </div>
 
       {/* Main schedule view - responsive */}
-      <div className="flex-1 bg-base-950 min-h-0">
+      <div className="flex-1 min-w-0 bg-base-950 min-h-0">
         <div className="p-4 sm:p-6 h-full flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
             <h3 className="text-lg sm:text-xl font-semibold font-display text-content-primary whitespace-nowrap">Your schedule</h3>
@@ -767,7 +752,7 @@ export default function SmartScheduler() {
               {(tasks.length > 0 || (Array.isArray(aiSchedule) && aiSchedule.length > 0)) && (
                 <>
                   <span className="text-xs sm:text-sm text-content-muted mr-2 whitespace-nowrap">
-                    {(() => { const n = Object.values(scheduleByDay).flat().filter(item => !item.completed && !doneTaskIds.has(item.taskId)).length; return `${n} ${n === 1 ? 'session' : 'sessions'}`; })()}
+                    {(() => { const n = upcoming(Object.values(scheduleByDay).flat()).filter(item => !item.completed && !doneTaskIds.has(item.taskId)).length; return `${n} ${n === 1 ? 'session' : 'sessions'}`; })()}
                   </span>
                   <div className="flex rounded-md border border-border overflow-hidden">
                     {['list', 'week', 'month'].map(mode => (
@@ -801,6 +786,8 @@ export default function SmartScheduler() {
             />
           )}
 
+          {tasksLoaded && <SessionCheck sessions={unansweredSessions(aiSchedule, tasks)} onAnswer={answerSessions} />}
+
           {isLoadingPreferences ? (
             <div className="flex items-center justify-center h-40 sm:h-64">
               <div className="text-center">
@@ -808,7 +795,7 @@ export default function SmartScheduler() {
                 <p className="text-content-muted text-sm">Loading your preferences...</p>
               </div>
             </div>
-          ) : scheduleViewMode === 'list' && (!Array.isArray(aiSchedule) || aiSchedule.length === 0) ? (
+          ) : scheduleViewMode === 'list' && upcoming(aiSchedule).length === 0 ? (
             <div className="text-center py-12 sm:py-16">
               <h4 className="text-base sm:text-lg font-medium text-content-secondary mb-2">No schedule yet</h4>
               {tasks.length === 0 ? (
@@ -822,11 +809,13 @@ export default function SmartScheduler() {
                     Create Your First Task
                   </Button>
                 </div>
+              ) : tasks.length === doneTaskIds.size ? (
+                <p className="text-content-muted text-sm">All your tasks are done.</p>
               ) : (
                 <div>
-                  <p className="text-content-muted text-sm mb-4">You have {tasks.length} task{tasks.length !== 1 ? 's' : ''} ready to schedule</p>
+                  <p className="text-content-muted text-sm mb-4">You have {tasks.length - doneTaskIds.size} task{tasks.length - doneTaskIds.size !== 1 ? 's' : ''} ready to schedule</p>
                   <Button
-                    onClick={() => generateIntelligentSchedule(false)}
+                    onClick={() => generateIntelligentSchedule()}
                     disabled={isLoadingPreferences || !scheduler}
                     className="bg-content-primary text-base-950 hover:opacity-90"
                   >
@@ -864,15 +853,11 @@ export default function SmartScheduler() {
                           {daySchedule.map((item, index) => {
                             if (!item) return null;
 
-                            const safeSchedule = Array.isArray(aiSchedule) ? aiSchedule : [];
-                            const scheduleIndex = safeSchedule.findIndex(s => s === item);
-                            const uniqueKey = scheduleIndex >= 0 ? scheduleIndex : `item-${dayIndex}-${index}`;
-
                             const done = item.completed || doneTaskIds.has(item.taskId);
                             return (
                               <button
                                 type="button"
-                                key={uniqueKey}
+                                key={item.id || index}
                                 onClick={() => handleScheduleItemClick(item)}
                                 className={`w-full text-left pl-3 border-l-4 border-content-muted hover:bg-base-800 ${done ? 'opacity-60' : ''}`}
                                 style={{ borderLeftColor: classColor(item.subject) || undefined }}
@@ -893,9 +878,10 @@ export default function SmartScheduler() {
                                       {item.duration && ` (${item.duration} min)`}
                                     </p>
                                     {item.subject && <p className="text-xs text-content-secondary truncate">{item.subject}</p>}
+                                    {item.missed && <Badge variant="outline" className="text-xs mt-1">Missed</Badge>}
                                     {item.blackoutOverride && (
                                       <Badge variant="outline" className="text-xs text-warning-400 border-warning-400 mt-1">
-                                        Override: {item.overriddenBlackout?.name || 'Unknown Blackout'}
+                                        During {item.overriddenBlackout?.name || 'blocked time'}
                                       </Badge>
                                     )}
                                   </div>
@@ -938,18 +924,8 @@ export default function SmartScheduler() {
       </div>
 
       {/* Blackout Override Dialog */}
-      {showBlackoutDialog && (
-        <BlackoutConflictDialog
-          conflicts={blackoutConflicts}
-          onOverride={handleBlackoutOverride}
-          onOverrideAll={() => blackoutConflicts.forEach(c => handleBlackoutOverride(c, true))}
-          onKeepBlackouts={() => {
-            setShowBlackoutDialog(false);
-            setBlackoutConflicts([]);
-            setBlackoutOverrides([]);
-            updateIsGenerating(false);
-          }}
-        />
+      {blackoutConflicts.length > 0 && (
+        <BlackoutConflictDialog conflicts={blackoutConflicts} onAnswer={answerBlackouts} onClose={dismissBlackouts} />
       )}
 
       {/* Schedule Preview/Diff Dialog */}
@@ -962,12 +938,10 @@ export default function SmartScheduler() {
         />
       )}
 
-      <TaskModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveTask}
-        task={editingTask}
-      />
+      {/* Mounted only while open, so a second new task starts from a blank form. */}
+      {isModalOpen && (
+        <TaskModal isOpen onClose={() => setIsModalOpen(false)} onSave={handleSaveTask} task={editingTask} />
+      )}
     </div>
   );
 }

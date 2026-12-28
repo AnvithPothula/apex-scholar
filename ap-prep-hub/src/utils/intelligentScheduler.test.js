@@ -427,7 +427,7 @@ describe('IntelligentScheduler', () => {
     });
 
     it('should calculate optimal durations based on task type', () => {
-      expect(scheduler.COGNITIVE_CONSTANTS.OPTIMAL_SESSION_DURATIONS).toBeDefined();
+      expect(scheduler.COGNITIVE_CONSTANTS.SESSION_MINUTES).toBe(50);
     });
   });
 });

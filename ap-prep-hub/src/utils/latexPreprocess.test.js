@@ -234,6 +234,12 @@ describe('money (escaped dollars)', () => {
 });
 
 describe('bare currency in prose', () => {
+  it('leaves a list that starts with a number as maths', () => {
+    const list = String.raw`| $0, \lambda, 2\lambda, \ldots$ | in step |`;
+    expect(preprocessContent(list)).toContain(String.raw`$0, \lambda, 2\lambda, \ldots$`);
+    expect(preprocessContent(String.raw`It costs $5, and $\frac{1}{2}$ of that is tax.`)).toContain('\\$5, and $');
+  });
+
   it('keeps "$100 is the fixed cost" as text', () => {
     expect(preprocessContent('Part (b): $100 is the fixed cost.')).toBe('Part (b): \\$100 is the fixed cost.');
     expect(preprocessContent('from $50 billion to $200 billion')).toBe('from \\$50 billion to \\$200 billion');

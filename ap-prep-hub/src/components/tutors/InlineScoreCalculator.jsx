@@ -1,9 +1,10 @@
 import React, { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calculator, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { getScoreModel, slugFor } from '../../constants/apScoreModels';
 import { computeComposite, compositeToScore, pointsToNextScore, clampRawsForModel } from '../../utils/apScore';
 import { createPageUrl } from '../../utils/helpers';
+import { ScoreScale, PointsInput, sectionSummary } from '../score/ScoreScale';
 
 /**
  * A live score calculator embedded in a tutor answer.
@@ -56,63 +57,24 @@ export default function InlineScoreCalculator({ spec }) {
     setRaws((prev) => ({ ...prev, [id]: n }));
   };
 
-  const { composite, compositeMax } = computeComposite(model, raws);
-  const score = compositeToScore(model, composite);
-  const next = pointsToNextScore(model, composite);
-  const scoreColor = score >= 4 ? 'text-success-400' : score === 3 ? 'text-warning-400' : 'text-error-400';
+  const { composite, compositeMax, sections } = computeComposite(model, raws);
+  const result = { composite, compositeMax, score: compositeToScore(model, composite), next: pointsToNextScore(model, composite) };
+  const entered = Object.values(raws).some((v) => v !== undefined && v !== '');
 
   return (
-    <div className="my-3 rounded-lg border border-border-strong bg-base-900 p-3 not-prose">
-      <div className="flex items-center gap-2 mb-3">
-        <Calculator className="w-4 h-4 text-primary-400 shrink-0" strokeWidth={1.5} />
-        <span className="text-sm font-medium text-content-primary">{model.label} score estimate</span>
-      </div>
+    <div className="my-3 rounded-lg border border-border-strong bg-base-900 p-4 not-prose">
+      <p className="mb-2 font-display text-base font-bold text-content-primary">{model.label}</p>
+      <ScoreScale model={model} result={result} raws={raws} entered={entered} compact />
 
-      <div className="space-y-3">
-        {model.sections.map((s) => (
-          <div key={s.id}>
-            <div className="flex items-baseline justify-between gap-2 mb-1">
-              <label htmlFor={`${uid}-${s.id}`} className="text-xs text-content-secondary">{s.label}</label>
-              <span className="text-xs text-content-muted shrink-0">out of {s.maxRaw}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="range"
-                min="0"
-                max={s.maxRaw}
-                step="1"
-                aria-label={`${s.label} slider`}
-                value={Number(raws[s.id]) || 0}
-                onChange={(e) => setRaw(s.id, e.target.value)}
-                className="flex-1 min-w-0 accent-primary-400 cursor-pointer"
-              />
-              <input
-                id={`${uid}-${s.id}`}
-                type="number"
-                min="0"
-                max={s.maxRaw}
-                inputMode="numeric"
-                value={raws[s.id] ?? ''}
-                onChange={(e) => setRaw(s.id, e.target.value)}
-                placeholder="0"
-                className="w-16 shrink-0 bg-base-800 border border-border-strong rounded-md p-1.5 text-sm text-content-primary text-right focus:outline-none focus:ring-2 focus:ring-content-muted"
-              />
-            </div>
+      {sections.map((s) => (
+        <div key={s.id} className="mt-3 border-t border-border-strong pt-3">
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+            <label htmlFor={`${uid}-${s.id}`} className="text-sm font-semibold text-content-primary">{s.label}</label>
+            <span className="text-xs text-content-secondary">{sectionSummary(s, model)}</span>
           </div>
-        ))}
-      </div>
-
-      <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-3">
-        <div>
-          <span className={`text-2xl font-bold ${scoreColor}`}>{score}</span>
-          <span className="text-xs text-content-muted ml-2">
-            {Math.round(composite)}/{compositeMax}
-          </span>
+          <PointsInput id={`${uid}-${s.id}`} label={s.label} max={s.maxRaw} value={raws[s.id]} onChange={(v) => setRaw(s.id, v)} />
         </div>
-        <p className="text-xs text-content-muted text-right">
-          {next ? `${next.pointsNeeded} more for a ${next.nextScore}` : 'Top band'}
-        </p>
-      </div>
+      ))}
 
       <p className="text-xs text-content-muted mt-2">
         This is an estimate. College Board does not publish its cut points.{' '}

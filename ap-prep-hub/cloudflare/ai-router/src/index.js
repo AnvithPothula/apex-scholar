@@ -315,12 +315,14 @@ export const GUEST_TASKS = new Set(['tutorChat', '']);
 
 const JWKS_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-let jwksCache = { keys: null, expires: 0 };
+const APP_CHECK_JWKS_URL = 'https://firebaseappcheck.googleapis.com/v1/jwks';
+const jwksCache = new Map(); // url -> { keys, expires }
 
-async function jwksKeys() {
-  if (jwksCache.keys && Date.now() < jwksCache.expires) return jwksCache.keys;
+async function jwksKeys(url) {
+  const cached = jwksCache.get(url);
+  if (cached && Date.now() < cached.expires) return cached.keys;
   try {
-    const res = await fetch(JWKS_URL);
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`JWKS ${res.status}`);
     const { keys } = await res.json();
     // Google rotates these on its own schedule and publishes the lifetime in
@@ -328,13 +330,13 @@ async function jwksKeys() {
     const maxAge = Number(
       (/(?:^|,)\s*max-age=(\d+)/.exec(res.headers.get('cache-control') || '') || [])[1] || 3600
     );
-    jwksCache = { keys, expires: Date.now() + maxAge * 1000 };
+    jwksCache.set(url, { keys, expires: Date.now() + maxAge * 1000 });
     return keys;
   } catch (err) {
     // A JWKS blip must not demote every signed-in student to the guest tier
     // (that reads as "practice tests are broken"). Stale keys beat no keys:
     // Google keeps retired keys serving for far longer than this cache.
-    if (jwksCache.keys) return jwksCache.keys;
+    if (cached) return cached.keys;
     throw err;
   }
 }
@@ -371,21 +373,36 @@ export function verifyClaims(header, payload, projectId, nowSec) {
   return null;
 }
 
-/** Verified uid, or null. Never throws — a failure is just "not signed in". */
-async function verifyIdToken(token, projectId) {
+/**
+ * The same, for a Firebase App Check pass: proof that the request came from the
+ * site in a real browser. Google's rules for checking one:
+ * https://firebase.google.com/docs/app-check/custom-resource-backend
+ */
+export function appCheckClaims(header, payload, projectNumber, nowSec) {
+  if (!projectNumber) return 'no project number configured';
+  if (!header || header.alg !== 'RS256' || !header.kid) return 'bad header';
+  if (!payload || !Array.isArray(payload.aud) || !payload.aud.includes(`projects/${projectNumber}`)) return 'wrong audience';
+  if (payload.iss !== `https://firebaseappcheck.googleapis.com/${projectNumber}`) return 'wrong issuer';
+  if (!(Number(payload.exp) > nowSec - 60)) return 'expired';
+  return null;
+}
+
+/** { payload } for a good Google-signed token, otherwise { error }. Never throws. */
+async function verifyJwt(token, claimsError, jwksUrl) {
   const parts = String(token || '').split('.');
-  if (parts.length !== 3) return null;
+  if (parts.length !== 3) return { error: 'malformed' };
   let header, payload;
   try {
     header = b64urlJson(parts[0]);
     payload = b64urlJson(parts[1]);
-  } catch { return null; }
-  if (verifyClaims(header, payload, projectId, Math.floor(Date.now() / 1000))) return null;
+  } catch { return { error: 'malformed' }; }
+  const bad = claimsError(header, payload, Math.floor(Date.now() / 1000));
+  if (bad) return { error: bad };
 
   let keys;
-  try { keys = await jwksKeys(); } catch { return null; }
+  try { keys = await jwksKeys(jwksUrl); } catch { return { error: 'keys unavailable' }; }
   const jwk = keys.find((k) => k.kid === header.kid);
-  if (!jwk) return null;
+  if (!jwk) return { error: 'unknown key' };
   try {
     const key = await crypto.subtle.importKey(
       'jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']
@@ -396,8 +413,21 @@ async function verifyIdToken(token, projectId) {
       b64urlBytes(parts[2]),
       new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
     );
-    return ok ? payload.sub : null;
-  } catch { return null; }
+    return ok ? { payload } : { error: 'bad signature' };
+  } catch { return { error: 'bad signature' }; }
+}
+
+/** Verified uid, or null: a failure is just "not signed in". */
+async function verifyIdToken(token, projectId) {
+  const { payload } = await verifyJwt(token, (h, p, now) => verifyClaims(h, p, projectId, now), JWKS_URL);
+  return payload ? payload.sub : null;
+}
+
+/** 'ok', 'missing', or why the App Check pass is no good. */
+async function checkAppPass(pass, projectNumber) {
+  if (typeof pass !== 'string' || !pass) return 'missing';
+  const { error } = await verifyJwt(pass, (h, p, now) => appCheckClaims(h, p, projectNumber, now), APP_CHECK_JWKS_URL);
+  return error || 'ok';
 }
 
 // ---------------------------------------------------------------------------
@@ -978,6 +1008,20 @@ export default {
     // even a free hit off someone else's answer.
     const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get('authorization') || '');
     const uid = bearer ? await verifyIdToken(bearer[1], env.FIREBASE_PROJECT_ID) : null;
+
+    // The App Check pass travels in the body, not a header: a header this Worker
+    // didn't list for CORS yet would make browsers block every AI request.
+    // APP_CHECK "log" only counts requests without a good pass; "require" also
+    // refuses them. If Google's keys can't be fetched, nobody is refused: that
+    // is our problem, and a script can't cause it.
+    if (env.APP_CHECK === 'log' || env.APP_CHECK === 'require') {
+      const pass = await checkAppPass(payload.appCheck, env.FIREBASE_PROJECT_NUMBER);
+      const refuse = env.APP_CHECK === 'require' && pass !== 'ok' && pass !== 'keys unavailable';
+      console.log({ appCheck: pass, refused: refuse, tier: uid ? 'user' : 'guest', task: task || 'none' });
+      if (refuse) {
+        return json({ error: "We couldn't confirm you're using a real browser. A school filter or an extension may be blocking Google reCAPTCHA. Reload the page, or try another network or browser." }, 403, headers);
+      }
+    }
     if (!uid) {
       // An unverified caller is a guest — whether that's a real visitor on the
       // tutor page or someone who lifted the app token out of the bundle. Same

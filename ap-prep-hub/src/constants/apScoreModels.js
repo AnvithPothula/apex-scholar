@@ -697,6 +697,17 @@ export function getScoreModel(subject) {
 
 export const MODELLED_SUBJECTS = Object.keys(AP_SCORE_MODELS);
 
+/** The same subjects by area, for the start page, the menu and the link list. */
+export const SUBJECT_GROUPS = [
+  ['Math', ['AP Calculus AB', 'AP Calculus BC', 'AP Precalculus', 'AP Statistics']],
+  ['Science', ['AP Biology', 'AP Chemistry', 'AP Environmental Science', 'AP Physics 1: Algebra-Based', 'AP Physics 2: Algebra-Based', 'AP Physics C: Mechanics', 'AP Physics C: Electricity and Magnetism']],
+  ['English', ['AP English Language and Composition', 'AP English Literature and Composition']],
+  ['History and social studies', ['AP U.S. History', 'AP World History: Modern', 'AP European History', 'AP African American Studies', 'AP Human Geography', 'AP U.S. Government and Politics', 'AP Comparative Government and Politics', 'AP Macroeconomics', 'AP Microeconomics', 'AP Psychology']],
+  ['Computer science and business', ['AP Computer Science A', 'AP Computer Science Principles', 'AP Cybersecurity', 'AP Business with Personal Finance']],
+  ['Languages', ['AP Spanish Language and Culture', 'AP Spanish Literature and Culture', 'AP French Language and Culture', 'AP German Language and Culture', 'AP Italian Language and Culture', 'AP Chinese Language and Culture', 'AP Japanese Language and Culture', 'AP Latin']],
+  ['Arts', ['AP Art History', 'AP Music Theory']],
+];
+
 /** Calculator slugs used before they matched Learn's (constants/subjects).
  *  Old links redirect to the current slug (public/_redirects in production,
  *  ScoreCalculator in the app). */

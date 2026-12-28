@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Share2, Download, X } from 'lucide-react';
 import {
-  CARD_W, CARD_H, scoreColor, scoreCardLines, shareCaption, scoreCardFilename,
+  CARD_W, CARD_H, scoreCardLines, shareCaption, scoreCardFilename,
 } from '../../utils/scoreCard';
+import { bandEdges } from '../../utils/apScore';
 
 /**
  * Draws the shareable card.
@@ -11,7 +12,7 @@ import {
  * is identical on every device, which matters when the thing being shared is a
  * number a student is claiming about themselves.
  */
-function draw(ctx, lines) {
+function draw(ctx, lines, { model, composite }) {
   const C = {
     bg: '#0a0a0a', card: '#171717', border: '#2e2e2e',
     text: '#ededef', secondary: '#a0a0a8', muted: '#7d7d86', teal: '#2dd4bf',
@@ -40,41 +41,49 @@ function draw(ctx, lines) {
   const cx = CARD_W / 2;
   ctx.textAlign = 'center';
 
-  ctx.fillStyle = C.teal;
-  ctx.font = '600 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillText('APEX SCHOLAR', cx, 190);
-
+  const display = "'Plus Jakarta Sans', system-ui, sans-serif";
+  const body = "'Source Sans 3', system-ui, sans-serif";
   ctx.fillStyle = C.text;
-  ctx.font = '700 56px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  wrap(ctx, lines.subject, cx, 290, w - 120, 66);
+  ctx.font = `700 56px ${display}`;
+  wrap(ctx, lines.subject, cx, 190, w - 120, 66);
 
-  ctx.fillStyle = scoreColor(lines.score);
-  ctx.font = '800 300px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillText(String(lines.score), cx, 640);
+  ctx.font = `800 300px ${display}`;
+  ctx.fillText(String(lines.score), cx, 570);
 
   ctx.fillStyle = C.secondary;
-  ctx.font = '500 40px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillText(lines.verdict, cx, 710);
+  ctx.font = `500 40px ${body}`;
+  ctx.fillText(lines.verdict, cx, 640);
 
-  ctx.fillStyle = C.muted;
-  ctx.font = '400 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillText(`${lines.composite}  ·  ${lines.percent}`, cx, 775);
-
-  if (lines.next) {
+  // The same scale as the calculator: five bands at the cut points, filled to the composite.
+  const edges = bandEdges(model);
+  const left = pad + 70, width = w - 140, top = 730, height = 44;
+  const at = (v) => left + (v / model.compositeMax) * width;
+  for (let i = 0; i < 5; i += 1) {
+    const from = at(edges[i]) + (i ? 3 : 0), to = at(edges[i + 1]) - (i < 4 ? 3 : 0);
+    ctx.fillStyle = C.border;
+    ctx.fillRect(from, top, to - from, height);
     ctx.fillStyle = C.teal;
-    ctx.font = '500 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-    ctx.fillText(lines.next, cx, 840);
+    ctx.fillRect(from, top, Math.max(0, Math.min(to, at(composite)) - from), height);
+    ctx.fillStyle = i + 1 === lines.score ? C.text : C.muted;
+    ctx.font = `700 32px ${display}`;
+    ctx.fillText(String(i + 1), (from + to) / 2, top - 16);
   }
+  ctx.fillStyle = C.text;
+  ctx.fillRect(at(composite) - 4, top - 9, 8, height + 18);
+
+  ctx.fillStyle = C.secondary;
+  ctx.font = `500 36px ${body}`;
+  ctx.fillText(lines.next ? `${lines.composite}, ${lines.next}` : lines.composite, cx, 840);
 
   // The disclaimer sits INSIDE the frame, above the wordmark, so a crop that
   // removes it also removes the score.
   ctx.fillStyle = C.muted;
-  ctx.font = '400 26px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  wrap(ctx, lines.disclaimer, cx, 935, w - 140, 34);
+  ctx.font = `400 28px ${body}`;
+  wrap(ctx, lines.disclaimer, cx, 910, w - 140, 36);
 
   ctx.fillStyle = C.secondary;
-  ctx.font = '500 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  ctx.fillText('apex-scholar.com', cx, 1005);
+  ctx.font = `600 32px ${display}`;
+  ctx.fillText('apex-scholar.com', cx, 990);
 }
 
 /** Long subject names ("AP English Language and Composition") must not clip. */
@@ -104,8 +113,8 @@ export default function ScoreCard({ subject, result, onClose }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !lines) return;
-    draw(canvas.getContext('2d'), lines);
-  }, [lines]);
+    draw(canvas.getContext('2d'), lines, result);
+  }, [lines, result]);
 
   const toBlob = useCallback(
     () => new Promise((resolve) => canvasRef.current.toBlob(resolve, 'image/png')),

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num } from './plot';
+import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, rich, tex } from './plot';
 import { normalCdf } from './PowerLab';
 
 /**
@@ -40,8 +40,8 @@ function Normal() {
       </Plot>
       <p className="text-caption text-content-muted text-center mt-1">Dashed lines: the mean (in color) and 1, 2 and 3 standard deviations either side.</p>
       <div className="grid wide:grid-cols-2 gap-x-4">
-        <Slider label="Mean μ" value={mu} text={num(mu)} min="58" max="70" step="0.5" onChange={setMu} />
-        <Slider label="Standard deviation σ" value={sigma} text={num(sigma)} min="2" max="4" step="0.5" onChange={setSigma} />
+        <Slider label={tex`Mean \(\mu\)`} value={mu} text={num(mu)} min="58" max="70" step="0.5" onChange={setMu} />
+        <Slider label={tex`Standard deviation \(\sigma\)`} value={sigma} text={num(sigma)} min="2" max="4" step="0.5" onChange={setSigma} />
         <Slider label="From" value={lo} text={num(lo)} min="46" max="83" step="0.5" onChange={(v) => setEnds([v, Math.max(v, hi)])} />
         <Slider label="To" value={hi} text={num(hi)} min="46" max="83" step="0.5" onChange={(v) => setEnds([Math.min(v, lo), v])} />
       </div>
@@ -49,14 +49,14 @@ function Normal() {
         {[1, 2, 3].map((q) => <button key={q} type="button" aria-pressed={within === q} onClick={() => width(q)} className={btn(within === q)}>Within {q} SD</button>)}
       </div>
       <Readout rows={[
-        [`z for ${num(lo)}: (${num(lo)} − ${num(mu)})/${num(sigma)}`, num(zl)],
-        [`z for ${num(hi)}: (${num(hi)} − ${num(mu)})/${num(sigma)}`, num(zh)],
+        [tex`\(z\) for ${num(lo)}: \(\frac{${num(lo)} - ${num(mu)}}{${num(sigma)}}\)`, num(zl)],
+        [tex`\(z\) for ${num(hi)}: \(\frac{${num(hi)} - ${num(mu)}}{${num(sigma)}}\)`, num(zh)],
         ['Shaded proportion', pct(area)],
         [`Below ${num(hi)}`, pct(normalCdf(zh))],
         [`Above ${num(hi)}`, pct(1 - normalCdf(zh))],
       ]}>
-        <p>{within ? `This is the empirical rule: about ${['68%', '95%', '99.7%'][within - 1]} of a normal distribution lies within ${within} standard deviation${within > 1 ? 's' : ''} of the mean, whatever μ and σ are.`
-          : 'Change μ or σ and the z-scores move with them. Only the z-scores decide the area.'}</p>
+        <p>{rich(within ? tex`This is the empirical rule: about ${['68%', '95%', '99.7%'][within - 1]} of a normal distribution lies within ${within} standard deviation${within > 1 ? 's' : ''} of the mean, whatever \(\mu\) and \(\sigma\) are.`
+          : tex`Change \(\mu\) or \(\sigma\) and the \(z\)-scores move with them. Only the \(z\)-scores decide the area.`)}</p>
       </Readout>
     </>
   );
@@ -76,10 +76,10 @@ function Binomial() {
   const bar = Math.max(1.5, w.X(1) - w.X(0) - (n > 30 ? 1 : 3));
   const setTrials = (v) => { setN(v); setEnds([Math.min(lo, v), Math.min(hi, v)]); };
   const large = mu >= 10 && n * (1 - p) >= 10;
-  const event = lo === hi ? `P(X = ${lo})` : lo === 0 ? `P(X ≤ ${hi})` : hi === n ? `P(X ≥ ${lo})` : `P(${lo} ≤ X ≤ ${hi})`;
+  const event = lo === hi ? tex`\(P(X = ${lo})\)` : lo === 0 ? tex`\(P(X \le ${hi})\)` : hi === n ? tex`\(P(X \ge ${lo})\)` : tex`\(P(${lo} \le X \le ${hi})\)`;
   return (
     <>
-      <p className="text-body-sm text-content-secondary mb-2">X counts the successes in n independent trials, each with probability p.</p>
+      <p className="text-body-sm text-content-secondary mb-2">{rich(tex`\(X\) counts the successes in \(n\) independent trials, each with probability \(p\).`)}</p>
       <Plot p={w} xName="" yName="" yFmt={hideY} label={`Binomial distribution, n = ${n}, p = ${num(p)}; ${event} = ${pct(total)}`}>
         {probs.map((v, k) => <rect key={k} x={w.X(k) - bar / 2} width={bar} y={w.Y(v)} height={w.Y(0) - w.Y(v)} className={k >= lo && k <= hi ? 'fill-primary-500' : 'fill-content-muted/40'} />)}
         {bell && <path d={curve(w, (x) => normalPdf(x, mu, sigma))} fill="none" strokeWidth="2" className="stroke-warning-400" />}
@@ -87,15 +87,15 @@ function Binomial() {
       </Plot>
       <p className="text-caption text-content-muted text-center mt-1">Across: the number of successes. Teal bars: the outcomes you count. Dashed line: the mean.</p>
       <div className="grid wide:grid-cols-2 gap-x-4">
-        <Slider label="Trials n" value={n} text={String(n)} min="1" max="60" step="1" onChange={setTrials} />
-        <Slider label="Probability of success p" value={p} text={p.toFixed(2)} min="0.05" max="0.95" step="0.05" onChange={(v) => setP(Math.round(v * 100) / 100)} />
+        <Slider label={tex`Trials \(n\)`} value={n} text={String(n)} min="1" max="60" step="1" onChange={setTrials} />
+        <Slider label={tex`Probability of success \(p\)`} value={p} text={p.toFixed(2)} min="0.05" max="0.95" step="0.05" onChange={(v) => setP(Math.round(v * 100) / 100)} />
         <Slider label="From" value={lo} text={String(lo)} min="0" max={n} step="1" onChange={(v) => setEnds([v, Math.max(v, hi)])} />
         <Slider label="To" value={hi} text={String(hi)} min="0" max={n} step="1" onChange={(v) => setEnds([Math.min(v, lo), v])} />
       </div>
       <div className="mt-3"><button type="button" aria-pressed={bell} onClick={() => setBell(!bell)} className={btn(bell)}>Lay a normal curve over it</button></div>
-      <Readout rows={[['Mean μ = np', num(mu)], ['SD σ = √(np(1 − p))', num(sigma, 3)], [event, pct(total)], ['Everything else', pct(Math.max(0, 1 - total))]]}>
-        <p>{lo === hi ? <>One bar: ({n} choose {lo}) × {num(p)}<sup>{lo}</sup> × {num(1 - p)}<sup>{n - lo}</sup>.</> : `Add the ${hi - lo + 1} teal bars. “At least” and “at most” questions are sums like this, or 1 minus the other bars.`}</p>
-        <p className={large ? '' : 'text-warning-400'}>np = {num(mu)} and n(1 − p) = {num(n * (1 - p))}: {large ? 'both are at least 10, so the shape is close to normal.' : 'they are not both at least 10, so don’t treat it as normal.'}</p>
+      <Readout rows={[[tex`Mean \(\mu = np\)`, num(mu)], [tex`SD \(\sigma = \sqrt{np(1 - p)}\)`, num(sigma, 3)], [event, pct(total)], ['Everything else', pct(Math.max(0, 1 - total))]]}>
+        <p>{lo === hi ? rich(tex`One bar: \(\binom{${n}}{${lo}}(${num(p)})^{${lo}}(${num(1 - p)})^{${n - lo}}\).`) : `Add the ${hi - lo + 1} teal bars. “At least” and “at most” questions are sums like this, or 1 minus the other bars.`}</p>
+        <p className={large ? '' : 'text-warning-400'}>{rich(tex`\(np = ${num(mu)}\) and \(n(1 - p) = ${num(n * (1 - p))}\):`)} {large ? 'both are at least 10, so the shape is close to normal.' : 'they are not both at least 10, so don’t treat it as normal.'}</p>
       </Readout>
     </>
   );

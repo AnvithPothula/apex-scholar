@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, usePlay } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, rich, tex, usePlay } from './plot';
 
 /**
  * The derivative two ways (AP Calculus 2.1–2.4): shrink h and the secant line
@@ -8,11 +8,11 @@ import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, n
  * corner and a vertical tangent, where f is continuous but f′ does not exist.
  */
 export const FUNCS = [
-  { id: 'cubic', label: 'x³/3 − x', f: (x) => x ** 3 / 3 - x, fp: (x) => x * x - 1, win: [[-3, 3], [-4, 4]], pwin: [-2, 6], a: 2 },
-  { id: 'sin', label: 'sin x', f: Math.sin, fp: Math.cos, win: [[-4, 4], [-2, 2]], pwin: [-1.5, 1.5], a: 0 },
-  { id: 'exp', label: 'eˣ', f: Math.exp, fp: Math.exp, win: [[-3, 2.5], [-1, 7]], pwin: [-1, 7], a: 0 },
-  { id: 'abs', label: '|x|', f: Math.abs, fp: (x) => (x === 0 ? NaN : Math.sign(x)), win: [[-3, 3], [-1, 3]], pwin: [-2, 2], a: 0, bad: 'corner' },
-  { id: 'root', label: '∛x', f: Math.cbrt, fp: (x) => (x === 0 ? NaN : 1 / (3 * Math.cbrt(x) ** 2)), win: [[-3, 3], [-2, 2]], pwin: [-1, 4], a: 0, bad: 'vertical' },
+  { id: 'cubic', label: tex`\(f(x) = \frac{x^3}{3} - x\)`, f: (x) => x ** 3 / 3 - x, fp: (x) => x * x - 1, win: [[-3, 3], [-4, 4]], pwin: [-2, 6], a: 2 },
+  { id: 'sin', label: tex`\(f(x) = \sin x\)`, f: Math.sin, fp: Math.cos, win: [[-4, 4], [-2, 2]], pwin: [-1.5, 1.5], a: 0 },
+  { id: 'exp', label: tex`\(f(x) = e^x\)`, f: Math.exp, fp: Math.exp, win: [[-3, 2.5], [-1, 7]], pwin: [-1, 7], a: 0 },
+  { id: 'abs', label: tex`\(f(x) = |x|\)`, f: Math.abs, fp: (x) => (x === 0 ? NaN : Math.sign(x)), win: [[-3, 3], [-1, 3]], pwin: [-2, 2], a: 0, bad: 'corner' },
+  { id: 'root', label: tex`\(f(x) = \sqrt[3]{x}\)`, f: Math.cbrt, fp: (x) => (x === 0 ? NaN : 1 / (3 * Math.cbrt(x) ** 2)), win: [[-3, 3], [-2, 2]], pwin: [-1, 4], a: 0, bad: 'vertical' },
 ];
 
 export function slopesAt(id, a, h) {
@@ -46,40 +46,40 @@ export default function DerivativeLab({ preset = 'cubic' }) {
   const prime = (to) => (k.bad ? curve(q, k.fp, [q.x[0], Math.min(to, -1e-6)]) + (to > 0 ? curve(q, k.fp, [1e-6, to]) : '') : curve(q, k.fp, [q.x[0], to]));
 
   let note;
-  if (tangent === null && k.bad === 'corner') note = 'From the right every secant has slope 1; from the left every secant has slope −1. The two sides disagree, so f′(0) does not exist, although f is continuous at 0. Switch sides to check.';
-  else if (tangent === null) note = 'The secant slope grows without bound as h shrinks: the tangent at 0 is vertical, so f′(0) does not exist, although f is continuous there.';
-  else if (Math.abs(h) < 0.02) note = `With h = ${num(h, 3)}, the secant and the tangent are almost the same line. The limit of the secant slopes is f′(${num(a)}) = ${num(tangent, 3)}.`;
-  else note = 'The secant slope is an average rate of change. Shrink h and it closes in on the tangent slope, the instantaneous rate.';
+  if (tangent === null && k.bad === 'corner') note = tex`From the right every secant has slope \(1\); from the left every secant has slope \(-1\). The two sides disagree, so \(f'(0)\) does not exist, although \(f\) is continuous at 0. Switch sides to check.`;
+  else if (tangent === null) note = tex`The secant slope grows without bound as \(h\) shrinks: the tangent at 0 is vertical, so \(f'(0)\) does not exist, although \(f\) is continuous there.`;
+  else if (Math.abs(h) < 0.02) note = tex`With \(h = ${num(h, 3)}\), the secant and the tangent are almost the same line. The limit of the secant slopes is \(f'(${num(a)}) = ${num(tangent, 3)}\).`;
+  else note = tex`The secant slope is an average rate of change. Shrink \(h\) and it closes in on the tangent slope, the instantaneous rate.`;
 
   return (
     <SimCard title="from secant to tangent">
-      <Picker label="Function f" list={FUNCS.map((f) => ({ ...f, label: `f(x) = ${f.label}` }))} id={id} onPick={pick} />
-      <Plot p={p} label={`f(x) = ${k.label} with the secant line from x = ${num(a)} to x = ${num(a + h, 3)}, slope ${num(secant, 3)}`}>
+      <Picker label="Function f" list={FUNCS} id={id} onPick={pick} />
+      <Plot p={p} label={`${k.label} with the secant line from x = ${num(a)} to x = ${num(a + h, 3)}, slope ${num(secant, 3)}`}>
         <path d={curve(p, k.f)} fill="none" strokeWidth="2.5" className="stroke-primary-400" />
         {tangent !== null && <line {...line(tangent)} strokeWidth="2" strokeDasharray="6 4" className="stroke-content-primary" />}
         <line {...line(secant)} strokeWidth="2" className="stroke-warning-400" />
         <circle cx={p.X(a + h)} cy={p.Y(fah)} r="4.5" className="fill-warning-400" />
         <circle cx={p.X(a)} cy={p.Y(fa)} r="5" className="fill-content-primary" />
       </Plot>
-      <p className="text-caption text-content-muted text-center mt-3 mb-1">Slope of the tangent at each x: the graph of f′</p>
+      <p className="text-caption text-content-muted text-center mt-3 mb-1">{rich(tex`Slope of the tangent at each \(x\): the graph of \(f'\)`)}</p>
       <Plot p={q} yName="f′" label={`Graph of f′, drawn up to x = ${num(a)}`}>
         <path d={prime(q.x[1])} fill="none" strokeWidth="1.5" opacity="0.6" className="stroke-content-muted" />
         <path d={prime(a)} fill="none" strokeWidth="2.5" className="stroke-accent-400" />
         <line x1={q.X(a)} x2={q.X(a)} y1="0" y2={q.h} strokeDasharray="3 3" className="stroke-content-muted" />
         {tangent !== null && <circle cx={q.X(a)} cy={q.Y(tangent)} r="5" className="fill-accent-400" />}
       </Plot>
-      <Legend items={[['bg-primary-400', 'f'], ['bg-warning-400', 'secant'], ['bg-content-primary', 'tangent (dashed)'], ['bg-accent-400', 'f′']]} />
-      <Slider label="Shrink h" value={s} text={`h = ${num(h, 3)}`} play={shrink} min="0" max="1" step="0.01" onChange={setS} />
-      <Slider label="Point a" value={a} text={num(a)} play={sweep} min={lo} max={hi} step="0.05" onChange={setPoint} />
+      <Legend items={[['bg-primary-400', tex`\(f\)`], ['bg-warning-400', 'secant'], ['bg-content-primary', 'tangent (dashed)'], ['bg-accent-400', tex`\(f'\)`]]} />
+      <Slider label={tex`Shrink \(h\)`} value={s} text={num(h, 3)} play={shrink} min="0" max="1" step="0.01" onChange={setS} />
+      <Slider label={tex`Point \(a\)`} value={a} text={num(a)} play={sweep} min={lo} max={hi} step="0.05" onChange={setPoint} />
       <div className="flex flex-wrap gap-2 mt-3" role="radiogroup" aria-label="Second point">
         {[[1, 'Second point on the right'], [-1, 'On the left']].map(([v, t]) => <button key={v} type="button" role="radio" aria-checked={side === v} onClick={() => setSide(v)} className={btn(side === v)}>{t}</button>)}
       </div>
       <Readout playing={shrink.playing || sweep.playing} rows={[
-        ['(a, f(a))', `(${num(a)}, ${num(fa, 3)})`],
-        ['(a + h, f(a + h))', `(${num(a + h, 3)}, ${num(fah, 3)})`],
-        ['Secant slope [f(a + h) − f(a)]/h', num(secant, 3)],
-        ['Tangent slope f′(a)', tangent === null ? 'does not exist' : num(tangent, 3)],
-      ]}><p>{note}</p></Readout>
+        [tex`\((a, f(a))\)`, `(${num(a)}, ${num(fa, 3)})`],
+        [tex`\((a + h, f(a + h))\)`, `(${num(a + h, 3)}, ${num(fah, 3)})`],
+        [tex`Secant slope \(\dfrac{f(a + h) - f(a)}{h}\)`, num(secant, 3)],
+        [tex`Tangent slope \(f'(a)\)`, tangent === null ? 'does not exist' : num(tangent, 3)],
+      ]}><p>{rich(note)}</p></Readout>
     </SimCard>
   );
 }

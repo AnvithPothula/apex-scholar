@@ -835,7 +835,7 @@ const FlashcardsPage = () => {
         <div
           className="mb-12"
         >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-3">
             <h2 className="text-xl sm:text-2xl font-bold text-content-primary">My Flashcards</h2>
             <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
               <Button

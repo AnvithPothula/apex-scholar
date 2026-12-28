@@ -402,8 +402,10 @@ const ION = /\b((?:[A-Z][a-z]?\d*)+)\^(\d?[+-])(?![\w(])/g;
 // Java and pseudocode keep <= and ->; prose gets the real symbols.
 const CODEY = /[;{}]|==|&&|\|\||\+\+|\b(?:for|if|while)\s*\(|\w\.\w+\(|\[\w+\]|\b(?:loop|array|index|variable|boolean|code)\b/i;
 
+const SOURCE = /==|&&|\|\||\+\+|--|;\s*(\n|$)|\b(?:for|while|if) ?\((?:int|\w+ ?[<>=!])/;
+
 function convert(text) {
-  if (/==|&&|\|\||\+\+|--|;\s*(\n|$)|\b(?:for|while|if) ?\((?:int|\w+ ?[<>=!])/.test(text)) return text; // source code
+  if (SOURCE.test(text)) return text;
   if (!/[\^_√]|sqrt|\b(?:pi|theta|sin|cos|tan|sec|csc|cot|ln|log|arc\w+|integral|sum|d[a-z]\/d[a-z])\b|\dpi|\/\s?\(|\)\s?\/|[<>]=|->|-(?:hat|bar)\b|[-(,] ?infinity|[πθ]/.test(text)) return text;
   // Written with real symbols already (x², −, √2, a₇) and nothing left in
   // typewriter form: half-converting it would only mix two styles.
@@ -451,10 +453,56 @@ function runs(s) {
     : x.replace(/<=>/g, '⇌').replace(/(^|\s)=>(?=\s)/g, '$1⇒').replace(/(^|\s)<=(?=\s)/g, '$1≤').replace(/(^|\s)>=(?=\s)/g, '$1≥').replace(/(^|\s)->(?=\s)/g, '$1→'))).join('');
 }
 
+// ---- chemical formulas: H2O → $\mathrm{H_{2}O}$, Ca2+ → Ca²⁺ -----------------
+// LaTeX, not ₂: Georgia, the test page's serif, draws ₂ on the baseline, like "H2O".
+// Checked against every banked question. The traps: IV6 and II6 are chords, P2P is
+// networking and N2 is a sleep stage. I2 and F2 may be a current or a generation of peas,
+// which take a subscript as well, but not beside an I1 or F1 that has none.
+const ELEMENTS = new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Ag Cd Sn Sb I Xe Cs Ba Pt Au Hg Pb U'.split(' '));
+const NOT_FORMULA = /^(?:(?!I2$)[IVC\d]+|P2P|IP3|PS[12]|SN[12]|H\dN\d|HIV\d)$/;
+const ALONE = new Set(['H2', 'O2', 'O3', 'Cl2', 'Br2', 'I2', 'F2', 'N2', 'S8']);
+const METAL_ION = /^(?:Mg|Ca|Sr|Ba|Al|Cr|Mn|Fe|Co|Ni|Cu|Zn|Cd|Sn|Pb|Hg)[234]\+$/;
+const PLAIN_ION = /^(?:(?:H|Li|Na|K|Ag|Cu)\+|(?:OH|Cl|Br|CN|ClO)-)$/;
+const ANIONS = new Set('NO3 NO2 HCO3 CO3 HSO4 SO4 HSO3 SO3 PO4 HPO4 H2PO4 ClO2 ClO3 ClO4 MnO4 CrO4 Cr2O7 NH2 CH3COO C2H3O2 HS'.split(' '));
+const CATIONS = new Set(['NH4', 'H3O']);
+// A number in front is a coefficient (2H2O), unless it belongs to a word.
+const FORMULA = /(?<![A-Za-z_\\^#@&$])(?<![A-Za-z]\d{1,3})((?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+)([+-])?(?!\w)/g;
+
+/** One word as a formula, or null if it isn't one. */
+function formula(word, sign, skip) {
+  const whole = word + (sign || '');
+  const bare = word.replace(/[()]/g, '');
+  const symbols = word.match(/[A-Z][a-z]?/g);
+  if (!symbols.every((x) => ELEMENTS.has(x)) || NOT_FORMULA.test(bare)) return null;
+  if (METAL_ION.test(whole)) return whole.replace(/\d/, (d) => SUP[d]).replace('+', '⁺');
+  if (PLAIN_ION.test(whole)) return word + (sign === '+' ? '⁺' : '⁻');
+  if (!/\d/.test(word) || /(?:^|\D)[01](?!\d)|\d{3}/.test(word)) return null;
+  if (symbols.length === 1 && (!ALONE.has(bare) || skip.has(bare))) return null;
+  let base = word;
+  let charge = '';
+  if (sign) {
+    const last = word.slice(0, -1); // SO42-: the 2 belongs to the charge
+    if ((sign === '-' ? ANIONS : CATIONS).has(word)) charge = sign;
+    else if (sign === '-' && ANIONS.has(last)) { base = last; charge = `${word.slice(-1)}-`; }
+  }
+  const tex = `$\\mathrm{${base.replace(/\d+/g, '_{$&}')}${charge && `^{${charge}}`}}$`;
+  return charge ? tex : tex + (sign || ''); // not an ion we know: leave the sign as typed
+}
+
+function formulas(text) {
+  if (!/[A-Z][a-z]?\)?\d|[A-Za-z][+-](?!\w)/.test(text) || SOURCE.test(text)) return text;
+  const skip = new Set(['I', 'F'].filter((x) => new RegExp(`\\b${x}[01]\\b`).test(text)).map((x) => `${x}2`));
+  if (/sleep|spindle|\bN[13]\b/i.test(text)) skip.add('N2');
+  return text.replace(FORMULA, (m, word, sign) => formula(word, sign, skip) ?? m);
+}
+
 // Code, links and existing maths are never touched.
 const SKIP = /(```[\s\S]*?(?:```|$)|`[^`\n]*`|\$\$[\s\S]*?\$\$|(?<!\\)\$(?:\\.|[^$\n\\])*\$|https?:\/\/\S+|\]\([^)\s]*\))/g;
 
+// convert() adds its own $...$, where a formula must stay as LaTeX wrote it.
+const formulasOutsideMaths = (text) => text.split(/(\$[^$]*\$)/).map((x) => (x[0] === '$' ? x : formulas(x))).join('');
+
 export function plainMathToTex(text) {
   if (typeof text !== 'string' || !text) return text;
-  return text.split(SKIP).map((part, i) => (i % 2 ? part : convert(part))).join('');
+  return text.split(SKIP).map((part, i) => (i % 2 ? part : formulasOutsideMaths(convert(part)))).join('');
 }

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Button } from '../ui/UIComponents';
+import useEscape from '../../hooks/useEscape';
 
 /**
  * Shows a diff between the current schedule and a newly generated one,
@@ -12,6 +13,7 @@ export default function SchedulePreviewDialog({
   onConfirm,
   onCancel,
 }) {
+  useEscape(onCancel);
   const diff = useMemo(() => {
     const currentMap = new Map();
     const newMap = new Map();
@@ -71,8 +73,8 @@ export default function SchedulePreviewDialog({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-base-850 p-6 rounded-lg max-w-lg w-full mx-4 border border-border-strong max-h-[80vh] flex flex-col">
-        <h3 className="text-xl font-bold text-content-primary mb-2">
+      <div role="dialog" aria-modal="true" aria-labelledby="preview-title" className="bg-base-850 p-6 rounded-lg max-w-lg w-full mx-4 border border-border-strong max-h-[80vh] flex flex-col">
+        <h3 id="preview-title" className="text-xl font-bold text-content-primary mb-2">
           Schedule Changes Preview
         </h3>
         <p className="text-content-secondary text-sm mb-4">

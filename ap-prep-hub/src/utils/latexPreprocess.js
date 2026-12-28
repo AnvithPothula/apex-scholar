@@ -320,7 +320,8 @@ const LITERAL_DOLLAR = '\uE000';
 const ESCAPE_AWARE_MATH = /\$\$[\s\S]*?\$\$|(?<!\\)\$(?:\\.|[^$\n\\])*\$/g;
 // Bare currency in prose ("$100 is the fixed cost"): a $ right before an amount
 // that is followed by a word or punctuation, never by more maths or a closing $.
-const BARE_CURRENCY = /(?<![\\$\w])\$(?=\d[\d,]*(?:\.\d+)?(?![\d$])(?:\s+(?:[a-z]{2,}|[A-Z][a-z])|[.,;:!?)](?![\d$])|\s*$))/gm;
+// A LaTeX command before the closing $ means it is maths after all: "$0, \lambda, 2\lambda$".
+const BARE_CURRENCY = /(?<![\\$\w])\$(?![^$\n]*\\[a-zA-Z]+[^$\n]*\$)(?=\d[\d,]*(?:\.\d+)?(?![\d$])(?:\s+(?:[a-z]{2,}|[A-Z][a-z])|[.,;:!?)](?![\d$])|\s*$))/gm;
 function protectDollarSigns(input) {
   const text = input.replace(BARE_CURRENCY, '\\$');
   if (text.indexOf('\\$') === -1) return text;

@@ -691,3 +691,14 @@ button .code-head, [role="radio"] .code-head { display: none; }
 @keyframes sim-reset { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
 .sim-reset-spin { animation: sim-reset 400ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .sim-reset-spin { animation: none; } }
+
+/* Score calculator: a row of numbers with an invisible range input on top.
+   The thumb is exactly one cell wide, so value n sits on cell n. */
+.point-cells { position: relative; }
+.point-cells input[type='range'] {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
+}
+.point-cells input[type='range']::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: var(--cell); height: 36px; }
+.point-cells input[type='range']::-moz-range-thumb { width: var(--cell); height: 36px; border: 0; }
+.point-cells:has(:focus-visible) { outline: 2px solid var(--color-primary-400); outline-offset: 3px; border-radius: 4px; }

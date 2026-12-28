@@ -30,7 +30,7 @@ export const ROUTE_META = {
   '/study/timelines/ap-us-history': {
     title: 'AP U.S. History Timeline, Every Key Event by Theme — Apex Scholar',
     description:
-      'Free interactive APUSH timeline: every key event from before 1491 to today, color-coded by course theme, with a short study note for any event.',
+      'Free interactive APUSH timeline: over 560 dated events from before 1491 to today, by period and course theme, with a short study note for any event.',
   },
   '/study/timelines/ap-world-history-modern': {
     title: 'AP World History Timeline by Unit and Theme | Apex Scholar',
@@ -1256,6 +1256,116 @@ export const ROUTE_META = {
     title: 'AP Spanish Lit Unit 6: Lorca, Neruda, Guillén, Storni',
     description:
       'Free AP Spanish Literature Unit 6 lessons on all eight works: Bernarda Alba, Dragún, Lorca, Neruda, Guillén, Morejón, Burgos and Storni, with checkpoints.',
+  },
+  '/study/ap-physics-c-mechanics/unit-6': {
+    title: 'AP Physics C Mechanics Unit 6 Review: Rolling and Orbits',
+    description:
+      'Free AP Physics C: Mechanics Unit 6 study pack: angular momentum, angular impulse integrals, rolling with and without slipping, and orbital energy, with sims.',
+  },
+  '/study/ap-physics-2/unit-14': {
+    title: 'AP Physics 2 Unit 14 Review: Waves, Sound, and Optics',
+    description:
+      'Free AP Physics 2 Unit 14 study pack: wave speed, beats, standing waves, the Doppler effect, slits, gratings and thin films, with six simulations and worked examples.',
+  },
+  '/study/ap-physics-c-electricity-and-magnetism/unit-13': {
+    title: 'AP Physics C E&M Unit 13 Review: Induction',
+    description:
+      'Free AP Physics C: E&M Unit 13 study pack: magnetic flux, Faraday’s and Lenz’s laws, rods on rails, inductors, LR and LC circuits, with worked derivations and sims.',
+  },
+  '/study/ap-comparative-government-and-politics/unit-5': {
+    title: 'AP Comparative Government Unit 5: Globalization and Oil',
+    description:
+      'Free AP Comparative Government Unit 5 study pack: globalization, liberalization, migration and the resource curse in six countries, with real World Bank and oil data.',
+  },
+  '/study/ap-cybersecurity/unit-5': {
+    title: 'AP Cybersecurity Unit 5: Encryption, chmod and Injection',
+    description:
+      'Free AP Cybersecurity Unit 5 study pack: injection attacks, access control, chmod, AES and RSA, hashes and log reading, with simulations you can use.',
+  },
+  '/study/ap-macroeconomics/unit-6': {
+    title: 'AP Macroeconomics Unit 6: Exchange Rates and Trade',
+    description:
+      'Free AP Macro Unit 6 study pack: balance of payments, exchange rates, the foreign exchange market, net exports and capital flows, with simulations.',
+  },
+  '/study/ap-latin/unit-6': {
+    title: 'AP Latin Unit 6: Course Project, Priam and Ovid',
+    description:
+      'Free AP Latin Unit 6 study pack: how the Course Project essays are scored, the death of Priam, Ovid\'s omens, scansion, sight reading and exam timing.',
+  },
+  '/study/ap-calculus-ab/unit-8': {
+    title: 'AP Calculus AB Unit 8 Review: Area and Volume',
+    description:
+      'Free AP Calculus AB Unit 8 review: average value, distance, area between curves, cross sections, discs and washers, with simulations and practice questions.',
+  },
+  '/study/ap-calculus-bc/unit-8': {
+    title: 'AP Calculus BC Unit 8 Review: Area, Volume, Arc Length',
+    description:
+      'Free AP Calculus BC Unit 8 review: average value, area between curves, cross sections, discs, washers and arc length, with simulations and practice questions.',
+  },
+  '/study/ap-physics-c-mechanics/unit-7': {
+    title: 'AP Physics C: Mechanics Unit 7 Oscillations Study Pack',
+    description:
+      'Free AP Physics C: Mechanics Unit 7 study pack: simple harmonic motion, springs, energy, resonance, and simple, physical and torsion pendulums, with simulations.',
+  },
+  '/study/ap-physics-2/unit-15': {
+    title: 'AP Physics 2 Unit 15 Modern Physics Study Pack',
+    description:
+      'Free AP Physics 2 Unit 15 study pack: photons, the Bohr model, spectra, blackbodies, the photoelectric effect, Compton scattering and nuclear decay, with sims.',
+  },
+  '/study/ap-english-literature-and-composition/unit-7': {
+    title: 'AP Lit Unit 7 Study Guide: Short Fiction III',
+    description:
+      'Epiphany, contrasted settings, pacing, conflicting narrators, motif and symbolic settings for AP Lit Unit 7, with two simulations and worked examples.',
+  },
+  '/study/ap-english-literature-and-composition/unit-8': {
+    title: 'AP Lit Unit 8 Study Guide: Poetry III',
+    description:
+      'Conceits, paradox, irony, ambiguity, punctuation and allusion for AP Lit Unit 8, with eight poems, a working compass conceit and practice questions.',
+  },
+  '/study/ap-english-literature-and-composition/unit-9': {
+    title: 'AP Lit Unit 9 Study Guide: Longer Fiction or Drama III',
+    description:
+      'Character change, suspense, catharsis, open endings and changing narrators for AP Lit Unit 9, with Hamlet, Great Expectations and practice questions.',
+  },
+  '/study/ap-english-language-and-composition/unit-7': {
+    title: 'AP Lang Unit 7 Study Guide: Claims, Sentences, Punctuation',
+    description:
+      'Qualify claims, use coordination and subordination, and explain punctuation for AP Lang Unit 7, with Lincoln, Douglass, Anthony and practice questions.',
+  },
+  '/study/ap-english-language-and-composition/unit-8': {
+    title: 'AP Lang Unit 8 Study Guide: Style, Audience and Irony',
+    description:
+      'Analyze comparisons, style, irony, and modifiers for AP Lang Unit 8, with Swift, Paine, Wollstonecraft and Du Bois, two simulations and practice questions.',
+  },
+  '/study/ap-english-language-and-composition/unit-9': {
+    title: 'AP Lang Unit 9 Study Guide: Counterarguments, Exam Review',
+    description:
+      'Learn to concede, rebut, and refute for AP Lang Unit 9, with Franklin, Anthony and Douglass, a simulation, and a side-by-side guide to the three essays.',
+  },
+  '/study/ap-environmental-science/unit-7': {
+    title: 'AP Environmental Science Unit 7 Review: Air Pollution',
+    description:
+      'AP Environmental Science Unit 7: photochemical smog, thermal inversion, indoor air, scrubbers, acid rain and noise, with four simulations.',
+  },
+  '/study/ap-environmental-science/unit-8': {
+    title: 'AP Environmental Science Unit 8 Review: Water & Waste',
+    description:
+      'AP Environmental Science Unit 8: oxygen sag curves, eutrophication, biomagnification, landfills, sewage, LD50 and disease, with five simulations.',
+  },
+  '/study/ap-environmental-science/unit-9': {
+    title: 'AP Environmental Science Unit 9 Review: Global Change',
+    description:
+      'Review APES Unit 9: ozone depletion, the greenhouse effect, climate change, ocean acidification, invasive and endangered species, and HIPPCO.',
+  },
+  '/study/ap-us-history/unit-7': {
+    title: 'AP U.S. History Unit 7 Review: Period 7, 1890–1945',
+    description:
+      'Review APUSH Unit 7: imperialism, the Progressives, World War I, the 1920s, the Great Depression, the New Deal and World War II, with sims.',
+  },
+  '/study/ap-us-history/unit-8': {
+    title: 'AP U.S. History Unit 8 Review: Period 8, 1945–1980',
+    description:
+      'Review APUSH Unit 8: the Cold War, Red Scare, civil rights, the Great Society, Vietnam, the 1970s and the rise of conservatism, with sims.',
   },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js

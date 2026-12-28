@@ -62,3 +62,16 @@ it('builds a task Firestore accepts when the assignment has no course fields', (
   const task = assignmentSync.convertAssignmentToTask({ id: '1', title: 'U4 MCQ Exam', due: '2026-12-10 23:59:00' });
   expect(Object.entries(task).filter(([, v]) => v === undefined)).toEqual([]);
 });
+
+it.each([
+  ['Worked examples 1-10', 'homework'], ['Latest vocab list', 'homework'], ['Essay contest protest letter', 'essay'],
+  ['Slides available online', 'homework'], ['Notebook check', 'homework'], ['Essay final draft', 'essay'],
+  ['Final project', 'project'], ['Quizzes 3 and 4', 'test'], ['AP Bio Final', 'test'], ['Labs 2-3', 'lab'],
+])('only whole words count: %s is %s', (title, type) => {
+  expect(assignmentSync.determineTaskType(a(title))).toBe(type);
+});
+
+it('a recap or a map is not AP work', () => {
+  expect(assignmentSync.determineDifficulty(a('Label the map of Europe'))).toBe('Medium');
+  expect(assignmentSync.determineDifficulty(a('AP Bio packet'))).toBe('Hard');
+});

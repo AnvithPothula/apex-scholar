@@ -84,6 +84,9 @@ jest.mock('../../netlify/lib/firebaseAdmin', () => ({
   } }) } }),
 }));
 
+// jsdom's AbortSignal has no timeout(); the function runs on Node, which does.
+if (!AbortSignal.timeout) AbortSignal.timeout = () => new AbortController().signal;
+
 describe('cors-proxy is not an open relay', () => {
   const { handler } = require('../../netlify/functions/cors-proxy');
   const call = (headers = {}) => handler({
@@ -106,6 +109,16 @@ describe('cors-proxy is not an open relay', () => {
     const res = await call({ 'x-nf-client-connection-ip': '203.0.113.1' });
     expect(res.statusCode).toBe(502);
     expect(res.body).not.toContain('SECRET');
+  });
+
+  test('a server that never answers says so, and logs the host but not the private link', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    global.fetch = jest.fn(async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); });
+    const res = await call({ 'x-nf-client-connection-ip': '203.0.113.2' });
+    expect(res.statusCode).toBe(502);
+    expect(JSON.parse(res.body).error).toMatch(/didn't answer/);
+    expect(log.mock.calls.flat().join(' ')).toBe('CORS proxy: school.district196.org failed: UND_ERR_CONNECT_TIMEOUT');
+    log.mockRestore();
   });
 
   test('a spoofed X-Forwarded-For does not reset the rate limit', async () => {

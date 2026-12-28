@@ -6,7 +6,7 @@
  * calculated only for 0°, 90° and 180°, and other angles are qualitative. The
  * equation sheet has no number of turns, so coils here are single loops.
  * Simulations, all original to Apex: magnet-force-lab, wire-field-lab,
- * induction-lab. The textbook map's partial match (inductors) isn't tested in
+ * flux-lab, induction-lab. The textbook map's partial match (inductors) isn't tested in
  * this course, so nothing is adapted.
  *
  * Import-free so scripts/prerender.mjs can load it.
@@ -492,13 +492,14 @@ ${steps({
       })}
 
 ### A loop crossing a field
-In the simulation, a loop goes through a region with a field:
+First tilt a loop until its flux is zero. In the second simulation, a loop goes through a region with a field:
 - **Entering:** the flux grows, so there is an emf.
 - **Fully inside:** the flux is large but **constant**, so there is **no** emf.
 - **Leaving:** the flux shrinks, so there is an emf with the **opposite** sign.
 
 Double the speed, and the flux changes in half the time. The emf is **twice** as large but lasts **half** as long.`,
       blocks: [
+        sim('flux-lab', 'flux'),
         sim('induction-lab', 'loop'),
         sort('Is there an induced emf?', ['Yes', 'No'],
           ['A loop sits still in a strong, steady field', 'No', 'The flux isn’t changing.'],

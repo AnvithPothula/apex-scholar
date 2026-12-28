@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, rich, tex } from './plot';
 
 /**
  * Fitting a model and checking it (AP Precalculus 1.13–1.14, 2.5–2.6; AP
@@ -57,7 +57,7 @@ export function bends(xs, res) {
 
 const FIT = { linear: fitLine, quadratic: fitQuadratic, exponential: fitExponential };
 const plus = (v, t = '') => `${v < 0 ? '−' : '+'} ${num(Math.abs(v))}${t}`;
-const formula = { linear: (m) => `ŷ = ${num(m.a)} ${plus(m.b, 'x')}`, quadratic: (m) => `ŷ = ${num(m.a)}x² ${plus(m.b, 'x')} ${plus(m.c)}`, exponential: (m) => `ŷ = ${num(m.a)}(${num(m.b, 3)})ˣ` };
+const formula = { linear: (m) => tex`\(\hat{y} = ${num(m.a)} ${plus(m.b, 'x')}\)`, quadratic: (m) => tex`\(\hat{y} = ${num(m.a)}x^2 ${plus(m.b, 'x')} ${plus(m.c)}\)`, exponential: (m) => tex`\(\hat{y} = ${num(m.a)}(${num(m.b, 3)})^x\)` };
 
 export default function RegressionLab({ preset = 'growth', model: startModel = 'linear' }) {
   const [id, setId] = useState(DATA.some((q) => q.id === preset) ? preset : 'growth');
@@ -77,8 +77,8 @@ export default function RegressionLab({ preset = 'growth', model: startModel = '
   const named = `${model === 'exponential' ? 'an' : 'a'} ${model} model`;
 
   let note;
-  if (extra) note = `The dashed curve is the fit without your point. ${extra[0] > 9 || extra[0] < 1 ? 'Points far from the others in the x direction have high leverage: they pull the fit hardest.' : 'Inside the range of the other x-values, one point mostly shifts the fit up or down.'}`;
-  else if (bends(k.pts.map((v) => v[0]), res)) note = `The residuals are not random: they follow a curve. That pattern means ${named} is the wrong shape for these data${model === 'linear' && m.r > 0.9 ? `, even though r = ${num(m.r, 3)} looks strong` : ''}.`;
+  if (extra) note = `The dashed curve is the fit without your point. ${extra[0] > 9 || extra[0] < 1 ? tex`Points far from the others in the \(x\) direction have high leverage: they pull the fit hardest.` : tex`Inside the range of the other \(x\)-values, one point mostly shifts the fit up or down.`}`;
+  else if (bends(k.pts.map((v) => v[0]), res)) note = `The residuals are not random: they follow a curve. That pattern means ${named} is the wrong shape for these data${model === 'linear' && m.r > 0.9 ? tex`, even though \(r = ${num(m.r, 3)}\) looks strong` : ''}.`;
   else if (model === k.best) note = `The residuals scatter around 0 with no pattern, so ${named} is appropriate.`;
   else note = `These residuals show no clear pattern either, so ${named} is not ruled out. Compare the sums of squared residuals (the ${k.best} model's is ${num(sse(k.pts.map(([x, y]) => y - FIT[k.best](k.pts).f(x))), 1)})${k.best === 'linear' ? ', and when a line does the job, choose the simpler model' : ', and ask which shape makes sense for what is being measured'}.`;
 
@@ -92,7 +92,7 @@ export default function RegressionLab({ preset = 'growth', model: startModel = '
         <path d={curve(p, m.f)} fill="none" strokeWidth="2.5" className="stroke-primary-400" />
         {all.map(([x, y], i) => <circle key={i} cx={p.X(x)} cy={p.Y(y)} r={i === k.pts.length ? 6 : 4} className={i === k.pts.length ? 'fill-error-400' : 'fill-content-primary'} />)}
       </Plot>
-      <p className="text-caption text-content-muted text-center mt-3 mb-1">Residual plot: actual y minus predicted y</p>
+      <p className="text-caption text-content-muted text-center mt-3 mb-1">{rich(tex`Residual plot: \(y - \hat{y}\), actual minus predicted`)}</p>
       <Plot p={q} xName={k.x} xFmt={() => null} yName="residual" label={`Residuals: ${res.map((v) => num(v, 1)).join(', ')}`}>
         {all.map(([x], i) => <line key={i} x1={q.X(x)} x2={q.X(x)} y1={q.Y(0)} y2={q.Y(res[i])} strokeWidth="1.5" className="stroke-warning-400" />)}
         {all.map(([x], i) => <circle key={i} cx={q.X(x)} cy={q.Y(res[i])} r="4" className={i === k.pts.length ? 'fill-error-400' : 'fill-warning-400'} />)}
@@ -104,16 +104,16 @@ export default function RegressionLab({ preset = 'growth', model: startModel = '
       </div>
       {extra && (
         <div className="grid wide:grid-cols-2 gap-x-4">
-          <Slider label="Extra point x" value={extra[0]} text={num(extra[0])} min="0.5" max="11.5" step="0.5" onChange={(v) => setExtra([v, extra[1]])} />
-          <Slider label="Extra point y" value={extra[1]} text={num(extra[1])} min="1" max="105" step="1" onChange={(v) => setExtra([extra[0], v])} />
+          <Slider label={tex`Extra point \(x\)`} value={extra[0]} text={num(extra[0])} min="0.5" max="11.5" step="0.5" onChange={(v) => setExtra([v, extra[1]])} />
+          <Slider label={tex`Extra point \(y\)`} value={extra[1]} text={num(extra[1])} min="1" max="105" step="1" onChange={(v) => setExtra([extra[0], v])} />
         </div>
       )}
       <Readout rows={[
         ['Model', formula[model](m)],
-        ...(model === 'linear' ? [['Correlation r', num(m.r, 3)], ['r²', num(m.r ** 2, 3)]] : []),
+        ...(model === 'linear' ? [[tex`Correlation \(r\)`, num(m.r, 3)], [tex`\(r^2\)`, num(m.r ** 2, 3)]] : []),
         ['Largest residual', num(res.find((v) => Math.abs(v) === big), 1)],
         ['Sum of squared residuals', num(sse(res), 1)],
-      ]}><p>{note}</p></Readout>
+      ]}><p>{rich(note)}</p></Readout>
     </SimCard>
   );
 }

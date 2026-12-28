@@ -1,12 +1,31 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { ticks } from '../tutors/GraphWidget';
+import LaTeXRenderer from '../LaTeXRenderer';
+import { plainText } from '../../utils/chatText';
 
 /**
  * What the math simulations share: a plot with numbered axes, a play button
  * that moves a slider, and the card, picker, slider and readout around them.
  */
 export const btn = (on) => `px-3 py-1.5 rounded-md text-body-sm border ${on ? 'border-primary-500 bg-base-800 text-content-primary' : 'border-border-strong text-content-secondary'}`;
+
+/**
+ * Formulas in a sim: write tex`Slope \(\frac{dy}{dx}\)` as a label, row or legend
+ * and the shared parts below typeset it; anywhere else, wrap it in rich().
+ * Only \( … \) is maths, because a $ is money in the economics sims.
+ * Keep numbers that move while a sim plays outside the \( … \): re-typesetting a
+ * formula every frame drops a phone to about 20 frames a second.
+ */
+export const tex = String.raw;
+const hasTex = (s) => typeof s === 'string' && s.includes('\\(');
+export const rich = (s) => (hasTex(s) ? <LaTeXRenderer inline content={s} /> : s);
+/** The same text for an aria-label. */
+export const plain = (s) => (hasTex(s) ? plainText(s) : s);
+/** '3π/2' or '−√3/2' as LaTeX, for the sims that also print those in an SVG. */
+export const exact = (s) => s.replace(/^(−?)(.+)\/(\d+)$/, '$1\\frac{$2}{$3}').replace(/√(\d+)/, '\\sqrt{$1}').replace('π', '\\pi');
+/** The same as a label: a value with no π, root or fraction stays plain text. */
+export const exactLabel = (s) => (/[π√/]/.test(s) ? tex`\(${exact(s)}\)` : s);
 
 /** 2.50 → "2.5", −0.001 → "0": at most d decimals, with a real minus sign. */
 export const num = (v, d = 2) => {
@@ -90,7 +109,7 @@ export function Plot({ p, label, children, onPick, size = 'max-w-md', ...axes })
     onPick(p.x[0] + ((e.clientX - r.left) / r.width) * (p.x[1] - p.x[0]), p.y[1] - ((e.clientY - r.top) / r.height) * (p.y[1] - p.y[0]));
   });
   return (
-    <svg viewBox={`0 0 ${p.w} ${p.h}`} className={`w-full ${size} mx-auto block ${onPick ? 'cursor-crosshair' : ''}`} role="img" aria-label={label} onClick={tap}>
+    <svg viewBox={`0 0 ${p.w} ${p.h}`} className={`w-full ${size} mx-auto block ${onPick ? 'cursor-crosshair' : ''}`} role="img" aria-label={plain(label)} onClick={tap}>
       <defs><clipPath id={id}><rect width={p.w} height={p.h} rx="4" /></clipPath></defs>
       <g clipPath={`url(#${id})`}><Grid p={p} />{children}<AxisNumbers p={p} {...axes} /></g>
     </svg>
@@ -133,7 +152,7 @@ export function SimCard({ title, children }) {
 export function Picker({ label, list, id, onPick }) {
   return (
     <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label={label}>
-      {list.map((q) => <button key={q.id} type="button" role="radio" aria-checked={id === q.id} onClick={() => onPick(q.id)} className={btn(id === q.id)}>{q.label}</button>)}
+      {list.map((q) => <button key={q.id} type="button" role="radio" aria-checked={id === q.id} onClick={() => onPick(q.id)} className={btn(id === q.id)}>{rich(q.label)}</button>)}
     </div>
   );
 }
@@ -154,14 +173,14 @@ export function Slider({ label, value, text, play, onChange, ...range }) {
   return (
     <div className="mt-3 flex items-end gap-2">
       {play && (
-        <button type="button" onClick={play.toggle} aria-label={`${play.playing ? 'Pause' : 'Play'}: ${label}`}
+        <button type="button" onClick={play.toggle} aria-label={`${play.playing ? 'Pause' : 'Play'}: ${plain(label)}`}
           className="shrink-0 w-9 h-9 rounded-md border border-border-strong text-content-primary flex items-center justify-center hover:bg-base-800">
           {play.playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
         </button>
       )}
       <label className="block flex-1 min-w-0 text-body-sm text-content-secondary">
-        <span className="flex justify-between gap-2"><span>{label}</span><span className="font-semibold text-content-primary">{text}</span></span>
-        <input type="range" value={value} aria-label={label} aria-valuetext={text} className="w-full accent-primary-500" {...range}
+        <span className="flex justify-between gap-2"><span>{rich(label)}</span><span className="font-semibold text-content-primary">{rich(text)}</span></span>
+        <input type="range" value={value} aria-label={plain(label)} aria-valuetext={plain(text)} className="w-full accent-primary-500" {...range}
           onChange={(e) => { if (play) play.stop(); onChange(Number(e.target.value)); }} />
       </label>
     </div>
@@ -172,8 +191,8 @@ export function Slider({ label, value, text, play, onChange, ...range }) {
 export function Readout({ rows, children, playing = false }) {
   return (
     <div className="rounded bg-base-800 p-3 mt-3 text-body-sm" aria-live={playing ? 'off' : 'polite'}>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-        {rows.map(([k, v], i) => <React.Fragment key={i}><dt className="text-content-secondary">{k}</dt><dd className="font-semibold text-content-primary text-right">{v}</dd></React.Fragment>)}
+      <dl className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1">
+        {rows.map(([k, v], i) => <React.Fragment key={i}><dt className="text-content-secondary">{rich(k)}</dt><dd className="font-semibold text-content-primary text-right">{rich(v)}</dd></React.Fragment>)}
       </dl>
       {children && <div className="text-content-secondary mt-2 space-y-1">{children}</div>}
     </div>
@@ -184,7 +203,7 @@ export function Readout({ rows, children, playing = false }) {
 export function Legend({ items }) {
   return (
     <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-caption text-content-secondary mt-2">
-      {items.map(([c, t]) => <span key={t}><span className={`inline-block w-4 h-1 rounded-full align-middle mr-1.5 ${c}`} />{t}</span>)}
+      {items.map(([c, t]) => <span key={t}><span className={`inline-block w-4 h-1 rounded-full align-middle mr-1.5 ${c}`} />{rich(t)}</span>)}
     </p>
   );
 }

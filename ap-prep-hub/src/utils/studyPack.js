@@ -86,6 +86,15 @@ export function validatePack(pack) {
       });
       if (new Set(q.choices.map((c) => c.trim().toLowerCase())).size !== 4) problems.push(`${s.id} ${label}: duplicate choices`);
     }
+    // The worked-example widget drops fields it doesn't know and cuts long titles and answers, without a word.
+    for (const [, json] of String(s.body).matchAll(/```apex-steps\n([\s\S]*?)\n```/g)) {
+      let spec;
+      try { spec = JSON.parse(json); } catch { continue; } // looser JSON is repaired when shown
+      const extra = [...Object.keys(spec).filter((k) => !['title', 'steps', 'answer'].includes(k)),
+        ...spec.steps.flatMap((st) => Object.keys(st).filter((k) => !['title', 'body'].includes(k)))];
+      if (extra.length) problems.push(`${s.id}: worked example fields never shown: ${[...new Set(extra)].join(', ')}`);
+      if ((spec.answer || '').length > 600 || [spec, ...spec.steps].some((x) => (x.title || '').length > 120)) problems.push(`${s.id}: worked example title over 120 or answer over 600 characters is cut`);
+    }
     for (const b of s.blocks || []) {
       if (b.type === 'flashcards' && !(b.cards || []).every((c) => c.front && c.back)) problems.push(`${s.id}: empty flashcard`);
       if (!['flashcards', 'sim'].includes(b.type)) problems.push(`${s.id}: unknown block ${b.type}`);

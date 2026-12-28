@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Clock, BookOpen, Target, X, Globe } from 'lucide-react';
+import { Calendar, Clock, BookOpen, Target, X } from 'lucide-react';
 import { Card, CardContent, Badge } from '../ui/UIComponents';
 import { getUpcomingExamsSync } from '../../constants/apExamDates';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../config/firestore';
 import { useAuth } from '../../contexts/AuthContext';
-import { format } from 'date-fns';
-import { getTimezoneDisplayString } from '../../utils/timezone';
+import { format, parseISO } from 'date-fns';
 import ExamCountdown from '../ui/ExamCountdown';
+import useEscape from '../../hooks/useEscape';
 
 const APExamDashboard = () => {
   const { user } = useAuth();
@@ -18,6 +18,9 @@ const APExamDashboard = () => {
   const [lateTestingSubjects, setLateTestingSubjects] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const closeModal = useCallback(() => setIsModalOpen(false), []);
+  useEscape(closeModal, isModalOpen);
 
   const refreshExams = useCallback((subjects, lateSubs) => {
     const exams = getUpcomingExamsSync(subjects, lateSubs);
@@ -128,14 +131,19 @@ const APExamDashboard = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
               onClick={() => setIsModalOpen(false)}
               style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
             >
               <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="AP Exam Schedule"
                 className="bg-base-850 rounded-md border border-border max-w-2xl w-full max-h-[80vh] overflow-y-auto shadow-floating"
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
+                transition={{ duration: 0.15 }}
                 onClick={(e) => e.stopPropagation()}
               >
               <div className="p-6 border-b border-border flex items-center justify-between">
@@ -144,7 +152,9 @@ const APExamDashboard = () => {
                   <h2 className="text-xl font-semibold text-content-primary">AP Exam Schedule</h2>
                 </div>
                 <button
-                  onClick={() => setIsModalOpen(false)}
+                  type="button"
+                  aria-label="Close"
+                  onClick={closeModal}
                   className="text-content-muted hover:text-content-primary transition-colors"
                 >
                   <X className="w-5 h-5" strokeWidth={1.5} />
@@ -167,14 +177,11 @@ const APExamDashboard = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {upcomingExams.map((exam, index) => {
+                    {upcomingExams.map((exam) => {
                       const urgency = getUrgencyLevel(exam.daysUntilExam);
                       return (
-                        <motion.div
+                        <div
                           key={exam.subject}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.1 }}
                           className={`p-4 rounded-sm border ${urgency.bgColor} border-border-strong`}
                         >
                           <div className="flex justify-between items-start mb-2">
@@ -186,11 +193,11 @@ const APExamDashboard = () => {
                             <ExamCountdown subjectKey={exam.subjectKey} late={exam.isLateTesting} className="mb-3" />
                           )}
 
-                          <div className="grid grid-cols-2 gap-4 mb-3">
+                          <div className="flex flex-wrap gap-x-6 gap-y-1 mb-3">
                             <div className="flex items-center gap-2">
                               <Calendar className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
                               <span className="text-content-secondary text-sm">
-                                {format(exam.examDate, 'MMM dd, yyyy')}
+                                {format(exam.examDate, 'MMM d, yyyy')}
                               </span>
                               {exam.isLateTesting && (
                                 <Badge className="bg-warning-900 text-warning-400 border-warning-500 text-xs">Late</Badge>
@@ -198,9 +205,7 @@ const APExamDashboard = () => {
                             </div>
                             <div className="flex items-center gap-2">
                               <Clock className="w-4 h-4 text-content-muted" strokeWidth={1.5} />
-                              <span className="text-content-secondary text-sm">{exam.time}</span>
-                              <Globe className="w-3 h-3 text-content-muted" strokeWidth={1.5} />
-                              <span className="text-content-muted text-xs">{getTimezoneDisplayString()}</span>
+                              <span className="text-content-secondary text-sm">{exam.time} local time</span>
                             </div>
                           </div>
 
@@ -220,7 +225,7 @@ const APExamDashboard = () => {
                                 className="w-3.5 h-3.5 rounded border-border-strong accent-warning-500"
                               />
                               <span className="text-xs text-content-muted">
-                                Taking late exam ({exam.lateDate})
+                                Taking the late exam ({format(parseISO(exam.lateDate), 'MMM d')})
                               </span>
                             </label>
                           )}
@@ -234,15 +239,15 @@ const APExamDashboard = () => {
                               <div className="space-y-2">
                                 {exam.reviewSchedule.map((review, reviewIndex) => (
                                   <div key={reviewIndex} className="flex items-center gap-3 text-sm">
-                                    <Target className="w-3 h-3 text-content-muted" strokeWidth={1.5} />
-                                    <span className="text-content-muted">{review.startDate}:</span>
+                                    <Target className="w-3 h-3 shrink-0 text-content-muted" strokeWidth={1.5} />
+                                    <span className="shrink-0 text-content-muted">{format(parseISO(review.startDate), 'MMM d')}:</span>
                                     <span className="text-content-secondary">{review.description}</span>
                                   </div>
                                 ))}
                               </div>
                             </div>
                           )}
-                        </motion.div>
+                        </div>
                       );
                     })}
                   </div>

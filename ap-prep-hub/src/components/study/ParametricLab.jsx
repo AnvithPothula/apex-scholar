@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AxisNumbers, Grid, Slider, btn, makePlot, usePlay, SimTitle } from './plot';
+import { AxisNumbers, Grid, Slider, btn, exact, exactLabel, makePlot, rich, tex, usePlay, SimTitle } from './plot';
 
 /**
  * Motion along a parametric curve (AP Calculus BC 9.1–9.6). A t slider moves
@@ -10,19 +10,19 @@ import { AxisNumbers, Grid, Slider, btn, makePlot, usePlay, SimTitle } from './p
  */
 export const PATHS = [
   {
-    id: 'loop', label: 'Loop', eq: 'x = t² + 1,  y = t³ − 3t', t: [-2, 2], step: 0.1, start: 1, win: [[-0.5, 6], [-3.25, 3.25]],
+    id: 'loop', label: 'Loop', eq: tex`\(x = t^2 + 1,\quad y = t^3 - 3t\)`, t: [-2, 2], step: 0.1, start: 1, win: [[-0.5, 6], [-3.25, 3.25]],
     x: (t) => t * t + 1, y: (t) => t ** 3 - 3 * t, dx: (t) => 2 * t, dy: (t) => 3 * t * t - 3, ddx: () => 2, ddy: (t) => 6 * t,
-    picks: [['t = −1', -1], ['t = 0', 0], ['t = 1', 1], ['t = 2', 2]],
+    picks: [-1, 0, 1, 2],
   },
   {
-    id: 'ellipse', label: 'Ellipse', eq: 'x = 3 cos t,  y = 2 sin t', t: [0, 2 * Math.PI], step: Math.PI / 24, start: Math.PI / 4, pi: true, win: [[-3.75, 3.75], [-3.75, 3.75]],
+    id: 'ellipse', label: 'Ellipse', eq: tex`\(x = 3\cos t,\quad y = 2\sin t\)`, t: [0, 2 * Math.PI], step: Math.PI / 24, start: Math.PI / 4, pi: true, win: [[-3.75, 3.75], [-3.75, 3.75]],
     x: (t) => 3 * Math.cos(t), y: (t) => 2 * Math.sin(t), dx: (t) => -3 * Math.sin(t), dy: (t) => 2 * Math.cos(t), ddx: (t) => -3 * Math.cos(t), ddy: (t) => -2 * Math.sin(t),
-    picks: [['t = 0', 0], ['t = π/2', Math.PI / 2], ['t = π', Math.PI], ['t = 2π', 2 * Math.PI]],
+    picks: [0, Math.PI / 2, Math.PI, 2 * Math.PI],
   },
   {
-    id: 'cycloid', label: 'Cycloid', eq: 'x = t − sin t,  y = 1 − cos t', t: [0, 4 * Math.PI], step: Math.PI / 12, start: Math.PI / 2, pi: true, win: [[-0.5, 13], [-5, 8.5]],
+    id: 'cycloid', label: 'Cycloid', eq: tex`\(x = t - \sin t,\quad y = 1 - \cos t\)`, t: [0, 4 * Math.PI], step: Math.PI / 12, start: Math.PI / 2, pi: true, win: [[-0.5, 13], [-5, 8.5]],
     x: (t) => t - Math.sin(t), y: (t) => 1 - Math.cos(t), dx: (t) => 1 - Math.cos(t), dy: (t) => Math.sin(t), ddx: (t) => Math.sin(t), ddy: (t) => Math.cos(t),
-    picks: [['t = π/2', Math.PI / 2], ['t = π', Math.PI], ['t = 2π', 2 * Math.PI], ['t = 4π', 4 * Math.PI]],
+    picks: [Math.PI / 2, Math.PI, 2 * Math.PI, 4 * Math.PI],
   },
 ];
 
@@ -78,18 +78,18 @@ export default function ParametricLab({ preset = 'loop' }) {
   const px = X(s.x), py = Y(s.y), ax = px + ux * len, ay = py + uy * len;
 
   const note = {
-    rest: 'Both derivatives are 0, so the particle is at rest for an instant and dy/dx is 0/0: the formula can’t give a slope here.',
-    vertical: 'dx/dt = 0 but dy/dt isn’t, so the tangent is vertical and dy/dx is undefined. The particle is still moving.',
-    horizontal: 'dy/dt = 0 but dx/dt isn’t, so the tangent is horizontal.',
-    slope: `dy/dx = (dy/dt) ÷ (dx/dt). The curve is concave ${s.second > 0 ? 'up' : 'down'} here because d²y/dx² is ${s.second > 0 ? 'positive' : 'negative'}.`,
+    rest: tex`Both derivatives are 0, so the particle is at rest for an instant and \(\frac{dy}{dx}\) is \(\frac{0}{0}\): the formula can’t give a slope here.`,
+    vertical: tex`\(\frac{dx}{dt} = 0\) but \(\frac{dy}{dt}\) isn’t, so the tangent is vertical and \(\frac{dy}{dx}\) is undefined. The particle is still moving.`,
+    horizontal: tex`\(\frac{dy}{dt} = 0\) but \(\frac{dx}{dt}\) isn’t, so the tangent is horizontal.`,
+    slope: tex`\(\frac{dy}{dx} = \frac{dy}{dt} \div \frac{dx}{dt}\). The curve is concave ${s.second > 0 ? 'up' : 'down'} here because \(\frac{d^2y}{dx^2}\) is ${s.second > 0 ? 'positive' : 'negative'}.`,
   }[s.kind];
   const rows = [
     ['Position', `(${f2(s.x)}, ${f2(s.y)})`],
-    ['Velocity ⟨dx/dt, dy/dt⟩', `⟨${f2(s.dx)}, ${f2(s.dy)}⟩`],
+    [tex`Velocity \(\left\langle \dfrac{dx}{dt}, \dfrac{dy}{dt} \right\rangle\)`, `⟨${f2(s.dx)}, ${f2(s.dy)}⟩`],
     ['Speed', f2(s.speed)],
-    ['Slope dy/dx', s.slope === null ? 'undefined' : Math.abs(s.slope) > 1000 ? `${s.slope < 0 ? 'below −' : 'above '}1000` : f2(s.slope)],
-    ['d²y/dx²', s.second === null ? 'undefined' : Math.abs(s.second) > 1000 ? `${s.second < 0 ? 'below −' : 'above '}1000` : f2(s.second)],
-    [`Distance since t = ${tLabel(p, p.t[0])}`, f2(s.dist)],
+    [tex`Slope \(\dfrac{dy}{dx}\)`, s.slope === null ? 'undefined' : Math.abs(s.slope) > 1000 ? `${s.slope < 0 ? 'below −' : 'above '}1000` : f2(s.slope)],
+    [tex`\(\dfrac{d^2y}{dx^2}\)`, s.second === null ? 'undefined' : Math.abs(s.second) > 1000 ? `${s.second < 0 ? 'below −' : 'above '}1000` : f2(s.second)],
+    [tex`Distance since \(t = ${tLabel(p, p.t[0])}\)`, f2(s.dist)],
     ['Straight-line displacement', f2(s.disp)],
   ];
 
@@ -99,7 +99,7 @@ export default function ParametricLab({ preset = 'loop' }) {
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Path">
         {PATHS.map((q) => <button key={q.id} type="button" role="radio" aria-checked={id === q.id} onClick={() => pick(q.id)} className={btn(id === q.id)}>{q.label}</button>)}
       </div>
-      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{p.eq}</p>
+      <p className="text-body-sm text-content-primary font-semibold text-center mb-2">{rich(p.eq)}</p>
       <div className="grid wide:grid-cols-2 gap-4 items-center">
         <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[18rem] mx-auto block" role="img"
           aria-label={`${p.label}: particle at (${f2(s.x)}, ${f2(s.y)}) when t = ${tLabel(p, t)}, with its velocity vector`}>
@@ -117,16 +117,16 @@ export default function ParametricLab({ preset = 'loop' }) {
             <AxisNumbers p={plot} />
           </g>
         </svg>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-body-sm rounded bg-base-800 p-3">
-          {rows.map(([k, v]) => <React.Fragment key={k}><dt className="text-content-secondary">{k}</dt><dd className="font-semibold text-content-primary text-right">{v}</dd></React.Fragment>)}
+        <dl className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1 text-body-sm rounded bg-base-800 p-3">
+          {rows.map(([k, v]) => <React.Fragment key={k}><dt className="text-content-secondary">{rich(k)}</dt><dd className="font-semibold text-content-primary text-right">{rich(v)}</dd></React.Fragment>)}
         </dl>
       </div>
-      <Slider label="Time t" value={t} text={tLabel(p, t)} play={play} min={p.t[0]} max={p.t[1] + p.step / 10} step={p.step}
+      <Slider label={tex`Time \(t\)`} value={t} text={exactLabel(tLabel(p, t))} play={play} min={p.t[0]} max={p.t[1] + p.step / 10} step={p.step}
         onChange={(v) => setT(p.t[0] + Math.round((v - p.t[0]) / p.step) * p.step)} />
       <div className="flex flex-wrap gap-2 my-3">
-        {p.picks.map(([label, v]) => <button key={label} type="button" onClick={() => { play.stop(); setT(v); }} className={btn(Math.abs(t - v) < 1e-6)}>{label}</button>)}
+        {p.picks.map((v) => <button key={v} type="button" onClick={() => { play.stop(); setT(v); }} className={btn(Math.abs(t - v) < 1e-6)}>{rich(tex`\(t = ${exact(tLabel(p, v))}\)`)}</button>)}
       </div>
-      <p className="text-body-sm text-content-secondary" aria-live={play.playing ? 'off' : 'polite'}>{note}</p>
+      <p className="text-body-sm leading-loose text-content-secondary" aria-live={play.playing ? 'off' : 'polite'}>{rich(note)}</p>
     </div>
   );
 }

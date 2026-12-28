@@ -986,8 +986,11 @@ class GeminiService {
     // only (text, no images) on a tighter per-IP quota. Guests genuinely have
     // no user — AI Tutors is open to them — and land in that second tier.
     // Lazy import keeps firebase/auth out of the unit-test module graph.
+    let appCheck = '';
     try {
-      const { auth } = await import('../config/firebase');
+      const { auth, getAppCheckPass } = await import('../config/firebase');
+      // Proves to the router that this is the site in a real browser.
+      appCheck = await getAppCheckPass();
       const user = auth && auth.currentUser;
       if (user) {
         const idToken = await user.getIdToken();
@@ -1022,6 +1025,7 @@ class GeminiService {
       // Guests behind one school IP each get their own fair share instead of
       // splitting one (the router still caps the IP as a whole).
       ...(!signedIn ? { guestId: guestDeviceId() } : {}),
+      ...(appCheck ? { appCheck } : {}),
       // Ask the router to stream (it sends text/event-stream back). A proxy
       // that can't stream ignores this and answers with JSON as usual.
       ...(typeof live.onDelta === 'function' ? { stream: true } : {}),

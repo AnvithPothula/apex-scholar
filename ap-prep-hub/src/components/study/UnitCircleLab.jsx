@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Slider, btn, usePlay, SimTitle } from './plot';
+import { Slider, btn, exact, exactLabel, plain, rich, tex, usePlay, SimTitle } from './plot';
 
 /**
  * The unit circle (AP Precalculus 3.2–3.5): an angle in standard position
@@ -30,11 +30,11 @@ export function unitCircleAt(deg) {
 }
 
 const FN = {
-  sin: { label: 'sin θ', f: Math.sin, y: 1.5 },
-  cos: { label: 'cos θ', f: Math.cos, y: 1.5 },
-  tan: { label: 'tan θ', f: Math.tan, y: 4 },
+  sin: { label: tex`\(\sin\theta\)`, f: Math.sin, y: 1.5 },
+  cos: { label: tex`\(\cos\theta\)`, f: Math.cos, y: 1.5 },
+  tan: { label: tex`\(\tan\theta\)`, f: Math.tan, y: 4 },
 };
-const AXIS = ['the positive x-axis', '', '', '', 'the positive y-axis', '', '', '', 'the negative x-axis', '', '', '', 'the negative y-axis', '', '', '', 'the positive x-axis'];
+const AXIS = [tex`the positive \(x\)-axis`, '', '', '', tex`the positive \(y\)-axis`, '', '', '', tex`the negative \(x\)-axis`, '', '', '', tex`the negative \(y\)-axis`, '', '', '', tex`the positive \(x\)-axis`];
 
 // Circle panel: 240 × 240; unit radius 64 px so tan = ±√3 still fits.
 const C = 120, R = 64;
@@ -68,10 +68,10 @@ export default function UnitCircleLab() {
     ? `M${C + 22},${C} A22,22 0 1,0 ${C - 22},${C} A22,22 0 1,0 ${C + 22},${C}`
     : `M${C + 22},${C} A22,22 0 ${deg > 180 ? 1 : 0},0 ${(C + 22 * Math.cos(t)).toFixed(1)},${(C - 22 * Math.sin(t)).toFixed(1)}`;
 
-  const where = v.quadrant ? `is in Quadrant ${['I', 'II', 'III', 'IV'][v.quadrant - 1]} with reference angle ${RAD[ANGLES.indexOf(v.ref)]}` : `lies on ${AXIS[i]}`;
+  const where = v.quadrant ? tex`is in Quadrant ${['I', 'II', 'III', 'IV'][v.quadrant - 1]} with reference angle \(${exact(RAD[ANGLES.indexOf(v.ref)])}\)` : `lies on ${AXIS[i]}`;
   const tanNote = v.exact.tan === null
-    ? 'tan θ is undefined because cos θ = 0: the terminal ray is vertical.'
-    : `tan θ = sin θ / cos θ = ${v.exact.tan}, the slope of the terminal ray.`;
+    ? tex`\(\tan\theta\) is undefined because \(\cos\theta = 0\): the terminal ray is vertical.`
+    : tex`\(\tan\theta = \frac{\sin\theta}{\cos\theta} = ${exact(v.exact.tan)}\), the slope of the terminal ray.`;
 
   return (
     <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
@@ -97,7 +97,7 @@ export default function UnitCircleLab() {
           <text x={px + (v.cos >= 0 ? 6 : -6)} y={py + (v.sin > -1e-9 ? -6 : 14)} fontSize="12" textAnchor={v.cos >= 0 ? 'start' : 'end'} className="fill-content-primary">P</text>
           <text x={C + R + 3} y={C + 13} fontSize="12" className="fill-content-muted">1</text>
         </svg>
-        <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full block" role="img" aria-label={`Graph of y = ${F.label} with the point at θ = ${v.rad}`}>
+        <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full block" role="img" aria-label={`Graph of y = ${plain(F.label)} with the point at θ = ${v.rad}`}>
           <defs><clipPath id="uc-graph"><rect x={GL} y={GT} width={GW - GL - GR} height={GH - GT - GB} /></clipPath></defs>
           <line x1={GL} y1={gy(0)} x2={GW - GR} y2={gy(0)} className="stroke-content-muted" />
           <line x1={GL} y1={GT} x2={GL} y2={GH - GB} className="stroke-content-muted" />
@@ -117,16 +117,16 @@ export default function UnitCircleLab() {
         </svg>
       </div>
       <div className="flex flex-wrap gap-2 my-3" role="radiogroup" aria-label="Function to graph">
-        {Object.keys(FN).map((k) => <button key={k} type="button" role="radio" aria-checked={fn === k} onClick={() => setFn(k)} className={btn(fn === k)}>{FN[k].label}</button>)}
+        {Object.keys(FN).map((k) => <button key={k} type="button" role="radio" aria-checked={fn === k} onClick={() => setFn(k)} className={btn(fn === k)}>{rich(FN[k].label)}</button>)}
       </div>
-      <Slider label="Angle θ" value={i} text={`${v.rad} (${deg}°)`} play={play} min="0" max={ANGLES.length - 1} step="1" onChange={setI} />
+      <Slider label={tex`Angle \(\theta\)`} value={i} text={`${exactLabel(v.rad)} (${deg}°)`} play={play} min="0" max={ANGLES.length - 1} step="1" onChange={setI} />
       <div className="rounded bg-base-800 p-3 mt-3" aria-live={play.playing ? 'off' : 'polite'}>
         <dl className="grid grid-cols-3 gap-2 text-body-sm mb-2 text-center">
-          <div><dt className="text-primary-400">cos θ (x)</dt><dd className="font-semibold text-content-primary">{v.exact.cos}</dd></div>
-          <div><dt className="text-accent-400">sin θ (y)</dt><dd className="font-semibold text-content-primary">{v.exact.sin}</dd></div>
-          <div><dt className="text-warning-400">tan θ (slope)</dt><dd className="font-semibold text-content-primary">{v.exact.tan ?? 'undefined'}</dd></div>
+          <div><dt className="text-primary-400">{rich(tex`\(\cos\theta\) (\(x\))`)}</dt><dd className="font-semibold text-content-primary">{rich(exactLabel(v.exact.cos))}</dd></div>
+          <div><dt className="text-accent-400">{rich(tex`\(\sin\theta\) (\(y\))`)}</dt><dd className="font-semibold text-content-primary">{rich(exactLabel(v.exact.sin))}</dd></div>
+          <div><dt className="text-warning-400">{rich(tex`\(\tan\theta\) (slope)`)}</dt><dd className="font-semibold text-content-primary">{rich(exactLabel(v.exact.tan ?? 'undefined'))}</dd></div>
         </dl>
-        <p className="text-body-sm text-content-secondary">θ = {v.rad} {where}, so P = ({v.exact.cos}, {v.exact.sin}). {tanNote}</p>
+        <p className="text-body-sm text-content-secondary">{rich(tex`\(\theta = ${exact(v.rad)}\) ${where}, so \(P = \left(${exact(v.exact.cos)}, ${exact(v.exact.sin)}\right)\). ${tanNote}`)}</p>
       </div>
     </div>
   );

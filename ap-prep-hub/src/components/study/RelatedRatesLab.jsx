@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, usePlay } from './plot';
+import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, plain, rich, tex, usePlay } from './plot';
 
 /**
  * Related rates (AP Calculus 4.4–4.5): a sliding ladder, a filling cone and an
@@ -15,33 +15,45 @@ import { Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, useP
 export const LADDER = 13;
 export const SCENES = {
   ladder: {
-    label: 'Sliding ladder', given: { name: 'Base slides out: dx/dt', unit: 'ft/s', min: 0.5, max: 4, step: 0.5, value: 2 },
-    u: { min: 1, max: 12.9, step: 0.1, value: 5 }, drive: 'Base to wall, x', picks: [['x = 5', 5], ['x = 12', 12]],
+    label: 'Sliding ladder', given: { name: tex`Base slides out: \(\frac{dx}{dt}\)`, unit: 'ft/s', min: 0.5, max: 4, step: 0.5, value: 2 },
+    u: { min: 1, max: 12.9, step: 0.1, value: 5 }, drive: tex`Base to wall, \(x\)`, picks: [[tex`\(x = 5\)`, 5], [tex`\(x = 12\)`, 12]],
     solve: (x, g) => {
       const y = Math.sqrt(LADDER ** 2 - x * x);
       return { x, y, rate: (-x / y) * g };
     },
-    relation: 'x² + y² = 13²', differentiated: '2x(dx/dt) + 2y(dy/dt) = 0', solved: 'dy/dt = −(x/y)(dx/dt)',
+    steps: [
+      tex`\(x^2 + y^2 = 13^2\)`,
+      tex`\(\displaystyle 2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0\)`,
+      tex`\(\displaystyle \frac{dy}{dt} = -\frac{x}{y}\cdot\frac{dx}{dt}\)`,
+    ],
     axes: [[0, 13], [-16, 2]], xName: 'x', yName: 'dy/dt',
   },
   cone: {
-    label: 'Filling cone', given: { name: 'Water in: dV/dt', unit: 'ft³/min', min: 1, max: 12, step: 1, value: 6 },
-    u: { min: 0.1, max: 64, step: 0.1, value: 8 }, drive: 'Volume, V', picks: [['h = 3', 1], ['h = 6', 8], ['h = 12', 64]],
+    label: 'Filling cone', given: { name: tex`Water in: \(\frac{dV}{dt}\)`, unit: 'ft³/min', min: 1, max: 12, step: 1, value: 6 },
+    u: { min: 0.1, max: 64, step: 0.1, value: 8 }, drive: tex`Volume, \(V\)`, picks: [[tex`\(h = 3\)`, 1], [tex`\(h = 6\)`, 8], [tex`\(h = 12\)`, 64]],
     solve: (u, g) => {
       const h = 3 * Math.cbrt(u); // V = πh³/27
       return { V: Math.PI * u, h, r: h / 3, rate: (9 * g) / (Math.PI * h * h) };
     },
-    relation: 'V = ⅓πr²h with r = h/3, so V = πh³/27', differentiated: 'dV/dt = (πh²/9)(dh/dt)', solved: 'dh/dt = 9(dV/dt)/(πh²)',
+    steps: [
+      tex`\(\displaystyle V = \frac{1}{3}\pi r^2 h\) with \(\displaystyle r = \frac{h}{3}\), so \({\displaystyle V = \frac{\pi h^3}{27}}\)`,
+      tex`\(\displaystyle \frac{dV}{dt} = \frac{\pi h^2}{9}\cdot\frac{dh}{dt}\)`,
+      tex`\(\displaystyle \frac{dh}{dt} = \frac{9}{\pi h^2}\cdot\frac{dV}{dt}\)`,
+    ],
     axes: [[0, 12], [-0.4, 4]], xName: 'h', yName: 'dh/dt',
   },
   balloon: {
-    label: 'Inflating balloon', given: { name: 'Air in: dV/dt', unit: 'in³/s', min: 10, max: 100, step: 10, value: 60 },
-    u: { min: 1, max: 216, step: 1, value: 27 }, drive: 'Volume, V', picks: [['r = 1', 1], ['r = 3', 27], ['r = 6', 216]],
+    label: 'Inflating balloon', given: { name: tex`Air in: \(\frac{dV}{dt}\)`, unit: 'in³/s', min: 10, max: 100, step: 10, value: 60 },
+    u: { min: 1, max: 216, step: 1, value: 27 }, drive: tex`Volume, \(V\)`, picks: [[tex`\(r = 1\)`, 1], [tex`\(r = 3\)`, 27], [tex`\(r = 6\)`, 216]],
     solve: (u, g) => {
       const r = Math.cbrt(u);
       return { V: (4 / 3) * Math.PI * u, r, rate: g / (4 * Math.PI * r * r) };
     },
-    relation: 'V = (4/3)πr³', differentiated: 'dV/dt = 4πr²(dr/dt)', solved: 'dr/dt = (dV/dt)/(4πr²)',
+    steps: [
+      tex`\(\displaystyle V = \frac{4}{3}\pi r^3\)`,
+      tex`\(\displaystyle \frac{dV}{dt} = 4\pi r^2\,\frac{dr}{dt}\)`,
+      tex`\(\displaystyle \frac{dr}{dt} = \frac{1}{4\pi r^2}\cdot\frac{dV}{dt}\)`,
+    ],
     axes: [[0, 6], [-0.5, 5]], xName: 'r', yName: 'dr/dt',
   },
 };
@@ -122,14 +134,14 @@ export default function RelatedRatesLab({ preset = 'ladder' }) {
   const y = Math.max(p.y[0], Math.min(p.y[1], s.rate));
 
   const rows = {
-    ladder: () => [['Height y', `${num(s.y, 2)} ft`], ['Top of ladder, dy/dt', `${num(s.rate, 2)} ft/s`]],
-    cone: () => [['Depth h', `${num(s.h, 2)} ft`], ['Water level, dh/dt', `${num(s.rate, 3)} ft/min`]],
-    balloon: () => [['Radius r', `${num(s.r, 2)} in`], ['Radius grows at dr/dt', `${num(s.rate, 3)} in/s`]],
+    ladder: () => [[tex`Height \(y\)`, `${num(s.y, 2)} ft`], [tex`Top of ladder, \(\frac{dy}{dt}\)`, `${num(s.rate, 2)} ft/s`]],
+    cone: () => [[tex`Depth \(h\)`, `${num(s.h, 2)} ft`], [tex`Water level, \(\frac{dh}{dt}\)`, `${num(s.rate, 3)} ft/min`]],
+    balloon: () => [[tex`Radius \(r\)`, `${num(s.r, 2)} in`], [tex`Radius grows at \(\frac{dr}{dt}\)`, `${num(s.rate, 3)} in/s`]],
   }[id]();
   const note = {
-    ladder: 'The base moves at a steady rate, but the top falls faster and faster: x/y grows as the ladder flattens. dy/dt is negative because y is shrinking.',
+    ladder: tex`The base moves at a steady rate, but the top falls faster and faster: \(\frac{x}{y}\) grows as the ladder flattens. \(\frac{dy}{dt}\) is negative because \(y\) is shrinking.`,
     cone: 'Water enters at a steady rate, but the level rises more slowly as the cone widens: the same water has to cover a larger surface.',
-    balloon: 'Air enters at a steady rate, but the radius grows more slowly as the balloon gets bigger: dV/dt is spread over the surface area 4πr².',
+    balloon: tex`Air enters at a steady rate, but the radius grows more slowly as the balloon gets bigger: \(\frac{dV}{dt}\) is spread over the surface area \(4\pi r^2\).`,
   }[id];
 
   return (
@@ -137,7 +149,7 @@ export default function RelatedRatesLab({ preset = 'ladder' }) {
       <Picker label="Situation" list={Object.entries(SCENES).map(([key, q]) => ({ id: key, label: q.label }))} id={id} onPick={pick} />
       <div className="grid wide:grid-cols-2 gap-4 items-center">
         <svg viewBox="0 0 240 220" className="w-full max-w-[18rem] mx-auto block" role="img"
-          aria-label={`${k.label}: ${rows.map((r) => r.join(' ')).join(', ')}`}><Draw s={s} /></svg>
+          aria-label={`${k.label}: ${rows.map((r) => plain(r.join(' '))).join(', ')}`}><Draw s={s} /></svg>
         <div>
           <Plot p={p} xName={k.xName} yName={k.yName} label={`${k.yName} against ${k.xName}; at ${num(at, 1)} it is ${num(s.rate, 2)}`}>
             <path d={curve(p, f)} fill="none" strokeWidth="2.5" className="stroke-warning-400" />
@@ -149,14 +161,14 @@ export default function RelatedRatesLab({ preset = 'ladder' }) {
       <Slider label={k.drive} value={u} text={id === 'ladder' ? `${num(s.x, 1)} ft` : `${num(s.V, 1)} ${id === 'cone' ? 'ft³' : 'in³'}`} play={play}
         min={k.u.min} max={k.u.max} step={k.u.step} onChange={setU} />
       <div className="flex flex-wrap gap-2 mt-2">
-        {k.picks.map(([label, v]) => <button key={label} type="button" onClick={() => { play.stop(); setU(v); }} className={btn(Math.abs(u - v) < 1e-9)}>{label}</button>)}
+        {k.picks.map(([label, v]) => <button key={label} type="button" onClick={() => { play.stop(); setU(v); }} className={btn(Math.abs(u - v) < 1e-9)}>{rich(label)}</button>)}
       </div>
       <Slider label={k.given.name} value={g} text={`${num(g, 1)} ${k.given.unit}`} min={k.given.min} max={k.given.max} step={k.given.step} onChange={setG} />
       <Readout playing={play.playing} rows={rows}>
-        <p>{k.relation}</p>
-        <p>{k.differentiated}</p>
-        <p className="text-content-primary font-semibold">{k.solved}</p>
-        <p>{note}</p>
+        <div className="border-t border-border-strong pt-3 pb-2 space-y-3">
+          {k.steps.map((step, i) => <div key={step} className={i === 2 ? 'text-content-primary' : undefined}>{rich(step)}</div>)}
+        </div>
+        <p>{rich(note)}</p>
       </Readout>
     </SimCard>
   );

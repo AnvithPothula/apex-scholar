@@ -1,4 +1,4 @@
-import { format, isWeekend, addDays, differenceInDays, startOfDay } from 'date-fns';
+import { format, isWeekend, addDays, differenceInDays, differenceInCalendarDays, startOfDay } from 'date-fns';
 
 import { 
   getUserTimezone, 
@@ -32,6 +32,9 @@ export function studyWindowEnd(date, endHour) {
   return end;
 }
 
+// How far ahead a plan reaches, today included.
+const PLAN_DAYS = 14;
+
 // Shortest session the day scheduler will book (see generateCognitiveOptimizedDaySchedule).
 const MIN_SESSION_MINUTES = 15;
 
@@ -63,6 +66,30 @@ export function deadlineRank(task, now = new Date()) {
   if (!d) return Number.MAX_SAFE_INTEGER;
   return d < now ? 4e15 + d.getTime() : d.getTime();
 }
+
+const TASK_TYPES = ['homework', 'test', 'project', 'reading', 'lab', 'essay'];
+const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
+const PRIORITY = { low: -1, medium: 0, high: 1, urgent: 2 };
+const priorityOf = (task) => PRIORITY[String(task?.priority).toLowerCase()] ?? 0;
+
+/**
+ * One spelling for difficulty and type. Class assignments were saved as
+ * 'medium' and 'assignment', which no lookup table here knows: the load came
+ * out NaN and broke the times of every session planned after it.
+ */
+export const normalizeTask = (task) => ({
+  ...task,
+  type: TASK_TYPES.find((t) => t === String(task.type).toLowerCase()) || 'homework',
+  difficulty: DIFFICULTIES.find((d) => d.toLowerCase() === String(task.difficulty).toLowerCase()) || 'Medium',
+});
+
+/** A blocked time as ['HH:MM', 'HH:MM'], from any shape it was ever saved in. */
+const blackoutTimes = (b) => {
+  const [start, end] = typeof b === 'string' ? b.split('-')
+    : b?.range ? b.range.split('-') : [b?.start || b?.startTime, b?.end || b?.endTime];
+  return start && end ? [start, end] : null;
+};
+const DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 // Gate debug logging behind development mode to avoid console spam in production
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -129,15 +156,10 @@ class IntelligentScheduler {
       PEAK_COGNITIVE_HOURS: this.calculatePeakHours(),
       LOW_COGNITIVE_HOURS: this.calculateLowCognitiveHours(),
       
-      // Task-specific optimal durations (research-backed, adjusted by user intensity)
-      OPTIMAL_SESSION_DURATIONS: this.calculateOptimalDurations(),
-      
-      // Difficulty-based adjustments (Bjork, 1994 - desirable difficulties)
-      DIFFICULTY_MODIFIERS: {
-        Easy: { sessionMultiplier: 1.2, breakMultiplier: 0.8 },
-        Medium: { sessionMultiplier: 1.0, breakMultiplier: 1.0 },
-        Hard: { sessionMultiplier: 0.8, breakMultiplier: 1.3 }
-      }
+      // Settings promises "45-minute sessions", so that's the length of every
+      // session. Per-type and per-difficulty tables used to overrule it: with
+      // 90 chosen, a reading session was 45 and hard homework 40.
+      SESSION_MINUTES: Math.max(MIN_SESSION_MINUTES, this.roundToStandardIncrement(this.userPreferences.sessionLength)),
     };
   }
 
@@ -171,71 +193,21 @@ class IntelligentScheduler {
    * Calculate peak cognitive hours based on user preferences and research
    */
   calculatePeakHours() {
-    const baseHours = [9, 10, 11]; // Research-backed peak hours
-    
-    if (this.userPreferences.preferMorningStudy) {
-      return [8, 9, 10, 11]; // Extended morning peak
-    }
-    
-    if (this.userPreferences.studyIntensity === 'light') {
-      return [9, 10]; // Shorter peak period for light intensity
-    }
-    
-    if (this.userPreferences.studyIntensity === 'intense') {
-      return [8, 9, 10, 11, 14, 15, 16]; // Extended peak hours for intense study
-    }
-    
-    return baseHours; // Default moderate intensity
+    // "Prefer mornings" used to return before intensity was looked at, and
+    // turning it off still left 9 to noon as the peak, so neither setting did much.
+    const { preferMorningStudy, studyIntensity } = this.userPreferences;
+    const morning = !preferMorningStudy ? [] : studyIntensity === 'light' ? [9, 10] : [8, 9, 10, 11];
+    return studyIntensity === 'intense' ? [...morning, 14, 15, 16] : morning;
   }
 
   /**
    * Calculate low cognitive hours based on research and user preferences
    */
   calculateLowCognitiveHours() {
-    const baseLowHours = [13, 17, 18, 19]; // Post-lunch dip and evening fatigue
-    
-    if (this.userPreferences.avoidPostLunchDip) {
-      return [13, 14, 17, 18, 19, 20]; // Extended post-lunch avoidance
-    }
-    
-    return baseLowHours;
-  }
-
-  /**
-   * Calculate optimal session durations based on research and user intensity
-   */
-  calculateOptimalDurations() {
-    const intensityMultiplier = {
-      'light': 0.8,
-      'moderate': 1.0,
-      'intense': 1.2
-    }[this.userPreferences.studyIntensity] || 1.0;
-
-    const baseDurations = {
-      // Deep work sessions (Newport, 2016)
-      project: { min: 90, max: 120, optimal: 90 },
-      essay: { min: 60, max: 90, optimal: 75 },
-      
-      // Spaced repetition optimal (Cepeda et al., 2006)
-      homework: { min: 25, max: 50, optimal: this.userPreferences.sessionLength || 50 },
-      test: { min: 30, max: 60, optimal: 45 },
-      
-      // Reading comprehension research (Rayner et al., 2016)
-      reading: { min: 30, max: 60, optimal: 45 },
-      
-      // Laboratory learning (Kirschner et al., 2006)
-      lab: { min: 90, max: 180, optimal: 120 }
-    };
-
-    // Apply user intensity multiplier
-    Object.keys(baseDurations).forEach(taskType => {
-      const duration = baseDurations[taskType];
-      duration.optimal = this.roundToStandardIncrement(Math.round(duration.optimal * intensityMultiplier));
-      duration.min = this.roundToStandardIncrement(Math.round(duration.min * intensityMultiplier));
-      duration.max = this.roundToStandardIncrement(Math.round(duration.max * intensityMultiplier));
-    });
-
-    return baseDurations;
+    // Evenings, late ones included: 21 to 23 were missing, so with the morning
+    // gone a session went to 9 PM while 5:30 was still free.
+    const evening = [17, 18, 19, 20, 21, 22, 23];
+    return this.userPreferences.avoidPostLunchDip ? [13, 14, ...evening] : evening;
   }
 
   updatePreferences(newPreferences) {
@@ -279,21 +251,6 @@ class IntelligentScheduler {
    * Uses Cognitive Load Theory principles (Sweller, 1988)
    */
   calculateCognitiveLoad(task) {
-    const baseLoad = {
-      'Easy': 0.3,
-      'Medium': 0.6,
-      'Hard': 0.9
-    }[task.difficulty || 'Medium'];
-
-    const typeMultiplier = {
-      'homework': 1.0,     // Standard practice
-      'test': 1.3,         // Higher cognitive demand
-      'project': 1.5,      // Complex, multi-faceted
-      'reading': 0.8,      // Lower active cognitive load
-      'lab': 1.2,          // Procedural + conceptual
-      'essay': 1.4         // High creative + analytical load
-    }[task.type || 'homework'];
-
     const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
     const complexityFactor = Math.min(1.5, 1 + (timeRequired - 1) * 0.1); // Longer tasks = more complex
 
@@ -301,31 +258,31 @@ class IntelligentScheduler {
     // maxCognitiveLoadPerDay budget (≈ maxStudyHoursPerDay * 1.5 load-units).
     // Without this, a 3-hour easy task and a 30-min easy task both produce 0.3,
     // causing massive over-allocation of short tasks.
-    return baseLoad * typeMultiplier * complexityFactor * timeRequired;
+    return this.taskIntensity(task) * complexityFactor * timeRequired;
   }
 
   /**
-   * Determine optimal session structure using research-backed durations
+   * How demanding one hour of this task is (0.24 to 1.35). Anything about a
+   * single session uses this. Using the whole task's load instead, then
+   * multiplying by hours again, let one session of a long project use up the
+   * day, and cut every session of a long easy task to 45 minutes.
    */
-  determineOptimalSessionStructure(task) {
-    const taskType = task.type || 'homework';
-    const difficulty = task.difficulty || 'Medium';
-    const sessionConfig = this.COGNITIVE_CONSTANTS.OPTIMAL_SESSION_DURATIONS[taskType] || 
-                         this.COGNITIVE_CONSTANTS.OPTIMAL_SESSION_DURATIONS.homework;
-    
-    // Apply difficulty modifier  
-    const difficultyKey = difficulty.charAt(0).toUpperCase() + difficulty.slice(1).toLowerCase();
-    const modifier = this.COGNITIVE_CONSTANTS.DIFFICULTY_MODIFIERS[difficultyKey] || 
-                     this.COGNITIVE_CONSTANTS.DIFFICULTY_MODIFIERS.Medium;
-    const optimalDuration = Math.round(sessionConfig.optimal * modifier.sessionMultiplier);
-    
-    return {
-      optimalDuration: this.roundToStandardIncrement(optimalDuration),
-      minDuration: this.roundToStandardIncrement(Math.round(sessionConfig.min * modifier.sessionMultiplier)),
-      maxDuration: this.roundToStandardIncrement(Math.round(sessionConfig.max * modifier.sessionMultiplier)),
-      usePomodoro: optimalDuration <= 30, // Use Pomodoro for shorter tasks
-      longFormWork: optimalDuration >= 90  // Deep work sessions
-    };
+  taskIntensity(task) {
+    const { difficulty, type } = normalizeTask(task);
+    return { Easy: 0.3, Medium: 0.6, Hard: 0.9 }[difficulty]
+      * { homework: 1, test: 1.3, project: 1.5, reading: 0.8, lab: 1.2, essay: 1.4 }[type];
+  }
+
+  /** The share of the task's load that one planned session carries. */
+  sessionLoad(task, session) {
+    const hours = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
+    return this.calculateCognitiveLoad(task) * (session.duration / 60) / hours;
+  }
+
+  /** How long a session is, and the style that goes with that length. */
+  determineOptimalSessionStructure() {
+    const optimalDuration = this.COGNITIVE_CONSTANTS.SESSION_MINUTES;
+    return { optimalDuration, usePomodoro: optimalDuration <= 30, longFormWork: optimalDuration >= 90 };
   }
 
   /**
@@ -414,33 +371,10 @@ class IntelligentScheduler {
    * Determine optimal time of day based on task characteristics and circadian research
    */
   determineOptimalTimeOfDay(task) {
-    const taskType = task.type || 'homework';
-    const difficulty = task.difficulty || 'Medium';
-    const cognitiveLoad = this.calculateCognitiveLoad(task);
-    
-    // Research-based optimal times for different cognitive activities
-    if (cognitiveLoad > 0.8 || difficulty.toLowerCase() === 'hard') {
-      // High cognitive load tasks during peak hours (morning cognitive peak)
-      return {
-        preferred: [9, 10, 11],
-        acceptable: [14, 15, 16],
-        avoid: [13, 17, 18, 19, 20, 21]
-      };
-    } else if (taskType === 'reading' || taskType === 'homework') {
-      // Medium cognitive load - flexible timing
-      return {
-        preferred: [9, 10, 11, 14, 15, 16],
-        acceptable: [8, 12, 17],
-        avoid: [13, 18, 19, 20, 21]
-      };
-    } else {
-      // Lower cognitive load tasks can be done anytime
-      return {
-        preferred: [8, 9, 10, 11, 14, 15, 16, 17],
-        acceptable: [12, 18],
-        avoid: [13, 19, 20, 21]
-      };
-    }
+    const hours = this.taskIntensity(task) > 0.8 || task.difficulty === 'Hard' ? [9, 10, 11, 14, 15, 16]
+      : ['reading', 'homework'].includes(task.type || 'homework') ? [9, 10, 11, 14, 15, 16]
+        : [8, 9, 10, 11, 14, 15, 16, 17];
+    return { preferred: this.userPreferences.preferMorningStudy ? hours : hours.filter((h) => h >= 12) };
   }
 
   /**
@@ -631,11 +565,7 @@ class IntelligentScheduler {
     let sessionNumber = 1;
     
     while (remainingMinutes >= 15) { // Minimum 15-minute sessions (a 15-minute task got none)
-      let sessionDuration = Math.min(
-        sessionStructure.optimalDuration,
-        sessionStructure.maxDuration,
-        remainingMinutes
-      );
+      let sessionDuration = Math.min(sessionStructure.optimalDuration, remainingMinutes);
       // A tail too short for its own session joins this one. It used to be
       // dropped, so a 60-minute task got one 50-minute session.
       if (remainingMinutes - sessionDuration <= 15) sessionDuration = remainingMinutes;
@@ -652,9 +582,6 @@ class IntelligentScheduler {
       
       remainingMinutes -= sessionDuration;
       sessionNumber++;
-      
-      // Prevent infinite loops
-      if (sessionNumber > 10) break;
     }
     
     return {
@@ -665,13 +592,12 @@ class IntelligentScheduler {
     };
   }
 
-  generateWeeklySchedule(tasks, startDate = new Date(), blackoutOverrides = [], existingSchedule = {}, preserveCurrentDay = false) {
+  generateWeeklySchedule(tasks, startDate = new Date(), blackoutOverrides = [], existingSchedule = {}) {
     debugLog("🧠 Enhanced IntelligentScheduler.generateWeeklySchedule called");
     debugLog("📝 Input tasks:", tasks);
     debugLog("📅 Start date:", startDate);
     debugLog("🚫 Blackout overrides (type):", typeof blackoutOverrides, blackoutOverrides);
     debugLog("📋 Existing schedule provided:", Object.keys(existingSchedule).length > 0);
-    debugLog("🔒 Preserve current day schedule:", preserveCurrentDay);
     debugLog("⚙️ User preferences:", this.userPreferences);
     debugLog("🕒 Blackout schedule:", this.userPreferences?.blackoutSchedule);
 
@@ -703,8 +629,11 @@ class IntelligentScheduler {
       debugLog("Tasks received:", tasks.length);
       
       // Validate and sanitize tasks
-      const validTasks = this.validateAndSanitizeTasks(tasks);
-      debugLog("Valid tasks after validation:", validTasks.length);
+      let validTasks = this.validateAndSanitizeTasks(tasks);
+      const kept = this.dropStaleSessions(existingSchedule, validTasks);
+      existingSchedule = kept.schedule;
+      validTasks = validTasks.map((t) => (kept.minutes[t.id] === undefined ? t
+        : { ...t, replan: true, timeSpent: Math.max(t.timeSpent, t.timeRequired - kept.minutes[t.id] / 60) }));
       
       if (validTasks.length === 0) {
         debugLog("📭 No valid tasks after validation");
@@ -747,11 +676,14 @@ class IntelligentScheduler {
       })));
       
       // Enhanced task allocation using cognitive optimization
-      const taskAllocation = this.allocateTasksWithCognitiveOptimization(analyzedTasks, existingSchedule, preserveCurrentDay);
+      const taskAllocation = this.allocateTasksWithCognitiveOptimization(analyzedTasks, existingSchedule);
       debugLog("🧠 Cognitive-optimized task allocation:", taskAllocation);
       
       // Merge with existing schedule using enhanced merging strategy
-      const schedule = this.mergeScheduleWithCognitiveStrategy(existingSchedule, taskAllocation);
+      const unscheduled = [];
+      const schedule = this.mergeScheduleWithCognitiveStrategy(existingSchedule, taskAllocation, unscheduled);
+      // Not the last study day: work due on a Saturday with weekends off has no time later.
+      const lastDay = format(addDays(new Date(), PLAN_DAYS - 1), 'yyyy-MM-dd');
       
       debugLog("🎯 Enhanced schedule generated:");
       debugLog("📊 Schedule keys:", Object.keys(schedule));
@@ -781,7 +713,12 @@ class IntelligentScheduler {
       }
       
       debugLog("🧠 Enhanced schedule generation completed");
-      return { schedule, blackoutConflicts: [] };
+      return {
+        schedule,
+        blackoutConflicts: [],
+        // Work due after the days planned here still has time later.
+        unscheduled: unscheduled.filter((u) => u.deadline && format(u.deadline, 'yyyy-MM-dd') <= lastDay),
+      };
     } catch (error) {
       console.error("💥 Error in enhanced generateWeeklySchedule:", error);
       console.error("📚 Error stack:", error.stack);
@@ -789,230 +726,95 @@ class IntelligentScheduler {
     }
   }
 
+  /**
+   * Tasks due within two days that can't fit before their deadline because of
+   * blocked times. Tasks the student already answered for aren't asked about
+   * again, and overdue ones have no deadline left to miss.
+   */
   detectBlackoutConflicts(tasks) {
-    debugLog("🔍 Detecting blackout conflicts...");
-    const conflicts = [];
     const now = new Date();
-    
-    // Get urgent tasks that need to be scheduled soon
-    const urgentTasks = tasks.filter(task => {
-      const urgency = this.calculateUrgency(task);
-      // FIXED: Use consistent deadline parsing
-      const taskDeadline = task.deadline || task.dueDate;
-      let deadline;
-      if (taskDeadline) {
-        if (taskDeadline.toDate && typeof taskDeadline.toDate === 'function') {
-          deadline = taskDeadline.toDate();
-        } else {
-          deadline = new Date(taskDeadline);
-        }
-      } else {
-        return false; // No deadline, not urgent
-      }
-      
-      const daysUntilDue = (deadline - now) / (1000 * 60 * 60 * 24);
-      
-      // Consider tasks urgent if:
-      // 1. Overdue (urgency = 1.0)
-      // 2. Due within 2 days and high urgency (> 0.7)
-      // 3. Due within 1 day regardless of urgency
-      return urgency === 1.0 || (daysUntilDue <= 2 && urgency > 0.7) || daysUntilDue <= 1;
-    });
-    
-    debugLog(`📋 Found ${urgentTasks.length} urgent tasks to check for conflicts`);
-    
-    for (const task of urgentTasks) {
-      const taskConflicts = this.findTaskBlackoutConflicts(task);
-      conflicts.push(...taskConflicts);
-    }
-    
-    debugLog(`⚠️ Total blackout conflicts found: ${conflicts.length}`);
-    return conflicts;
-  }
-  
-  findTaskBlackoutConflicts(task) {
-    const conflicts = [];
-    const now = new Date();
-    // FIXED: Use consistent deadline parsing
-    const taskDeadline = task.deadline || task.dueDate;
-    let dueDate;
-    if (taskDeadline) {
-      if (taskDeadline.toDate && typeof taskDeadline.toDate === 'function') {
-        dueDate = taskDeadline.toDate();
-      } else {
-        dueDate = new Date(taskDeadline);
-      }
-    } else {
-      console.warn(`⚠️ Task ${task.name} has no deadline, skipping conflict check`);
-      return conflicts;
-    }
-    
-    const daysToCheck = Math.max(1, Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24)));
-    
-    let availableHours = 0;
-    const conflictingBlackouts = [];
-    
-    // Check each day from now until due date
-    for (let i = 0; i < daysToCheck; i++) {
-      const checkDate = new Date(now);
-      checkDate.setDate(checkDate.getDate() + i);
-      
-      const dayStart = new Date(checkDate);
-      dayStart.setHours(this.userPreferences.studyStartTime ?? DEFAULT_STUDY_START_HOUR, 0, 0, 0);
-      
-      const dayEnd = new Date(checkDate);
-      dayEnd.setHours(this.userPreferences.studyEndTime ?? DEFAULT_STUDY_END_HOUR, 0, 0, 0);
-      
-      // Calculate available hours for this day
-      const dayAvailableHours = this.calculateAvailableHours(checkDate, dayStart, dayEnd, conflictingBlackouts);
-      availableHours += dayAvailableHours;
-    }
-    
-    const remainingTime = task.timeRequired - (task.timeSpent || 0);
-    const requiredHours = remainingTime; // timeRequired is already in hours
-    
-    debugLog(`📊 Task "${task.name}": needs ${requiredHours.toFixed(1)}h, available: ${availableHours.toFixed(1)}h`);
-    
-    // If there's not enough time due to blackouts, create conflict
-    if (availableHours < requiredHours && conflictingBlackouts.length > 0) {
-      const shortfall = requiredHours - availableHours;
-      
-      // Find the most restrictive blackout
-      const primaryConflict = conflictingBlackouts.reduce((worst, current) => {
-        return current.blockedHours > worst.blockedHours ? current : worst;
-      });
-      
-        conflicts.push({
-          taskId: task.id,
-          taskName: task.name,
-          // FIXED: Use consistent deadline property
-          dueDate: taskDeadline,
-          requiredHours: requiredHours,
-          availableHours: availableHours,
-          shortfallHours: shortfall,
-          conflictingBlackout: primaryConflict,
-          allConflictingBlackouts: conflictingBlackouts
-        });      debugLog(`⚠️ Conflict detected for "${task.name}": need ${shortfall.toFixed(1)}h more time`);
-    }
-    
-    return conflicts;
-  }
-  
-  calculateAvailableHours(date, dayStart, dayEnd, conflictingBlackouts) {
-    const dayOfWeek = date.getDay();
-    const dayName = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dayOfWeek];
-    
-    let totalMinutes = (dayEnd - dayStart) / (1000 * 60);
-    let blockedMinutes = 0;
-    
-    // Check blackout schedule for this day
-    const blackoutSchedule = this.userPreferences?.blackoutSchedule || {};
-    const dayBlackouts = blackoutSchedule[dayName] || [];
-    
-    for (const blackout of dayBlackouts) {
-      let startTime, endTime, blackoutName;
-      
-      // Handle different blackout formats
-      if (typeof blackout === 'string') {
-        const [start, end] = blackout.split('-');
-        startTime = start;
-        endTime = end;
-        blackoutName = 'Blackout Period';
-      } else if (blackout.range) {
-        const [start, end] = blackout.range.split('-');
-        startTime = start;
-        endTime = end;
-        blackoutName = blackout.name || 'Blackout Period';
-      } else if (blackout.startTime && blackout.endTime) {
-        startTime = blackout.startTime;
-        endTime = blackout.endTime;
-        blackoutName = blackout.name || 'Blackout Period';
-      } else {
-        continue;
-      }
-      
-      if (!startTime || !endTime) continue;
-      
-      const [startHour, startMin] = startTime.split(':').map(Number);
-      const [endHour, endMin] = endTime.split(':').map(Number);
-      
-      const blackoutStart = new Date(date);
-      blackoutStart.setHours(startHour, startMin, 0, 0);
-      
-      const blackoutEnd = new Date(date);
-      blackoutEnd.setHours(endHour, endMin, 0, 0);
-      
-      // Handle overnight blackouts
-      if (endHour < startHour) {
-        blackoutEnd.setDate(blackoutEnd.getDate() + 1);
-      }
-      
-      // Check if blackout overlaps with study time
-      const overlapStart = Math.max(dayStart.getTime(), blackoutStart.getTime());
-      const overlapEnd = Math.min(dayEnd.getTime(), blackoutEnd.getTime());
-      
-      if (overlapStart < overlapEnd) {
-        const overlapMinutes = (overlapEnd - overlapStart) / (1000 * 60);
-        blockedMinutes += overlapMinutes;
-        
-        // Track this blackout as conflicting
-        const existingConflict = conflictingBlackouts.find(c => 
-          c.name === blackoutName && c.day === dayName
-        );
-        
-        if (!existingConflict) {
-          conflictingBlackouts.push({
-            name: blackoutName,
-            day: dayName,
-            timeRange: `${startTime} - ${endTime}`,
-            blockedHours: overlapMinutes / 60,
-            startTime: startTime,
-            endTime: endTime
-          });
-        } else {
-          existingConflict.blockedHours += overlapMinutes / 60;
-        }
-      }
-    }
-    
-    const availableMinutes = Math.max(0, totalMinutes - blockedMinutes);
-    return availableMinutes / 60; // Return hours
+    return tasks
+      .filter((task) => task.deadline > now && task.deadline - now <= 2 * 864e5
+        && !this.temporaryBlackoutOverrides.some((o) => o.taskId === task.id))
+      .flatMap((task) => this.findTaskBlackoutConflicts(task));
   }
 
-  generateDaySchedule(tasks, date) {
-    debugLog(`🧠 generateDaySchedule called (backward compatibility) for ${format(date, 'yyyy-MM-dd')}`);
-    debugLog(`📝 Input tasks count: ${tasks?.length || 0}`);
-    
-    if (!tasks || tasks.length === 0) {
-      debugLog(`📭 No tasks provided for ${format(date, 'yyyy-MM-dd')}`);
-      return [];
+  /** Counts free and blocked quarter hours from now to the deadline. */
+  findTaskBlackoutConflicts(task) {
+    const now = new Date();
+    const { studyStartTime, studyEndTime, weekendStudy, blackoutSchedule = {} } = this.userPreferences;
+    const hhmm = (d) => format(d, 'HH:mm');
+    const blockers = new Map();
+    let availableHours = 0;
+
+    for (let i = 0; i <= differenceInCalendarDays(task.deadline, now); i++) {
+      const day = addDays(startOfDay(now), i);
+      if (!weekendStudy && isWeekend(day)) continue;
+      const dayName = DAY_NAMES[day.getDay()];
+      const windowEnd = Math.min(studyWindowEnd(day, studyEndTime), task.deadline);
+      const slot = new Date(day);
+      slot.setHours(studyStartTime, 0, 0, 0);
+      for (; slot.getTime() + 9e5 <= windowEnd; slot.setMinutes(slot.getMinutes() + 15)) {
+        if (slot < now) continue;
+        const hit = (blackoutSchedule[dayName] || [])
+          .filter((b) => this.checkBlackoutConflict(hhmm(slot), hhmm(new Date(slot.getTime() + 9e5)), [b]));
+        if (!hit.length) availableHours += 0.25;
+        hit.forEach((b) => {
+          const timeRange = (blackoutTimes(b) || []).join(' - ');
+          const key = `${dayName} ${timeRange}`;
+          const seen = blockers.get(key) || { name: b.name || 'Blocked time', day: dayName, timeRange, blockedHours: 0 };
+          seen.blockedHours += 0.25;
+          blockers.set(key, seen);
+        });
+      }
     }
-    
-    // Convert tasks to allocated format for cognitive optimization
-    const allocatedTasks = tasks.map(task => {
-      const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
-      const timeSpent = task.timeSpent || 0;
-      const remainingTime = Math.max(0, timeRequired - timeSpent);
-      
-      // Create optimal session plan
-      const sessionPlan = this.createOptimalSessionPlan(task);
-      
-      return {
-        ...task,
-        taskName: task.name,
-        allocatedTime: remainingTime,
-        cognitiveLoad: this.calculateCognitiveLoad(task),
-        analysis: this.analyzeTaskWithCognitiveScience(task),
-        optimalSessionPlan: sessionPlan,
-        sessionType: sessionPlan.sessions[0]?.type || 'standard',
-        completionStrategy: 'backward-compatibility'
-      };
+
+    const requiredHours = task.timeRequired - (task.timeSpent || 0);
+    if (availableHours >= requiredHours || blockers.size === 0) return [];
+    return [{
+      taskId: task.id,
+      taskName: task.name,
+      deadline: task.deadline,
+      requiredHours,
+      availableHours,
+      conflictingBlackouts: [...blockers.values()],
+    }];
+  }
+
+  /**
+   * Future sessions that no longer belong: the task is done or deleted, or the
+   * session now falls after its deadline, in a blocked time, outside study hours
+   * or on a day over the daily limit. "Plan my week" used to keep them, so blocking out school left study
+   * sessions in the middle of it. All of an affected task's future sessions go,
+   * as do those of a task that didn't fully fit last time, and `minutes` says
+   * how much of each task has to be planned again.
+   */
+  dropStaleSessions(existingSchedule, validTasks) {
+    const now = new Date();
+    const { studyStartTime, studyEndTime, weekendStudy, blackoutSchedule = {} } = this.userPreferences;
+    const byId = new Map(validTasks.map((t) => [t.id, t]));
+    const isFuture = (item) => item?.taskId && new Date(item.startTime) > now;
+    const isStale = (item) => {
+      const task = byId.get(item.taskId);
+      if (!task || item.unplannedMinutes > 0) return true;
+      const start = new Date(item.startTime), end = new Date(item.endTime);
+      return (task.deadline > now && end > task.deadline)
+        || start.getHours() < studyStartTime || end > studyWindowEnd(start, studyEndTime)
+        || (!weekendStudy && isWeekend(start))
+        || (!item.blackoutOverride && this.checkBlackoutConflict(format(start, 'HH:mm'), format(end, 'HH:mm'), blackoutSchedule[DAY_NAMES[start.getDay()]]));
+    };
+    const items = Object.values(existingSchedule).flat().filter(isFuture);
+    // A lower daily limit clears the days that now go over it.
+    const minutesOn = (list) => list.reduce((n, i) => n + (new Date(i.endTime) - new Date(i.startTime)) / 60000, 0);
+    const overfull = Object.values(existingSchedule).filter((l) => minutesOn(l) > this.userPreferences.maxStudyHoursPerDay * 60).flat();
+    const stale = new Set([...items.filter(isStale), ...overfull.filter(isFuture)].map((i) => i.taskId));
+    const minutes = {};
+    items.filter((i) => stale.has(i.taskId)).forEach((i) => {
+      minutes[i.taskId] = (minutes[i.taskId] ?? (i.unplannedMinutes || 0)) + (new Date(i.endTime) - new Date(i.startTime)) / 60000;
     });
-    
-    debugLog(`🧠 Converted ${tasks.length} tasks to cognitive format`);
-    
-    // Use cognitive-optimized day schedule generation
-    return this.generateCognitiveOptimizedDaySchedule(allocatedTasks, date, []);
+    const schedule = Object.fromEntries(Object.entries(existingSchedule)
+      .map(([day, list]) => [day, list.filter((i) => !(isFuture(i) && stale.has(i.taskId)))]));
+    return { schedule, minutes };
   }
 
   findAvailableTimeSlot(date, durationMinutes, task, existingSchedule = []) {
@@ -1158,53 +960,15 @@ class IntelligentScheduler {
   }
 
   checkBlackoutConflict(startTime, endTime, dayBlackouts) {
-    debugLog(`🔍 Checking blackout conflict: ${startTime}-${endTime}`);
-    debugLog(`🚫 Day blackouts:`, dayBlackouts);
     
     if (!dayBlackouts || dayBlackouts.length === 0) {
-      debugLog(`✅ No blackouts for this day`);
       return false;
     }
     
-    // Filter out blackouts that have approved overrides
-    const effectiveBlackouts = dayBlackouts.filter(blackout => {
-      if (!this.temporaryBlackoutOverrides || this.temporaryBlackoutOverrides.length === 0) return true;
-      const blackoutRange = typeof blackout === 'string' ? blackout : (blackout.range || `${blackout.start || blackout.startTime}-${blackout.end || blackout.endTime}`);
-      const blackoutName = blackout.name || blackoutRange;
-      return !this.temporaryBlackoutOverrides.some(override =>
-        (override.range === blackoutRange) || (override.name === blackoutName)
-      );
-    });
-    
-    if (effectiveBlackouts.length === 0) {
-      debugLog(`✅ All blackouts overridden for this slot`);
-      return false;
-    }
-    
-    for (const blackout of effectiveBlackouts) {
-      let blackoutStart, blackoutEnd;
-      
-      if (typeof blackout === 'string') {
-        const [start, end] = blackout.split('-');
-        blackoutStart = start;
-        blackoutEnd = end;
-      } else if (blackout.range) {
-        // Handle object format with range property (new format from BlackoutScheduleManager)
-        const [start, end] = blackout.range.split('-');
-        blackoutStart = start;
-        blackoutEnd = end;
-      } else if (blackout.start && blackout.end) {
-        blackoutStart = blackout.start;
-        blackoutEnd = blackout.end;
-      } else if (blackout.startTime && blackout.endTime) {
-        blackoutStart = blackout.startTime;
-        blackoutEnd = blackout.endTime;
-      } else {
-        debugLog(`⚠️ Invalid blackout format:`, blackout);
-        continue;
-      }
-      
-      debugLog(`🔍 Checking against blackout: ${blackoutStart}-${blackoutEnd}`);
+    for (const blackout of dayBlackouts) {
+      const times = blackoutTimes(blackout);
+      if (!times) continue;
+      const [blackoutStart, blackoutEnd] = times;
       
       // FIXED: Better time comparison - handle overnight ranges properly
       const isOvernightRange = this.isOvernightTimeRange(blackoutStart, blackoutEnd);
@@ -1221,25 +985,21 @@ class IntelligentScheduler {
         
         // Check conflict with period 1 (evening part)
         if (this.hasTimeOverlap(startTime, endTime, period1Start, period1End)) {
-          debugLog(`❌ Conflict found with overnight blackout period 1: ${period1Start}-${period1End}`);
           return true;
         }
         
         // Check conflict with period 2 (early morning part)
         if (this.hasTimeOverlap(startTime, endTime, period2Start, period2End)) {
-          debugLog(`❌ Conflict found with overnight blackout period 2: ${period2Start}-${period2End}`);
           return true;
         }
       } else {
         // Normal range within same day
         if (this.hasTimeOverlap(startTime, endTime, blackoutStart, blackoutEnd)) {
-          debugLog(`❌ Conflict found with blackout: ${blackoutStart}-${blackoutEnd}`);
           return true;
         }
       }
     }
     
-    debugLog(`✅ No conflicts found`);
     return false;
   }
 
@@ -1263,7 +1023,9 @@ class IntelligentScheduler {
       return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
     };
     const start1Minutes = toMinutes(startTime1);
-    const end1Minutes = toMinutes(endTime1);
+    // A session ending at midnight reads "00:00", which ended before it began
+    // and so never clashed with anything.
+    const end1Minutes = toMinutes(endTime1) === 0 ? 1440 : toMinutes(endTime1);
     const start2Minutes = toMinutes(startTime2);
     const end2Minutes = toMinutes(endTime2);
 
@@ -1295,17 +1057,13 @@ class IntelligentScheduler {
    *   blocks back to back for hours. The setting existed; the break did not.
    */
   checkScheduleConflict(slotStart, slotEnd, existingSchedule, bufferMinutes = 0) {
-    debugLog(`🔍 Checking schedule conflict: ${formatDateTimeInUserTimezone(slotStart, { hour: '2-digit', minute: '2-digit' })}-${formatDateTimeInUserTimezone(slotEnd, { hour: '2-digit', minute: '2-digit' })} (${getUserTimezone()})`);
-    debugLog(`📋 Existing schedule items to check:`, existingSchedule?.length || 0);
     
     if (!existingSchedule || existingSchedule.length === 0) {
-      debugLog(`✅ No existing schedule items to check`);
       return false;
     }
     
     for (const scheduled of existingSchedule) {
       if (!scheduled || !scheduled.startTime || !scheduled.endTime) {
-        debugLog(`⚠️ Skipping invalid schedule item:`, scheduled);
         continue;
       }
       
@@ -1321,7 +1079,6 @@ class IntelligentScheduler {
         scheduledEnd = new Date(scheduled.endTime);
       }
       
-      debugLog(`🔍 Checking against: ${scheduled.taskName || scheduled.task} (${formatDateTimeInUserTimezone(scheduledStart, { hour: '2-digit', minute: '2-digit' })}-${formatDateTimeInUserTimezone(scheduledEnd, { hour: '2-digit', minute: '2-digit' })})`);
       
       // FIXED: More robust overlap detection with better edge case handling
       // Two time slots overlap if one starts before the other ends AND one ends after the other starts
@@ -1336,14 +1093,10 @@ class IntelligentScheduler {
       const overlaps = (slotStartTime < scheduledEndTime + buffer && slotEndTime > scheduledStartTime - buffer);
       
       if (overlaps) {
-        debugLog(`❌ Schedule conflict found with: ${scheduled.taskName || scheduled.task}`);
-        debugLog(`   New slot: ${formatDateTimeInUserTimezone(slotStart, { hour: '2-digit', minute: '2-digit' })}-${formatDateTimeInUserTimezone(slotEnd, { hour: '2-digit', minute: '2-digit' })} (${slotStartTime}-${slotEndTime})`);
-        debugLog(`   Existing: ${formatDateTimeInUserTimezone(scheduledStart, { hour: '2-digit', minute: '2-digit' })}-${formatDateTimeInUserTimezone(scheduledEnd, { hour: '2-digit', minute: '2-digit' })} (${scheduledStartTime}-${scheduledEndTime})`);
         return true;
       }
     }
     
-    debugLog(`✅ No schedule conflicts found`);
     return false;
   }
 
@@ -1400,75 +1153,6 @@ class IntelligentScheduler {
     const difficultyTips = difficultyAdjustments[difficulty] || [];
     
     return [...baseStrategies, ...difficultyTips];
-  }
-
-  findTasksForDay(tasks, date) {
-    debugLog(`🔍 Finding tasks for ${format(date, 'yyyy-MM-dd')}`);
-    
-    const targetDate = new Date(date);
-    const now = new Date();
-    
-    // If the target date is today, don't schedule tasks that are due before now
-    const isToday = format(targetDate, 'yyyy-MM-dd') === format(now, 'yyyy-MM-dd');
-    
-    const relevantTasks = tasks.filter(task => {
-      // FIXED: Use consistent deadline parsing
-      const taskDeadline = task.deadline || task.dueDate;
-      if (!taskDeadline) {
-        debugLog(`⚠️ Task ${task.name} has no deadline, including anyway`);
-        return true; // Include tasks without deadlines
-      }
-      
-      // Convert estimated_time (minutes) to timeRequired (hours) correctly
-      const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
-      const timeSpent = task.timeSpent || 0;
-      
-      if (timeSpent >= timeRequired) {
-        debugLog(`✅ Task ${task.name} already completed (${timeSpent}h >= ${timeRequired}h)`);
-        return false;
-      }
-      
-      // FIXED: Consistent deadline parsing
-      let deadlineDate;
-      if (taskDeadline.toDate && typeof taskDeadline.toDate === 'function') {
-        deadlineDate = taskDeadline.toDate();
-      } else {
-        deadlineDate = new Date(taskDeadline);
-      }
-      
-      // Validate deadline
-      if (isNaN(deadlineDate.getTime())) {
-        console.warn(`⚠️ Task ${task.name} has invalid deadline:`, taskDeadline);
-        return false;
-      }
-      
-      // Don't schedule tasks that are already past their deadline
-      if (deadlineDate < targetDate) {
-        debugLog(`⏰ Task ${task.name} deadline (${deadlineDate.toLocaleString()}) is before target date (${targetDate.toLocaleString()}), skipping`);
-        return false;
-      }
-      
-      // For today, don't schedule tasks due before current time
-      if (isToday && deadlineDate < now) {
-        debugLog(`⏰ Task ${task.name} deadline (${deadlineDate.toLocaleString()}) is before current time (${now.toLocaleString()}), skipping`);
-        return false;
-      }
-      
-      const hoursUntilDeadline = (deadlineDate - targetDate) / (1000 * 60 * 60);
-      
-      debugLog(`📋 Task ${task.name}: ${hoursUntilDeadline.toFixed(2)} hours until deadline from target date (estimated: ${task.estimated_time}min, required: ${timeRequired.toFixed(2)}h)`);
-      
-      // Include tasks that are due within the next 14 days from the target date
-      return hoursUntilDeadline >= 0 && hoursUntilDeadline <= (14 * 24);
-    });
-    
-    debugLog(`📊 Found ${relevantTasks.length} relevant tasks for ${format(date, 'yyyy-MM-dd')}`);
-    return relevantTasks.map(task => ({
-      ...task,
-      // Ensure required fields exist and are properly converted
-      timeRequired: task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1),
-      timeSpent: task.timeSpent || 0
-    }));
   }
 
   analyzeTask(task) {
@@ -1558,7 +1242,6 @@ class IntelligentScheduler {
     
     const hoursUntilDeadline = (deadline - now) / (1000 * 60 * 60);
     
-    debugLog(`⏰ Task "${task.name}": Current time in ${getUserTimezone()}: ${formatDateTimeInUserTimezone(now)}, Deadline: ${formatDateTimeInUserTimezone(deadline)}, Hours until deadline: ${hoursUntilDeadline.toFixed(2)}`);
     
     // Overdue tasks get maximum urgency
     if (hoursUntilDeadline < 0) return 1.0;
@@ -1589,38 +1272,24 @@ class IntelligentScheduler {
     return this.learningHistory;
   }
 
-  // Add a learning event to the history
-  addLearningEvent(event) {
-    this.learningHistory.push({
-      ...event,
-      timestamp: new Date().toISOString()
-    });
-    
-    // Keep only the last 100 events to prevent unlimited growth
-    if (this.learningHistory.length > 100) {
-      this.learningHistory = this.learningHistory.slice(-100);
-    }
-  }
-
   /**
    * Enhanced task allocation using cognitive optimization principles
    * Considers circadian rhythms, cognitive load, and spaced repetition
    */
-  allocateTasksWithCognitiveOptimization(tasks, existingSchedule = {}, preserveCurrentDay = false) {
+  allocateTasksWithCognitiveOptimization(tasks, existingSchedule = {}) {
     debugLog("🧠 Starting cognitive-optimized task allocation...");
     debugLog("📋 Existing schedule to consider:", Object.keys(existingSchedule).length > 0 ? Object.keys(existingSchedule) : "none");
-    debugLog("🔒 Preserve current day:", preserveCurrentDay);
     
     const now = new Date();
     const allocation = {};
     const allocatedTasks = new Set();
     
     // Get task IDs that already have valid schedule items
-    const alreadyScheduledTaskIds = this.getScheduledTaskIds(existingSchedule, tasks, preserveCurrentDay);
+    const alreadyScheduledTaskIds = this.getScheduledTaskIds(existingSchedule, tasks);
     debugLog("📅 Tasks already scheduled:", Array.from(alreadyScheduledTaskIds));
     
     // Initialize allocation for the next 14 days (extended for better spaced repetition)
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < PLAN_DAYS; i++) {
       const day = new Date(now);
       day.setDate(day.getDate() + i);
 
@@ -1663,6 +1332,7 @@ class IntelligentScheduler {
     // Earliest deadline first; priority only breaks ties (see deadlineRank).
     const sortedTasks = [...tasks].sort((a, b) =>
       (deadlineRank(a, now) - deadlineRank(b, now))
+      || (priorityOf(b) - priorityOf(a)) // the task form asks for it; nothing read it
       || (this.calculateScientificPriority(b) - this.calculateScientificPriority(a)));
     
     debugLog("🧠 Tasks sorted by scientific priority:", sortedTasks.map(t => ({ 
@@ -1753,6 +1423,24 @@ class IntelligentScheduler {
     // Filter allocation to only days before the task's deadline
     const filteredAllocation = this.filterAllocationByDeadline(task, allocation);
     
+    this.allocateByStrategy(task, filteredAllocation, allocatedTasks, optimalSessionPlan, cognitiveLoad);
+
+    // Each strategy caps the sessions it puts on a day, and used to drop the
+    // rest: 8 hours due tomorrow got 3. Spread what's left over the same days;
+    // the day planner fits it in, moves it on, or reports it.
+    const days = Object.values(filteredAllocation);
+    const planned = days.reduce((n, d) => n + d.tasks.reduce((m, t) => m + (t.id === task.id ? t.allocatedTime * 60 : 0), 0), 0);
+    const chunk = optimalSessionPlan.sessions[0]?.duration || 60;
+    for (let left = Math.round(remainingTime * 60 - planned), i = 0; left > 0; i++) {
+      const minutes = left - chunk < MIN_SESSION_MINUTES ? left : chunk;
+      days[i % days.length].tasks.push({ ...task, allocatedTime: minutes / 60, sessionType: 'standard' });
+      left -= minutes;
+    }
+    allocatedTasks.add(task.id);
+    return true;
+  }
+
+  allocateByStrategy(task, filteredAllocation, allocatedTasks, optimalSessionPlan, cognitiveLoad) {
     // Strategy 1: High cognitive load tasks during peak hours
     if (cognitiveLoad > 0.7) {
       return this.allocateHighCognitiveLoadTask(task, filteredAllocation, allocatedTasks, optimalSessionPlan);
@@ -2004,7 +1692,7 @@ class IntelligentScheduler {
           preferredTimeSlots: timePreference.preferred.slice(0, 3) // Morning peak hours
         });
         
-        dayData.totalCognitiveLoad += this.calculateCognitiveLoad(task);
+        dayData.totalCognitiveLoad += this.sessionLoad(task, session);
         dayData.sessionCount += 1;
         sessionsAllocated++;
         
@@ -2084,7 +1772,7 @@ class IntelligentScheduler {
             adaptiveScheduling: true
           });
           
-          dayData.totalCognitiveLoad += cognitiveLoad;
+          dayData.totalCognitiveLoad += this.sessionLoad(task, session);
           dayData.sessionCount += 1;
           sessionsAllocated++;
           
@@ -2154,7 +1842,7 @@ class IntelligentScheduler {
           isUrgent: true
         });
         
-        dayData.totalCognitiveLoad += cognitiveLoad * 0.8; // Slightly reduced cognitive load impact for urgent tasks
+        dayData.totalCognitiveLoad += this.sessionLoad(task, session) * 0.8; // Slightly reduced cognitive load impact for urgent tasks
         dayData.sessionCount += 1;
         sessionsAllocated++;
         
@@ -2175,73 +1863,56 @@ class IntelligentScheduler {
   /**
    * Enhanced merge strategy that considers cognitive factors
    */
-  mergeScheduleWithCognitiveStrategy(existingSchedule, newAllocations) {
-    debugLog("🧠 Merging schedule with cognitive optimization...");
-    
+  mergeScheduleWithCognitiveStrategy(existingSchedule, newAllocations, unscheduled = []) {
     const mergedSchedule = { ...existingSchedule };
+    const dayKeys = Object.keys(newAllocations).sort();
+    const placeOn = (dateKey, tasks, shrink = false) => {
+      const [year, month, day] = dateKey.split('-').map(Number);
+      const unplaced = [];
+      const items = this.generateCognitiveOptimizedDaySchedule(tasks, new Date(year, month - 1, day), mergedSchedule[dateKey] || [], unplaced, shrink);
+      mergedSchedule[dateKey] = [...(mergedSchedule[dateKey] || []), ...items]
+        .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+      return unplaced;
+    };
+    // No deadline, or already overdue when scheduling started: any day will do.
+    const allowedOn = (task, dateKey) => {
+      const due = deadlineKey(task);
+      return !due || due < dayKeys[0] || dateKey <= due;
+    };
 
     // Sessions a day had no room for move to the next day, as long as that is
     // still on or before the task's deadline. Allocation assigns days by
-    // cognitive load alone, without knowing what times are actually free, so
-    // a full day (or an evening with the window nearly closed) used to drop
-    // its overflow silently.
+    // cognitive load alone, without knowing what times are actually free.
     let carried = [];
-    const dayKeys = Object.keys(newAllocations).sort();
-
-    // Process each day's new allocations, in date order so overflow moves forward
+    const late = [];
     dayKeys.forEach((dateKey) => {
-      const stillAllowed = carried.filter((t) => {
-        const due = deadlineKey(t);
-        // No deadline, or already overdue when scheduling started: keep trying.
-        return !due || due < dayKeys[0] || dateKey <= due;
-      });
-      const newTasks = [...stillAllowed, ...newAllocations[dateKey]];
-      carried = [];
-      if (newTasks.length === 0) {
-        // No new tasks for this day, keep existing schedule
-        if (!mergedSchedule[dateKey]) {
-          mergedSchedule[dateKey] = [];
-        }
-        return;
-      }
-      
-      // Get existing schedule for this day
-      const existingDaySchedule = existingSchedule[dateKey] || [];
-      
-      // Generate schedule for new tasks with cognitive optimization
-      const [year, month, day] = dateKey.split('-').map(Number);
-      const currentDay = new Date(year, month - 1, day);
-      const unplaced = [];
-      const newDaySchedule = this.generateCognitiveOptimizedDaySchedule(newTasks, currentDay, existingDaySchedule, unplaced);
-      carried = unplaced;
-      
-      // Combine existing and new schedule items
-      const combinedSchedule = [...existingDaySchedule, ...newDaySchedule];
-      
-      // Sort by cognitive optimization factors
-      combinedSchedule.sort((a, b) => {
-        const timeA = a.startTime instanceof Date ? a.startTime : new Date(a.startTime);
-        const timeB = b.startTime instanceof Date ? b.startTime : new Date(b.startTime);
-        
-        // First by preferred time slots (peak hours first)
-        const hourA = timeA.getHours();
-        const hourB = timeB.getHours();
-        
-        const isPeakA = this.COGNITIVE_CONSTANTS.PEAK_COGNITIVE_HOURS.includes(hourA);
-        const isPeakB = this.COGNITIVE_CONSTANTS.PEAK_COGNITIVE_HOURS.includes(hourB);
-        
-        if (isPeakA && !isPeakB) return -1;
-        if (isPeakB && !isPeakA) return 1;
-        
-        // Then by time
-        return timeA - timeB;
-      });
-      
-      mergedSchedule[dateKey] = combinedSchedule;
-      
-      debugLog(`🧠 ${dateKey}: ${existingDaySchedule.length} existing + ${newDaySchedule.length} new = ${combinedSchedule.length} total (cognitive optimized)`);
+      late.push(...carried.filter((t) => !allowedOn(t, dateKey)));
+      carried = placeOn(dateKey, [...carried.filter((t) => allowedOn(t, dateKey)), ...newAllocations[dateKey]]);
     });
-    
+
+    // Whatever ran out of days gets one more try on the earlier ones, in shorter
+    // sessions if that's what the gaps allow. What doesn't fit then is reported, not dropped.
+    for (const task of [...late, ...carried]) {
+      let left = [task];
+      for (const dateKey of dayKeys) {
+        if (left.length && allowedOn(task, dateKey)) left = left.flatMap((t) => placeOn(dateKey, [t], true));
+      }
+      left.forEach((t) => {
+        const seen = unscheduled.find((u) => u.taskId === t.id);
+        const minutes = Math.round(t.allocatedTime * 60);
+        if (seen) seen.minutes += minutes;
+        else unscheduled.push({ taskId: t.id, name: t.name, minutes, deadline: deadlineOf(t) });
+      });
+    }
+
+    // Kept on the task's sessions, so the next plan knows this much is missing
+    // (a task with any future session is otherwise left as it is).
+    if (unscheduled.length) {
+      Object.values(mergedSchedule).flat().forEach((item) => {
+        const short = unscheduled.find((u) => u.taskId === item.taskId);
+        if (short) item.unplannedMinutes = short.minutes;
+      });
+    }
     return mergedSchedule;
   }
 
@@ -2249,7 +1920,7 @@ class IntelligentScheduler {
    * Generate cognitive-optimized day schedule
    * Uses circadian rhythms, cognitive load theory, and optimal session timing
    */
-  generateCognitiveOptimizedDaySchedule(tasks, date, existingDaySchedule = [], unplaced = null) {
+  generateCognitiveOptimizedDaySchedule(tasks, date, existingDaySchedule = [], unplaced = null, shrink = false) {
     debugLog(`🧠 generateCognitiveOptimizedDaySchedule called for ${format(date, 'yyyy-MM-dd')}`);
     debugLog(`📝 Allocated tasks count: ${tasks?.length || 0}`);
     debugLog(`📋 Existing day schedule items: ${existingDaySchedule?.length || 0}`);
@@ -2284,7 +1955,8 @@ class IntelligentScheduler {
     let remainingMinutes = (this.userPreferences.maxStudyHoursPerDay || 6) * 60
       - existingDaySchedule.reduce((n, i) => n + minutesOf(i), 0);
 
-    for (const task of cognitiveOptimizedTasks) {
+    for (let index = 0; index < cognitiveOptimizedTasks.length; index++) {
+      const task = cognitiveOptimizedTasks[index];
       if (remainingMinutes < MIN_SESSION_MINUTES) {
         leftOver(task);
         continue;
@@ -2297,36 +1969,41 @@ class IntelligentScheduler {
       
       debugLog(`🧠 Processing cognitive task: ${task.taskName || task.name}`);
       
-      // Calculate session duration based on cognitive factors
-      const sessionDuration = Math.min(
-        this.calculateCognitiveSessionDuration(task, remainingCognitiveCapacity),
-        Math.floor(remainingMinutes / 5) * 5,
-      );
+      const total = Math.round((task.allocatedTime || 1) * 60);
+      // On its last day a task takes any gap, rather than leave it to later work.
+      const due = deadlineKey(task);
+      const lastChance = shrink || (due && due <= format(date, 'yyyy-MM-dd'));
+      let sessionDuration = this.calculateCognitiveSessionDuration(task);
+      if (sessionDuration > remainingMinutes) {
+        // A whole session tomorrow beats half of one tonight.
+        if (!lastChance) { leftOver(task); continue; }
+        sessionDuration = Math.floor(remainingMinutes / 5) * 5;
+      }
+      // Leave enough for a session of its own, or the tail is lost.
+      const tail = total - sessionDuration;
+      if (tail > 0 && tail < MIN_SESSION_MINUTES) sessionDuration -= MIN_SESSION_MINUTES - tail;
       
-      if (sessionDuration < MIN_SESSION_MINUTES) {
-        debugLog(`⏭️ Skipping task ${task.taskName || task.name} - session too short (${sessionDuration}min < ${MIN_SESSION_MINUTES}min)`);
-        leftOver(task);
-        continue;
+      // Find optimal time slot based on cognitive factors. On the last
+      // chance, a session too long for any gap is tried shorter.
+      let timeSlot = null;
+      for (; sessionDuration >= MIN_SESSION_MINUTES; sessionDuration = Math.floor(sessionDuration / 10) * 5) {
+        timeSlot = this.findCognitiveOptimalTimeSlot(task, date, sessionDuration, [...existingDaySchedule, ...daySchedule]);
+        if (timeSlot || !lastChance) break;
       }
       
-      // Find optimal time slot based on cognitive factors
-      const timeSlot = this.findCognitiveOptimalTimeSlot(task, date, sessionDuration, [...existingDaySchedule, ...daySchedule]);
-      
       if (timeSlot) {
-        const scheduleItem = this.createCognitiveScheduleItem(task, timeSlot, sessionDuration, date);
-        daySchedule.push(scheduleItem);
+        daySchedule.push(this.createCognitiveScheduleItem(task, timeSlot, sessionDuration, date));
         remainingMinutes -= sessionDuration;
 
         // A block longer than one session used to lose the rest (a 6-hour
-        // project got 3). Queue it for another session today; if today is
-        // full it carries to the next day like any other leftover.
-        const restMinutes = Math.round((task.allocatedTime || 1) * 60) - sessionDuration;
-        if (restMinutes >= MIN_SESSION_MINUTES) {
-          cognitiveOptimizedTasks.push({ ...task, allocatedTime: restMinutes / 60 });
+        // project got 3). It goes next, before work that is due later; if today
+        // is full it carries to the next day like any other leftover.
+        if (total > sessionDuration) {
+          cognitiveOptimizedTasks.splice(index + 1, 0, { ...task, allocatedTime: (total - sessionDuration) / 60 });
         }
         
         // Reduce remaining cognitive capacity
-        const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
+        const cognitiveLoad = this.taskIntensity(task);
         remainingCognitiveCapacity -= cognitiveLoad * (sessionDuration / 60);
         
         debugLog(`✅ Added cognitive schedule item: ${task.taskName || task.name} (${sessionDuration}min, load: ${cognitiveLoad.toFixed(2)})`);
@@ -2378,9 +2055,10 @@ class IntelligentScheduler {
     return [...tasks].sort((a, b) => {
       const ra = dayRank(a), rb = dayRank(b);
       if (ra !== rb) return typeof ra === typeof rb ? (ra < rb ? -1 : 1) : (typeof ra === 'string' ? -1 : 1);
+      if (priorityOf(a) !== priorityOf(b)) return priorityOf(b) - priorityOf(a);
       // Factor 1: Cognitive load (high load tasks in peak hours)
-      const loadA = a.cognitiveLoad || this.calculateCognitiveLoad(a);
-      const loadB = b.cognitiveLoad || this.calculateCognitiveLoad(b);
+      const loadA = this.taskIntensity(a);
+      const loadB = this.taskIntensity(b);
       
       // Factor 2: Time preference (peak hours first)
       const prefA = a.preferredTimeSlots || [];
@@ -2426,53 +2104,13 @@ class IntelligentScheduler {
   /**
    * Calculate cognitive-optimized session duration
    */
-  calculateCognitiveSessionDuration(task, remainingCapacity) {
-    const allocatedTime = task.allocatedTime || 1; // hours
-    const allocatedMinutes = allocatedTime * 60;
-    const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
-    const sessionType = task.sessionType;
-    
-    // Base duration from task allocation
-    let baseDuration = allocatedMinutes;
-    
-    // Adjust based on cognitive capacity remaining
-    const capacityFactor = Math.min(1.0, remainingCapacity / 2); // Don't use more than half remaining capacity
-    let adjustedDuration = baseDuration * capacityFactor;
-    
-    // Session type specific adjustments
-    switch (sessionType) {
-      case 'deep-work':
-        adjustedDuration = Math.max(60, Math.min(120, adjustedDuration)); // 1-2 hours
-        break;
-      case 'pomodoro':
-        adjustedDuration = 25; // Fixed Pomodoro duration
-        break;
-      case 'peak-cognitive':
-        adjustedDuration = Math.max(45, Math.min(90, adjustedDuration)); // 45-90 minutes
-        break;
-      case 'spaced-repetition-review':
-        adjustedDuration = Math.max(15, Math.min(30, adjustedDuration)); // 15-30 minutes
-        break;
-      default:
-        adjustedDuration = Math.max(20, Math.min(60, adjustedDuration)); // 20-60 minutes
-    }
-    
-    // Cognitive load adjustment
-    if (cognitiveLoad > 0.8) {
-      adjustedDuration = Math.min(adjustedDuration, 45); // Limit high cognitive load sessions
-    }
-    
-    // Round to standard time increments (5-minute intervals for shorter sessions, 15-minute for longer)
-    const roundedDuration = this.roundToStandardIncrement(adjustedDuration);
-
+  calculateCognitiveSessionDuration(task) {
+    const allocated = Math.round((task.allocatedTime || 1) * 60);
+    const length = Math.min(allocated, this.COGNITIVE_CONSTANTS.SESSION_MINUTES);
     // Never leave a remainder too short to schedule: it would be skipped on
     // every later day and the task would come up short (a 90-minute task got
     // 45 + 40 and lost the last 5). Fold it into this session instead.
-    if (allocatedMinutes > roundedDuration && allocatedMinutes - roundedDuration < MIN_SESSION_MINUTES) {
-      return Math.round(allocatedMinutes);
-    }
-    // Nor schedule more than the task needs.
-    return Math.min(roundedDuration, Math.round(allocatedMinutes));
+    return allocated - length <= MIN_SESSION_MINUTES ? allocated : length;
   }
 
   /**
@@ -2493,7 +2131,7 @@ class IntelligentScheduler {
   /**
    * Find cognitive-optimal time slot considering circadian rhythms and cognitive load
    */
-  findCognitiveOptimalTimeSlot(task, date, durationMinutes, existingSchedule = []) {
+  findCognitiveOptimalTimeSlot(task, date, durationMinutes, existingSchedule = [], ignoreBlackouts = false) {
     debugLog(`🧠 Finding cognitive-optimal time slot for ${task.taskName || task.name} on ${format(date, 'yyyy-MM-dd')} (${durationMinutes}min)`);
     
     const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][date.getDay()];
@@ -2505,7 +2143,7 @@ class IntelligentScheduler {
     const todayDateStr = format(now, 'yyyy-MM-dd');
     const isToday = targetDateStr === todayDateStr;
     
-    const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
+    const cognitiveLoad = this.taskIntensity(task);
     const preferredTimeSlots = task.preferredTimeSlots || this.determineOptimalTimeOfDay(task).preferred;
     const due = deadlineOf(task);
     const dueAt = due && due > now ? due : null; // overdue work has no time limit left to respect
@@ -2546,14 +2184,6 @@ class IntelligentScheduler {
         const slotEnd = new Date(slotStart);
         slotEnd.setMinutes(slotEnd.getMinutes() + durationMinutes);
         
-        // Ensure end time is also aligned to 5-minute increments for cleaner display
-        const endMinutes = slotEnd.getMinutes();
-        const alignedEndMinutes = Math.min(55, Math.round(endMinutes / 5) * 5);
-        slotEnd.setMinutes(alignedEndMinutes);
-        
-        // Recalculate actual duration based on aligned times
-        const actualDuration = Math.round((slotEnd - slotStart) / (1000 * 60));
-        
         // Check if slot goes past end time (ending exactly at the window end is valid).
         //
         // Compared against an absolute instant, not getHours(). The wall-clock
@@ -2573,7 +2203,7 @@ class IntelligentScheduler {
         const slotEndTime = `${String(slotEnd.getHours()).padStart(2, '0')}:${String(slotEnd.getMinutes()).padStart(2, '0')}`;
         
         // Check for conflicts
-        const hasBlackoutConflict = this.checkBlackoutConflict(slotStartTime, slotEndTime, dayBlackouts);
+        const hasBlackoutConflict = !ignoreBlackouts && this.checkBlackoutConflict(slotStartTime, slotEndTime, dayBlackouts);
         const hasScheduleConflict = this.checkScheduleConflict(
           slotStart, slotEnd, existingSchedule, this.userPreferences.breakLength
         );
@@ -2587,7 +2217,6 @@ class IntelligentScheduler {
             end: slotEnd,
             hour: hour,
             cognitiveScore: cognitiveScore,
-            actualDuration: actualDuration,
             timeStr: `${slotStartTime}-${slotEndTime}`
           });
         }
@@ -2595,7 +2224,10 @@ class IntelligentScheduler {
     }
     
     if (candidateSlots.length === 0) {
-      debugLog(`❌ No available time slots found for ${task.taskName || task.name}`);
+      // The student said this task may use blocked times: only once free time runs out.
+      if (!ignoreBlackouts && dayBlackouts.length && this.temporaryBlackoutOverrides.some((o) => o.taskId === task.id && o.approved)) {
+        return this.findCognitiveOptimalTimeSlot(task, date, durationMinutes, existingSchedule, true);
+      }
       return null;
     }
     
@@ -2608,7 +2240,9 @@ class IntelligentScheduler {
     return {
       start: bestSlot.start,
       end: bestSlot.end,
-      cognitiveScore: bestSlot.cognitiveScore
+      cognitiveScore: bestSlot.cognitiveScore,
+      overBlackout: ignoreBlackouts
+        ? dayBlackouts.find((b) => this.checkBlackoutConflict(...bestSlot.timeStr.split('-'), [b])) : null
     };
   }
 
@@ -2640,14 +2274,14 @@ class IntelligentScheduler {
     }
     
     // Session type bonuses
-    if (sessionType === 'deep-work' && hour >= 9 && hour <= 11) {
+    if (sessionType === 'deep-work' && this.userPreferences.preferMorningStudy && hour >= 9 && hour <= 11) {
       score += 2; // Deep work in morning peak
     } else if (sessionType === 'spaced-repetition-review' && hour >= 16 && hour <= 18) {
       score += 1; // Reviews in afternoon
     }
     
     // Avoid post-lunch dip for high cognitive load tasks
-    if (hour === 13 && cognitiveLoad > 0.6) {
+    if (this.userPreferences.avoidPostLunchDip && (hour === 13 || hour === 14) && cognitiveLoad > 0.6) {
       score -= 2;
     }
     
@@ -2658,12 +2292,9 @@ class IntelligentScheduler {
    * Create cognitive-optimized schedule item
    */
   createCognitiveScheduleItem(task, timeSlot, sessionDuration, date) {
-    const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
+    const cognitiveLoad = this.taskIntensity(task);
     const breaks = task.breaks || this.calculateOptimalBreaks(task);
     const learningStrategy = task.learningStrategy || this.selectOptimalLearningStrategy(task);
-    
-    // Use actual duration from time slot if available, otherwise use calculated duration
-    const actualDuration = timeSlot.actualDuration || sessionDuration;
     
     return {
       id: `cognitive_schedule_${task.taskId || task.id}_${date.getTime()}_${timeSlot.start.getTime()}`,
@@ -2673,7 +2304,8 @@ class IntelligentScheduler {
       subject: task.subject,
       startTime: timeSlot.start,
       endTime: timeSlot.end,
-      duration: actualDuration,
+      duration: sessionDuration,
+      ...(timeSlot.overBlackout && { blackoutOverride: true, overriddenBlackout: { name: timeSlot.overBlackout.name || 'Blocked time' } }),
       timeSpent: 0,
       completed: false,
       date: format(date, 'yyyy-MM-dd'),
@@ -2715,7 +2347,7 @@ class IntelligentScheduler {
   generateCognitiveStudyNotes(task) {
     const taskType = task.type || 'homework';
     const sessionType = task.sessionType || 'standard';
-    const cognitiveLoad = task.cognitiveLoad || this.calculateCognitiveLoad(task);
+    const cognitiveLoad = this.taskIntensity(task);
     
     const baseNotes = this.generateStudyNotes(task);
     
@@ -2800,183 +2432,14 @@ class IntelligentScheduler {
     return false;
   }
 
-  // Helper methods for task allocation
-  findBestDayForSmallTask(task, allocation, urgency) {
-    const availableDays = Object.keys(allocation);
-    
-    // Calculate remaining time for this task
-    const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
-    const timeSpent = task.timeSpent || 0;
-    const remainingTime = Math.max(0, timeRequired - timeSpent);
-    
-    debugLog(`🔍 Finding best day for small task ${task.name}: ${remainingTime.toFixed(2)}h needed`);
-    
-    // For urgent small tasks, prefer today/tomorrow
-    if (urgency >= 0.7) {
-      const result = availableDays.find(day => {
-        const dayTasks = allocation[day]?.tasks || allocation[day] || [];
-        const totalTime = (Array.isArray(dayTasks) ? dayTasks : []).reduce((sum, t) => sum + (t.allocatedTime || 0), 0);
-        const wouldFit = totalTime + remainingTime <= this.userPreferences.maxStudyHoursPerDay;
-        debugLog(`   Checking urgent day ${day}: ${totalTime.toFixed(2)}h used + ${remainingTime.toFixed(2)}h needed = ${(totalTime + remainingTime).toFixed(2)}h (max: ${this.userPreferences.maxStudyHoursPerDay}h) -> ${wouldFit ? 'fits' : 'too much'}`);
-        return wouldFit;
-      });
-      debugLog(`🎯 Urgent task best day result: ${result || 'none found'}`);
-      return result;
-    }
-    
-    // For regular small tasks, find the day with least load
-    const result = availableDays.reduce((best, day) => {
-      const dayTasks = allocation[day]?.tasks || allocation[day] || [];
-      const totalTime = (Array.isArray(dayTasks) ? dayTasks : []).reduce((sum, t) => sum + (t.allocatedTime || 0), 0);
-      
-      if (totalTime + remainingTime > this.userPreferences.maxStudyHoursPerDay) {
-        debugLog(`   Skipping day ${day}: ${totalTime.toFixed(2)}h + ${remainingTime.toFixed(2)}h = ${(totalTime + remainingTime).toFixed(2)}h > ${this.userPreferences.maxStudyHoursPerDay}h max`);
-        return best; // Skip days that would exceed capacity
-      }
-      
-      if (!best) {
-        debugLog(`   First viable day: ${day} (${totalTime.toFixed(2)}h used)`);
-        return day;
-      }
-      
-      const bestTotalTime = (allocation[best]?.tasks || allocation[best] || []).reduce((sum, t) => sum + (t.allocatedTime || 0), 0);
-      const isBetter = totalTime < bestTotalTime;
-      debugLog(`   Comparing ${day} (${totalTime.toFixed(2)}h) vs ${best} (${bestTotalTime.toFixed(2)}h): ${isBetter ? day : best} is better`);
-      return isBetter ? day : best;
-    }, null);
-    
-    debugLog(`🎯 Regular task best day result: ${result || 'none found'}`);
-    return result;
-  }
-
-  findEarliestAvailableDay(allocation) {
-    return Object.keys(allocation)[0]; // First available day
-  }
-
-  findBalancedStartDay(allocation, urgency) {
-    const availableDays = Object.keys(allocation);
-    
-    // More urgent tasks start earlier
-    if (urgency >= 0.5) {
-      return availableDays[0] || availableDays[1]; // Today or tomorrow
-    }
-    
-    // Less urgent tasks can start later for better balance
-    return availableDays[1] || availableDays[2] || availableDays[0]; // Tomorrow, day after, or today
-  }
-
-  calculateDaysNeeded(hours) {
-    const maxHoursPerDay = this.userPreferences.maxStudyHoursPerDay;
-    return Math.ceil(hours / maxHoursPerDay);
-  }
-
-  allocateTaskAcrossDays(task, allocation, startDay, daysNeeded, allocatedTasks) {
-    const availableDays = Object.keys(allocation);
-    const startIndex = availableDays.indexOf(startDay);
-    
-    if (startIndex === -1) return false;
-    
-    const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
-    const timeSpent = task.timeSpent || 0;
-    const remainingTime = Math.max(0, timeRequired - timeSpent);
-    
-    let timeToAllocate = remainingTime;
-    let dayIndex = startIndex;
-    
-    while (timeToAllocate > 0 && dayIndex < availableDays.length && dayIndex < startIndex + daysNeeded) {
-      const day = availableDays[dayIndex];
-      const dayTasks = allocation[day]?.tasks || allocation[day] || [];
-      const currentDayTime = (Array.isArray(dayTasks) ? dayTasks : []).reduce((sum, t) => sum + (t.allocatedTime || 0), 0);
-      const availableTime = this.userPreferences.maxStudyHoursPerDay - currentDayTime;
-
-      if (availableTime > 0) {
-        const sessionTime = Math.min(timeToAllocate, availableTime);
-        
-        const newItem = {
-          ...task,
-          allocatedTime: sessionTime,
-          completionStrategy: 'multi-session',
-          sessionNumber: dayIndex - startIndex + 1
-        };
-        
-        if (allocation[day]?.tasks) {
-          allocation[day].tasks.push(newItem);
-        } else if (Array.isArray(allocation[day])) {
-          allocation[day].push(newItem);
-        }
-        
-        timeToAllocate -= sessionTime;
-        debugLog(`📅 Allocated ${sessionTime.toFixed(2)}h of ${task.name} to ${day}`);
-      }
-      
-      dayIndex++;
-    }
-    
-    if (timeToAllocate <= 0) {
-      allocatedTasks.add(task.id);
-      return true;
-    }
-    
-    debugLog(`⚠️ Could not fully allocate task ${task.name}: ${(remainingTime - timeToAllocate).toFixed(2)}h allocated of ${remainingTime.toFixed(2)}h required (${timeToAllocate.toFixed(2)}h remaining)`);
-    return false;
-  }
-
-  // Get task IDs that already have valid schedule items
-  getScheduledTaskIds(existingSchedule, tasks, preserveCurrentDay = false) {
-    const scheduledTaskIds = new Set();
-    const taskIds = new Set(tasks.map(t => t.id));
-    
-    // FIXED: Preserve current day schedule items when preserveCurrentDay is true
-    // This prevents automatic re-scheduling when the page reloads
+  // Tasks that already have a session to come. One under way counts: planning
+  // at 12:35 gave the task being studied since 12:00 a second full set.
+  getScheduledTaskIds(existingSchedule, tasks) {
     const now = new Date();
-    const todayDateString = format(now, 'yyyy-MM-dd');
-    
-    Object.values(existingSchedule).forEach(daySchedule => {
-      if (Array.isArray(daySchedule)) {
-        daySchedule.forEach(item => {
-          // Only consider it scheduled if:
-          // 1. Task still exists and isn't completed
-          // 2. Schedule item itself isn't marked as completed
-          if (item.taskId && taskIds.has(item.taskId) && !item.completed) {
-            const task = tasks.find(t => t.id === item.taskId);
-            if (task && !task.is_completed) {
-              // Check if the schedule item is in the future OR if it's today and we want to preserve it
-              const itemStartTime = item.startTime instanceof Date ? item.startTime : new Date(item.startTime);
-              const itemDateString = item.date || format(itemStartTime, 'yyyy-MM-dd');
-              
-              let shouldPreserve = false;
-              
-              if (preserveCurrentDay && itemDateString === todayDateString) {
-                // Preserve all items for today when preserveCurrentDay is true (page reload scenario)
-                shouldPreserve = true;
-                debugLog(`🔒 Preserving current day item: ${item.taskName} at ${itemStartTime.toLocaleTimeString()}`);
-              } else if (!preserveCurrentDay && itemStartTime > now) {
-                // Only preserve future items when preserveCurrentDay is false (manual regeneration)
-                shouldPreserve = true;
-              }
-              
-              if (shouldPreserve) {
-                const timeRequired = task.timeRequired || (task.estimated_time ? task.estimated_time / 60 : 1);
-                const timeSpent = task.timeSpent || 0;
-                
-                // Only preserve schedule if task still has remaining work
-                if (timeSpent < timeRequired) {
-                  scheduledTaskIds.add(item.taskId);
-                }
-              }
-            }
-          }
-        });
-      }
-    });
-    
-    debugLog("📋 Tasks preserved from existing schedule (future items only):", Array.from(scheduledTaskIds));
-    return scheduledTaskIds;
-  }
-
-  // Merge existing schedule with new task allocations
-  mergeScheduleWithExisting(existingSchedule, newAllocations) {
-    return this.mergeScheduleWithCognitiveStrategy(existingSchedule, newAllocations);
+    const open = new Set(tasks.filter((t) => !t.is_completed && !t.replan).map((t) => t.id));
+    return new Set(Object.values(existingSchedule).flat()
+      .filter((i) => open.has(i?.taskId) && !i.completed && new Date(i.endTime) > now)
+      .map((i) => i.taskId));
   }
 
   // Enhanced task validation and sanitization
@@ -3014,12 +2477,10 @@ class IntelligentScheduler {
 
         // Sanitize and validate required fields
         const sanitizedTask = {
-          ...task,
+          ...normalizeTask(task),
           // Ensure required fields exist with defaults
           name: task.name.trim(),
           subject: task.subject || 'General',
-          type: task.type || 'homework',
-          difficulty: task.difficulty || 'Medium',
           timeRequired: this.sanitizeTimeRequired(task),
           timeSpent: this.sanitizeTimeSpent(task),
           deadline: this.sanitizeDeadline(task),
@@ -3055,10 +2516,16 @@ class IntelligentScheduler {
         }
 
         // Skip if already completed (time spent >= time required)
-        if (sanitizedTask.timeSpent >= sanitizedTask.timeRequired) {
+        // Within a minute: three 50-minute sessions add up to 2.4999 hours, not 2.5.
+        if (sanitizedTask.timeSpent >= sanitizedTask.timeRequired - 1 / 60) {
           debugLog(`✅ Skipping completed task (time): ${task.name} (${sanitizedTask.timeSpent}h >= ${sanitizedTask.timeRequired}h)`);
           continue;
         }
+
+        // Less than one session left still gets a session (a 10-minute task was
+        // never planned); more than 14 full days can't be.
+        const left = Math.min(140, Math.max(MIN_SESSION_MINUTES / 60, sanitizedTask.timeRequired - sanitizedTask.timeSpent));
+        sanitizedTask.timeRequired = sanitizedTask.timeSpent + left;
 
         validTasks.push(sanitizedTask);
         debugLog(`✅ Validated task: ${sanitizedTask.name} (${(sanitizedTask.timeRequired - sanitizedTask.timeSpent).toFixed(2)}h remaining)`);

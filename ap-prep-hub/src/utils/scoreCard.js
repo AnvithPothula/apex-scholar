@@ -14,16 +14,6 @@
 export const CARD_W = 1080;
 export const CARD_H = 1080;
 
-const SCORE_COLOR = {
-  5: '#2dd4bf',
-  4: '#2dd4bf',
-  3: '#f5b544',
-  2: '#f0645f',
-  1: '#f0645f',
-};
-
-export const scoreColor = (score) => SCORE_COLOR[score] || '#a0a0a8';
-
 /** What a 1-5 actually means, in the words a student would use. */
 export function verdictFor(score) {
   switch (score) {
@@ -49,7 +39,7 @@ export function scoreCardLines({ subject, result }) {
     subject: subject || result.model.label || 'AP Exam',
     score,
     verdict: verdictFor(score),
-    composite: `${composite} / ${compositeMax} composite`,
+    composite: `${composite} of ${compositeMax} points`,
     percent: `${percent}%`,
     // Field names match pointsToNextScore's real return shape
     // ({ nextScore, pointsNeeded }), which is null at a 5 anyway.

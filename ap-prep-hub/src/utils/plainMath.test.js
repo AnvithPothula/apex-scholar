@@ -63,3 +63,33 @@ it('does not read a closing quote as a derivative prime', () => {
   expect(plainMathToTex("the derivative 'f'(x) = 3x^2 - 6x' and")).toMatch(/6x\$'/);
   expect(plainMathToTex("so f'(x) = 2x^2 g' + 1")).toContain("g'");
 });
+
+describe('chemical formulas', () => {
+  // $\\mathrm{SO_{4}^{2-}}$ as SO₄²⁻, to keep the table readable
+  const read = (s) => s.replace(/\$\\mathrm\{(.*?)\}\$/g, (_m, f) => f
+    .replace(/_\{(\d+)\}/g, (_n, d) => [...d].map((c) => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''))
+    .replace(/\^\{(\d?)([+-])\}/g, (_n, d, c) => (d && '⁰¹²³⁴'[d]) + (c === '+' ? '⁺' : '⁻')));
+
+  it.each([
+    ['2H2 + O2 -> 2H2O', '2H₂ + O₂ → 2H₂O'],
+    ['Ba(NO3)2 and Na2SO4 give NaNO3', 'Ba(NO₃)₂ and Na₂SO₄ give NaNO₃'],
+    ['[H3O+] and [OH-], with NH4+, SO42- and HPO42-.', '[H₃O⁺] and [OH⁻], with NH₄⁺, SO₄²⁻ and HPO₄²⁻.'],
+    ['Ca2+, Fe3+ and Na+/K+ pumps', 'Ca²⁺, Fe³⁺ and Na⁺/K⁺ pumps'],
+    ['glucose, C6H12O6', 'glucose, C₆H₁₂O₆'],
+    ['N2 + 3H2 forms NH3', 'N₂ + 3H₂ forms NH₃'],
+    ['F2', 'F₂'],
+    ['a triple bond, like in N2', 'a triple bond, like in N₂'],
+    ['the bond in I2', 'the bond in I₂'],
+    ['P(H2) falls as CO2-rich air enters', 'P(H₂) falls as CO₂-rich air enters'],
+  ])('%s', (from, to) => expect(read(plainMathToTex(from))).toBe(to));
+
+  it('writes them as LaTeX', () => {
+    expect(plainMathToTex('Ba(NO3)2 with SO42-')).toBe('$\\mathrm{Ba(NO_{3})_{2}}$ with $\\mathrm{SO_{4}^{2-}}$');
+  });
+
+  it.each([
+    'a V7 chord, then IV6 and II6', 'a P2P network', 'N2 sleep follows N1', 'N2 involves sleep spindles, not vivid dreaming', 'currents I1 and I2, voltages V1 and V2',
+    'the F1 and F2 generations', 'a (P2P) network', 'C4 plants and vitamin B12', 'an H1N1 outbreak', 'prices P1 and P2', 'a B+ in K-12', 'H0 is rejected',
+    'photosystems PS1 and PS2', '`int H2O = 1`',
+  ])('leaves "%s" alone', (s) => expect(plainMathToTex(s)).toBe(s));
+});

@@ -1,7 +1,7 @@
 // Rendering sweep for study packs. Paste the whole file into the Browser
 // pane's javascript_tool on any page of the dev server (http://localhost:3000),
 // after editing SLUGS and WIDTHS. It runs in the background (the tool times out
-// after ~45 s, a sweep takes ~5 s per page per width), so poll with:
+// after ~45 s; the widths run side by side, ~15 s per page), so poll with:
 //   JSON.stringify([window.__sweepDone, window.__sweep.filter((r) => r.problems.length)])
 //
 // It loads each pack in an iframe at each width (+6 px for the scrollbar),
@@ -11,6 +11,7 @@
 //   - horizontal page overflow, tables that scroll sideways, SVGs wider than
 //     the page, display equations too wide for the column (they scroll)
 //   - code blocks that scroll sideways on phones (they should soft-wrap)
+//   - SVG labels cut off by the edge of their drawing
 //   - the ErrorBoundary message
 //   - how many display equations rendered (compare with the $$ lines you wrote)
 // A clean sweep is necessary, not sufficient: it can't see a cramped layout, a
@@ -25,14 +26,14 @@ window.__sweep = [];
 window.__sweepDone = false;
 (async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  for (const w of WIDTHS) {
+  await Promise.all(WIDTHS.map(async (w) => {
     for (const slug of SLUGS) {
       const f = document.createElement('iframe');
       f.style.cssText = `width:${w + 6}px;height:900px;position:fixed;top:0;left:0;z-index:99999;background:#fff`;
       f.src = `/study/${slug}`;
       document.body.appendChild(f);
       let d;
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < 160; i++) {
         await sleep(250);
         d = f.contentDocument;
         if (d && [...d.querySelectorAll('button')].some((b) => /Full lessons/.test(b.textContent))) break;
@@ -65,11 +66,16 @@ window.__sweepDone = false;
       // code soft-wraps below Tailwind's sm (640px); a scrolling block there hides code off-screen
       const codeScroll = w < 640 ? [...main.querySelectorAll('pre')].filter((p) => p.scrollWidth > p.clientWidth + 1) : [];
       if (codeScroll.length) problems.push(`code blocks scroll sideways: ${codeScroll.map((p) => p.innerText.split('\n')[0].slice(0, 30)).join(' | ')}`);
+      const clipped = [...main.querySelectorAll('svg[viewBox] text')].filter((t) => {
+        const [a, b] = [t.getBoundingClientRect(), t.ownerSVGElement.getBoundingClientRect()];
+        return a.width && (a.left < b.left - 1.5 || a.right > b.right + 1.5 || a.top < b.top - 3 || a.bottom > b.bottom + 3);
+      });
+      if (clipped.length) problems.push(`labels cut off: ${[...new Set(clipped.map((t) => t.textContent))].slice(0, 6).join(' | ')}`);
       if (/Something went wrong/i.test(main.innerText)) problems.push('ErrorBoundary shown');
-      window.__sweep.push({ w, slug, displayEquations: main.querySelectorAll('.katex-display').length, problems });
+      window.__sweep.push({ w, slug, displayEquations: main.querySelectorAll('.katex-display').length, sims: main.querySelectorAll('.sim-card').length, problems });
       f.remove();
     }
-  }
+  }));
   window.__sweepDone = true;
 })();
 'started';

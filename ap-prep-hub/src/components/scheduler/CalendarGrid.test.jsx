@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { format } from 'date-fns';
 import { getDoc } from 'firebase/firestore';
 import CalendarGrid from './CalendarGrid';
+import CalendarHeader from './CalendarHeader';
 
 let mockUser = null;
 let mockExams = [];
@@ -76,6 +77,24 @@ describe('CalendarGrid', () => {
 
     expect(container.textContent).toContain('Calculus Review');
     expect(container.textContent).toContain('AP Calculus');
+  });
+
+  it('steps to a Monday, and opens an empty day at the first session of its week', () => {
+    const onDateChange = jest.fn();
+    act(() => root.render(<CalendarHeader currentDate={new Date(2026, 4, 9)} viewMode="week" onDateChange={onDateChange} onViewModeChange={jest.fn()} />));
+    act(() => container.querySelector('[aria-label="Next week"]').click());
+    const monday = onDateChange.mock.calls[0][0];
+    expect(format(monday, 'yyyy-MM-dd')).toBe('2026-05-11');
+
+    const start = new Date(2026, 4, 13, 15);
+    const session = { id: 's', taskId: 't', name: 'Review', subject: 'AP Calculus', startTime: start.toISOString(), endTime: new Date(2026, 4, 13, 16).toISOString() };
+    act(() => root.render(
+      <CalendarGrid currentDate={monday} viewMode="week" tasks={[]} onTaskClick={jest.fn()}
+        getTasksForDate={(day) => (day.getDate() === 13 ? [session] : [])} />
+    ));
+    // 2 PM at 4rem an hour: an hour above the 3 PM session, not the default 8 AM.
+    const scrolled = [...container.querySelectorAll('div')].map((d) => d.scrollTop).filter(Boolean);
+    expect(scrolled).toEqual([14 * 4 * 16]);
   });
 
   it('draws a break block between two sessions that have a real gap', () => {

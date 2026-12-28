@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Readout, SimCard, btn } from './plot';
 
-// Taking a long Latin sentence apart: the main clause first, then one added piece at a time. AP Latin 2–4. Original to Apex.
-// Latin: Pliny, Epistulae 6.7, 6.16, 6.20, 7.27, 10.6 and 10.90, Ovid, Metamorphoses 8, and Vergil, Aeneid 1 and 2 (public domain). The literal translations were written for this app.
+// Taking a long Latin sentence apart: the main clause first, then one added piece at a time. AP Latin 2–6. Original to Apex.
+// Latin: Pliny, Epistulae 6.7, 6.16, 6.20, 7.27, 10.6 and 10.90, Ovid, Metamorphoses 8 and 15, Vergil, Aeneid, Perpetua, and Sulpicia (public domain). The literal translations were written for this app.
 // `la` and `en` hold [text, piece id] in Latin and in English order. `in` names the piece that a piece depends on.
 export const SENTENCES = [
   {
@@ -266,6 +266,77 @@ export const SENTENCES = [
       wore: { kind: 'Second half of the clause', why: 'Gerebat is imperfect: he was wearing it. The subject is still Turnus.', in: 'whom' },
     },
   },
+  {
+    id: 'plea', unit: 6, label: 'The plea', from: 'Perpetua, Passio 5',
+    la: [['Miserere, filia, canis meis;', 'main'], ['miserere patri,', 'again'], ['si dignus sum', 'if'], ['a te pater vocari;', 'called']],
+    en: [['Have pity, daughter, on my gray hairs', 'main'], ['; have pity on your father', 'again'], [', if I am worthy', 'if'], ['to be called father by you', 'called']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Miserere looks like an infinitive, but it is the imperative of the deponent misereor. It takes a dative here: canis meis. Filia is vocative.' },
+      again: { kind: 'The verb again', why: 'The second miserere has patri in the dative. The repetition at the start is anaphora.' },
+      if: { kind: 'Condition', why: 'Si with the indicative sum. He is the father, so the “if” is a reproach.', in: 'again' },
+      called: { kind: 'Infinitive with dignus', why: 'Vocari is a present passive infinitive: worthy to be called. A te is the agent: by you.', in: 'if' },
+    },
+  },
+  {
+    id: 'birthday', unit: 6, label: 'The birthday', from: 'Sulpicia, birthday poem 1–2',
+    la: [['Invisus natalis adest,', 'main'], ['qui', 'who'], ['rure molesto et', 'where'], ['sine Cerintho', 'without'], ['tristis agendus erit.', 'who']],
+    en: [['My hateful birthday is here', 'main'], [', which will have to be spent sadly', 'who'], ['in the tiresome countryside', 'where'], ['and without Cerinthus', 'without']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Natalis is the birthday, with dies left out. Invisus (hateful) is the first word of the poem.' },
+      who: { kind: 'Relative clause', why: 'Agendus erit is a gerundive with a future of sum: it will have to be spent. Tristis agrees with qui, the birthday.' },
+      where: { kind: 'Ablative of place', why: 'Rure is “in the countryside.” Like Romae and domi, rus needs no preposition.', in: 'who' },
+      without: { kind: 'Prepositional phrase', why: 'Sine takes the ablative. Cerinthus is the name she uses for the man she loves.', in: 'who' },
+    },
+  },
+  {
+    id: 'polites', unit: 6, label: 'Polites runs', from: 'Vergil, Aeneid 2.526–529',
+    la: [['Ecce autem', 'main'], ['elapsus Pyrrhi de caede', 'escaped'], ['Polites,', 'main'], ['unus natorum Priami,', 'son'], ['per tela, per hostis', 'through'], ['porticibus longis fugit', 'main'], ['et vacua atria lustrat', 'rooms'], ['saucius.', 'hurt']],
+    en: [['But look, Polites', 'main'], [', having slipped away from the slaughter of Pyrrhus,', 'escaped'], [', one of the sons of Priam,', 'son'], ['flees down the long colonnades', 'main'], ['through weapons, through enemies,', 'through'], ['and crosses the empty halls', 'rooms'], [', wounded', 'hurt']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Polites is the subject and fugit is the verb. Porticibus longis is ablative: along the long colonnades. The present tense makes the story vivid.' },
+      escaped: { kind: 'Participle phrase', why: 'Elapsus is the perfect participle of a deponent verb, so it is active: having slipped away. Pyrrhi is the killer, not the victim.' },
+      son: { kind: 'Apposition', why: 'Unus renames Polites. Natorum is a partitive genitive: one of the sons.' },
+      through: { kind: 'Two prepositional phrases', why: 'Per … per is anaphora with no “and.” Hostis is an accusative plural, the same as hostes.' },
+      rooms: { kind: 'Second main verb', why: 'Lustrat has atria as its object. Vacua (empty) shows that nobody is left to help him.' },
+      hurt: { kind: 'Adjective held back', why: 'Saucius agrees with Polites, but it waits until the next line. This is enjambment.' },
+    },
+  },
+  {
+    id: 'curse', unit: 6, label: 'Priam’s curse', from: 'Vergil, Aeneid 2.535–539',
+    la: [['at tibi', 'main'], ['pro scelere, pro talibus ausis', 'for'], ['di,', 'main'], ['si qua est caelo pietas', 'if'], ['quae talia curet,', 'which'], ['persolvant grates dignas et praemia reddant debita,', 'main'], ['qui nati coram me cernere letum fecisti', 'who'], ['et patrios foedasti funere vultus.', 'and']],
+    en: [['But may the gods pay you the thanks you deserve and give you the rewards you are owed', 'main'], ['for your crime, for such outrages', 'for'], [', if there is any goodness in heaven', 'if'], ['that cares about such things', 'which'], [', you who made me see my son’s death face to face', 'who'], ['and stained a father’s face with a killing', 'and']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Di is the subject. Persolvant and reddant are present subjunctives that make a wish: may the gods pay. “Thanks” and “rewards” are bitter: he means punishment.' },
+      for: { kind: 'Two prepositional phrases', why: 'Pro takes the ablative. The repeated pro builds up his anger.' },
+      if: { kind: 'Condition', why: 'After si, qua means “any.” Caelo is ablative: in heaven.' },
+      which: { kind: 'Relative clause', why: 'Curet is subjunctive because it describes a type: the kind of goodness that cares.', in: 'if' },
+      who: { kind: 'Relative clause', why: 'Qui goes with tibi, so the verb is “you”: fecisti. Nati is genitive with letum: the death of my son.' },
+      and: { kind: 'Second half of the clause', why: 'Foedasti is short for foedavisti. Patrios … vultus means the face of a father.', in: 'who' },
+    },
+  },
+  {
+    id: 'omens', unit: 6, label: 'Signs in the sky', from: 'Ovid, Metamorphoses 15.783–785',
+    la: [['arma', 'arms'], ['ferunt', 'main'], ['inter nigras crepitantia nubes', 'crash'], ['terribilesque tubas', 'horns'], ['auditaque', 'heard'], ['cornua', 'horns'], ['caelo', 'heard'], ['praemonuisse nefas.', 'arms']],
+    en: [['People say', 'main'], ['that weapons', 'arms'], ['crashing among black clouds', 'crash'], ['and terrifying trumpets and horns', 'horns'], ['heard in the sky', 'heard'], ['gave warning of the crime', 'arms']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Ferunt with no subject means “people say.” Ovid reports the signs. He doesn’t say that he saw them.' },
+      arms: { kind: 'Indirect statement', why: 'Arma is the accusative subject, and praemonuisse is a perfect infinitive: that they gave warning before. Nefas is its object.' },
+      crash: { kind: 'Participle phrase', why: 'Crepitantia agrees with arma. Nigras goes with nubes.', in: 'arms' },
+      horns: { kind: 'Two more subjects', why: 'Tubas and cornua are also accusative subjects of praemonuisse.', in: 'arms' },
+      heard: { kind: 'Participle phrase', why: 'Audita agrees with cornua. Caelo is ablative: in the sky.', in: 'horns' },
+    },
+  },
+  {
+    id: 'work', unit: 6, label: 'The finished work', from: 'Ovid, Metamorphoses 15.871–872',
+    la: [['Iamque opus exegi,', 'main'], ['quod nec Iovis ira nec ignis nec poterit', 'which'], ['ferrum', 'iron'], ['nec edax', 'time'], ['abolere', 'which'], ['vetustas.', 'time']],
+    en: [['And now I have finished a work', 'main'], ['that neither the anger of Jupiter nor fire will be able to destroy', 'which'], [', nor iron', 'iron'], [', nor hungry old age', 'time']],
+    pieces: {
+      main: { kind: 'Main clause', why: 'Exegi is perfect, first person: I have finished. Opus is the Metamorphoses itself.' },
+      which: { kind: 'Relative clause', why: 'Quod is the object of abolere, and poterit is future. The verb agrees with the nearest subject. Nec comes back again and again (polysyndeton).' },
+      iron: { kind: 'Another subject', why: 'Ferrum, iron, stands for the sword. This is metonymy.', in: 'which' },
+      time: { kind: 'The last subject', why: 'Edax goes with vetustas: old age that eats. This is personification.', in: 'which' },
+    },
+  },
 ];
 
 /** Adds a piece with everything it depends on, or removes it with everything that depends on it. Main always stays. Exported for tests. */
@@ -278,7 +349,7 @@ export function toggle(pieces, on, id) {
 }
 /** The literal translation of the pieces that are switched on. Exported for tests. */
 export const english = (sentence, on) => {
-  const text = sentence.en.filter(([, p]) => on.includes(p)).map(([t]) => t).join(' ').replace(/ ([,:])/g, '$1').replace(/[,\s]+$/, '');
+  const text = sentence.en.filter(([, p]) => on.includes(p)).map(([t]) => t).join(' ').replace(/ ([,:;])/g, '$1').replace(/,,/g, ',').replace(/[,\s]+$/, '');
   return `${text[0].toUpperCase()}${text.slice(1)}.`;
 };
 

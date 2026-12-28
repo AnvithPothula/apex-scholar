@@ -18,6 +18,9 @@
  *   node scripts/seed-question-bank.mjs --by-unit --bundles 1   # 20 questions per CED unit, every subject
  *   node scripts/seed-question-bank.mjs --by-unit --subject "AP Biology" --unit "Unit 3"
  *
+ * Before a bundle is saved, a stronger model solves each question without seeing
+ * the key, and only questions it agrees with are kept (about 4 extra calls each).
+ *
  * Env is read from ap-prep-hub/.env automatically:
  *   FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY
  *     (or a single FIREBASE_SERVICE_ACCOUNT JSON blob)
@@ -32,7 +35,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { createPool } from './lib/geminiPool.mjs';
+import { BudgetExhaustedError, createPool } from './lib/geminiPool.mjs';
+import { BATCH, SOLVERS, withCheckedKeys } from './lib/solveQuestions.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,7 +167,7 @@ async function generate(keys, chain, prompt, state) {
   if (!state.pool) {
     state.pool = createPool({
       keys,
-      models: chain,
+      models: [...chain, ...SOLVERS], // one pool: two would overwrite each other's counts in the usage file
       usageFile: USAGE_FILE,
       log: (msg) => process.stdout.write(`\r  ${msg}            `),
     });
@@ -176,7 +180,7 @@ async function generate(keys, chain, prompt, state) {
       responseMimeType: 'application/json',
       responseSchema: QUESTION_SCHEMA,
     },
-  });
+  }, { avoid: new Set(SOLVERS) });
   const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
   if (!text) throw new Error(`${model}: empty response (${json?.candidates?.[0]?.finishReason})`);
   return { text, model, key };
@@ -225,6 +229,7 @@ async function main() {
     throw new Error('No Gemini keys. Set GEMINI_API_KEYS (comma-separated) in .env.');
   }
   const state = { pool: null };
+  let outOfQuota = false;
 
   // What to seed per subject: the general pool, or (--by-unit) one target per
   // CED unit from the practice-test configs, named exactly as Practice Tests
@@ -243,7 +248,8 @@ async function main() {
 
   console.log(
     `${args.dryRun ? '[dry run] ' : ''}${plan.length} target(s) x ${args.bundles} bundle(s) ` +
-      `x ${bank.BUNDLE_SIZE} questions = up to ${plan.length * args.bundles} model calls` +
+      `x ${bank.BUNDLE_SIZE} questions = up to ${plan.length * args.bundles} model calls, ` +
+      `plus about ${Math.ceil(bank.BUNDLE_SIZE / BATCH)} each to check the answer keys` +
       (keys.length ? ` across ${keys.length} key(s)` : '')
   );
   if (args.dryRun) {
@@ -262,6 +268,7 @@ async function main() {
   const failures = [];
 
   for (const { subject, key: unitKey, unit } of plan) {
+    if (outOfQuota) break;
     const materials = requiredMaterialsFor(subject);
     // Seen stems are collected across the whole subject so bundle 4 doesn't
     // re-ask bundle 1's questions — the reader dedupes, but a duplicate stored
@@ -302,20 +309,22 @@ async function main() {
         // repeated ones it had already written, and the fixes are different.
         const wellFormed = parsed.filter(bank.isUsableQuestion);
         const malformed = parsed.length - wellFormed.length;
-        const questions = wellFormed.filter((q) => {
+        const fresh = wellFormed.filter((q) => {
           const key = String(q.question).trim().toLowerCase();
           if (seen.has(key)) return false;
           seen.add(key);
           return true;
         });
-        const duplicates = wellFormed.length - questions.length;
+        const duplicates = wellFormed.length - fresh.length;
+        const questions = await withCheckedKeys(state.pool, fresh, new Set(SEED_CHAIN));
 
         // A near-empty bundle is worse than none: it pads the index's bundle
         // count, so the reader picks it and gets nothing back.
         if (questions.length < bank.BUNDLE_SIZE / 2) {
           throw new Error(
             `only ${questions.length}/${parsed.length} usable ` +
-              `(${malformed} malformed, ${duplicates} already written)`
+              `(${malformed} malformed, ${duplicates} already written, ` +
+              `${fresh.length - questions.length} with a doubtful answer key)`
           );
         }
 
@@ -332,6 +341,10 @@ async function main() {
       } catch (err) {
         failures.push(`${id}: ${err.message}`);
         console.warn(`  FAIL   ${id}: ${err.message}`);
+        if (err instanceof BudgetExhaustedError) {
+          outOfQuota = true;
+          break;
+        }
       }
 
       // No fixed sleep: the pool paces each key to its per-minute limit.

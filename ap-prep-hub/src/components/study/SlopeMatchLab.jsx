@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plot, Readout, SimCard, btn, makePlot } from './plot';
+import { Plot, Readout, SimCard, btn, makePlot, rich, tex } from './plot';
 
 // Match a slope field with its differential equation, AP Calculus 7.3. Original to Apex.
 export const RULES = {
@@ -10,15 +10,18 @@ export const RULES = {
 };
 // [right equation, the four choices, how to see it]
 export const ROUNDS = [
-  ['x', ['y', 'x', 'xy', 'x²'], 'Every column has one slope, so only x matters. The slopes are negative on the left and positive on the right, so it can’t be x².'],
-  ['y', ['y', 'x', 'y²', 'x + y'], 'Every row has one slope, so only y matters. Below the x-axis the slopes are negative, so it can’t be y².'],
-  ['x + y', ['xy', 'x − y', 'x + y', 'x/y'], 'The flat segments lie on the line y = −x. That is where x + y = 0.'],
-  ['xy', ['x + y', '−x/y', 'y', 'xy'], 'The segments are flat on both axes, because xy = 0 there. The slopes are positive where x and y have the same sign.'],
-  ['−x/y', ['x/y', '−x/y', 'xy', 'y/x'], 'The segments go around the origin in circles. They are flat on the y-axis and almost vertical near the x-axis. In the first quadrant they fall.'],
+  ['x', ['y', 'x', 'xy', 'x²'], tex`Every column has one slope, so only \(x\) matters. The slopes are negative on the left and positive on the right, so it can’t be \(x^2\).`],
+  ['y', ['y', 'x', 'y²', 'x + y'], tex`Every row has one slope, so only \(y\) matters. Below the \(x\)-axis the slopes are negative, so it can’t be \(y^2\).`],
+  ['x + y', ['xy', 'x − y', 'x + y', 'x/y'], tex`The flat segments lie on the line \(y = -x\). That is where \(x + y = 0\).`],
+  ['xy', ['x + y', '−x/y', 'y', 'xy'], tex`The segments are flat on both axes, because \(xy = 0\) there. The slopes are positive where \(x\) and \(y\) have the same sign.`],
+  ['−x/y', ['x/y', '−x/y', 'xy', 'y/x'], tex`The segments go around the origin in circles. They are flat on the \(y\)-axis and almost vertical near the \(x\)-axis. In the first quadrant they fall.`],
   ['y²', ['y', 'x²', 'y²', '−y²'], 'Every row has one slope, and no slope is negative. A square does that.'],
-  ['cos x', ['cos x', 'sin x', 'cos y', 'x'], 'Every column has one slope. On the y-axis the slope is 1, and cos 0 = 1. The slope of sin x would be 0 there.'],
+  ['cos x', ['cos x', 'sin x', 'cos y', 'x'], tex`Every column has one slope. On the \(y\)-axis the slope is 1, and \(\cos 0 = 1\). The slope of \(\sin x\) would be 0 there.`],
 ];
-export const BC_ROUND = ['y(2 − y)', ['2 − y', 'y(y − 2)', 'y(2 − y)', 'y'], 'The segments are flat at y = 0 and at y = 2. Between them the slopes are positive. This is logistic growth with carrying capacity 2.'];
+export const BC_ROUND = ['y(2 − y)', ['2 − y', 'y(y − 2)', 'y(2 − y)', 'y'], tex`The segments are flat at \(y = 0\) and at \(y = 2\). Between them the slopes are positive. This is logistic growth with carrying capacity 2.`];
+
+// The rules' names as LaTeX; the rest are typed the same way.
+const TEX = { 'x²': 'x^2', 'y²': 'y^2', '−y²': '-y^2', '−x/y': tex`-\frac{x}{y}`, 'x/y': tex`\frac{x}{y}`, 'y/x': tex`\frac{y}{x}`, 'cos x': tex`\cos x`, 'sin x': tex`\sin x`, 'cos y': tex`\cos y` };
 
 const P = makePlot([-3.2, 3.2], [-3.2, 3.2], 300, 300);
 const GRID = [];
@@ -47,14 +50,14 @@ export default function SlopeMatchLab({ preset }) {
       </Plot>
       <p className="mb-2 mt-3 text-body-sm text-content-secondary">Field {n + 1} of {rounds.length}. Which equation is it?</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Equations">
-        {choices.map((c) => <button key={c} type="button" aria-pressed={pick === c} onClick={() => choose(c)} className={btn(pick === c)}>dy/dx = {c}</button>)}
+        {choices.map((c) => <button key={c} type="button" aria-pressed={pick === c} onClick={() => choose(c)} className={btn(pick === c)}>{rich(tex`\(\frac{dy}{dx} = ${TEX[c] || c}\)`)}</button>)}
       </div>
       <Readout rows={[
         ['Your answer', pick === null ? 'none yet' : right ? 'right' : 'try another one'],
         ['Right on the first try', `${Object.values(firsts).filter(Boolean).length} of ${done}`],
       ]}>
         <p>{pick === null ? 'Look for flat segments. Then ask: do whole columns match, or whole rows?'
-          : right ? why : 'Test a point. Put its x and y into your equation, and compare with the segment there.'}</p>
+          : rich(right ? why : tex`Test a point. Put its \(x\) and \(y\) into your equation, and compare with the segment there.`)}</p>
       </Readout>
       <div className="mt-3 flex gap-2">
         {n > 0 && <button type="button" onClick={() => go(n - 1)} className={btn(false)}>Back</button>}

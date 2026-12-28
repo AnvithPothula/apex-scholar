@@ -230,6 +230,8 @@ exports.handler = async (event) => {
     // not be able to bounce the proxy to a private address.
     let current = parsed;
     let resp;
+    // One limit for every hop and the body: Node alone waits 5 minutes on a stalled reply.
+    const signal = AbortSignal.timeout(20_000);
     for (let hop = 0; ; hop++) {
       resp = await fetch(current.toString(), {
         method: 'GET',
@@ -240,6 +242,7 @@ exports.handler = async (event) => {
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         },
         redirect: 'manual',
+        signal,
       });
       const loc = resp.status >= 300 && resp.status < 400 && resp.headers.get('location');
       if (!loc) break;
@@ -284,11 +287,18 @@ exports.handler = async (event) => {
       body,
     };
   } catch (err) {
-    console.error('CORS proxy fetch error:', err);
+    // Host and cause only: the feed's path is the student's private token.
+    const code = err.cause?.code || err.name;
+    console.error(`CORS proxy: ${parsed.hostname} failed: ${code}`);
+    const slow = err.name === 'TimeoutError' || /TIMEOUT|TIMEDOUT/.test(code);
     return {
       statusCode: 502,
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ error: "Couldn't reach that calendar. Check the link and try again." }),
+      body: JSON.stringify({
+        error: slow
+          ? "The calendar's server didn't answer. Your link may be fine, so try again in a few minutes."
+          : "Couldn't reach that calendar. Check the link and try again.",
+      }),
     };
   }
 };

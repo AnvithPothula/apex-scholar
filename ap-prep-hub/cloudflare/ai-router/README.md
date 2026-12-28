@@ -58,6 +58,8 @@ To run it locally, put the keys in a .dev.vars file (remember to add it to .giti
 
 All the limits are plain variables in wrangler.jsonc. DAILY_CAPACITY is the main one: raise it if keys are added or billing is turned on. The rest (RPM_CAPACITY, HOURLY_MAX/HOURLY_MIN, GUEST_HOURLY_MAX/GUEST_HOURLY_MIN, BURST_PER_MINUTE, GROUP_HOURLY_MAX) are explained in the app README.
 
+APP_CHECK decides what happens to requests that don't come from the site in a real browser (they carry no Firebase App Check pass). "log" only writes "appCheck: ok / missing / ..." to the Worker logs, and "require" refuses them. Deploy the router and the site with "log" first, watch the logs for a few days, then change it to "require" and deploy the router again. After that, the key check in scripts/sync-ai-keys.mjs will get a 403 from the router, because a script has no pass.
+
 There are two read-only endpoints:
 - "GET /load" returns just { "load": 0..1 }, which is how busy the site is. Open tabs check it every 5 minutes, which is also how the Governor counts who's online, and the app's AI costs per task follow it (TASK_COST_RANGE in src/services/aiUsageLimiter.js).
 - "GET /stats" shows the Governor's numbers, like the calls today, the current hourly cap for students and guests, the load, and how many key and model pairs are still cooling down.

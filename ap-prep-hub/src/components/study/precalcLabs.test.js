@@ -1,3 +1,4 @@
+import { plain } from './plot';
 import { traceAt } from './TraceLab';
 import { conic } from './ConicLab';
 import { vectors } from './VectorLab';
@@ -18,12 +19,12 @@ describe('trace-lab', () => {
 
 describe('conic-lab', () => {
   it('writes the equation and features', () => {
-    expect(conic({ kind: 'ellipse', h: 1, k: -1, a: 4, b: 2 }).eq).toBe('(x − 1)²/16 + (y + 1)²/4 = 1');
+    expect(plain(conic({ kind: 'ellipse', h: 1, k: -1, a: 4, b: 2 }).eq)).toBe('(x − 1)²/16 + (y + 1)²/4 = 1');
     const hx = conic({ kind: 'hyperbola-x', h: 1, k: 2, a: 2, b: 3 });
-    expect(hx.eq).toBe('(x − 1)²/4 − (y − 2)²/9 = 1');
-    expect(hx.rows).toEqual([['Center', '(1, 2)'], ['Vertices', '(−1, 2) and (3, 2)'], ['Asymptotes', 'y − 2 = ±1.5(x − 1)']]);
-    expect(conic({ kind: 'hyperbola-y', h: 0, k: 0, a: 1, b: 2 }).eq).toBe('y²/4 − x² = 1');
-    expect(conic({ kind: 'parabola-x', h: -2, k: 3, a: -1 }).eq).toBe('x + 2 = −(y − 3)²');
+    expect(plain(hx.eq)).toBe('(x − 1)²/4 − (y − 2)²/9 = 1');
+    expect(hx.rows.map((r) => r.map(plain))).toEqual([['Center', '(1, 2)'], ['Vertices', '(−1, 2) and (3, 2)'], ['Asymptotes', 'y − 2 = ±1.5(x − 1)']]);
+    expect(plain(conic({ kind: 'hyperbola-y', h: 0, k: 0, a: 1, b: 2 }).eq)).toBe('y²/4 − x² = 1');
+    expect(plain(conic({ kind: 'parabola-x', h: -2, k: 3, a: -1 }).eq)).toBe('x + 2 = −(y − 3)²');
   });
 });
 

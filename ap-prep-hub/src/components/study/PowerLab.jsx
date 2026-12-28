@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, SimTitle, Slider } from './plot';
+import { Legend, SimTitle, Slider, rich, tex } from './plot';
 
 /** Standard normal CDF (Abramowitz–Stegun 7.1.26, error < 1e-7). Exported for tests. */
 export function normalCdf(z) {
@@ -74,16 +74,16 @@ export default function PowerLab() {
   return (
     <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
       <SimTitle>errors and power</SimTitle>
-      <p className="text-body-sm text-content-secondary mb-2">Test H₀: p = 0.50 against:</p>
+      <p className="text-body-sm text-content-secondary mb-2">{rich(tex`Test \(H_0\): \(p = 0.50\) against:`)}</p>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Alternative hypothesis">
-        {[['right', 'Hₐ: p > 0.50'], ['left', 'Hₐ: p < 0.50'], ['two', 'Hₐ: p ≠ 0.50']].map(([t, label]) => (
-          <button key={t} type="button" role="radio" aria-checked={tail === t} onClick={() => pickTail(t)} className={btn(tail === t)}>{label}</button>
+        {[['right', tex`\(H_a\): \(p > 0.50\)`], ['left', tex`\(H_a\): \(p < 0.50\)`], ['two', tex`\(H_a\): \(p \ne 0.50\)`]].map(([t, label]) => (
+          <button key={t} type="button" role="radio" aria-checked={tail === t} onClick={() => pickTail(t)} className={btn(tail === t)}>{rich(label)}</button>
         ))}
       </div>
-      {slider('Sample size, n', n, n, 20, 500, 10, setN)}
-      {slider('True proportion, p', pa, pa.toFixed(2), tail === 'right' ? 0.5 : 0.2, tail === 'left' ? 0.5 : 0.8, 0.01, setPa)}
+      {slider(tex`Sample size, \(n\)`, n, n, 20, 500, 10, setN)}
+      {slider(tex`True proportion, \(p\)`, pa, pa.toFixed(2), tail === 'right' ? 0.5 : 0.2, tail === 'left' ? 0.5 : 0.8, 0.01, setPa)}
       <div className="mt-2">
-        <p className="text-caption text-content-muted mb-1">Significance level α</p>
+        <p className="text-caption text-content-muted mb-1">{rich(tex`Significance level \(\alpha\)`)}</p>
         <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Significance level">
           {[0.01, 0.05, 0.1].map((a) => (
             <button key={a} type="button" role="radio" aria-checked={alpha === a} onClick={() => setAlpha(a)} className={btn(alpha === a)}>{a.toFixed(2)}</button>
@@ -103,22 +103,22 @@ export default function PowerLab() {
         {[0.2, 0.4, 0.6, 0.8].map((t) => <text key={t} x={sx(t)} y={H - 8} fontSize="11" textAnchor="middle" className="fill-content-muted">{t.toFixed(1)}</text>)}
         <text x={W - 10} y={H + 5} fontSize="11" textAnchor="end" className="fill-content-muted">sample proportion</text>
       </svg>
-      <Legend items={[['bg-content-secondary', 'if H₀ is true'], ['bg-error-400', 'α'], ...(nullTrue ? [] : [['bg-primary-400', 'at the true p'], ['bg-primary-500/45', 'power'], ['bg-warning-400/35', 'β']])]} />
+      <Legend items={[['bg-content-secondary', tex`if \(H_0\) is true`], ['bg-error-400', tex`\(\alpha\)`], ...(nullTrue ? [] : [['bg-primary-400', tex`at the true \(p\)`], ['bg-primary-500/45', 'power'], ['bg-warning-400/35', tex`\(\beta\)`]])]} />
       <p className="mt-1 text-caption text-content-muted text-center">Dashed: the cutoff{tail === 'two' ? 's' : ''}.</p>
 
       <dl className="mt-3 p-3 rounded-md bg-base-900 text-body-sm grid grid-cols-[1fr_auto] gap-x-4 gap-y-1" aria-live="polite">
-        <dt className="text-content-secondary">Reject H₀ when the sample proportion is</dt><dd className="text-content-primary font-medium text-right">{rule}</dd>
-        <dt className="text-content-secondary">P(Type I error) = α</dt><dd className="text-content-primary font-medium text-right">{alpha.toFixed(2)}</dd>
-        <dt className="text-content-secondary">P(Type II error) = β</dt><dd className="text-content-primary font-medium text-right">{nullTrue ? 'none: H₀ is true' : beta.toFixed(3)}</dd>
-        <dt className="text-content-secondary">Power = 1 − β</dt><dd className="text-content-primary font-medium text-right">{nullTrue ? 'n/a' : power.toFixed(3)}</dd>
+        <dt className="text-content-secondary">{rich(tex`Reject \(H_0\) when the sample proportion is`)}</dt><dd className="text-content-primary font-medium text-right">{rule}</dd>
+        <dt className="text-content-secondary">{rich(tex`\(P(\text{Type I error}) = \alpha\)`)}</dt><dd className="text-content-primary font-medium text-right">{alpha.toFixed(2)}</dd>
+        <dt className="text-content-secondary">{rich(tex`\(P(\text{Type II error}) = \beta\)`)}</dt><dd className="text-content-primary font-medium text-right">{nullTrue ? rich(tex`none: \(H_0\) is true`) : beta.toFixed(3)}</dd>
+        <dt className="text-content-secondary">{rich(tex`Power \(= 1 - \beta\)`)}</dt><dd className="text-content-primary font-medium text-right">{nullTrue ? 'n/a' : power.toFixed(3)}</dd>
       </dl>
       <ul className="mt-2 space-y-1 text-body-sm text-content-secondary list-disc pl-5">
         {nullTrue
-          ? <li>Here p really is 0.50, so H₀ is true. The only possible mistake is a Type I error (rejecting a true H₀), and it happens with probability α.</li>
-          : <li>p is really {pa.toFixed(2)}, so H₀ is false. A Type II error (failing to reject) happens with probability {beta.toFixed(3)}; the test catches the difference with probability {power.toFixed(3)}.</li>}
-        {!nullTrue && power < 0.8 && <li className="text-warning-400">Power is under 0.80, the usual target. Raise n, raise α, or study a bigger effect.</li>}
-        {tail === 'two' && <li>A two-sided test splits α between the tails, so each cutoff sits farther out and power is a little lower than for the matching one-sided test.</li>}
-        <li>Power rises when n grows, when the true p moves farther from 0.50, or when α rises. A larger α buys power at the price of more Type I errors.</li>
+          ? <li>{rich(tex`Here \(p\) really is 0.50, so \(H_0\) is true. The only possible mistake is a Type I error (rejecting a true \(H_0\)), and it happens with probability \(\alpha\).`)}</li>
+          : <li>{rich(tex`\(p\) is really ${pa.toFixed(2)}, so \(H_0\) is false. A Type II error (failing to reject) happens with probability ${beta.toFixed(3)}; the test catches the difference with probability ${power.toFixed(3)}.`)}</li>}
+        {!nullTrue && power < 0.8 && <li className="text-warning-400">{rich(tex`Power is under 0.80, the usual target. Raise \(n\), raise \(\alpha\), or study a bigger effect.`)}</li>}
+        {tail === 'two' && <li>A two-sided test splits {rich(tex`\(\alpha\)`)} between the tails, so each cutoff sits farther out and power is a little lower than for the matching one-sided test.</li>}
+        <li>{rich(tex`Power rises when \(n\) grows, when the true \(p\) moves farther from 0.50, or when \(\alpha\) rises. A larger \(\alpha\) buys power at the price of more Type I errors.`)}</li>
       </ul>
     </div>
   );

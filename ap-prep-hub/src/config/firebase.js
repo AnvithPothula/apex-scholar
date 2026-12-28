@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { getToken, initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 // For signInWithRedirect to work, authDomain MUST be the current host, with
 // /__/* proxied to firebaseapp.com, so the auth handler is same-origin — that
@@ -68,7 +68,7 @@ if (process.env.NODE_ENV === 'development') {
   console.log("🔥 Firebase authDomain:", firebaseConfig.authDomain);
 }
 
-let app, auth;
+let app, auth, appCheck;
 
 try {
   // Initialize Firebase
@@ -91,7 +91,7 @@ try {
     }
     if (process.env.NODE_ENV === 'production' || process.env.REACT_APP_APPCHECK_DEBUG_TOKEN) {
       try {
-        initializeAppCheck(app, { provider: new ReCaptchaV3Provider(appCheckKey), isTokenAutoRefreshEnabled: true });
+        appCheck = initializeAppCheck(app, { provider: new ReCaptchaV3Provider(appCheckKey), isTokenAutoRefreshEnabled: true });
       } catch (e) {
         console.warn('App Check could not start (non-fatal):', e?.message);
       }
@@ -129,5 +129,17 @@ try {
 // scope pulled the whole @firebase/firestore SDK into the eager bundle, even
 // though nothing needs a database read to paint the first screen. It now lives
 // in ./firestore, which is loaded on demand.
+
+/**
+ * The App Check pass for our own servers (the AI router), or '' without one.
+ * Never throws, and gives up after 5 seconds: where reCAPTCHA is blocked its
+ * script may never answer, and the router decides what no pass means.
+ */
+export async function getAppCheckPass() {
+  if (!appCheck) return '';
+  const giveUp = new Promise((resolve) => setTimeout(resolve, 5000, ''));
+  return Promise.race([getToken(appCheck).then((r) => r.token, () => ''), giveUp]);
+}
+
 export { app, auth };
 export default app;

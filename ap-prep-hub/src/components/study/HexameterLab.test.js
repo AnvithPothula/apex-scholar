@@ -5,6 +5,7 @@ test('every line scans as six feet, with the known pattern and elisions', () => 
   const known = {
     arma: ['DDSSDX', 0], moles: ['SDSSDX', 0], night: ['DDSSDX', 0], death: ['SDSSDX', 0], wave: ['DDDSDX', 0], dido: ['DSSSDX', 0], gifts: ['DDDSDX', 0],
     hollow: ['DDDDDX', 0], thrown: ['DSSSDX', 2], anger: ['DSDSDX', 1], snakes: ['SDDSDX', 2], foam: ['DSDSDX', 1], pale: ['DSSSDX', 2], machine: ['SSSSDX', 0],
+    saucius: ['DSSSDX', 1], weak: ['SDSSDX', 2], trunk: ['SDDSDX', 1],
     speed: ['DDSSDX', 1], monster: ['SSSSDX', 2], beg: ['DDDSDX', 1], shore: ['SSDSDX', 0], rule: ['DDDSDX', 1], run: ['DSDSDX', 0], dart: ['SDDSDX', 0], sword: ['SSSSDX', 1], end: ['DDDSDX', 0],
   };
   const got = Object.fromEntries(LINES.map((x) => [x.id, [feet(syllables(x.words)), elisions(x.words).length]]));

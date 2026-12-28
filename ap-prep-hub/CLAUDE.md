@@ -8,7 +8,7 @@ React 18 single-page app built with Create React App, Tailwind CSS, and Firebase
 - **Frontend:** React 18.3.1 (CRA), Tailwind CSS 3 with design tokens, Framer Motion
 - **Backend:** Firebase Auth + Firestore (no custom server)
 - **AI:** Gemini through the Cloudflare AI router (`cloudflare/ai-router`, at `REACT_APP_AI_PROXY_URL`; 11 rotating keys, per-task model routing, fair-share Governor). `netlify/functions/ai-proxy` is the fallback when that URL is unset (local dev); it returns 404 when deployed unless Netlify env sets `AI_PROXY_ENABLED=true`. Optional Puter models for students who connect their own Puter account
-- **Math:** KaTeX for LaTeX rendering, react-markdown for rich text. `MarkdownRenderer` and `LaTeXRenderer` share `utils/latexPreprocess.js` and `utils/katexOptions.js`; `utils/codeLayout.js` turns escaped line breaks and one-line Java in AI and banked questions into proper code blocks; `utils/plainMath.js` turns typed maths (`x^2`) in old banked questions into LaTeX when shown
+- **Math:** KaTeX for LaTeX rendering, react-markdown for rich text. `MarkdownRenderer` and `LaTeXRenderer` share `utils/latexPreprocess.js` and `utils/katexOptions.js`; `utils/codeLayout.js` turns escaped line breaks and one-line Java in AI and banked questions into proper code blocks; `utils/plainMath.js` turns typed maths (`x^2`) and chemical formulas (`H2O`, `SO42-`) in old banked questions into LaTeX when shown
 - **Icons:** lucide-react
 
 ## Design Token System
@@ -116,6 +116,7 @@ Guest tutor chats live in localStorage (`services/guestStore.js`); `AuthContext`
 | `/smart-scheduler` | `SmartScheduler.js` | Intelligent study scheduler |
 | `/practice-tests` | `PracticeTests.js` | AI-generated AP practice tests |
 | `/flashcards` | `Flashcards.js` | Flashcard creation/study/sharing |
+| `/ap-score-calculator/:slug` | `ScoreCalculator.jsx` | Points to an estimated 1–5 on a scale; without a slug it lists all exams by area (`SUBJECT_GROUPS`). `components/score/ScoreScale.jsx` has the scale and point inputs, shared with the tutor's `apex-score` widget; `utils/apScore.js` has the maths |
 | `/grader` | `Grader.jsx` | FRQ/MCQ grader: official past-exam scoring guidelines or the student's rubric (`/solver` redirects here) |
 | `/settings` | `Settings.js` | User preferences, API keys, sync |
 
@@ -125,6 +126,7 @@ All pages are lazy-loaded via `React.lazy()` in `App.js`.
 
 - `utils/testUtils.js` — Pure functions extracted from PracticeTests: question sorting, AI response parsing, LaTeX repair, duplicate detection, rubric building
 - `utils/subjectSearch.js` — Subject search, and `classColor(className)`: a class name ("AP US Gov't & Politics B") to its subject color, the same as its dot on the Tutors page (`constants/subjectColors.js`); the Scheduler's session bars use it
+- `utils/sessionProgress.js` — The Scheduler's "Did you do this?" step: ended sessions stay in `aiSchedule` for 7 days, a yes adds to the task's `timeSpent` (hours), a no plans the time again. Use `upcoming()` to ask whether there is a plan. Remove tasks with `classAssignments.removeTask`, which hides class homework so the sync doesn't add it back
 - `services/studyFocus.js` — What to study next (Practice and Progress cards): accuracy gap × exam weight × time left, plus `PREREQUISITES`, the unit graph from the CEDs that says which earlier unit to fix first
 - `utils/errorLogger.js` — Centralized logging (dev: console, prod: suppressed except errors)
 - `constants/testConfigurations.js` — AP test config data (sections, units, timing) — single source of truth
@@ -134,7 +136,7 @@ All pages are lazy-loaded via `React.lazy()` in `App.js`.
 
 - **State:** `useState` hooks (no Redux/Zustand). Large pages have many state variables.
 - **Routing:** React Router v6 with `createPageUrl()` helper for consistent URL generation
-- **Auth:** Firebase Auth with `AuthContext` provider, `ProtectedRoute` wrapper. Bot checks: Turnstile on sign-up (`auth/HumanCheck.jsx`), App Check in `config/firebase.js`. `AuthContext` swaps the whole app for `auth/HumanCheckGate.jsx` when the account has the `needsHumanCheck` custom claim (cleared only by `netlify/functions/human-check.js`; rules, functions and the AI router treat it as signed out) or a `needsHumanCheck` profile field (new Google account made from the sign-in tab)
+- **Auth:** Firebase Auth with `AuthContext` provider, `ProtectedRoute` wrapper. Bot checks: Turnstile on sign-up (`auth/HumanCheck.jsx`), App Check in `config/firebase.js`, enforced by Firebase on Authentication and Firestore since 2026-12-27, so localhost needs a debug token in `.env.development.local` (see `.env.example`). The app also sends the App Check pass in the body of each AI request (`getAppCheckPass`); the router's `APP_CHECK` var logs (`log`) or refuses (`require`) requests without a good one. `AuthContext` swaps the whole app for `auth/HumanCheckGate.jsx` when the account has the `needsHumanCheck` custom claim (cleared only by `netlify/functions/human-check.js`; rules, functions and the AI router treat it as signed out) or a `needsHumanCheck` profile field (new Google account made from the sign-in tab)
 - **Error handling:** `ErrorBoundary.jsx` with centralized `errorLogger`. Production builds suppress `console.log/debug/info` (see `index.js`).
 - **Performance:** Key list components wrapped in `React.memo` (MCQCard, TaskCard, SubjectSelector, APExamDashboard). Static data wrapped in `useMemo`.
 - **Animations:** Framer Motion for things that open, close or move because the student did something. No entrance fades, staggered lists or hover zoom on page content: `AnimatedOutlet` already fades each page in, and delayed sections made pages feel slow. `Layout.jsx` preloads a page's code when its link is pointed at, so use `<Link>` rather than `navigate()` in an onClick

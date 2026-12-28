@@ -70,6 +70,47 @@ export function scoreFor(subject, raws) {
   };
 }
 
+/** Where each score starts and ends on the composite: [0, cut 2, 3, 4, 5, max]. */
+export const bandEdges = (model) => [0, model.cutoffs[2], model.cutoffs[3], model.cutoffs[4], model.cutoffs[5], model.compositeMax];
+
+const PART_UNIT = { 'Free response': 'free-response point', Essays: 'essay point', 'Short answer': 'short-answer point' };
+
+/**
+ * The next score in the student's own terms: "5 more multiple-choice questions",
+ * "3 more free-response points". One way through multiple choice and the cheapest
+ * way through another part, leaving out parts without enough points left.
+ */
+export function waysToNext(model, raws = {}) {
+  const now = computeComposite(model, raws);
+  const score = compositeToScore(model, now.composite);
+  if (score >= 5) return [];
+  const ways = now.sections.map((sec) => {
+    // Counted with the calculator itself, so its rounding can't disagree.
+    for (let n = 1; n <= sec.maxRaw - sec.raw; n += 1) {
+      const then = computeComposite(model, { ...raws, [sec.id]: sec.raw + n });
+      if (compositeToScore(model, then.composite) > score) return { sec, n };
+    }
+    return null;
+  }).filter(Boolean);
+  const s = (n) => (n === 1 ? '' : 's');
+  const mc = ways.find((w) => /^Multiple/.test(w.sec.label));
+  const other = ways.filter((w) => w !== mc && !/^Multiple/.test(w.sec.label)).sort((a, b) => a.n - b.n)[0];
+  const out = [];
+  if (mc) {
+    // Spanish Literature has two multiple-choice parts, so say which one.
+    const several = model.sections.filter((sec) => /^Multiple/.test(sec.label)).length > 1;
+    const which = several ? ` on ${mc.sec.label.match(/\((.+)\)/)[1]}` : '';
+    out.push(`${mc.n} more multiple-choice question${s(mc.n)}${which}`);
+  }
+  if (other) {
+    const label = other.sec.label.replace(/ \(.*\)$/, '').replace(' + ', ' and ');
+    const unit = PART_UNIT[label];
+    const part = /^Q\d/.test(label) ? `question ${label[1]}` : `the ${label.replace(/^[A-Z](?=[^A-Z]+$)/, (c) => c.toLowerCase())}`;
+    out.push(unit ? `${other.n} more ${unit}${s(other.n)}` : `${other.n} more point${s(other.n)} on ${part}`);
+  }
+  return out;
+}
+
 // curveRows lives in apScoreModels.js so the prerender script can reach it.
 export { curveRows };
 

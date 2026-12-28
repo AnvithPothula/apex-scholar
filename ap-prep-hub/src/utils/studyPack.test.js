@@ -35,6 +35,15 @@ describe('validatePack', () => {
     expect(validatePack(p).join(' ')).toMatch(/doesn't start "Correct"/);
     expect(validatePack(good())).toEqual([]);
   });
+
+  it('flags worked-example fields the widget never shows', () => {
+    const p = good();
+    const body = (spec) => '```apex-steps\n' + JSON.stringify(spec) + '\n```';
+    p.sections[0].body = body({ title: 'T', given: 'lost', steps: [{ title: 'a', body: 'b' }], answer: 'c' });
+    expect(validatePack(p).join(' ')).toMatch(/never shown: given/);
+    p.sections[0].body = body({ title: 'T', steps: [{ title: 'a', body: 'b' }], answer: 'c' });
+    expect(validatePack(p)).toEqual([]);
+  });
 });
 
 describe('planning a session', () => {

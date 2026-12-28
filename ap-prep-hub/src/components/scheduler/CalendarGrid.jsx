@@ -67,11 +67,12 @@ const WeekViewBreak = ({ item, top, height }) => (
   <div
     style={{ position: 'absolute', top: `${top}rem`, height: `${height}rem`,
              left: '0.25rem', right: '0.25rem', zIndex: 15 }}
-    className="px-2 flex items-center rounded-sm text-xs font-medium
+    className="px-2 flex items-center rounded-sm text-xs leading-none font-medium
                bg-accent-900 border border-dashed border-accent-500 text-accent-400"
     aria-label={item.name}
+    title={item.name}
   >
-    <span className="truncate">☕ {item.name}</span>
+    {height >= 1 && <span className="truncate">☕ {item.name}</span>}
   </div>
 );
 
@@ -93,12 +94,13 @@ const WeekViewTask = ({ task, onTaskClick }) => {
     const endHour = getHours(end) + getMinutes(end) / 60;
     
     const topPosition = startHour * 4; // Each hour is 4rem (h-16) high
-    const heightDuration = (endHour - startHour) * 4;
+    // Midnight is hour 0 of the next day, which gave a negative height.
+    const heightDuration = ((endHour || 24) - startHour) * 4;
 
-    // A break is short by definition, so it gets a smaller floor than a session
-    // (2rem would make a 10-minute break look the same size as an hour of work).
+    // Breaks keep their true height: a minimum put them under the next session,
+    // which cut their text in half. Under 15 minutes there is no room for text.
     if (task.isBreak) {
-      return <WeekViewBreak item={task} top={topPosition} height={Math.max(1.25, heightDuration)} />;
+      return <WeekViewBreak item={task} top={topPosition} height={heightDuration} />;
     }
 
     return (
@@ -174,7 +176,7 @@ export default function CalendarGrid({
 
   // Auto-scroll the week view to a useful starting hour on mount and when
   // the visible week changes. Priority order:
-  //   1. The earliest scheduled session of the day (minus 30 minutes lead-in)
+  //   1. The earliest session of the day, or of the week if the day has none (minus an hour)
   //   2. The current hour if it's within study hours (7am-11pm)
   //   3. 8am as a sensible default
   // Each hour is 4rem tall = 64px. The day-header is ~5rem.
@@ -185,13 +187,16 @@ export default function CalendarGrid({
 
     let targetHour = 8;
     try {
-      const todayItems = (getTasksForDate && getTasksForDate(currentDate)) || [];
-      const startHours = todayItems
-        .map((item) => {
-          const s = item.startTime ? new Date(item.startTime) : null;
-          return s && !isNaN(s.getTime()) ? s.getHours() : null;
-        })
-        .filter((h) => h !== null);
+      const hoursOn = (date) => ((getTasksForDate && getTasksForDate(date)) || [])
+        .map((item) => new Date(item.startTime || NaN).getHours())
+        .filter((h) => !isNaN(h));
+      let startHours = hoursOn(currentDate);
+      if (!startHours.length && !isTodayDateFns(currentDate)) {
+        startHours = eachDayOfInterval({
+          start: startOfWeek(currentDate, { weekStartsOn: 1 }),
+          end: endOfWeek(currentDate, { weekStartsOn: 1 }),
+        }).flatMap(hoursOn);
+      }
       if (startHours.length > 0) {
         targetHour = Math.max(0, Math.min(...startHours) - 1);
       } else if (isTodayDateFns(currentDate)) {
@@ -258,8 +263,9 @@ export default function CalendarGrid({
     const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
     const timeSlots = Array.from({ length: 24 }, (_, i) => i);
 
+    // `relative`: the scroll effect reads offsetLeft, which must be measured from this box.
     return (
-      <div ref={weekScrollRef} className="overflow-auto h-full">
+      <div ref={weekScrollRef} className="relative overflow-auto h-full">
         {/* Removed the explicit `min-w-[1200px]` and shrunk per-column
             min-width from 150px → 110px so the grid fits on typical
             laptop widths (~960px content area after sidebar). Wider

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plot, Slider, btn, makePlot, usePlay, SimTitle } from './plot';
+import { Plot, Slider, btn, makePlot, rich, tex, usePlay, SimTitle } from './plot';
 
 /**
  * Implicit differentiation (AP Calculus 3.2): move a point around an implicit
@@ -13,7 +13,7 @@ const deg = (r) => (r * 180) / Math.PI;
 
 export const CURVES = [
   {
-    id: 'circle', label: 'x² + y² = 25', dydx: '−x / y', win: [-6.5, 6.5], range: [0, 360],
+    id: 'circle', label: tex`\(x^2 + y^2 = 25\)`, dydx: tex`\(-\dfrac{x}{y}\)`, win: [-6.5, 6.5], range: [0, 360],
     at: (s) => [5 * Math.cos(rad(s)), 5 * Math.sin(rad(s))],
     sFor: (x, y) => (deg(Math.atan2(y, x)) + 360) % 360,
     nd: (x, y) => [-x, y],
@@ -21,7 +21,7 @@ export const CURVES = [
   },
   {
     // x² + xy + y² = 7: in u = (x + y)/√2, v = (x − y)/√2 it is 1.5u² + 0.5v² = 7.
-    id: 'tilted', label: 'x² + xy + y² = 7', dydx: '−(2x + y) / (x + 2y)', win: [-5, 5], range: [0, 360],
+    id: 'tilted', label: tex`\(x^2 + xy + y^2 = 7\)`, dydx: tex`\(-\dfrac{2x + y}{x + 2y}\)`, win: [-5, 5], range: [0, 360],
     at: (s) => { const u = R3 * Math.cos(rad(s)), v = R14 * Math.sin(rad(s)); return [(u + v) / S2, (u - v) / S2]; },
     sFor: (x, y) => (deg(Math.atan2((x - y) / S2 / R14, (x + y) / S2 / R3)) + 360) % 360,
     nd: (x, y) => [-(2 * x + y), x + 2 * y],
@@ -29,7 +29,7 @@ export const CURVES = [
   },
   {
     // Folium of Descartes x³ + y³ = 6xy, loop: x = 6t/(1 + t³), y = 6t²/(1 + t³), t = tan(s).
-    id: 'folium', label: 'x³ + y³ = 6xy', dydx: '(2y − x²) / (y² − 2x)', win: [-1, 5], range: [3, 87],
+    id: 'folium', label: tex`\(x^3 + y^3 = 6xy\)`, dydx: tex`\(\dfrac{2y - x^2}{y^2 - 2x}\)`, win: [-1, 5], range: [3, 87],
     at: (s) => { const t = Math.tan(rad(s)), d = 1 + t ** 3; return [(6 * t) / d, (6 * t * t) / d]; },
     sFor: (x, y) => deg(Math.atan(y / x)),
     nd: (x, y) => [2 * y - x * x, y * y - 2 * x],
@@ -69,16 +69,16 @@ export default function ImplicitLab({ preset = 'circle' }) {
   const [dx, dy] = p.slope === null ? [0, L] : [L / Math.hypot(1, p.slope), (L * p.slope) / Math.hypot(1, p.slope)];
 
   let note;
-  if (p.kind === 'vertical') note = `The denominator is 0, so dy/dx is undefined: a vertical tangent at (${f2(p.x)}, ${f2(p.y)}).`;
-  else if (p.kind === 'horizontal') note = 'The numerator is 0, so dy/dx = 0: a horizontal tangent.';
+  if (p.kind === 'vertical') note = tex`The denominator is 0, so \(\frac{dy}{dx}\) is undefined: a vertical tangent at (${f2(p.x)}, ${f2(p.y)}).`;
+  else if (p.kind === 'horizontal') note = tex`The numerator is 0, so \(\frac{dy}{dx} = 0\): a horizontal tangent.`;
   else if (Math.abs(p.slope) > 25) note = 'Nearly vertical: the denominator is close to 0.';
-  else note = 'Substitute both x and y. An implicit derivative usually depends on y as well as x.';
+  else note = tex`Substitute both \(x\) and \(y\). An implicit derivative usually depends on \(y\) as well as \(x\).`;
 
   return (
     <div className="sim-card my-5 p-4 rounded-lg border border-border-strong bg-base-850">
       <SimTitle>implicit tangent lines</SimTitle>
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Curve">
-        {CURVES.map((k) => <button key={k.id} type="button" role="radio" aria-checked={id === k.id} onClick={() => pick(k.id)} className={btn(id === k.id)}>{k.label}</button>)}
+        {CURVES.map((k) => <button key={k.id} type="button" role="radio" aria-checked={id === k.id} onClick={() => pick(k.id)} className={btn(id === k.id)}>{rich(k.label)}</button>)}
       </div>
       <Plot p={plot} size="max-w-xs" label={`${c.label} with the tangent line at (${f2(p.x)}, ${f2(p.y)})`}>
           <path d={path} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-primary-400" />
@@ -90,15 +90,15 @@ export default function ImplicitLab({ preset = 'circle' }) {
         {c.picks.map(([label, x, y]) => <button key={label} type="button" onClick={() => { play.stop(); setS(c.sFor(x, y)); }} className={btn(false)}>{label}</button>)}
       </div>
       <div className="rounded bg-base-800 p-3" aria-live={play.playing ? 'off' : 'polite'}>
-        <div className="grid grid-cols-2 gap-2 text-body-sm mb-2">
-          <span className="text-content-secondary">dy/dx</span>
-          <span className="font-semibold text-content-primary text-right">{c.dydx}</span>
+        <div className="grid grid-cols-[auto_1fr] items-center gap-2 text-body-sm mb-2">
+          <span className="text-content-secondary">{rich(tex`\(\dfrac{dy}{dx}\)`)}</span>
+          <span className="font-semibold text-content-primary text-right">{rich(c.dydx)}</span>
           <span className="text-content-secondary">At this point</span>
-          <span className="font-semibold text-content-primary text-right">{f2(p.num)} / {f2(p.den)} = {p.slope === null ? 'undefined' : f2(p.slope, 3)}</span>
+          <span className="font-semibold text-content-primary text-right">{rich(p.slope === null ? `${f2(p.num)} ÷ ${f2(p.den)} is undefined` : `${f2(p.num)} ÷ ${f2(p.den)} = ${f2(p.slope, 3)}`)}</span>
           <span className="text-content-secondary">Tangent line</span>
-          <span className="font-semibold text-content-primary text-right">{p.slope === null ? `x = ${f2(p.x)}` : p.kind === 'horizontal' ? `y = ${f2(p.y)}` : `y = ${f2(p.y)} + (${f2(p.slope, 3)})(x ${p.x < 0 ? '+' : '−'} ${f2(Math.abs(p.x))})`}</span>
+          <span className="font-semibold text-content-primary text-right">{rich(p.slope === null ? tex`\(x =\) ${f2(p.x)}` : p.kind === 'horizontal' ? tex`\(y =\) ${f2(p.y)}` : tex`\(y =\) ${f2(p.y)} ${p.slope < 0 ? '−' : '+'} ${f2(Math.abs(p.slope), 3)}(\(x\) ${p.x < 0 ? '+' : '−'} ${f2(Math.abs(p.x))})`)}</span>
         </div>
-        <p className="text-body-sm text-content-secondary">{note}</p>
+        <p className="text-body-sm text-content-secondary">{rich(note)}</p>
       </div>
     </div>
   );

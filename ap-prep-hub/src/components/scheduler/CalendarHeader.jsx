@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "../ui/UIComponents";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { format, addDays, addWeeks, addMonths, startOfWeek, endOfWeek } from "date-fns";
+import { format, addDays, addWeeks, addMonths, isSameWeek, startOfWeek, endOfWeek } from "date-fns";
 
 export default function CalendarHeader({ currentDate, onDateChange, viewMode, onViewModeChange }) {
   const navigateDate = (direction) => {
@@ -13,7 +13,10 @@ export default function CalendarHeader({ currentDate, onDateChange, viewMode, on
         newDate = addDays(currentDate, increment);
         break;
       case "week":
-        newDate = addWeeks(currentDate, increment);
+        // Start at Monday (or today, in this week): keeping the weekday opened next
+        // week scrolled to an empty Saturday, with Monday off screen.
+        newDate = startOfWeek(addWeeks(currentDate, increment), { weekStartsOn: 1 });
+        if (isSameWeek(newDate, new Date(), { weekStartsOn: 1 })) newDate = new Date();
         break;
       case "month":
       default:

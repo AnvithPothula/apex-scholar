@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, useSmooth } from './plot';
+import { Legend, Picker, Plot, Readout, SimCard, Slider, btn, curve, makePlot, num, rich, tex, useSmooth } from './plot';
 import { normalPdf } from './DistributionLab';
 
 // t-distributions, AP Statistics 4.2 and 4.5: how the critical value depends on
@@ -44,8 +44,8 @@ export function tTest({ mean, mu0, s, n, tail }) {
 
 export const pText = (v) => (v < 0.0001 ? 'less than 0.0001' : v.toFixed(4));
 const Z = { 90: 1.645, 95: 1.96, 99: 2.576 };
-const MODES = [{ id: 'critical', label: 'Critical value t*' }, { id: 'test', label: 'p-value' }];
-const TAILS = [{ id: 'less', label: 'Hₐ: μ < 8' }, { id: 'greater', label: 'Hₐ: μ > 8' }, { id: 'two', label: 'Hₐ: μ ≠ 8' }];
+const MODES = [{ id: 'critical', label: tex`Critical value \(t^*\)` }, { id: 'test', label: tex`\(p\)-value` }];
+const TAILS = [{ id: 'less', label: tex`\(H_a\): \(\mu < 8\)` }, { id: 'greater', label: tex`\(H_a\): \(\mu > 8\)` }, { id: 'two', label: tex`\(H_a\): \(\mu \ne 8\)` }];
 const p = makePlot([-5.2, 5.2], [-0.055, 0.44], 320, 190);
 const hide = () => '';
 const area = (f, a, b) => {
@@ -66,19 +66,19 @@ function Critical() {
         <path d={curve(p, (x) => normalPdf(x, 0, 1))} fill="none" strokeWidth="2" strokeDasharray="5 4" className="stroke-warning-400" />
         <path d={curve(p, f)} fill="none" strokeWidth="2.75" className="stroke-primary-400" />
       </Plot>
-      <Legend items={[['bg-primary-400', 't-distribution'], ['bg-warning-400', 'standard normal']]} />
+      <Legend items={[['bg-primary-400', tex`\(t\)-distribution`], ['bg-warning-400', 'standard normal']]} />
       <div className="flex flex-wrap gap-2 mt-2" role="group" aria-label="Confidence level">
         {[90, 95, 99].map((c) => <button key={c} type="button" aria-pressed={conf === c} onClick={() => setConf(c)} className={btn(conf === c)}>{c}%</button>)}
       </div>
-      <Slider label="Degrees of freedom, n − 1" value={df} text={String(df)} min={2} max={60} step={1} onChange={setDf} />
+      <Slider label={tex`Degrees of freedom, \(n - 1\)`} value={df} text={String(df)} min={2} max={60} step={1} onChange={setDf} />
       <Readout rows={[
-        [`t* for the middle ${conf}%`, num(star, 3)],
-        [`z* for the middle ${conf}%`, num(Z[conf], 3)],
-        ['A t-interval is wider by', `${num((star / Z[conf] - 1) * 100, 0)}%`],
+        [tex`\(t^*\) for the middle ${conf}%`, num(star, 3)],
+        [tex`\(z^*\) for the middle ${conf}%`, num(Z[conf], 3)],
+        [tex`A \(t\)-interval is wider by`, `${num((star / Z[conf] - 1) * 100, 0)}%`],
       ]}>
-        <p>{df < 10 ? 'With few degrees of freedom, the peak is lower and the tails are fatter. You must go farther out to hold the same area, so t* is much larger than z*.'
-          : df < 30 ? 'The tails are thinning, but t* is still larger than z*.'
-            : 'The two curves are now almost the same, and t* is close to z*.'}</p>
+        <p>{rich(df < 10 ? tex`With few degrees of freedom, the peak is lower and the tails are fatter. You must go farther out to hold the same area, so \(t^*\) is much larger than \(z^*\).`
+          : df < 30 ? tex`The tails are thinning, but \(t^*\) is still larger than \(z^*\).`
+            : tex`The two curves are now almost the same, and \(t^*\) is close to \(z^*\).`)}</p>
       </Readout>
     </>
   );
@@ -96,7 +96,7 @@ function Test() {
   const off = Math.abs(r.t) > 5.2;
   return (
     <>
-      <p className="text-body-sm text-content-secondary mb-2">Do students at a school average 8 hours of sleep? H₀: μ = 8.</p>
+      <p className="text-body-sm text-content-secondary mb-2">{rich(tex`Do students at a school average 8 hours of sleep? \(H_0\): \(\mu = 8\).`)}</p>
       <Picker label="Alternative hypothesis" list={TAILS} id={tail} onPick={setTail} />
       <Plot p={p} xName="t" yName="" yFmt={hide} label={`t is ${num(r.t)}; the p-value is ${pText(r.p)}`}>
         {(tail === 'less' || tail === 'two') && <path d={area(f, -9, tail === 'two' ? -a : s.t)} className="fill-error-500" opacity="0.5" />}
@@ -104,20 +104,20 @@ function Test() {
         <path d={curve(p, f)} fill="none" strokeWidth="2.75" className="stroke-primary-400" />
         <line x1={p.X(s.t)} x2={p.X(s.t)} y1={p.Y(0.42)} y2={p.Y(0)} strokeWidth="2" className="stroke-warning-400" />
       </Plot>
-      <Legend items={[['bg-primary-400', 't if H₀ is true'], ['bg-warning-400', off ? 'your t (off the graph)' : 'your t'], ['bg-error-500', 'p-value']]} />
-      <Slider label="Sample mean" value={mean} text={`${num(mean, 1)} h`} min={6.5} max={9.5} step={0.1} onChange={setMean} />
+      <Legend items={[['bg-primary-400', tex`\(t\) if \(H_0\) is true`], ['bg-warning-400', off ? tex`your \(t\) (off the graph)` : tex`your \(t\)`], ['bg-error-500', tex`\(p\)-value`]]} />
+      <Slider label={tex`Sample mean, \(\bar{x}\)`} value={mean} text={`${num(mean, 1)} h`} min={6.5} max={9.5} step={0.1} onChange={setMean} />
       <div className="grid wide:grid-cols-2 gap-x-6">
-        <Slider label="Sample SD, s" value={sd} text={`${num(sd, 1)} h`} min={0.5} max={2} step={0.1} onChange={setSd} />
-        <Slider label="Sample size, n" value={n} text={String(n)} min={5} max={100} step={1} onChange={setN} />
+        <Slider label={tex`Sample SD, \(s\)`} value={sd} text={`${num(sd, 1)} h`} min={0.5} max={2} step={0.1} onChange={setSd} />
+        <Slider label={tex`Sample size, \(n\)`} value={n} text={String(n)} min={5} max={100} step={1} onChange={setN} />
       </div>
       <Readout rows={[
-        ['Standard error, s/√n', num(r.se, 3)],
-        [`t = (${num(mean, 1)} − 8)/${num(r.se, 3)}`, num(r.t)],
+        [tex`Standard error, \(\frac{s}{\sqrt{n}}\)`, num(r.se, 3)],
+        [tex`\(t = \frac{${num(mean, 1)} - 8}{${num(r.se, 3)}}\)`, num(r.t)],
         ['Degrees of freedom', String(r.df)],
-        ['p-value', pText(r.p)],
+        [tex`\(p\)-value`, pText(r.p)],
       ]}>
-        <p>{r.p <= 0.05 ? 'The p-value is at most 0.05, so reject H₀. There is convincing evidence for Hₐ.' : 'The p-value is greater than 0.05, so fail to reject H₀. There is not convincing evidence for Hₐ. That does not prove the mean is 8.'}
-          {n < 30 && ' With n below 30, the sample must also show no strong skew or outliers.'}</p>
+        <p>{rich(r.p <= 0.05 ? tex`The \(p\)-value is at most 0.05, so reject \(H_0\). There is convincing evidence for \(H_a\).` : tex`The \(p\)-value is greater than 0.05, so fail to reject \(H_0\). There is not convincing evidence for \(H_a\). That does not prove the mean is 8.`)}
+          {n < 30 && rich(tex` With \(n\) below 30, the sample must also show no strong skew or outliers.`)}</p>
       </Readout>
     </>
   );
