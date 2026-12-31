@@ -105,6 +105,7 @@ export function validatePack(pack) {
       if (b.sim === 'timeline-order') {
         const ev = b.props?.events || [];
         if (ev.length < 3 || !ev.every((e, i) => e.label && Number.isFinite(e.year) && (!i || ev[i - 1].year <= e.year))) problems.push(`${s.id}: timeline events must be 3+ with labels and ascending years`);
+        if (/tap the events|[.:]$/.test(b.props?.title || '')) problems.push(`${s.id}: timeline title repeats the instruction the activity adds`);
       }
       if (b.sim === 'sort-buckets') {
         const { buckets = [], items = [] } = b.props || {};

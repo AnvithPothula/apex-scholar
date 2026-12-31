@@ -138,6 +138,9 @@ import PulleyLab from '../components/study/PulleyLab';
 import RodLab from '../components/study/RodLab';
 import CottonBoomLab from '../components/study/CottonBoomLab';
 import CoalingLab from '../components/study/CoalingLab';
+import AllianceLab from '../components/study/AllianceLab';
+import UnificationLab from '../components/study/UnificationLab';
+import FeverLab from '../components/study/FeverLab';
 import WheatDebtLab from '../components/study/WheatDebtLab';
 import TrustLab from '../components/study/TrustLab';
 import PowerDayLab from '../components/study/PowerDayLab';
@@ -176,6 +179,18 @@ import RightsVoteLab from '../components/study/RightsVoteLab';
 import VoterRollLab from '../components/study/VoterRollLab';
 import VietnamLab from '../components/study/VietnamLab';
 import StagflationLab from '../components/study/StagflationLab';
+import ReaganBudgetLab from '../components/study/ReaganBudgetLab';
+import ServiceEconomyLab from '../components/study/ServiceEconomyLab';
+import HouseSeatsLab from '../components/study/HouseSeatsLab';
+import PromisesLab from '../components/study/PromisesLab';
+import SlumpLab from '../components/study/SlumpLab';
+import TotalWarLab from '../components/study/TotalWarLab';
+import WarheadLab from '../components/study/WarheadLab';
+import LifespanLab from '../components/study/LifespanLab';
+import CarbonShareLab from '../components/study/CarbonShareLab';
+import FactoryLab from '../components/study/FactoryLab';
+import GrainLab from '../components/study/GrainLab';
+import IndependenceLab from '../components/study/IndependenceLab';
 import SecretsLab from '../components/study/SecretsLab';
 import VerdadLab from '../components/study/VerdadLab';
 import ProgressionLab from '../components/study/ProgressionLab';
@@ -598,7 +613,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'testimony-lab': TestimonyLab,
   'conceit-lab': ConceitLab,
   'punctuation-lab': PunctuationLab, 'prose-punctuation-lab': ProsePunctuationLab,
-  'modifier-lab': ModifierLab, 'clause-lab': ClauseLab, 'placement-lab': PlacementLab, 'style-lab': StyleLab, 'response-lab': ResponseLab, 'smog-lab': SmogLab, 'inversion-lab': InversionLab, 'clean-up-lab': CleanUpLab, 'acid-lake-lab': AcidLakeLab, 'oxygen-sag-lab': OxygenSagLab, 'lake-bloom-lab': LakeBloomLab, 'magnify-lab': MagnifyLab, 'dose-lab': DoseLab, 'ozone-lab': OzoneLab, 'greenhouse-lab': GreenhouseLab, 'arctic-lab': ArcticLab, 'coral-lab': CoralLab, 'fragment-lab': FragmentLab, 'league-vote-lab': LeagueVoteLab, 'quota-lab': QuotaLab, 'margin-lab': MarginLab, 'jobs-lab': JobsLab, 'rights-vote-lab': RightsVoteLab, 'voter-roll-lab': VoterRollLab, 'vietnam-lab': VietnamLab, 'stagflation-lab': StagflationLab,
+  'modifier-lab': ModifierLab, 'clause-lab': ClauseLab, 'placement-lab': PlacementLab, 'style-lab': StyleLab, 'response-lab': ResponseLab, 'smog-lab': SmogLab, 'inversion-lab': InversionLab, 'clean-up-lab': CleanUpLab, 'acid-lake-lab': AcidLakeLab, 'oxygen-sag-lab': OxygenSagLab, 'lake-bloom-lab': LakeBloomLab, 'magnify-lab': MagnifyLab, 'dose-lab': DoseLab, 'ozone-lab': OzoneLab, 'greenhouse-lab': GreenhouseLab, 'arctic-lab': ArcticLab, 'coral-lab': CoralLab, 'fragment-lab': FragmentLab, 'league-vote-lab': LeagueVoteLab, 'quota-lab': QuotaLab, 'margin-lab': MarginLab, 'jobs-lab': JobsLab, 'rights-vote-lab': RightsVoteLab, 'voter-roll-lab': VoterRollLab, 'vietnam-lab': VietnamLab, 'stagflation-lab': StagflationLab, 'reagan-budget-lab': ReaganBudgetLab, 'service-economy-lab': ServiceEconomyLab, 'house-seats-lab': HouseSeatsLab, 'promises-lab': PromisesLab, 'slump-lab': SlumpLab, 'total-war-lab': TotalWarLab, 'warhead-lab': WarheadLab, 'grain-lab': GrainLab, 'independence-lab': IndependenceLab, 'lifespan-lab': LifespanLab, 'carbon-share-lab': CarbonShareLab, 'factory-lab': FactoryLab,
   'secrets-lab': SecretsLab,
   'thesis-lab': ThesisLab,
   'half-life-lab': HalfLifeLab,
@@ -606,7 +621,7 @@ const SIMS = { 'polymer-builder': PolymerBuilder, 'saturation-slider': Saturatio
   'power-day-lab': PowerDayLab,
   'trust-lab': TrustLab,
   'wheat-debt-lab': WheatDebtLab,
-  'coaling-lab': CoalingLab,
+  'coaling-lab': CoalingLab, 'alliance-lab': AllianceLab, 'unification-lab': UnificationLab, 'fever-lab': FeverLab,
   'cotton-boom-lab': CottonBoomLab,
   'rod-lab': RodLab,
   'pulley-lab': PulleyLab,

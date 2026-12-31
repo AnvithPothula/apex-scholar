@@ -7,7 +7,8 @@
  * Quotations are short and from U.S. government works: Truman 1947,
  * Eisenhower 1961, Johnson 1964.
  *
- * Four Apex simulations, all on real data: vietnam-lab (Defense Department
+ * Five Apex simulations, all on real data: warhead-lab (Federation of
+ * American Scientists estimates), vietnam-lab (Defense Department
  * troop counts and Gallup polls), rights-vote-lab (Voteview roll calls on the
  * Civil Rights Act), voter-roll-lab (U.S. Commission on Civil Rights, 1968) and
  * stagflation-lab (Bureau of Labor Statistics). McCreary's MicroSims for this
@@ -79,6 +80,7 @@ ${steps({
   answer: 'Because Truman needed votes from a Congress that was tired of spending, he presented aid to two countries as a defense of freedom everywhere. That wide promise later helped to justify wars in Korea and Vietnam.',
 })}`,
       blocks: [
+        sim('warhead-lab'),
         timeline('The Cold War in order',
           [1947, 'Truman asks Congress for aid to Greece and Turkey.'],
           [1949, 'The U.S. joins NATO.'],

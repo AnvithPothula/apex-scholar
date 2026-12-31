@@ -389,6 +389,8 @@ describe('timeline order', () => {
     const pack = { slug: 'x/unit-1', subject: 'x', unit: 'x', sections: [] };
     const sec = { id: '1', title: 't', summary: 's', body: 'b', revisit: 'r', minutes: 1, checkpoints: [], blocks: [{ type: 'sim', sim: 'timeline-order', props: { events: [ev[1], ev[0], ev[2]] } }] };
     expect(validatePack({ ...pack, sections: [sec] }).some((p) => p.includes('timeline'))).toBe(true);
+    sec.blocks[0].props = { events: ev, title: 'In order: tap the events from earliest to latest.' };
+    expect(validatePack({ ...pack, sections: [sec] }).some((p) => p.includes('title repeats'))).toBe(true);
   });
 });
 

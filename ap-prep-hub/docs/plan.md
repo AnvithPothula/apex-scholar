@@ -8,9 +8,9 @@ Courses with the smallest share of units ready come first. One unit at a time, e
 
 | Order | Unit | Ready now |
 |---|---|---|
-| 1 | The rest: APUSH 9, World and Euro 7–9, Art History 7–10, Biology 7–8, Chemistry 8–9, Physics 1 7–8, Music 7–8, Spanish Literature 7–8, Human Geography 7, languages 6 | |
+| 1 | The rest: Euro 8–9, Art History 7–10, Biology 7–8, Chemistry 8–9, Physics 1 7–8, Music 7–8, Spanish Literature 7–8, Human Geography 7, languages 6 | |
 
-Finished courses: African American Studies, Business, Calculus AB, Calculus BC, Comparative Government, Computer Science A, Computer Science Principles, Cybersecurity, English Language, English Literature, Environmental Science, Government, Latin, Macroeconomics, Microeconomics, Physics 2, Physics C: Electricity and Magnetism, Physics C: Mechanics, Precalculus, Psychology, Statistics. Research and Seminar have one unit and no unit list in the course guide.
+Finished courses: African American Studies, Business, Calculus AB, Calculus BC, Comparative Government, Computer Science A, Computer Science Principles, Cybersecurity, English Language, English Literature, Environmental Science, Government, Latin, Macroeconomics, Microeconomics, Physics 2, Physics C: Electricity and Magnetism, Physics C: Mechanics, Precalculus, Psychology, Statistics, U.S. History. Research and Seminar have one unit and no unit list in the course guide.
 
 ## 2. Timelines
 

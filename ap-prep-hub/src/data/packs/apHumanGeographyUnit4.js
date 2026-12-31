@@ -5,7 +5,7 @@
  * 4.1–4.10, enduring understandings PSO-4, IMP-4 and SPS-4). Uses the types,
  * factors, countries and organizations that the essential knowledge names.
  *
- * Two simulations: gerrymander-lab (4.6) is rebuilt from a MicroSim in Dan
+ * Three simulations: independence-lab (4.2–4.3), gerrymander-lab (4.6) is rebuilt from a MicroSim in Dan
  * McCreary's "US Government", so the pack carries his license and a credit.
  * sea-zone-lab (4.5) is original and uses the limits in the UN Convention on
  * the Law of the Sea.
@@ -146,6 +146,7 @@ Political power is control over **people, land and resources**.
 ### Territoriality
 **Territoriality** is the connection of people, their culture and their economy to the land. It explains why people will fight for land that has little money value.`,
       blocks: [
+        { type: 'sim', sim: 'independence-lab' },
         sort('Which idea is it?', ['Neocolonialism', 'Shatterbelt', 'Choke point', 'Territoriality'], [
           ['A foreign company owns most of the mines in a former colony', 0, 'The control is economic, after independence.'],
           ['Oil tankers must pass through a narrow strait', 2, 'Many ships depend on one narrow passage.'],

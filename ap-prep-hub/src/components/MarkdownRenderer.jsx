@@ -17,6 +17,7 @@ import ChartWidget from './tutors/ChartWidget';
 import DiagramWidget from './tutors/DiagramWidget';
 import SceneWidget from './tutors/SceneWidget';
 import LabWidget from './tutors/LabWidget';
+import { openLabLinks } from './tutors/labs';
 import CodeBlock from './markdown/CodeBlock';
 import {
   MarkdownTable, MarkdownThead, MarkdownTbody, MarkdownTr, MarkdownTh, MarkdownTd,
@@ -169,7 +170,7 @@ const mdComponents = {
 
 const MarkdownRenderer = memo(({ content, className = "" }) => {
   // Pre-process content for LaTeX fixes, then memoize
-  const memoizedContent = useMemo(() => preprocessContent(content), [content]);
+  const memoizedContent = useMemo(() => preprocessContent(openLabLinks(content)), [content]);
 
   if (typeof ReactMarkdown !== 'function') {
     return <div className={`markdown-content ${className}`}>{memoizedContent}</div>;

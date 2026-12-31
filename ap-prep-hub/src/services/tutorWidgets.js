@@ -85,7 +85,7 @@ ${drawings}`;
 function labDoc(subject) {
   const labs = labsFor(subject);
   if (!labs.length) return '';
-  return `apex-lab — one of Apex Scholar's hand-built simulations, opened in the chat. When the student wants to try something themselves and a lab below fits, use it rather than building an apex-scene or apex-graph. Say in one sentence what to try.
+  return `apex-lab — one of Apex Scholar's hand-built simulations, opened in the chat. When the student wants to try something themselves and a lab below fits, use it rather than building an apex-scene or apex-graph. Say in one sentence what to try. The block is the only way to open a lab: never link to one or write its id in your text.
 \`\`\`apex-lab
 {"lab": "${labs[0][0]}"}
 \`\`\`
@@ -112,7 +112,7 @@ export function widgetDirective({ mode = 'Explain', subject = '' } = {}) {
   if (mode === 'Practice MCQ') return '';
   const lab = labDoc(subject);
   return `VISUAL BLOCKS (the app renders these fenced blocks as live widgets; ${JSON_RULES}).
-Most answers need none. When a picture would help, pick the one that fits: apex-chart for data; apex-figure for anything with structure or a process (a ready-made one if it fits); apex-graph to explore a function; ${lab ? 'apex-lab or ' : ''}apex-scene when the student should control or watch something move; apex-sim only for decisions. When the student asks to see something (an image, a picture, a diagram, a graph, a curve, a chart or a visual), always answer with a block, never a description of one. At most two blocks per answer.
+Most answers need none. When a picture would help, pick the one that fits: apex-chart for data; apex-figure for anything with structure or a process (a ready-made one if it fits); apex-graph to explore a function; ${lab ? 'apex-lab or ' : ''}apex-scene when the student should control or watch something move; apex-sim only for decisions. When the student asks to see something (an image, a picture, a diagram, a graph, a curve, a chart or a visual), always answer with a block, never a description of one. At most two blocks per answer, unless the student asks for more.
 ${figureDoc(subject)}
 
 ${CHART}

@@ -215,7 +215,7 @@ export const ROUTE_META = {
   '/study/ap-us-history': {
     title: 'AP U.S. History Study Packs by Period — Apex Scholar',
     description:
-      'Free AP U.S. History study packs by period, from 1491 to 1898 so far, with simulations, timeline activities and checkpoints that save your progress and adapt.',
+      'Free AP U.S. History study packs for all nine periods, from 1491 to today, with simulations, timeline activities and checkpoints that save your progress and adapt.',
   },
   '/study/ap-us-history/unit-1': {
     title: 'AP U.S. History Period 1 (1491–1607) — Study Pack',
@@ -225,7 +225,7 @@ export const ROUTE_META = {
   '/study/ap-world-history-modern': {
     title: 'AP World History: Modern Lessons by Unit — Apex Scholar',
     description:
-      'Free AP World History: Modern study packs for Units 1–6: from the Global Tapestry and trade networks to revolutions, industry and empire, with simulations.',
+      'Free AP World History: Modern study packs for all nine units: from the Global Tapestry and trade networks to the Cold War and globalization, with simulations.',
   },
   '/study/ap-world-history-modern/unit-1': {
     title: 'AP World History: Modern Unit 1: The Global Tapestry — Study Pack',
@@ -235,7 +235,7 @@ export const ROUTE_META = {
   '/study/ap-european-history': {
     title: 'AP European History Lessons by Unit — Apex Scholar',
     description:
-      'Free AP European History unit study packs, from the Renaissance and Reformation to Napoleon and industrialization, with simulations, timelines and checkpoints.',
+      'Free AP European History unit study packs, from the Renaissance and Reformation to industry, nationalism and empire, with simulations, timelines and checkpoints.',
   },
   '/study/ap-european-history/unit-1': {
     title: 'AP Euro Unit 1: Renaissance and Exploration — Study Pack',
@@ -1366,6 +1366,31 @@ export const ROUTE_META = {
     title: 'AP U.S. History Unit 8 Review: Period 8, 1945–1980',
     description:
       'Review APUSH Unit 8: the Cold War, Red Scare, civil rights, the Great Society, Vietnam, the 1970s and the rise of conservatism, with sims.',
+  },
+  '/study/ap-us-history/unit-9': {
+    title: 'APUSH Unit 9 Study Guide: Period 9, 1980–Present',
+    description:
+      'Free APUSH Unit 9 lesson: Reagan and conservatism, the end of the Cold War, the digital economy, immigration, and 9/11, with simulations and practice questions.',
+  },
+  '/study/ap-world-history-modern/unit-7': {
+    title: 'AP World History Unit 7 Study Guide: Global Conflict',
+    description:
+      'Free AP World History Unit 7 review: falling empires, the causes and conduct of both world wars, the Great Depression, and mass atrocities, with simulations.',
+  },
+  '/study/ap-world-history-modern/unit-8': {
+    title: 'AP World History Unit 8 Study Guide: Cold War & Decolonization',
+    description:
+      'Free AP World History Unit 8 review: the Cold War, proxy wars, China, decolonization, partition, new states and the Soviet collapse, with simulations and questions.',
+  },
+  '/study/ap-world-history-modern/unit-9': {
+    title: 'AP World History Unit 9 Study Guide: Globalization',
+    description:
+      'Free AP World Unit 9 study pack: technology, disease, climate debates, free markets, reform, global culture and the UN, with three simulations and practice questions.',
+  },
+  '/study/ap-european-history/unit-7': {
+    title: 'AP European History Unit 7 Review: Nationalism & Imperialism',
+    description:
+      'Italian and German unification, Bismarck’s alliances, Darwin, Freud, New Imperialism and modern art for AP European History Unit 7, with three simulations. Free.',
   },
   '/ai-tutors': {
     // 43 = every course in constants/subjects (ALL_COURSES); routeMeta.test.js

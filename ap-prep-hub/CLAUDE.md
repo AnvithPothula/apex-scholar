@@ -49,6 +49,12 @@ success/warning/error/info-400/500/900  # Semantic colors
 
 **Dark/light theming:** CSS variables swap via `[data-theme]` attribute, managed by `ThemeContext.js`.
 
+**Design system artifact:** https://claude.ai/artifact/WaqutzHFxR2XBdkgbKvXRo is the shared record of the design. Read its `project/README.md` before designing something new. Whenever a design is added, changed or removed (tokens, fonts, logo, a shared component, a page's look, icons, motion or wording rules), update it in the same piece of work, once the change is checked in the browser:
+- Follow its `SKILL.md`: read the live files first, send only the files that changed, and set `lastChange` in `project/design-system.json`, sent last.
+- A token goes in `tokens.json` and `tokens.css`; a component in its `components/<Name>/` guide and preview, `components/src/`, `bundle.js`, `bundle.css` and `index.d.ts`; a rule in `README.md`, wherever the old one is described.
+- The page is public, so nothing private goes in it. Its README names the commit it matches: say so there if a change isn't committed yet.
+- Content (new study packs, questions, page text) and bug fixes that don't change the look need no update.
+
 ## Component Library
 
 Shared primitives in `src/components/ui/UIComponents.jsx`:

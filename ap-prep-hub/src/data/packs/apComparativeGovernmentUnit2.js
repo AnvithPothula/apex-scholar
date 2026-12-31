@@ -468,7 +468,7 @@ Legislatures can strengthen **legitimacy** and **stability** when they:
 - extend civil liberties;
 - restrict the executive’s power.`,
       blocks: [
-        plot('Follow a disputed bill through Iran’s system.',
+        plot('Follow a disputed bill through Iran’s system',
           'The Majles debates a bill and approves it',
           'The Guardian Council says the bill conflicts with Islamic law',
           'The Majles refuses to change the bill',

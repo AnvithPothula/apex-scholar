@@ -15,6 +15,7 @@
  * health chapters at a different level), so this is written from the CED.
  * The population-pyramid simulation is a simplified stable-population model,
  * labelled as such; demographic-lab is rebuilt from Dan McCreary's "Ecology". Country figures are rounded and described as approximate.
+ * lifespan-lab (2.8) shows UN estimates for six countries.
  *
  * Import-free so scripts/prerender.mjs can load it.
  */
@@ -478,8 +479,11 @@ ${steps({
   answer: 'About 54 dependents per 100 working-age people',
 })}
 
-A high ratio from many children (stage 2) and a high ratio from many elderly (stage 4–5) cause different problems: schools versus pensions.`,
-      blocks: [],
+A high ratio from many children (stage 2) and a high ratio from many elderly (stage 4–5) cause different problems: schools versus pensions.
+
+### Try it
+Pick **Iran**, then **Nigeria**, and press play. Both start near seven children per woman, and they end in very different places.`,
+      blocks: [{ type: 'sim', sim: 'lifespan-lab' }],
       precheck: {
         question: 'Which change most consistently lowers fertility rates?',
         choices: [

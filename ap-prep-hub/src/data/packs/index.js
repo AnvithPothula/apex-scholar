@@ -1363,6 +1363,36 @@ export const PACKS = {
     file: 'apUsHistoryUnit8',
     load: () => import('./apUsHistoryUnit8'),
   },
+  'ap-us-history/unit-9': {
+    subject: 'AP U.S. History',
+    title: 'Unit 9: Period 9, 1980–Present',
+    file: 'apUsHistoryUnit9',
+    load: () => import('./apUsHistoryUnit9'),
+  },
+  'ap-world-history-modern/unit-7': {
+    subject: 'AP World History: Modern',
+    title: 'Unit 7: Global Conflict',
+    file: 'apWorldHistoryUnit7',
+    load: () => import('./apWorldHistoryUnit7'),
+  },
+  'ap-world-history-modern/unit-8': {
+    subject: 'AP World History: Modern',
+    title: 'Unit 8: Cold War and Decolonization',
+    file: 'apWorldHistoryUnit8',
+    load: () => import('./apWorldHistoryUnit8'),
+  },
+  'ap-world-history-modern/unit-9': {
+    subject: 'AP World History: Modern',
+    title: 'Unit 9: Globalization',
+    file: 'apWorldHistoryUnit9',
+    load: () => import('./apWorldHistoryUnit9'),
+  },
+  'ap-european-history/unit-7': {
+    subject: 'AP European History',
+    title: 'Unit 7: 19th-Century Perspectives and Political Developments',
+    file: 'apEuropeanHistoryUnit7',
+    load: () => import('./apEuropeanHistoryUnit7'),
+  },
 };
 
 /** The first pack for a subject, or null. */

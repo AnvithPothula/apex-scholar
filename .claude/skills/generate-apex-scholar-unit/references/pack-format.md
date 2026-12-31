@@ -86,6 +86,8 @@ Question: `{ question, choices: [4 strings], answer: 0, explanations: [4] }`.
 ```
 - sort-buckets: 2–6 buckets, at least 3 items, unique labels, valid bucket
   indexes. With ≤3 buckets they wrap; 4 → 2×2 on phones; 5–6 → 2×3.
+- timeline-order: `title` is a short name with no final period; the activity
+  adds ": tap the events from earliest to latest." itself.
 - timeline-order: at least 3 events, `year` numeric and ascending. Use
   `hideYears: true` with step numbers for processes (how a bill becomes law,
   succession stages), plus an `instruction` such as "tap the steps in the
@@ -173,6 +175,8 @@ Every sim, graph or not, uses that kit: `SimCard` (or the `sim-card` class + `Si
 on a wide screen); `useSmooth` so the picture glides when a slider jumps; `useFrame` for
 anything that keeps moving. SVG text is at least `fontSize="11"`, and `spread()` keeps
 labels at a graph's edge apart. The reset button comes from `SimFrame`; don't add one.
+On touch screens every radio or toggle in a sim is at least 40px tall, so a square tile needs
+`aspect-square w-full` or the tiles widen and overlap. Only the mobile preset shows this; the sweep's iframes don't.
 
 Before building a new sim, check this table and `LABS` for one that already
 fits; if a new sim also suits an earlier unit (same course or another), add it
@@ -352,7 +356,19 @@ to that unit's pack too and re-verify that page.
 | `wheat-debt-lab` | Real wheat prices, 1866–1898, and a farmer who borrowed in 1881. No props. APUSH Unit 6 |
 | `mill-site-lab` | Cost of a cotton mill at a river, coalfield or port, by power, transport and engine. AP World Unit 5 |
 | `world-share-lab` | Shares of world manufacturing 1750–1900, and share against amount. AP World Unit 5 |
-| `coaling-lab` | A steamer from London to Bombay by Suez or the Cape. Close coaling ports and set the coal load; more coal means less cargo. Real distances. World Unit 6, fits European History Unit 7 |
+| `coaling-lab` | A steamer from London to Bombay by Suez or the Cape. Close coaling ports and set the coal load; more coal means less cargo. Real distances. World Unit 6, European History Unit 7 |
+| `alliance-lab` | Great-power treaties, 1871–1914: pick attacker, target and year; shows who had to fight, stay neutral or was free. European History 7.3 (World Unit 7 has `promises-lab` for July 1914) |
+| `unification-lab` | Italy and Germany, 1858–1871: states as tiles, joined by war or by vote/treaty, with census populations. European History 7.3 |
+| `fever-lab` | How many of 100 European soldiers survive disease at seven colonial posts (Curtin’s rates). European History 7.6, fits World Unit 6 |
+| `promises-lab` | July 1914 as a chain: turn off an alliance or promise and see which states are still at war. No props. World 7.2, fits European History Unit 8 |
+| `slump-lab` | Income per person 1929–1940 in six countries (US, Germany, USSR, Japan, Brazil, Mexico) with each government's response. Real data. World 7.4, fits European History Unit 8 |
+| `total-war-lab` | World War II, 1940–1944: share of the economy spent on war, or aircraft built, for six powers. Real data. World 7.7, fits European History Unit 8 |
+| `warhead-lab` | U.S. and Soviet warheads, 1945–1991, with five proxy wars and who backed whom. Real data. World 8.3, APUSH 8.2, fits European History Unit 9 |
+| `grain-lab` | The Great Leap Forward: the state takes 24% of the harvest officials report, true or not. A model that matches 1957 and 1959. World 8.4 |
+| `independence-lab` | Tile map of African independence, 1945–1995: by year, by empire, by agreement or war. World 8.5, Human Geography Unit 4, fits European History Unit 9 |
+| `lifespan-lab` | Children per woman against life expectancy in six countries, 1950–2023, with a path and notes (AIDS, famine, family planning). Real data. No props. World 9.1–9.2, Human Geography 2.8 |
+| `carbon-share-lab` | CO2 from China, U.S., EU, India and Nigeria, 1900–2024: yearly, per person or running total. Real data. No props. World 9.3, fits APES Unit 9 |
+| `factory-lab` | Cost of jeans made in the U.S., Mexico or Vietnam as shipping and tariffs fall; made-up numbers. No props. World 9.4, fits Human Geography Unit 7 |
 | `cotton-boom-lab` | A 5-acre Egyptian farm splits its land between cotton and grain, 1860–1876, with real Liverpool prices. World Unit 6 |
 | `sort-lab` | Presets `selection`, `insertion`, `merge`; one pass per step. CS A Unit 4 |
 | `list-lab` | Removing from an ArrayList and the skipped element. CS A Unit 4 |
@@ -396,6 +412,9 @@ to that unit's pack too and re-verify that page.
 | `voter-roll-lab` | Black and white voter registration in ten states before and after 1965. No props. APUSH Unit 8 |
 | `vietnam-lab` | Troops in Vietnam and "was it a mistake" polls, 1960–1973, with one event a year. No props. APUSH Unit 8 |
 | `stagflation-lab` | Inflation and unemployment 1960–1983, shaded when both are high. No props. APUSH Units 8 and 9 |
+| `reagan-budget-lab` | Federal spending vs taxes as a share of GDP 1976–2001 (deficit or surplus), defense, Social Security and Medicare, debt, top tax rate. No props. APUSH Unit 9 |
+| `service-economy-lab` | Output per hour vs real pay 1983–2025, manufacturing share of jobs, union membership. No props. APUSH Unit 9 |
+| `house-seats-lab` | Tile map of House seats by state, censuses 1970–2020; South and West pass half in 1980. No props. APUSH Unit 9 |
 | `power-day-lab` | A city's electricity over 24 hours: solar, wind, nuclear, battery, and coal or gas for the gaps. From McCreary's Energy Mix Explorer, so the pack needs his credit. APES Unit 6 |
 | `pay-lab` | Hourly, salary, commission or a mix. AP Business Unit 4 |
 | `kpi-lab` | Three KPIs against last year or the industry. AP Business Unit 4 |

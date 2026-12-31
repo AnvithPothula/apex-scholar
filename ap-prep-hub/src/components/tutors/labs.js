@@ -82,6 +82,9 @@ export const LABS = {
   'voter-roll-lab': { title: 'Who could vote in the South?', subjects: ['u.s. history'], about: 'Black and white voter registration in ten southern states before and after the Voting Rights Act of 1965' },
   'vietnam-lab': { title: 'The war abroad and at home', subjects: ['u.s. history'], about: 'American troops in Vietnam from 1960 to 1973, with the share of Americans who called the war a mistake' },
   'stagflation-lab': { title: 'Why the 1970s economy felt broken', subjects: ['u.s. history'], about: 'inflation and unemployment from 1960 to 1983, and the years when both were high' },
+  'reagan-budget-lab': { title: 'Did government shrink?', subjects: ['u.s. history'], about: 'federal spending, taxes, defense, debt and the top income tax rate from 1976 to 2001: Reagan cut taxes, but spending stayed about the same share of the economy' },
+  'service-economy-lab': { title: 'Who gained from growth?', subjects: ['u.s. history'], about: 'output per hour and pay after inflation from 1983 to 2025, with the shrinking share of factory jobs and union members' },
+  'house-seats-lab': { title: 'Where did the power move?', subjects: ['u.s. history'], about: 'a tile map of House seats by state after each census from 1970 to 2020: the Sun Belt gains seats and the Northeast and Midwest lose them' },
   'diffusion-lab': { title: 'How culture spreads', subjects: ['human geography'], about: 'a map of large, medium and small places: step through contagious, hierarchical, stimulus or relocation diffusion from a hearth and see who adopts the trait next' },
   'gerrymander-lab': { title: 'Draw the districts', subjects: ['human geography', 'u.s. government'], about: 'gerrymandering on a 25-voter state: compare columns, cracked and packed maps, or draw five equal districts by tapping voters, and see who wins the seats' },
   'sea-zone-lab': { title: 'Whose water is it?', subjects: ['human geography'], about: 'UN Convention on the Law of the Sea: move a ship from the coast through the territorial sea, contiguous zone, exclusive economic zone and high seas, or between two countries' },
@@ -202,6 +205,18 @@ export const LABS = {
   'shares-lab': { title: 'One ship or many shares?', subjects: ['world history'], about: '100 coins split across 1 to 20 risky voyages: same average, far less chance of ruin (joint-stock companies)' },
   'mill-site-lab': { title: 'Where should the mill go?', subjects: ['world history', 'european history'], about: 'compares the cost of a cotton mill at a hill river, a coalfield town and a port city; switch water or steam power, road, canal or railroad, and how much coal the engine burns, to see why industry moved from rivers to coalfields to cities' },
   'world-share-lab': { title: 'Who made the world’s goods?', subjects: ['world history', 'european history'], about: 'shares of world manufacturing from 1750 to 1900 for Europe, the U.S., Japan and the rest of the world, with a play button; choose how fast world output grows to see that a falling share is not the same as falling output' },
+  'promises-lab': { title: 'How did one war become many?', subjects: ['world history', 'european history'], about: 'the chain of alliances in summer 1914: turn off a link (Russia backs Serbia, Germany backs Austria-Hungary, France and Russia, Britain and Belgium, empires) and see which states are still at war' },
+  'slump-lab': { title: 'Who fell, and who recovered?', subjects: ['world history', 'european history'], about: 'the Great Depression in the United States, Germany, the Soviet Union, Japan, Brazil and Mexico: real income per person from 1929 to 1940 and what each government did' },
+  'total-war-lab': { title: 'How total was total war?', subjects: ['world history', 'european history'], about: 'World War II from 1940 to 1944: the share of each economy spent on the war and the aircraft built by the United States, Britain, the Soviet Union, Germany, Japan and Italy' },
+  'warhead-lab': { title: 'Who was ahead, and where was the fighting?', subjects: ['world history', 'european history', 'u.s. history'], about: 'the Cold War year by year from 1945 to 1991: American and Soviet nuclear warheads, how many states had tested a bomb, and the proxy wars in Korea, Vietnam, Angola, Afghanistan and Nicaragua with who backed whom' },
+  'grain-lab': { title: 'What happens when officials lie about the harvest?', subjects: ['world history'], about: 'China in the Great Leap Forward: set the real harvest and the harvest officials report, and see how much grain the state takes and how little is left in the villages, with 1957 and 1959 ready to load' },
+  'independence-lab': { title: 'When did Africa become independent, and how?', subjects: ['world history', 'european history', 'human geography'], about: 'a tile map of decolonization in Africa from 1945 to 1995: tap a country, filter by empire (France, Britain, Portugal, Belgium), and compare independence by agreement and after a war' },
+  'lifespan-lab': { title: 'Longer lives, smaller families?', subjects: ['world history', 'human geography'], about: 'children per woman and life expectancy in China, India, Iran, Nigeria, South Africa and the U.S., year by year from 1950 to 2023: vaccines, birth control, famine, AIDS and family planning' },
+  'carbon-share-lab': { title: 'Who put the carbon in the air?', subjects: ['world history', 'environmental science', 'human geography'], about: 'carbon dioxide from China, the U.S., the European Union, India and Nigeria from 1900 to 2024, counted by year, per person or as a running total, and why countries argue about who should cut first' },
+  'factory-lab': { title: 'Where will the company make its jeans?', subjects: ['world history', 'human geography'], about: 'why factories moved: change shipping costs, tariffs and free trade, and see whether the U.S., Mexico or Vietnam is the cheapest place to make jeans (outsourcing, containers, NAFTA, globalization)' },
+  'alliance-lab': { title: 'If war breaks out, who has to fight?', subjects: ['european history', 'world history'], about: 'the great powers’ treaties from 1871 to 1914: choose who attacks whom and the year, and see who had promised to fight, who had promised to stay neutral and who was free; Bismarck isolating France, and the change after 1890' },
+  'unification-lab': { title: 'How were Italy and Germany put together?', subjects: ['european history'], about: 'Italian and German unification from 1858 to 1871: a tile map of the states, which joined by war and which by vote or treaty, and how large Sardinia and Prussia were in the new countries' },
+  'fever-lab': { title: 'Could an army survive the posting?', subjects: ['european history', 'world history'], about: 'how many of 100 European soldiers survive disease in the Cape, India, the Dutch East Indies, Sierra Leone and the Gold Coast, year by year; why medicine and clean water mattered to imperialism' },
   'coaling-lab': { title: 'Coal for the trip to India', subjects: ['world history', 'european history'], about: 'a steamship from London to Bombay by the Suez Canal or around Africa: close coaling ports and see why Britain wanted Gibraltar, Malta, Aden and Egypt' },
   'cotton-boom-lab': { title: 'Betting on cotton', subjects: ['world history'], about: 'an Egyptian farm picks cotton or grain from 1860 to 1876 with real Liverpool prices: boom in the American Civil War, then bust' },
   'speech-lab': { title: 'Is this speech protected?', subjects: ['u.s. government'], about: 'pick who limits the speech (Congress, a state, a public school, a private employer), what was said (protest, urging law-breaking, defamation) and how (for its message, or time/place/manner); toggles for imminent action, school disruption and Schenck vs today\'s test; verdict with the rule, case and how incorporation reaches that government' },
@@ -386,4 +401,25 @@ export function labName(raw) {
 export function labsFor(subject) {
   const s = String(subject || '').toLowerCase();
   return Object.entries(LABS).filter(([, l]) => l.subjects.some((t) => s.includes(t)));
+}
+
+const LAB_LINK = /\[[^\]\n]*\]\(\/?([a-z0-9-]+)\/?\)/g;
+/**
+ * Tutors sometimes link to a lab ("[promises-lab](/promises-lab)"), a page that
+ * does not exist. Name the lab in the text and open it under that paragraph.
+ */
+export function openLabLinks(md) {
+  if (typeof md !== 'string') return md;
+  const open = new Set([...md.matchAll(/"lab":\s*"([a-z0-9-]+)"/g)].map((m) => m[1]));
+  return md.split(/(```[\s\S]*?(?:```|$)|\n{2,})/).map((part, i) => {
+    if (i % 2) return part;
+    const blocks = [];
+    const text = part.replace(LAB_LINK, (link, id) => {
+      if (!Object.hasOwn(LABS, id)) return link;
+      if (!open.has(id)) blocks.push(`\n\n\`\`\`apex-lab\n{"lab": "${id}"}\n\`\`\``);
+      open.add(id);
+      return `**${LABS[id].title}**`;
+    });
+    return text + blocks.join('');
+  }).join('');
 }

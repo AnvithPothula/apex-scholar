@@ -2,6 +2,7 @@ import { widgetDirective, WALKTHROUGH_DIRECTIVE } from './tutorWidgets';
 import { parseGraphSpec, parseStepsSpec, parseChartSpec, parseDiagramSpec, parseSceneSpec } from '../utils/widgetSpec';
 import { parseFigureSpec } from '../components/tutors/figure/spec';
 import { parseLabSpec } from '../components/tutors/LabWidget';
+import { LABS, openLabLinks } from '../components/tutors/labs';
 import { compileExpression } from '../utils/mathExpr';
 
 const fenced = (text, lang) => {
@@ -68,4 +69,14 @@ describe('widgetDirective', () => {
   it('tells walkthroughs to use the step-reveal block', () => {
     expect(WALKTHROUGH_DIRECTIVE).toMatch(/apex-steps/);
   });
+});
+
+it('opens a lab the tutor only linked to, once, and leaves real links alone', () => {
+  const block = '```apex-lab\n{"lab": "tonicity"}\n```';
+  expect(openLabLinks('Try [tonicity](/tonicity) now.\n\nThen [tonicity](/tonicity) again.'))
+    .toBe(`Try **${LABS.tonicity.title}** now.\n\n${block}\n\nThen **${LABS.tonicity.title}** again.`);
+  expect(openLabLinks(`Try [this](tonicity).\n\n${block}`)).toBe(`Try **${LABS.tonicity.title}**.\n\n${block}`);
+  const plain = 'Take a [practice test](/practice).\n\n```js\n[a](/tonicity)\n```';
+  expect(openLabLinks(plain)).toBe(plain);
+  expect(widgetDirective({ subject: 'AP World History: Modern' })).toMatch(/never link to one/);
 });
